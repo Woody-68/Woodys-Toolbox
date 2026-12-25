@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.22.0)
+Ortshierarchie (Version 1.23.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -109,7 +109,10 @@ Die Flussdiagramme
   - Der Reiter "Zeit vor 1806" schlägt vor, zurück bis zum Jahr 0, zu welchem Reich
     der Ort in alter Zeit gehörte, für Orte auf der ganzen Erde. Grundlage ist eine
     Geschichtskarte, die im Plugin steckt. Sie ist grob und enthält Fehler, darum ist
-    nichts vorab angehakt. "Nachlesen" öffnet Wikipedia. "Eintragen bei" legt fest, an
+    nichts vorab angehakt. Im Reiter "Liste mit Erklärungen" öffnet "Nachlesen" Wikipedia
+    gleich an der Stelle, an der etwas über den Ort oder diese Zeit steht. Der Browser
+    markiert den Satz farbig, und das Plugin zeigt ihn unter dem Vorschlag. Nennt der
+    Artikel weder Ort noch Jahr, sagt das Plugin es dazu. "Eintragen bei" legt fest, an
     welchem Ort der Hierarchie die Reiche stehen sollen. Nötig ist die Lage des Ortes:
     aus Gramps, sonst aus GOV oder Wikipedia. Für Zeiten ohne Reich auf der Karte
     kannst du selbst einen Oberort wählen.

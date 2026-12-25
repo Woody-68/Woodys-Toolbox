@@ -49,6 +49,7 @@ import oh_gleiche as gleiche
 import oh_namen as namen
 import oh_namenfenster as namenfenster
 import oh_richtig as richtig
+import oh_stelle as stelle
 import oh_suche as netzsuche
 import oh_umbenannt as umbenannt
 import oh_verbindungen as verbindungen
@@ -702,6 +703,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.werte = einstellungen.laden()
         namen.KUERZEN = self.werte["namen_kuerzen"]
         self.place = None
+        self.leser = stelle.Leser()  # Artikel für „Nachlesen“
         self.netz = {
             seite: wiki.WikiQuelle(None, seite)
             for seite in netzsuche.ZUERST + netzsuche.WEITERE
@@ -1561,6 +1563,20 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if hinweis:
             knopf.set_tooltip_text(hinweis)
         return knopf
+
+    def _lies_nach(self, meldung, adresse, orte, von=None, bis=None, weitere=()):
+        """Artikel im Browser an der Stelle öffnen, die zu Ort und Jahren passt."""
+        fenster = meldung.get_toplevel()
+        meldung.show()
+        meldung.set_text("Suche die Stelle im Artikel …")
+        fenster.set_sensitive(False)
+        process_pending_events()
+        try:
+            adresse, text = self.leser.suche(adresse, orte, von, bis, weitere)
+        finally:
+            fenster.set_sensitive(True)
+        meldung.set_text(text)
+        display_url(adresse)
 
     @staticmethod
     def _betont(knopf):

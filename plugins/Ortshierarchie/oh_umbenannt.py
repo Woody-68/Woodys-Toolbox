@@ -27,7 +27,6 @@ import html
 from gi.repository import Gtk
 
 from gramps.gen.db import DbTxn
-from gramps.gui.display import display_url
 
 import oh_frueh as frueh
 import oh_kern as kern
@@ -80,7 +79,7 @@ def _zeitlich(eins, zwei, r1, r2):
         text = "Jahr laut Wikidata."
         if b2[0] - b1[1] > 1:
             text += " „%s“ gab es danach nur bis %d." % (eins, b1[1])
-        return Wechsel(eins, zwei, b2[0], text, "https://www.wikidata.org/wiki/" + b2[2])
+        return Wechsel(eins, zwei, b2[0], text, "https://www.wikidata.org/wiki/%s#P571" % b2[2])
     zeiten = frueh.karte().lebenszeit()
     z1, z2 = zeiten.get(kern.norm(eins)), zeiten.get(kern.norm(zwei))
     if z1 and z2:
@@ -218,10 +217,19 @@ class Fenster:
         quelle.set_max_width_chars(60)
         reihe.pack_start(quelle, True, True, 0)
         if wechsel.adresse:
-            lesen = fen._knopf("Nachlesen", lambda _k: display_url(wechsel.adresse))
+            fundstelle = fen._text()
+            fundstelle.set_max_width_chars(60)
+            lesen = fen._knopf(
+                "Nachlesen",
+                lambda _k: fen._lies_nach(
+                    fundstelle, wechsel.adresse, [wechsel.frueher, wechsel.spaeter], wechsel.jahr
+                ),
+            )
             lesen.set_valign(Gtk.Align.CENTER)
             reihe.pack_start(lesen, False, False, 0)
         box.pack_start(reihe, False, False, 0)
+        if wechsel.adresse:
+            box.pack_start(fundstelle, False, False, 0)
         self.vorschau = absatz("")
         absatz(
             "<small>Zeiträume, die du selbst an diesen Namen eingetragen hast, bleiben. Zurück "

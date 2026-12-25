@@ -63,6 +63,15 @@ class Bestand:
             None if self.bis is None else kern.gov_tag("%04d" % self.bis, True),
         )
 
+    def stelle(self):
+        """Adresse zum Nachlesen, bei der Auflösung oder sonst der Gründung"""
+        return _marke(self.adresse, "P571" if self.bis is None else "P576")
+
+
+def _marke(adresse, merkmal):
+    """Bei Wikidata gleich zur Zeile mit dem Jahr springen"""
+    return adresse + "#" + merkmal if adresse.startswith(WIKIDATA) else adresse
+
 
 def lies_wikidata(gebiet):
     """(erstes Jahr, letztes Jahr, mehrere Angaben?) aus einem Wikidata-Eintrag"""
@@ -287,7 +296,7 @@ def pruefe(db, place, kenner, auch_namen=False):
             _begrenze(oben, spanne) if teile else None,
         )  # fmt: skip
         befund.an = False
-        befund.adresse = bestand.adresse
+        befund.adresse = bestand.stelle()
         befunde.append(befund)
     if auch_namen and all(n.get_date_object().is_empty() for n in place.get_all_names()):
         bestand = kenner.frage(place)
@@ -301,6 +310,6 @@ def pruefe(db, place, kenner, auch_namen=False):
                 _datiere_namen(bestand.spanne()),
             )  # fmt: skip
             befund.an = False
-            befund.adresse = bestand.adresse
+            befund.adresse = bestand.stelle()
             befunde.append(befund)
     return befunde

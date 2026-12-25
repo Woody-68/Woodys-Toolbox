@@ -30,6 +30,7 @@ import oh_frueh as frueh
 import oh_kern as kern
 import oh_luecke as lueckensuche
 import oh_namen as namen
+import oh_stelle as stelle
 import oh_vorschau as vorschau
 from oh_diagramm import Diagramm
 
@@ -160,6 +161,17 @@ def _rest(db, suche, wurzel):
         for l in offen[:ZEILEN]
     )
     return " Noch offen: %s%s." % (text, " …" if len(offen) > ZEILEN else "")
+
+
+def _lies_nach(fen, suche, orte, vorschlag, meldung):
+    """Zur Stelle im Artikel, die vom Ort und der Zeit des Vorschlags handelt"""
+    db = fen.dbstate.db
+    von, bis = (
+        kern.datetime.date.fromordinal(int(max(1, tag))).year for tag in vorschlag.teil
+    )
+    nah = stelle.ortsnamen(suche.ort) + stelle.ortsnamen(kern.ort(db, fen.place))
+    weitere = [n for h in orte for n in stelle.ortsnamen(kern.ort(db, h))]
+    fen._lies_nach(meldung, vorschlag.adresse, nah, von, bis, weitere)
 
 
 def _passe_an(fen, dialog, bild):
@@ -357,16 +369,23 @@ def baue(fen, suche, orte, herkunft, fein):
             reihe = Gtk.Box(spacing=8)
             reihe.pack_start(kasten, True, True, 0)
             if vorschlag.adresse:
+                fundstelle = fen._text()
+                fundstelle.set_max_width_chars(95)
+                fundstelle.set_margin_start(28)
+                fundstelle.set_no_show_all(True)  # erscheint erst nach dem Klick
                 knopf = fen._knopf(
                     "Nachlesen",
-                    lambda _k, a=vorschlag.adresse: display_url(a),
-                    "Öffnet den Artikel über dieses Reich in Wikipedia",
+                    lambda _k, v=vorschlag, f=fundstelle: _lies_nach(fen, suche, orte, v, f),
+                    "Öffnet Wikipedia an der Stelle, an der etwas über den Ort oder diese "
+                    "Zeit steht. Der Browser markiert den Satz farbig",
                 )
                 knopf.set_valign(Gtk.Align.START)
                 reihe.pack_start(knopf, False, False, 0)
             if vorschlag.unklar:
                 fen._klaer_knopf(reihe, suche, vorschlag, dialog, KLAEREN)
             box.pack_start(reihe, False, False, 2)
+            if vorschlag.adresse:
+                box.pack_start(fundstelle, False, False, 0)
     if not suche.vorschlaege:
         absatz("Die Karte hat hier keinen Vorschlag, der nicht schon in Gramps steht.")
     if suche.stimmt:
