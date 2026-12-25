@@ -1,0 +1,125 @@
+Themen-Werkstatt – für Gramps 5.2, 6.0 und 6.1 – Version 1.7.1
+(Windows, Linux, macOS)
+
+Ordner:   Themen_Werkstatt
+Dateien:  themen_werkstatt.py          Werkzeug und Automatik
+          themen_werkstatt_vorlage.py  CSS-Vorlage für eigene Themen
+          themen_werkstatt_symbole.py  Zeichnungen und Stile der Symbolsätze
+          themen_werkstatt_sprache.py  Übersetzungen (16 Sprachen)
+          themen_werkstatt.gpr.py      Anmeldung bei Gramps
+          vorschau/                    Vorschaubilder für das eingebaute Adwaita
+          einstellungen.json           entsteht beim ersten Gebrauch
+          symbole/                     entsteht beim ersten Gebrauch (fertige
+                                       Symbolsätze; darf gelöscht werden)
+          eigene_symbole/              entsteht beim Laden eigener Bilder
+                                       (Kopien der Bilder; NICHT löschen)
+In Gramps: Werkzeuge > Woodys Toolbox > "Themen-Werkstatt"
+(früher Ordner ThemenWerkstatt)
+
+Sprachen: Deutsch, Englisch, Französisch, Niederländisch, Polnisch,
+Tschechisch, Italienisch, Spanisch, Schwedisch, Dänisch, Norwegisch,
+Finnisch, Isländisch, Portugiesisch, Ungarisch, Slowenisch – nach der Sprache von Gramps.
+
+Ersetzt das Plugin "Themen-Schrift". Den alten Ordner "ThemenSchrift"
+im Plugin-Ordner bitte löschen (das Installationsskript erledigt das).
+Für die Themenauswahl in den Einstellungen braucht Gramps weiterhin das
+Addon "Themes" (Bearbeiten > Einstellungen > Thema).
+
+IM HINTERGRUND (läuft ab dem Start von Gramps)
+- Themen-Schrift: Wechselt man das Thema, wird dessen Standardschrift
+  eingestellt (z. B. Modern-Kontrast -> Verdana 11.5). Danach kann man die
+  Schrift wie gewohnt ändern. Fehlt die Schrift auf dem Rechner (Segoe UI,
+  Calibri usw. gibt es nur unter Windows), nimmt die Werkstatt eine
+  passende Ersatzschrift: Linux z. B. Noto Sans, Cantarell, DejaVu Sans;
+  macOS Helvetica Neue. Abschaltbar im Reiter "Automatik".
+- Symbole: Zu jedem der 24 Themen gehört ein eigener Symbolsatz in Stil und
+  Farben des Themas, hell und dunkel. Er wechselt sofort mit, wenn man das
+  Thema oder Hell/Dunkel umstellt (Navigator, Werkzeugleiste, Knöpfe,
+  Fenster). Auf gewählten Knöpfen und Zeilen erscheinen die Symbole
+  einfarbig, damit man sie auf der Akzentfarbe gut sieht. Hat ein Symbol
+  keine eigene Zeichnung (z. B. bei manchen Zusatzmodulen), bleibt das
+  Original. Beim Thema Adwaita und bei fremden Themen bleiben die
+  Originalsymbole von Gramps. Bereits geöffnete Landkarten zeigen neue
+  Kartennadeln erst nach einem Neustart. An Gramps selbst wird nichts
+  verändert.
+- Hell/Dunkel-Automatik (im Reiter "Automatik" einschalten):
+    "Wie das Betriebssystem": Windows (Einstellungen > Personalisierung >
+      Farben > App-Modus), macOS (Erscheinungsbild Hell/Dunkel),
+      Linux GNOME ("Dunkel bevorzugen") und KDE (dunkles Farbschema).
+    "Nach Uhrzeit": z. B. hell ab 7 Uhr, dunkel ab 19 Uhr.
+  Geprüft wird jede Minute. Wer in den Einstellungen selbst umschaltet,
+  wird bei eingeschalteter Automatik nach spätestens einer Minute wieder
+  übersteuert – dann die Automatik auf "Aus" stellen.
+
+WERKZEUG Werkzeuge > Woodys Toolbox > "Themen-Werkstatt"
+Reiter "Themen"
+  Alle installierten Themen als kleine Vorschau (Menüleiste,
+  Werkzeugleiste, Liste mit Auswahl) – hell oder dunkel, je nach Schalter.
+  Jede Karte zeigt das Thema so, wie es in Gramps aussieht (Bild
+  vorschau.png im Themenordner, mit echten Bedienelementen gezeichnet;
+  ohne Bild eine gezeichnete Skizze).
+  Klick auf eine Karte stellt das Thema sofort ein; "Zurück zum vorherigen
+  Thema" macht das rückgängig.
+  Rechtsklick auf eine Karte öffnet ein Menü:
+    - Einstellungen › Thema öffnen: stellt das Thema ein und öffnet
+      Bearbeiten › Einstellungen gleich beim Reiter "Thema" (Addon
+      Themes) – dort Schrift, dunkle Variante usw. ändern
+    - Thema einstellen
+    - Als Ausgangsthema für ein eigenes Thema (wechselt in den Reiter
+      "Eigenes Thema" mit diesen Farben)
+    - Ordner des Themas öffnen (z. B. um gtk.css anzupassen) Unter jeder Karte steht die Schrift, die
+  auf diesem Rechner verwendet wird.
+Reiter "Eigenes Thema"
+  Ausgangsthema wählen, dann Hintergrund, Listenfarbe, Schrift, Akzent und
+  Menüleiste per Farbwähler ändern, Rundung und Zeilenabstand einstellen,
+  Schrift wählen. Die Vorschau zeigt hell und dunkel – die dunkle Variante
+  wird aus den Farben automatisch berechnet. "Thema anlegen und
+  einstellen" speichert es als "Eigen-<Name>":
+    Windows: %LOCALAPPDATA%\themes      Linux/macOS: ~/.themes
+  Es erscheint danach auch in Bearbeiten > Einstellungen > Thema.
+  Gleicher Name = vorhandenes eigenes Thema wird überschrieben.
+  Bei "Symbole" den Stil der Symbole wählen; ihre Farben leiten sich aus der
+  Akzentfarbe des eigenen Themas ab. Eigene Themen aus älteren Versionen
+  bekommen den Stil von "Modern".
+Reiter "Symbole"
+  "Passend zum Thema" (Voreinstellung): die Symbole wechseln mit dem Thema.
+  "Originalsymbole von Gramps": alles wie ohne Werkstatt.
+  Oder einen der 24 Sätze anklicken: Er bleibt dann bei jedem Thema. Die
+  Karten zeigen die Symbole auf dem Hintergrund des jetzigen Themas.
+Reiter "Eigene Symbole"
+  Eigene Bilder als Symbole verwenden:
+    1. "Bilder laden …": eine oder mehrere Bilddateien wählen (PNG, SVG, JPG,
+       ICO und andere übliche Formate). Es werden Kopien angelegt; die
+       Originale dürfen danach verschoben oder gelöscht werden.
+    2. Links ein oder mehrere Symbole wählen (mit Strg oder Umschalt mehrere).
+    3. Rechts ein Bild anklicken und "Bild den Symbolen zuordnen"
+       (oder das Bild doppelt anklicken). Es erscheint sofort in Gramps.
+  Heißt eine Bilddatei wie ein Symbol, z. B. gramps-person.png, wird sie beim
+  Laden gleich zugeordnet. Den Dateinamen zeigt die Spalte "Dateiname".
+  "Zuordnung aufheben" bringt das bisherige Symbol zurück, "Bild entfernen"
+  löscht das geladene Bild samt Zuordnung.
+  Eigene Symbole gelten bei jedem Thema, auch bei "Originalsymbole von
+  Gramps". Am besten eignen sich quadratische Bilder mit durchsichtigem
+  Hintergrund. Sie bleiben bei einem Update erhalten; Gramps 6.0 und 6.1
+  haben jeweils ihre eigenen Bilder und Zuordnungen.
+Reiter "Automatik"
+  Themen-Schrift ein/aus, Hell/Dunkel-Automatik (siehe oben).
+Reiter "Etikettfarben"
+  Gramps färbt mit der Etikettfarbe die SCHRIFT der Listenzeilen.
+  Dunkle Etikettfarben (braun, dunkelrot …) sind im dunklen Thema kaum
+  lesbar, helle im hellen. Die Liste zeigt die jetzige Farbe und den
+  Vorschlag (gleicher Farbton, passende Helligkeit) auf dem passenden
+  Hintergrund.
+  "Etikettfarben anpassen" ändert alle Etiketten des geöffneten
+  Stammbaums; die ursprünglichen Farben werden vorher in
+  etikettfarben_<Stammbaum>.json im Plugin-Ordner gesichert.
+  "Ursprüngliche Farben wiederherstellen" setzt sie zurück.
+  Die Änderung erscheint in Bearbeiten > Rückgängig.
+
+Einstellungen: einstellungen.json im Plugin-Ordner.
+
+Alle mitgelieferten Symbole sind eigene Zeichnungen (Lizenz GPL 2 oder später wie das
+Plugin); nichts stammt aus anderen Symbolsammlungen.
+
+Info: Der Knopf „Info …“ (unten rechts) zeigt Version, Autoren
+und Lizenz dieses Plugins.

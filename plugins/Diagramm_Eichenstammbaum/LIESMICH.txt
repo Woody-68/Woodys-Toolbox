@@ -1,0 +1,77 @@
+Eichen-Stammbaum – für Gramps 5.2, 6.0 und 6.1
+(Windows, Linux, macOS)
+
+Der Stammbaum als alter Baum: am Stamm die männliche Linie vom Stammvater
+zur Endperson, auf den Ästen die Geschwister mit Partnern und Nachkommen.
+
+In Gramps: Navigator "Diagramme", dann Ansicht "Stammbaum",
+oder Menü Werkzeuge > Woodys Toolbox.
+
+Bedienung
+- Klick auf eine Person öffnet sie, das Mausrad vergrößert und verkleinert.
+- Der Knopf "Endperson" klappt ein Menü mit allen Nachkommen des
+  Stammvaters im Mannesstamm auf; ein Klick wählt, wer oben am Stamm steht.
+- "Baumart" wählt, wie der Baum gemalt ist. Jede Baumart merkt sich ihre
+  eigenen Einstellungen aus dem Reiter "Gestaltung".
+- Rechtsklick auf das Banner der Überschrift: Größe, Text, Form und Biegung einstellen.
+- Im Banner sind Schriftart und Größe von Überschrift und Zeitraum getrennt einstellbar.
+- Rechtsklick auf eine freie Stelle: Foto hinzufügen (es erscheint an dieser Stelle)
+  oder Hintergrundbild wechseln, aufhellen, verschieben, größer oder kleiner machen
+  "Hintergrundbild mit der Maus anpassen": an den blauen Eckpunkten größer oder
+  kleiner ziehen, in der Fläche verschieben.
+  (Größe auch unter "Gestaltung" > "Hintergrund und Rahmen" > "Bildgröße").
+- Die Schilder ordnen sich selbst: Sie halten Abstand voneinander, und Familien
+  rücken in freie Lücken, auch weiter oben. Äste kreuzen sich dabei nicht.
+- Stamm und Wurzeln selbst bearbeiten: Rechtsklick auf den Stamm oder eine Wurzel >
+  "Stamm und Wurzeln bearbeiten". An den orangen Rauten wird der Stamm bis zu den
+  ersten Ästen dicker oder dünner; am Fuß gezogen, geht er auch darüber mit
+  (auch unter "Gestaltung" > "Wurzeln und Boden"). Wurzel anklicken und ziehen: am
+  großen blauen Punkt länger, an den Rauten breiter, an den kleinen Punkten biegen,
+  am grünen Punkt den Ansatz verschieben. "Neue Wurzel": am Stamm drücken und bis
+  zur Spitze ziehen. Dazu Verzweigung, entfernen, rückgängig. "Fertig" schließt
+  die Leiste.
+- Dreizehn alte Schildformen (Oval, Raute, Rollwerk, Turnierschild ...) gibt es als
+  Familienbanner ("Gestaltung" > "Familienbanner" > "Bannerform") und für die
+  Personen ("Schildform": "Ritterschild", dann "Schildumriss").
+  Die Größe der Personenschilder stellt "Größe der Schilder" ein.
+- Japanische Banner: Querrolle, Hängerolle, Vorhang (Noren), Fächer und Holztafel
+  (Ema), zu jeder Baumart wählbar unter "Bannerform".
+- "Laub": wenig (einzelne Triebe), mittel (belaubte Zweige) oder dicht (volle Krone).
+  Äste, Stamm und Schilder bleiben dabei frei.
+- "kein Hintergrund" zeigt nur den Baum; als Bild (PNG) gespeichert ist er freigestellt.
+- Fotos stehen als Foto 1, 2, 3 ... unter "Gestaltung" > "Fotos", dort hinzufügen,
+  einstellen und entfernen.
+- "Bilderordner öffnen" (im selben Fenster): Dort liegen alle Hintergrundbilder als
+  Dateien (Bilder > Eichen-Stammbaum Hintergrundbilder). Jedes Bild lässt sich
+  bearbeiten oder unter demselben Namen austauschen; löschen bringt das Original zurück.
+- Baum, Banner und Fotos lassen sich einzeln mit der Maus auf dem Blatt verschieben.
+  Den Baum am Stamm anfassen und ziehen, oder
+  "Gestaltung" > "Platz auf dem Blatt" (dort auch der freie Rand).
+- Speichern als Bild (PNG), PDF oder SVG.
+
+Bildnachweis
+Die folgenden Fotos sind als CC0 veröffentlicht (gemeinfrei, freie Nutzung
+auch ohne Namensnennung). Die Urheber werden hier gern genannt. Die Fotos
+wurden vergrößert und leicht weichgezeichnet.
+
+Eine Übersicht zur Lizenz CC0:
+  https://creativecommons.org/publicdomain/zero/1.0/deed.de
+
+  Hintergrundbild Herbstwald (texturen/foto_herbstwald.jpg)
+    "Way Path" von Johannes Plenio, stocksnap.io
+    https://stocksnap.io/photo/way-path-WJWJ8F7AYV
+
+  Hintergrundbild See im Morgennebel (texturen/foto_see.jpg)
+    "Harrisville Pond misty morning" von Sergeant Matt Hecht, rawpixel.com
+    https://www.rawpixel.com/image/3583239/free-photo-image-lake-abies
+
+  Kiefer auf dem Fels, Hintergrund (texturen/foto_burg.jpg)
+    "Landscape Mountain" von Sergei Gussev, stocksnap.io
+    https://stocksnap.io/photo/landscape-mountain-IFQUXNYWHR
+
+  Gestein bei der Kiefer (texturen/foto_fels.jpg)
+    Felswand, Bild 5956702 bei rawpixel.com (dort ist kein Urheber genannt)
+    https://www.rawpixel.com/image/5956702/free-public-domain-cc0-photo
+
+Lizenz des Programms: GNU General Public License (GPL), Version 2 oder
+später, siehe Datei COPYING.

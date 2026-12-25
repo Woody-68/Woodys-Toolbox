@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Relief
+Comment=Weiche Schatten statt Linien: Knöpfe treten hervor, Felder sind eingedrückt (Neumorphismus)
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Relief
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Segoe UI 10

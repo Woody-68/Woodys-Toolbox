@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Nordisch
+Comment=Kühles Weiß und Eisblau, klare serifenlose Schrift, viel Luft
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Nordisch
+
+[X-Gramps]
+# Standardschrift dieses Themas (für das Plugin Themen-Schrift)
+Font=Segoe UI 10

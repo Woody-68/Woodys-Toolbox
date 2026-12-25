@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Schiefer
+Comment=Neutrales Graphitgrau mit orangem Akzent, sachlich und kontrastreich
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Schiefer
+
+[X-Gramps]
+# Standardschrift dieses Themas (für das Plugin Themen-Schrift)
+Font=Segoe UI 10

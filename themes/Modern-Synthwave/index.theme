@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Synthwave
+Comment=Neon der 80er: Pink und Cyan leuchten auf Mitternachtsviolett; hell: Vaporwave-Pastell
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Synthwave
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Bahnschrift 10

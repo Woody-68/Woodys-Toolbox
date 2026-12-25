@@ -1,0 +1,540 @@
+#
+# Copyright (C) 2026  Stefan Fleischmann
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+#
+# Developed with the help of Claude (Anthropic).
+# Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+#
+# Eichen-Stammbaum – echte Fotos als Hintergrund (cairo)
+#
+
+"""Eichen-Stammbaum: Fotos hinter den Bäumen und ihr Bildnachweis.
+
+Alle Fotos sind als CC0 (gemeinfrei) veröffentlicht; die Urheber werden
+trotzdem genannt, siehe URHEBER und LIESMICH.txt."""
+
+import hashlib
+import json
+import os
+import shutil
+
+import cairo
+
+_ORDNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturen")
+_BILDER = {}
+
+# Fotos des Plugins: Urheber und Fundort
+URHEBER = {
+    "foto_herbstwald.jpg": "Johannes Plenio, stocksnap.io (CC0)",
+    "foto_see.jpg": "Sergeant Matt Hecht, rawpixel.com (CC0)",
+    "foto_burg.jpg": "Sergei Gussev, stocksnap.io (CC0)",
+    "foto_fels.jpg": "rawpixel.com, Nr. 5956702 (CC0)",
+}
+# Baumart → (Foto im Hintergrund, Fotos im gezeichneten Vordergrund)
+FOTOS_JE_ART = {
+    "kiefer": ("foto_burg.jpg", ("foto_fels.jpg",)),
+}
+# Foto → wie es das Bild füllt: (Himmel am Fotorand, Himmel ganz oben), Übergang
+LANDSCHAFTEN = {
+    "foto_herbstwald.jpg": (None, 0.25),
+    "foto_see.jpg": (((0.905, 0.805, 0.69), (0.42, 0.53, 0.68)), 0.03),
+    "foto_burg.jpg": (((0.475, 0.605, 0.745), (0.30, 0.44, 0.62)), 0.38),
+}
+
+
+# Hintergrundbilder zum Bearbeiten: Kennung → (Dateiname im Bilderordner,
+# Original im Plugin). Kennung ist die Baumart oder der Name des Fotos.
+VORLAGEN = {
+    "eiche": ("Eiche, naturgetreu - Pergament.jpg", "hintergruende/eiche.jpg"),
+    "kirsche": ("Japanische Kirsche - Fuji.jpg", "hintergruende/kirsche.jpg"),
+    "bambus": ("Bambus - Hain.jpg", "hintergruende/bambus.jpg"),
+    "tusche": ("Japanische Tusche - Papier.jpg", "hintergruende/tusche.jpg"),
+    "kupferstich": ("Kupferstich - Papier.jpg", "hintergruende/kupferstich.jpg"),
+    "aquarell": ("Aquarell - Papier.jpg", "hintergruende/aquarell.jpg"),
+    "scherenschnitt": ("Scherenschnitt - Papier.jpg", "hintergruende/scherenschnitt.jpg"),
+    "sepia": ("Alte Fotografie - Papier.jpg", "hintergruende/sepia.jpg"),
+    "foto_herbstwald.jpg": ("Eiche im Herbstwald - Wald.jpg", "texturen/foto_herbstwald.jpg"),
+    "foto_see.jpg": ("Moos-Eiche - See im Morgennebel.jpg", "texturen/foto_see.jpg"),
+    "foto_burg.jpg": ("Kiefer - Tal mit Burgruine.jpg", "texturen/foto_burg.jpg"),
+    "foto_fels.jpg": ("Kiefer und Herbstwald - Felsgestein.jpg", "texturen/foto_fels.jpg"),
+}
+_HIER = os.path.dirname(os.path.abspath(__file__))
+_MERKZETTEL = ".originale.json"       # Prüfsummen der unveränderten Bilder
+_PRUEFSUMMEN = {}
+_ORDNER_BILDER = None
+
+ANLEITUNG = """Hintergrundbilder des Eichen-Stammbaums
+
+Jedes Bild gehört zu der Baumart, die in seinem Namen steht.
+
+- Bearbeiten: Bild mit einem Malprogramm öffnen, ändern und unter
+  demselben Namen speichern.
+- Austauschen: ein eigenes Bild unter demselben Namen hierher legen.
+  Die Endung darf .jpg oder .png sein.
+- Zurück zum Original: das Bild löschen. Beim nächsten Klick auf
+  "Bilderordner öffnen" liegt das Original wieder hier.
+
+Der Stammbaum zeigt das geänderte Bild, sobald Sie in Gramps mit der Maus
+wieder über den Baum fahren. Im Hintergrundfenster muss dafür "Pergament",
+"passend zur Baumart" oder das jeweilige Foto gewählt sein.
+
+"Schwarz-Weiß" und "Nur Linien" haben einen rein weißen Hintergrund,
+deshalb gibt es dafür kein Bild.
+"""
+
+
+def bilderordner():
+    """Ordner mit den Hintergrundbildern des Nutzers, für alle
+    Gramps-Versionen derselbe (unter „Bilder“)."""
+    global _ORDNER_BILDER
+    if _ORDNER_BILDER is None:
+        bilder = None
+        try:
+            from gi.repository import GLib
+            bilder = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)
+        except Exception:
+            bilder = None
+        _ORDNER_BILDER = os.path.join(bilder or os.path.expanduser("~"), "Eichen-Stammbaum Hintergrundbilder")
+    return _ORDNER_BILDER
+
+
+def original(kennung):
+    """Das mitgelieferte Bild; None, wenn es keines gibt."""
+    if kennung not in VORLAGEN:
+        return None
+    pfad = os.path.join(_HIER, *VORLAGEN[kennung][1].split("/"))
+    return pfad if os.path.exists(pfad) else None
+
+
+def _pruefsumme(pfad):
+    """Prüfsumme der Datei, None wenn sie fehlt; nur bei Änderungen neu."""
+    try:
+        st = os.stat(pfad)
+        marke = (st.st_mtime_ns, st.st_size)
+        alt = _PRUEFSUMMEN.get(pfad)
+        if alt and alt[0] == marke:
+            return alt[1]
+        with open(pfad, "rb") as f:
+            summe = hashlib.sha1(f.read()).hexdigest()
+    except (OSError, TypeError):
+        return None
+    _PRUEFSUMMEN[pfad] = (marke, summe)
+    return summe
+
+
+def _merkzettel():
+    try:
+        with open(os.path.join(bilderordner(), _MERKZETTEL), encoding="utf-8") as f:
+            zettel = json.load(f)
+        return zettel if isinstance(zettel, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _im_ordner(kennung):
+    """Vorhandene Dateien zu diesem Bild, .png vor .jpg."""
+    stamm = os.path.join(bilderordner(), os.path.splitext(VORLAGEN[kennung][0])[0])
+    return [stamm + e for e in (".png", ".jpg", ".jpeg") if os.path.isfile(stamm + e)]
+
+
+def ersatz(kennung):
+    """Pfad des vom Nutzer geänderten Bildes; None = das Original gilt."""
+    if kennung not in VORLAGEN:
+        return None
+    for pfad in _im_ordner(kennung):
+        summe = _pruefsumme(pfad)
+        if summe and summe != _pruefsumme(original(kennung)) and summe != _merkzettel().get(kennung):
+            return pfad
+    return None
+
+
+def stand():
+    """Ändert sich, sobald im Bilderordner ein Bild geändert wurde."""
+    return tuple((k, p, _pruefsumme(p)) for k in VORLAGEN for p in [ersatz(k)] if p)
+
+
+def bilder_anlegen():
+    """Legt den Bilderordner an und ergänzt fehlende Bilder. Vorhandene
+    Dateien werden nie überschrieben. Liefert den Ordner."""
+    ordner = bilderordner()
+    os.makedirs(ordner, exist_ok=True)
+    zettel = _merkzettel()
+    for kennung, (name, _quelle) in VORLAGEN.items():
+        quelle = original(kennung)
+        if quelle and not _im_ordner(kennung):
+            shutil.copyfile(quelle, os.path.join(ordner, name))
+            zettel[kennung] = _pruefsumme(quelle)
+    with open(os.path.join(ordner, _MERKZETTEL), "w", encoding="utf-8") as f:
+        json.dump(zettel, f, indent=1)
+    lies = os.path.join(ordner, "Bitte lesen.txt")
+    if not os.path.exists(lies):
+        with open(lies, "w", encoding="utf-8-sig", newline="\r\n") as f:
+            f.write(ANLEITUNG)
+    return ordner
+
+
+def nachweis(art, hintergrund):
+    """Urheber aller Fotos, die bei dieser Baumart und diesem Hintergrund
+    im Bild zu sehen sind."""
+    hinten, vorn = FOTOS_JE_ART.get(art, (None, ()))
+    if hintergrund in LANDSCHAFTEN:
+        hinten = hintergrund
+    elif hintergrund in ("weiss", "keiner", "bild"):
+        hinten = None
+    # ein vom Nutzer ausgetauschtes Foto ist nicht mehr das des Urhebers
+    return [URHEBER[f] for f in ((hinten,) if hinten else ()) + tuple(vorn) if not ersatz(f)]
+
+
+_EIGENE = {}
+
+
+def _lies(pfad):
+    """Bilddatei als cairo-Fläche; None, wenn sie nicht lesbar ist."""
+    flaeche = None
+    try:
+        import gi
+        gi.require_version("GdkPixbuf", "2.0")
+        gi.require_version("Gdk", "3.0")
+        from gi.repository import Gdk, GdkPixbuf
+        _f, b, h = GdkPixbuf.Pixbuf.get_file_info(pfad)
+        if max(b, h) > 3000:                 # riesige Kamerabilder verkleinern
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(pfad, 3000, 3000, True)
+        else:
+            pb = GdkPixbuf.Pixbuf.new_from_file(pfad)
+        pb = pb.apply_embedded_orientation() or pb
+        flaeche = cairo.ImageSurface(cairo.FORMAT_RGB24, pb.get_width(), pb.get_height())
+        c = cairo.Context(flaeche)
+        c.set_source_rgb(1, 1, 1)
+        c.paint()
+        Gdk.cairo_set_source_pixbuf(c, pb, 0, 0)
+        c.paint()
+        flaeche.flush()
+        if not pb.get_has_alpha():           # hält PDF- und SVG-Dateien klein
+            ok, daten = pb.save_to_bufferv("jpeg", ["quality"], ["88"])
+            if ok:
+                flaeche.set_mime_data("image/jpeg", bytes(daten))
+    except Exception:
+        flaeche = None
+    return flaeche
+
+
+def lade_eigenes(pfad):
+    """Eigenes Hintergrundbild des Nutzers als cairo-Fläche; None, wenn es
+    fehlt oder nicht lesbar ist. Nur das zuletzt benutzte Bild bleibt im
+    Speicher."""
+    try:
+        key = (pfad, os.path.getmtime(pfad))
+    except (OSError, TypeError, ValueError):
+        return None
+    if key in _EIGENE:
+        return _EIGENE[key]
+    flaeche = _lies(pfad)
+    _EIGENE.clear()
+    _EIGENE[key] = flaeche
+    return flaeche
+
+
+def vorlage(stil):
+    """Das geänderte Bild aus dem Bilderordner, wenn der übliche Hintergrund
+    dieser Baumart eingestellt ist; sonst None. (Das Foto der
+    Kiefer tauscht schon laden() aus.)"""
+    art = getattr(stil, "art", "eiche") or "eiche"
+    if getattr(stil, "hintergrund", "") != "pergament" or art not in VORLAGEN:
+        return None
+    pfad = ersatz(art)
+    return pfad if pfad and lade_eigenes(pfad) is not None else None
+
+
+def gewechselt(stil):
+    """Hat der Nutzer ein anderes Hintergrundbild gewählt (und ist es lesbar)?"""
+    h = getattr(stil, "hintergrund", "")
+    if h in LANDSCHAFTEN:
+        return laden(h) is not None
+    if h == "pergament":
+        return vorlage(stil) is not None
+    return h == "bild" and lade_eigenes(getattr(stil, "hintergrund_bild", "")) is not None
+
+
+_WOLKIG = {}                      # letztes Bild -> stark verschwommene Fassung
+
+
+def _verschwommen(bild):
+    """Das Bild ganz weich: füllt den Rand, wenn es kleiner als das Blatt ist."""
+    if bild not in _WOLKIG:
+        quelle = bild
+        for breite in (400, 80, 16, 32, 64, 128, 256):    # klein machen, dann weich vergrößern
+            b, h = quelle.get_width(), quelle.get_height()
+            ziel = cairo.ImageSurface(cairo.FORMAT_RGB24, breite, max(2, int(round(breite * h / b))))
+            c = cairo.Context(ziel)
+            c.scale(ziel.get_width() / b, ziel.get_height() / h)
+            m = cairo.SurfacePattern(quelle)
+            m.set_filter(cairo.FILTER_BEST if breite < b else cairo.FILTER_BILINEAR)
+            m.set_extend(cairo.EXTEND_PAD)
+            c.set_source(m)
+            c.paint()
+            quelle = ziel
+        _WOLKIG.clear()
+        _WOLKIG[bild] = quelle
+    return _WOLKIG[bild]
+
+
+def _male_bild(ctx, blatt, bild, f, lage, hoch):
+    """Bild im Maßstab f auf das Blatt. Reicht es nicht bis zum Rand, läuft es
+    dort weich in eine verschwommene Fassung aus."""
+    x0, y0, x1, y1 = blatt
+    b, h = x1 - x0, y1 - y0
+    bw, bh = bild.get_width(), bild.get_height()
+
+    def malen(was, mass, x, y):
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.scale(mass, mass)
+        muster = cairo.SurfacePattern(was)
+        muster.set_filter(cairo.FILTER_BILINEAR if mass > 1 else cairo.FILTER_GOOD)
+        muster.set_extend(cairo.EXTEND_PAD)
+        ctx.set_source(muster)
+        ctx.paint()
+        ctx.restore()
+
+    bx, by = bw * f, bh * f
+    x, y = x0 + (b - bx) * lage, y0 + (h - by) * hoch
+    quer, senk = bx < b - 0.5, by < h - 0.5
+    if not quer and not senk:
+        malen(bild, f, x, y)
+        return
+    wolke = _verschwommen(bild)
+    # an derselben Stelle: Himmel und Boden laufen über den Bildrand hinaus weiter
+    malen(wolke, bx / wolke.get_width(), x, y)
+    ctx.save()
+    ctx.rectangle(x, y, bx, by)
+    ctx.clip()
+    masken = []
+    weich = 0.10 * min(bx, by)
+    for an, lang, blatt_a, blatt_e, waagrecht in ((x, bx, x0, x1, True), (y, by, y0, y1, False)):
+        if lang >= blatt_e - blatt_a - 0.5:
+            continue
+        m = cairo.LinearGradient(an, 0, an + lang, 0) if waagrecht else cairo.LinearGradient(0, an, 0, an + lang)
+        q = weich / lang
+        # an der Blattkante selbst bleibt das Bild voll
+        for stelle, innen, frei in ((0.0, q, an > blatt_a + 1), (1.0, 1 - q, an + lang < blatt_e - 1)):
+            m.add_color_stop_rgba(stelle, 0, 0, 0, 0 if frei else 1)
+            m.add_color_stop_rgba(stelle + (innen - stelle) * 0.5, 0, 0, 0, 0.5 if frei else 1)
+            m.add_color_stop_rgba(innen, 0, 0, 0, 1)
+        masken.append(m)
+    for _m in masken:
+        ctx.push_group()
+    malen(bild, f, x, y)
+    for m in masken:
+        ctx.pop_group_to_source()
+        ctx.mask(m)
+    ctx.restore()
+
+
+# Baumarten, die von sich aus vor einem Foto stehen: Foto, Stelle am Stamm
+ART_FOTO = {"kiefer": ("foto_burg.jpg", 0.42)}
+
+
+def bild_stand(plan, stil):
+    """Welches Bild steht wie hinter dem Baum? (Hintergrund, Bild, Maßstab,
+    in dem es das Blatt füllt, Größe, seitliche Lage, Höhe); None ohne Bild."""
+    art = getattr(stil, "art", "eiche") or "eiche"
+    name = stil.hintergrund
+    lage = max(0.0, min(1.0, float(getattr(stil, "hintergrund_lage", 0.5))))
+    mitte = lage
+    if name == "pergament" and art in ART_FOTO:
+        name, mitte = ART_FOTO[art]
+        bild, frei = laden(name), False
+    elif gewechselt(stil):
+        bild = laden(name) if name in LANDSCHAFTEN else lade_eigenes(vorlage(stil) or stil.hintergrund_bild)
+        frei = True
+    else:
+        return None
+    if bild is None:
+        return None
+    x0, y0, x1, y1 = plan.bbox
+    b, h = x1 - x0, y1 - y0
+    bw, bh = float(bild.get_width()), float(bild.get_height())
+    grund = max(b / bw, h / bh) * 1.001
+    groesse = max(0.1, min(5.0, float(getattr(stil, "hintergrund_groesse", 1.0) or 1.0)))
+    hoch = getattr(stil, "hintergrund_hoch", None)
+    if frei and (groesse != 1.0 or hoch is not None or name not in LANDSCHAFTEN):
+        if hoch is None:
+            hoch = lage if name == "bild" else 1.0
+        return name, bild, grund, groesse, lage, max(0.0, min(1.0, float(hoch)))
+    # Landschaft in ihrer üblichen Lage, siehe hintergrund()
+    himmel = LANDSCHAFTEN[name][0]
+    if himmel is not None and ersatz(name) and not 1.2 < bw / bh < 1.9:
+        himmel = None
+    f = b / bw * 1.02
+    if himmel is None:
+        f = max(f, h / bh * 1.01)
+    fx = min(x0, max(x1 - bw * f, plan.stamm_mitte(plan.y_boden) - bw * f * mitte))
+    unten = min(y1, getattr(plan, "blatt_unten", y1)) if himmel is not None and art == "kiefer" else y1
+    seite = (fx - x0) / (b - bw * f) if abs(b - bw * f) > 1 else 0.5
+    hoch = (unten - bh * f - y0) / (h - bh * f) if abs(h - bh * f) > 1 else 1.0
+    return name, bild, grund, f / grund, max(0.0, min(1.0, seite)), max(0.0, min(1.0, hoch))
+
+
+def male_gewechselt(ctx, plan, stil):
+    """Malt das gewählte Hintergrundbild über die ganze Fläche."""
+    x0, y0, x1, y1 = plan.bbox
+    b, h = x1 - x0, y1 - y0
+    lage = max(0.0, min(1.0, float(getattr(stil, "hintergrund_lage", 0.5))))
+    ctx.save()
+    ctx.rectangle(x0, y0, b, h)
+    ctx.clip()
+    hoch = getattr(stil, "hintergrund_hoch", None)
+    groesse = max(0.1, min(5.0, float(getattr(stil, "hintergrund_groesse", 1.0) or 1.0)))
+    foto = stil.hintergrund in LANDSCHAFTEN
+    if groesse != 1.0 or hoch is not None:
+        eigenes = None if foto else vorlage(stil)
+        bild = laden(stil.hintergrund) if foto else lade_eigenes(eigenes or stil.hintergrund_bild)
+        f = max(b / bild.get_width(), h / bild.get_height()) * 1.001
+        if hoch is None:                     # Boden bleibt unten
+            hoch = 1.0 if foto or eigenes else lage
+        _male_bild(ctx, (x0, y0, x1, y1), bild, f * groesse, lage, max(0.0, min(1.0, float(hoch))))
+    elif foto:
+        himmel, blende = LANDSCHAFTEN[stil.hintergrund]
+        hintergrund(ctx, plan, stil.hintergrund, lage, himmel, 1.0, blende,
+                    getattr(stil, "art", "eiche") == "kiefer")
+    else:
+        eigenes = vorlage(stil)
+        bild = lade_eigenes(eigenes or stil.hintergrund_bild)
+        bw, bh = bild.get_width(), bild.get_height()
+        f = max(b / bw, h / bh) * 1.001      # bedeckt alles, nichts verzerrt
+        ctx.save()
+        ctx.translate(x0 - (bw * f - b) * lage, y0 - (bh * f - h) * (1.0 if eigenes else lage))   # Boden bleibt unten
+        ctx.scale(f, f)
+        muster = cairo.SurfacePattern(bild)
+        muster.set_filter(cairo.FILTER_GOOD)
+        muster.set_extend(cairo.EXTEND_PAD)
+        ctx.set_source(muster)
+        ctx.paint()
+        ctx.restore()
+    hell = max(0.0, min(0.9, float(getattr(stil, "hintergrund_hell", 0.0))))
+    if hell > 0:
+        ctx.set_source_rgba(1, 1, 1, hell)
+        ctx.paint()
+    ctx.restore()
+
+
+def laden(name):
+    """Foto als cairo-Fläche, einmal geladen; None, wenn es fehlt. Hat der
+    Nutzer es im Bilderordner geändert, gilt seine Fassung."""
+    eigenes = ersatz(name)
+    marke = (eigenes, _pruefsumme(eigenes)) if eigenes else None
+    alt = _BILDER.get(name)
+    if alt is None or alt[0] != marke:
+        flaeche = _lies(eigenes) if eigenes else None
+        if flaeche is None:
+            flaeche = _lies(os.path.join(_ORDNER, name))
+        _BILDER[name] = alt = (marke, flaeche)
+    return alt[1]
+
+
+def _himmel_aus(bild):
+    """Farben für den verlängerten Himmel: Mittel der obersten Bildzeilen
+    und etwas dunkler ganz oben."""
+    b, zeilen, breit = bild.get_width(), max(1, bild.get_height() // 100), bild.get_stride()
+    d = bild.get_data()
+    summe, n = [0, 0, 0], 0
+    for y in range(zeilen):
+        for x in range(0, b, max(1, b // 200)):
+            i = y * breit + x * 4
+            for k in range(3):
+                summe[k] += d[i + 2 - k]
+            n += 1
+    farbe = tuple(w / n / 255.0 for w in summe)
+    return farbe, tuple(w * 0.72 for w in farbe)
+
+
+def fels(ctx, y_oben, y_unten, groesse=1.15, dunkel=0.55):
+    """Füllt den aktuellen Pfad mit echtem Fels, nach unten im Schatten."""
+    bild = laden("foto_fels.jpg")
+    ctx.save()
+    ctx.clip()
+    if bild is None:
+        ctx.set_source_rgb(0.52, 0.49, 0.44)
+        ctx.paint()
+    else:
+        ctx.save()
+        ctx.scale(groesse, groesse)
+        m = cairo.SurfacePattern(bild)
+        m.set_extend(cairo.EXTEND_REFLECT)
+        ctx.set_source(m)
+        ctx.paint()
+        ctx.restore()
+    g = cairo.LinearGradient(0, y_oben, 0, y_unten)
+    g.add_color_stop_rgba(0.0, 1.0, 0.86, 0.62, 0.22)
+    g.add_color_stop_rgba(0.18, 0.30, 0.24, 0.18, 0.10)
+    g.add_color_stop_rgba(1.0, 0.05, 0.05, 0.06, dunkel)
+    ctx.set_source(g)
+    ctx.paint()
+    ctx.restore()
+
+
+def hintergrund(ctx, plan, name, mitte=0.5, himmel=None, boden=1.0, blende=0.25, vorn=False):
+    """Füllt das ganze Bild mit dem Foto; der untere Fotorand liegt unten.
+
+    mitte: diese Stelle des Fotos (0 … 1) soll möglichst am Stamm liegen.
+    himmel: (Farbe am Fotorand, Farbe ganz oben) verlängert den Himmel hoher
+    Bäume; ohne himmel wird das Foto so groß, dass es alles bedeckt.
+    blende: so weit reicht der Übergang vom verlängerten Himmel ins Foto.
+    boden: bis zu dieser Höhe (0 … 1) wird das Foto gezeigt.
+    vorn: der Baum malt den Boden davor selbst; das Foto rückt dann mit dem
+    Baum nach oben und verschwindet nicht hinter dem Boden."""
+    bild = laden(name)
+    if bild is None:
+        return False
+    x0, y0, x1, y1 = plan.bbox
+    b, h = x1 - x0, y1 - y0
+    bw, bh = float(bild.get_width()), bild.get_height() * boden
+    if himmel is not None and ersatz(name):
+        # geändertes Foto: der Himmel richtet sich nach ihm; hat es eine
+        # andere Form als das Original, bedeckt es das ganze Blatt
+        himmel = _himmel_aus(bild) if 1.2 < bw / bild.get_height() < 1.9 else None
+    f = b / bw * 1.02
+    if himmel is None:
+        f = max(f, h / bh * 1.01)
+    fx = min(x0, max(x1 - bw * f, plan.stamm_mitte(plan.y_boden) - bw * f * mitte))
+    unten = min(y1, getattr(plan, "blatt_unten", y1)) if vorn and himmel is not None else y1
+    fy = unten - bh * f
+    ctx.save()
+    ctx.rectangle(x0, y0, b, h)
+    ctx.clip()
+    if himmel is not None:
+        g = cairo.LinearGradient(0, min(y0, fy - 1), 0, fy + bh * f * blende)
+        g.add_color_stop_rgb(0, *himmel[1])
+        g.add_color_stop_rgb(1, *himmel[0])
+        ctx.set_source(g)
+        ctx.paint()
+    ctx.translate(fx, fy)
+    ctx.scale(f, f)
+    muster = cairo.SurfacePattern(bild)
+    muster.set_filter(cairo.FILTER_GOOD)
+    muster.set_extend(cairo.EXTEND_PAD)
+    ctx.set_source(muster)
+    if himmel is not None and fy > y0:
+        m = cairo.LinearGradient(0, 0, 0, bh * blende)
+        m.add_color_stop_rgba(0, 0, 0, 0, 0)
+        m.add_color_stop_rgba(1, 0, 0, 0, 1)
+        ctx.rectangle(-5, 0, bw + 10, bh + 5)
+        ctx.clip()
+        ctx.mask(m)
+    else:
+        ctx.paint()
+    ctx.restore()
+    return True

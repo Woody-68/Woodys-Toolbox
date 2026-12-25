@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Polarlicht
+Comment=Nordlicht: grün-violetter Schimmer über dem Nachthimmel; hell: Morgenhimmel
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Polarlicht
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Segoe UI Semilight 10.5

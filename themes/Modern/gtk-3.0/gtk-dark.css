@@ -1,0 +1,140 @@
+/*
+ * GTK-Thema "Modern" für Gramps (GTK 3)
+ *
+ * Baut auf dem in GTK eingebauten Standardthema Adwaita auf und macht
+ * es moderner: luftigere Listen, klarere Auswahl, ruhigere Spaltenköpfe,
+ * Reiter der Gramplet-Leisten, abgerundete Knöpfe und Eingabefelder.
+ *
+ * gtk.css       = helle Variante
+ * gtk-dark.css  = dunkle Variante (wird genommen, wenn in den
+ *                 Einstellungen die dunkle Variante gewählt ist)
+ *
+ * Anpassen: Werte unten ändern (Abstände in px, Rundung, Farben).
+ */
+
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+/* ---- Hellere dunkle Variante: Grundfarben aufgehellt ---- */
+@define-color theme_bg_color #4B4B4B;
+@define-color theme_base_color #343434;
+@define-color theme_unfocused_bg_color #4B4B4B;
+@define-color theme_unfocused_base_color #343434;
+@define-color insensitive_bg_color #424242;
+@define-color insensitive_base_color #424242;
+@define-color borders #2E2E2E;
+@define-color unfocused_borders #2E2E2E;
+window, dialog, .background {
+    background-color: #4B4B4B;
+}
+treeview.view, textview, textview text, list, listbox,
+entry, spinbutton, notebook > stack:not(:only-child) {
+    background-color: #343434;
+}
+menubar, .menubar, toolbar, .toolbar, .primary-toolbar, statusbar,
+notebook > header, treeview.view header button {
+    background-color: #4C4C4C;
+    background-image: none;
+}
+button {
+    background-color: #525252;
+    background-image: none;
+}
+button:hover {
+    background-color: #5C5C5C;
+}
+menu, .menu, .context-menu, popover {
+    background-color: #474747;
+}
+
+/* Listen (Personen, Familien, Ereignisse, Orte, Quellen …) */
+treeview.view {
+    -GtkTreeView-vertical-separator: 6;
+    -GtkTreeView-horizontal-separator: 10;
+}
+treeview.view:selected,
+treeview.view:selected:focus {
+    background-color: alpha(@theme_selected_bg_color, 0.22);
+    color: @theme_text_color;
+}
+treeview.view header button {
+    background-image: none;
+    background-color: @theme_bg_color;
+    border-width: 0 0 1px 0;
+    border-style: solid;
+    border-color: alpha(@theme_fg_color, 0.12);
+    padding: 6px 8px;
+    font-weight: bold;
+    color: alpha(@theme_fg_color, 0.70);
+    box-shadow: none;
+}
+
+/* Gramplet-Leisten und andere Reiter */
+notebook > header {
+    background-color: @theme_bg_color;
+    border-color: alpha(@theme_fg_color, 0.10);
+    padding: 2px 4px;
+}
+notebook > header tab {
+    padding: 5px 10px;
+    margin: 2px 1px;
+    border-radius: 6px;
+    border: none;
+    box-shadow: none;
+}
+notebook > header tab:checked {
+    background-color: alpha(@theme_selected_bg_color, 0.14);
+}
+notebook > header tab:hover:not(:checked) {
+    background-color: alpha(@theme_fg_color, 0.06);
+}
+
+/* Werkzeugleiste */
+toolbar {
+    padding: 4px 6px;
+    border-bottom: 1px solid alpha(@theme_fg_color, 0.10);
+}
+toolbar button {
+    border-radius: 6px;
+    padding: 4px 6px;
+}
+
+/* Knöpfe und Eingabefelder */
+button {
+    border-radius: 6px;
+}
+entry, spinbutton, combobox button.combo {
+    border-radius: 6px;
+    min-height: 28px;
+}
+entry:focus {
+    border-color: @theme_selected_bg_color;
+    box-shadow: inset 0 0 0 1px alpha(@theme_selected_bg_color, 0.6);
+}
+
+/* Trennbalken zwischen Bereichen */
+paned > separator {
+    background-image: none;
+    background-color: alpha(@theme_fg_color, 0.08);
+    min-width: 1px;
+    min-height: 1px;
+}
+
+/* Rahmen um Listen */
+scrolledwindow {
+    border-color: alpha(@theme_fg_color, 0.10);
+}
+
+/* Aktiver Bereich: Navigator links und Ansichtsknöpfe der Werkzeugleiste */
+button.flat:checked, button.flat:active,
+toolbar toolbutton button:checked, toolbar toolbutton button:active {
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    background-color: @theme_selected_bg_color;
+    border-color: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}
+button:checked label, button:active label,
+toolbar toolbutton button:checked label {
+    color: @theme_selected_fg_color;
+}

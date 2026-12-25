@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Kirchenbuch
+Comment=Elfenbein mit Bordeaux-Rot, klassische Buchschrift, etwas größer
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Kirchenbuch
+
+[X-Gramps]
+# Standardschrift dieses Themas (für das Plugin Themen-Schrift)
+Font=Calibri 11

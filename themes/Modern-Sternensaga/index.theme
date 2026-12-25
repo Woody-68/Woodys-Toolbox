@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Sternensaga
+Comment=Weltraum-Saga: Sternenhimmel, goldgelbe Schrift und Laserrot; hell: Wüstenplanet im Sonnenlicht
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Sternensaga
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Franklin Gothic Medium 10

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Kontrast
+Comment=Maximaler Kontrast, gelbe Auswahl, große klare Schrift – besonders gut lesbar
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Kontrast
+
+[X-Gramps]
+# Standardschrift dieses Themas (für das Plugin Themen-Schrift)
+Font=Verdana 11.5

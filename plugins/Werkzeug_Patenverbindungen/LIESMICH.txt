@@ -1,0 +1,101 @@
+Werkzeug Patenverbindungen – für Gramps 5.2, 6.0 und 6.1 – Version 1.2.2
+(Windows, Linux, macOS · 16 Sprachen nach der Spracheinstellung von Gramps)
+
+Ordner:   Werkzeug_Patenverbindungen
+Dateien:  werkzeug_patenverbindungen.py      das Werkzeug
+          patenverbindungen_sprache.py       Übersetzungen
+          werkzeug_patenverbindungen.gpr.py  Anmeldung bei Gramps
+In Gramps: Werkzeuge > Woodys Toolbox > "Patenverbindungen"
+
+WOFÜR
+Max Müllner ist Pate bei Kind X und bei Kind Y. Die Eltern von X und Y
+sind bekannt, haben aber scheinbar nichts miteinander zu tun. Das
+Werkzeug sucht, ob die beiden Familien auf anderem Weg zusammenhängen –
+und wenn nicht, was für eine Verbindung spricht. Dasselbe für
+Trauzeugen (die "Familie" ist dann das Brautpaar).
+
+BEDIENUNG
+1. Person wählen: "Aktive Person" oder "Person wählen …" – oder
+   "Alle Paten durchsuchen": links erscheinen alle Personen, die bei
+   mindestens zwei Familien Pate oder Zeuge waren (mit Anzahl).
+2. Rolle: Paten und Trauzeugen, nur Paten oder nur Zeugen.
+   Erkannt werden Rollen wie Pate, Patin, Taufpate, Zeuge, Trauzeuge
+   (auch in anderen Sprachen) und die Gramps-Rolle "Zeuge".
+3. Oben rechts stehen alle Familienpaare dieser Person mit dem Ergebnis:
+   - "Blutsverwandt: …" – gemeinsame Vorfahren oder Nachkommen; die
+     Bezeichnung (z. B. Cousin 2. Grades) liefert Gramps selbst
+   - "Verschwägert …" – Verbindung nur über Ehen
+   - "keine Verbindung gefunden"
+   und der Zahl der Hinweise.
+   Gesucht wird ausdrücklich NICHT über den Paten selbst.
+4. Ein Paar anklicken: unten links der Stammbaum der Verbindung –
+   oben der gemeinsame Vorfahr, die Linien hinab zu beiden Elternpaaren
+   (blau = Familie A, grün = Familie B), darunter die Täuflinge (orange)
+   und ganz unten der Pate (rosa, gestrichelt verbunden). Doppelklick auf
+   ein Kästchen öffnet die Person. "Als Bild speichern …" speichert
+   ihn als PNG.
+   Rechts: der Weg in Worten und die Hinweise, nach Gewicht geordnet
+   (★★★ stark, ★ schwach).
+5. Ergebnis festhalten (unter den Hinweisen):
+   - "Als Notiz an den Paten": Verbindung, Weg und Hinweise dieses
+     Paares werden als Notiz (Typ Recherche) beim Paten gespeichert.
+     Nochmal klicken ersetzt die Notiz zu diesem Paar, statt eine zweite
+     anzulegen.
+   - "Familien markieren": beide Familien und der Pate bekommen das
+     Etikett "Patenverbindung" (wird beim ersten Mal angelegt). So
+     findet man sie später über den Filter "Etikett" wieder.
+6. Suchtiefe: wie viele Schritte (Eltern, Kinder, Ehen) eine Verbindung
+   höchstens lang sein darf (Standard 12).
+
+DIREKT AUS DER ANSICHT
+In der Beziehungsansicht (Modern view, Netz, Karten und Sphere) gibt es
+im Rechtsklick-Menü jeder Person den Eintrag "Patenverbindungen dieser
+Person …". Er öffnet das Werkzeug gleich mit dieser Person (ausgegraut,
+wenn die Person nirgends Pate oder Zeuge war). Ist das Fenster schon
+offen, wird dort nur die Person gewechselt.
+
+REGISTERKARTE "PATENNETZ EINES ORTES"
+Zeigt, welche Familien eines Dorfes sich über die Jahre gegenseitig
+Paten und Trauzeugen gestellt haben.
+- Ort: vorgewählt ist der Ort mit den meisten Patenschaften; die Zahl
+  in Klammern sagt, wie viele es sind. Untergeordnete Orte (Weiler,
+  Höfe, Kirche …) zählen mit. "alle Orte" zeigt die ganze Datenbank.
+- von/bis: Zeitraum; Rolle: Paten, Zeugen oder beide;
+  "nur gegenseitige": nur Familien, die sich gegenseitig Paten waren.
+- Jede Familie ist ein Kästchen (Familiennamen, Vornamen, Jahr) auf
+  einer Zeitleiste. Ein Pfeil führt von der Familie, aus der der Pate
+  kam, zur Familie des Täuflings:
+    rosa   = Pate,  türkis = Trauzeuge,
+    orange mit zwei Spitzen = gegenseitig, "×3" = dreimal.
+  Aus welcher Familie kommt der Pate? War er zum Zeitpunkt schon
+  verheiratet, aus seiner eigenen Familie, sonst aus seinem Elternhaus.
+  Personen ganz ohne Familie stehen gestrichelt als eigenes Kästchen.
+- Klick auf ein Kästchen hebt diese Familie und ihre Verbindungen
+  hervor, die Liste rechts zeigt dann nur deren Patenschaften.
+  Doppelklick öffnet die Familie; Doppelklick in der Liste das Ereignis.
+- "Als Bild speichern …" speichert das Netz als PNG.
+- "Neu einlesen" nach Änderungen an den Daten.
+
+DIE HINWEISE
+★★★ Der Pate ist selbst mit einer Familie verwandt (mit Weg)
+★★★ Gegenpatenschaft: ein Elternteil der einen Familie war selbst Pate
+    oder Zeuge bei der anderen
+★★★ Gleicher Familienname bei Eltern beider Familien, etwa gleich alt
+    → vielleicht Geschwister (auch Geburtsnamen werden verglichen)
+★★  Gleicher Familienname, größerer Altersabstand → vielleicht verwandt
+★★  Der Pate trägt den Namen eines Elternteils (auch den Geburtsnamen
+    der Mutter) → vielleicht Bruder/Schwester oder Onkel/Tante
+★★  Weitere Personen waren bei beiden Familien Pate/Zeuge
+★   Ähnlich klingende Namen (Kölner Phonetik: Mayr/Meier/Maier …)
+★   Gemeinsame Orte (Ereignisse der Eltern und der Familie)
+★   Alter des Paten: gleich alt wie ein Elternteil (Geschwister, Vettern)
+    oder eine Generation älter (Onkel/Tante, Großeltern)
+★   Eltern eines Elternteils fehlen – dort lohnt das Weitersuchen
+    (mit dem Jahr, um das man die Taufe suchen sollte)
+
+HINWEIS
+Bei sehr großen Datenbanken und großer Suchtiefe kann die Suche einige
+Sekunden dauern (Fortschrittsanzeige mit Abbrechen).
+
+Info: Der Knopf „Info …“ (unten rechts) zeigt Version, Autoren
+und Lizenz dieses Plugins.

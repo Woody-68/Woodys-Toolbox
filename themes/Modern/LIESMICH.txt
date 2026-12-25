@@ -1,0 +1,28 @@
+GTK-Thema "Modern" für Gramps (GTK 3)
+
+Moderneres Aussehen für alle Gramps-Fenster: luftigere Listen, klarere
+Auswahl, ruhigere Spaltenköpfe, Reiter der Gramplet-Leisten, abgerundete
+Knöpfe und Eingabefelder. Grundlage ist das in GTK eingebaute Thema
+Adwaita; es wird nichts zusätzlich installiert.
+Helle Variante: gtk-3.0/gtk.css, dunkle Variante: gtk-3.0/gtk-dark.css.
+
+Installation (Windows)
+1. Gramps schließen.
+2. Den Ordner "Modern" (mit dem Unterordner gtk-3.0) kopieren nach
+      %LOCALAPPDATA%\themes\
+   also z. B. C:\Users\<Name>\AppData\Local\themes\Modern\gtk-3.0\gtk.css
+   Den Ordner "themes" anlegen, falls es ihn noch nicht gibt.
+   (Alternativ: %USERPROFILE%\.themes\Modern\)
+3. Gramps starten: Bearbeiten > Einstellungen > Thema > "Modern" wählen.
+   Die dunkle Variante dort wie gewohnt ein- oder ausschalten.
+
+Anpassen
+In gtk.css und gtk-dark.css unterhalb der @import-Zeile, z. B.
+- Zeilenabstand der Listen: -GtkTreeView-vertical-separator
+- Rundung: border-radius
+- Auswahlfarbe: alpha(@theme_selected_bg_color, 0.22)
+Danach Gramps neu starten.
+
+Zurück zum alten Aussehen
+In den Einstellungen wieder das vorherige Thema wählen (z. B. Adwaita
+oder win32) oder den Ordner "Modern" löschen.

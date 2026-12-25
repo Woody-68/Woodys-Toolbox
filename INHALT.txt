@@ -1,0 +1,146 @@
+Woodys-Toolbox – was steckt drin?
+Für Gramps 5.2, 6.0 und 6.1 · Windows, Linux, macOS
+Sprachen: Deutsch, Englisch, Französisch, Niederländisch, Polnisch,
+Tschechisch, Italienisch, Spanisch, Schwedisch, Dänisch, Norwegisch,
+Finnisch, Isländisch, Portugiesisch, Ungarisch, Slowenisch
+(richtet sich nach der Sprache von Gramps)
+
+WICHTIG – VORHER SICHERN
+Vor der Installation und vor dem Ausprobieren bitte eine Datensicherung
+des Stammbaums machen (Stammbäume › Sicherung erstellen … oder Export als
+.gramps-Datei). Einige Funktionen schreiben in die Datenbank (Notizen,
+Etiketten, Etikettfarben; der Kirchenbuch Assistent und „Doppelte
+Personen suchen“ legen Personen an bzw. führen sie zusammen; die
+Ortshierarchie ändert Orte und führt doppelte Orte zusammen).
+Die Erweiterungen werden so bereitgestellt, wie sie sind, ohne jede
+Gewähr. Soweit gesetzlich zulässig, wird keine Haftung für Datenverlust
+oder andere Schäden durch ihre Verwendung übernommen.
+
+=====================================================================
+ Ordner im Paket            | in Gramps zu finden unter
+=====================================================================
+ plugins/                   |
+   Beziehungsansicht_Modern | Beziehungen > Ansicht
+                            |   "Modern view"
+                            |   Drei Darstellungen der Familie:
+                            |   Karten, Netz und die drehbare Kugel.
+                            |   Rechts Ereignisse, Paten, Quellen,
+                            |   Kirchenbuchseiten.
+                            | Diagramme > Ansicht "Sphere"
+                            |   Netz und Kugel als eigene Ansicht.
+                            |   Menü "Verbindungen": Geschwister,
+                            |   Paten, Zeugen einzeln ein/aus.
+                            |   Netz und Kugel öffnen groß über den
+                            |   ganzen Bildschirm (Esc schließt).
+                            |   (früher: GrampsModern)
+                            |
+   Gramplet_Ereigniskarte   | Gramplet "Ereigniskarte" (untere Leiste)
+                            |   Landkarte mit allen Ereignissen der
+                            |   aktiven Person.
+                            |   (früher Teil von GrampsModern)
+                            |
+   Themen_Werkstatt         | Werkzeuge > Woodys Toolbox >
+                            |   "Themen-Werkstatt"
+                            |   Themen mit Vorschau wählen, eigenes
+                            |   Thema bauen, Hell/Dunkel-Automatik,
+                            |   Standardschrift je Thema, Etikettfarben,
+                            |   Symbole passend zum Thema (abschaltbar),
+                            |   eigene Bilder als Symbole verwenden.
+                            |   (früher: ThemenWerkstatt, davor
+                            |   ThemenSchrift)
+                            |
+   Werkzeug_                | Werkzeuge > Woodys Toolbox >
+   Patenverbindungen        |   "Patenverbindungen"
+                            |   Familien mit demselben Paten/Trauzeugen:
+                            |   Verbindungen über Vorfahren, Nachkommen
+                            |   und Ehen, Hinweise, Stammbaum als Bild,
+                            |   Notiz/Etikett, Patennetz eines Ortes.
+                            |   Auch per Rechtsklick in der Ansicht.
+                            |
+   Diagramm_                | Diagramme > Ansicht "Stammbaum"
+   Eichenstammbaum          |   Stammbaum als alte deutsche Eiche:
+                            |   Mannesstamm im Stamm, Geschwister mit
+                            |   Familien auf den Ästen. Stammvater und
+                            |   Endperson wählbar. Tafeln (Wappen-
+                            |   schild, Pergament, Schriftrolle, Karte),
+                            |   Bannerformen, Baumform von fast akkurat
+                            |   bis sehr knorrig. Speichern als Bild,
+                            |   PDF oder SVG. Liest nur, schreibt
+                            |   nichts in den Stammbaum.
+                            | Werkzeuge > Woodys Toolbox >
+                            |   "Eichen-Stammbaum" (springt zur
+                            |   Ansicht unter Diagramme)
+                            |
+   Kirchenbuch_Assistent    | Werkzeuge > Woodys Toolbox >
+                            |   "Kirchenbuch Assistent"
+                            |   Abgeschriebene Kirchenbücher (Excel,
+                            |   CSV, OpenDocument) nach Gramps: Seiten-
+                            |   bild (Bilder oder PDF) neben der
+                            |   Tabelle, Abgleich mit dem Stammbaum,
+                            |   Personen, Familien, Paten, Quellen und
+                            |   Seitenbilder schreiben, Arbeitsstand
+                            |   mit automatischer Sicherung.
+                            | Werkzeuge > Woodys Toolbox >
+                            |   "Doppelte Personen suchen"
+                            |   Doppelte Personen finden, vergleichen
+                            |   und einzeln oder viele auf einmal
+                            |   zusammenführen.
+                            |
+   Ortshierarchie           | Werkzeuge > Woodys Toolbox >
+                            |   "Ortshierarchie" (nur auf Deutsch)
+                            |   Zeitlich richtige Oberorte aus GOV und
+                            |   Wikipedia, Hierarchie prüfen, doppelte
+                            |   Orte finden und zusammenführen.
+                            |   Geändert wird nur Angehaktes.
+                            |
+ themes/                    | Bearbeiten > Einstellungen > Thema
+                            |   24 Farbthemen (Modern + 23), jeweils
+                            |   hell und dunkel. Braucht das Gramps-
+                            |   Addon "Themes".
+                            |
+ Themen-Vorschau/           | Bilder aller Themen (nur zum Ansehen)
+ README.txt                 | English summary and quick start
+ Installieren.bat           | Installation unter Windows
+ installieren.sh            | Installation unter Linux und macOS
+=====================================================================
+
+Jeder Plugin-Ordner enthält eine LIESMICH.txt mit allen Einzelheiten.
+Die Dateien darin heißen wie ihr Ordner:
+  beziehungsansicht_modern.py     die Ansicht
+  beziehungsansicht_kugel.py      die Kugel
+  beziehungsansicht_sprache.py    Übersetzungen
+  …_sprache.py                    immer die Übersetzungen
+  ….gpr.py                        immer die Anmeldung bei Gramps
+  einstellungen.json              eigene Einstellungen (entsteht von selbst)
+
+INSTALLATION
+0. Datensicherung machen (siehe oben).
+1. Gramps schließen.
+2. Windows: Doppelklick auf "Installieren.bat".
+   Linux/macOS: im Terminal in diesen Ordner wechseln, "sh installieren.sh".
+3. Gramps starten.
+
+Das Skript
+- kopiert die Plugins in jeden vorhandenen Gramps-6-Ordner
+  (gramps60 und gramps61),
+- übernimmt die Einstellungen aus den alten Ordnern (GrampsModern,
+  ThemenWerkstatt) – auch die gesicherten Etikettfarben,
+- löscht die alten Ordner GrampsModern, ThemenWerkstatt,
+  KirchenbuchWerkzeuge, ThemenSchrift, ModerneBeziehungen,
+  ModernesAussehen,
+- kopiert die Themen in den Themen-Ordner.
+
+Ordner
+  Plugins  Windows: %APPDATA%\gramps\gramps60\plugins (bzw. gramps61)
+           Linux:   ~/.local/share/gramps/gramps60/plugins
+           macOS:   ~/Library/Application Support/gramps/gramps60/plugins
+  Themen   Windows: %LOCALAPPDATA%\themes      Linux/macOS: ~/.themes
+
+INFO
+Jedes Plugin hat einen Knopf „Info …“ mit Version, Autoren und Lizenz
+(Kirchenbuch Assistent und Ortshierarchie: unter „Einstellungen …“).
+
+HINWEIS
+Getestet mit Testdaten und nachgebildetem Gramps unter Linux; die Kugel
+wurde mit der echten Grafikbibliothek (cairo) gezeichnet und geprüft.
+Ein Test im echten Gramps steht noch aus – Fehlermeldungen bitte melden.

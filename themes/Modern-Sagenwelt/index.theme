@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Sagenwelt
+Comment=Fantasy-Chronik: Pergament, Waldgrün und Gold, verzierte Doppelrahmen; dunkel: Elbenwald bei Nacht
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Sagenwelt
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Palatino Linotype 10.5

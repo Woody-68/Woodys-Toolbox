@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Abendrot
+Comment=Sonnenuntergang: Menüleiste und Auswahl als Verlauf von Orange über Rosa zu Violett
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Abendrot
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Trebuchet MS 10

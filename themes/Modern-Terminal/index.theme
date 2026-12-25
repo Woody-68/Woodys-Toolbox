@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Terminal
+Comment=Grüner Phosphor auf Schwarz wie ein alter Großrechner; hell: grün gestreiftes Endlospapier
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Terminal
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Consolas 10

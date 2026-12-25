@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Sakura
+Comment=Japanische Ruhe: Weiß und Kirschblütenrosa, feine Linien, viel Raum; dunkel: Nachtkirsche
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Sakura
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Yu Gothic UI 10

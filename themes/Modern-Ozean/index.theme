@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Ozean
+Comment=Tiefsee: Türkis über dunklem Petrol, Wellenverläufe, sehr runde Formen; hell: Lagune
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Ozean
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Segoe UI 10.5

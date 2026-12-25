@@ -1,0 +1,75 @@
+Gramplet Ereigniskarte – für Gramps 5.2, 6.0 und 6.1 – Version 0.29.0
+(Windows, Linux, macOS)
+
+Ordner:   Gramplet_Ereigniskarte
+Dateien:  gramplet_ereigniskarte.py      das Gramplet
+          ereigniskarte_sprache.py       Übersetzungen (16 Sprachen)
+          gramplet_ereigniskarte.gpr.py  Anmeldung bei Gramps
+In Gramps: Gramplet-Leiste > Rechtsklick > Gramplet hinzufügen > "Ereigniskarte"
+(früher Teil des Plugins "Gramps Modern")
+
+Gramplet "Ereigniskarte".
+Das Aussehen von Gramps verändert dieses Plugin nicht. Das frühere
+"Moderne Aussehen" ist jetzt das eigene GTK-Thema "Modern" (separat).
+
+Installation
+Am einfachsten mit dem Installationsskript aus dem Gesamtpaket
+(Installieren.bat für Windows, installieren.sh für Linux und macOS).
+Von Hand: Gramps schließen, den Ordner "GrampsModern" in den
+Plugin-Ordner von Gramps kopieren, Gramps starten. Plugin-Ordner:
+  Windows: %APPDATA%\gramps\gramps60\plugins  (bzw. gramps61)
+  Linux:   ~/.local/share/gramps/gramps60/plugins
+  macOS:   ~/Library/Application Support/gramps/gramps60/plugins
+Alte Ordner "ModerneBeziehungen" und "ModernesAussehen" löschen.
+
+Beziehungsansicht öffnen
+Navigator "Beziehungen" wählen, dann Menü Ansicht > "Modern (Karten)"
+oder das Familien-Symbol rechts in der Werkzeugleiste.
+
+Bedienung der Beziehungsansicht
+- Klick auf Karte oder Namen: Person rückt in die Mitte
+- Doppelklick auf eine Karte: Personeneditor
+- Rechtsklick auf eine Karte: Menü
+- Doppelklick auf die Heiratsangabe: Familieneditor
+- gestrichelte Karten: Eltern, Partner oder Kind hinzufügen
+- rechte Spalte, Doppelklick:
+    Lebensereignis / vorderer Teil "Taufe · Pate" -> Ereigniseditor
+    Name -> Personeneditor dieser Person (einfacher Klick: zur Mitte)
+    Quelle -> Fundstelleneditor
+    Weitere Namen, Attribute, Verknüpfung, Notizen/Medien/Fundstellen
+      -> Personeneditor der aktiven Person
+- "und N weitere" anklicken: alle Einträge zeigen
+- Maus über einem Eintrag: Hinweis, was ein Doppelklick öffnet
+
+Kirchenbuchseite beim Ereignis (neu in 0.12)
+Hängt an einem Ereignis ein Bild (z. B. der Scan der Kirchenbuchseite),
+steht rechts neben dem Ereignis ein Bild-Knopf. Er öffnet die Seite in
+einem eigenen Fenster: Mausrad = Zoom, Ziehen = verschieben, "Einpassen",
+◀ ▶ blättert bei mehreren Bildern. Ist im Medienverweis ein Ausschnitt
+gespeichert, wird er rot umrandet. "Mit Standardprogramm öffnen" öffnet
+die Datei im Bildbetrachter des Systems.
+
+Fotos
+Das erste Bild in der Galerie einer Person (Personeneditor, Reiter Galerie)
+erscheint in ihrer Karte und groß im Kopfbereich, mit dem im Medienverweis
+gespeicherten Ausschnitt. Bilder, die nur an Ereignissen hängen (z. B.
+Kirchenbuchseiten), werden hier nicht gezeigt. Kann ein Bild nicht geladen
+werden, steht der Grund im Gramps-Protokoll.
+
+Wird beim ersten Öffnen der Beziehungsansicht "Modern" automatisch in die
+untere Leiste gesetzt. Falls die untere Leiste ausgeblendet ist:
+Menü Ansicht > Untere Leiste. Entfernt man das Gramplet später, kommt es
+nicht wieder (Merker: ereigniskarte_eingerichtet.txt im Plugin-Ordner).
+Der Knopf "Alle Ereignisse zeigen" stellt die Karte wieder auf alle Orte ein.
+Die Karte zeigt alle Ereignisse der aktiven Person (Häkchen "Familie
+einbeziehen" für Partner und Kinder) mit Lebensweg-Linie. Klick auf einen
+Eintrag in der Liste zentriert die Karte. Hat ein Ort keine Koordinaten
+(z. B. eine Hausnummer), nimmt die Karte die des übergeordneten Ortes.
+Kartenkacheln werden wie in der Geografieansicht aus dem Internet geladen
+und im selben Ordner zwischengespeichert.
+
+
+Voraussetzung
+Die Kartenbibliothek osmgpsmap (dieselbe wie die Gramps-Geografieansicht).
+Im Windows-Installationspaket von Gramps ist sie enthalten; unter Linux
+ggf. das Paket gir1.2-osmgpsmap-1.0 installieren.

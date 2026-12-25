@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Kupferstich
+Comment=Kupfer und Druckerschwärze, doppelte Linien wie der Rahmen eines alten Stichs
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Kupferstich
+
+[X-Gramps]
+# Standardschrift dieses Themas (für die Themen-Werkstatt)
+Font=Candara 10.5

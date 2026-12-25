@@ -1,0 +1,181 @@
+Ortshierarchie (Version 1.22.0)
+==============================
+Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
+Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
+
+WICHTIG: Vor dem Benutzen den Stammbaum sichern. Das Werkzeug ändert Orte
+und kann doppelte Orte zusammenführen. Es wird nur geändert, was angehakt ist.
+
+Starten geht auch mit der rechten Maustaste auf einen Ort in der Ortsansicht.
+
+Im selben Menü öffnet "Verbindungen zeigen ..." ein eigenes Fenster: Dort steht
+der Ort als Flussdiagramm mit allen Verbindungen aus Gramps und ihren Jahren,
+links die zugehörigen kleineren Orte, rechts die größeren Gebiete. Das geht auch
+mit einem Rechtsklick auf einen Kasten in den Flussdiagrammen. Das Fenster wird so
+groß wie sein Inhalt, höchstens 85 % des Bildschirms. Ziehst du es selbst, bleibt es so.
+
+Zuerst oben den Ort wählen. Mit "Auswahl in Gramps folgen" wechselt das Fenster
+mit, wenn du in Gramps einen anderen Ort anklickst. Solange noch etwas zum
+Übernehmen angehakt ist, wartet es und bietet "Wechseln zu: ..." an. Dann:
+
+Aus GOV aufbauen
+  "Im GOV suchen" findet den Ort nach Namen; den richtigen Treffer anklicken. Danach
+  zeigt das Fenster zwei Flussdiagramme (siehe unten). Kennt der Ort seine Kennung
+  schon, wird sie gleich geladen.
+  Rechtsklick auf "Im GOV suchen": politische oder kirchliche Verwaltung wählen.
+  Unter "Mehr": noch einmal nach dem Namen suchen, die GOV-Seite im Browser öffnen
+  und gespeicherte GOV-Dateien einlesen.
+  Für jede Zeit steht dort ein Oberort. Einträge mit Jahreszahl gehen denen ohne
+  Datum vor; diese heißen "Zeit unbekannt", weil das GOV keine Jahre nennt.
+  "Alle GOV-Verbindungen zeigen" blendet auch die übrigen Verbindungen aus dem
+  GOV-Diagramm ein. Sie sind nie vorab angehakt.
+  Nennt das GOV eine Quelle, erscheint sie, wenn du auf die Jahreszahl zeigst. Beim
+  Übernehmen kommt ihr Link an den Ort. "belegt 1885" heißt: Das GOV kennt nur
+  dieses eine Jahr. Wie lange die Zugehörigkeit dauerte, ist offen.
+
+Aus Wikipedia und Webseiten
+  1. "Suchen" durchsucht Wikipedia und GenWiki (wiki.genealogy.net) nach dem
+     Ort, zusammen mit einem Oberort. So findet es auch Orte, die heute anders
+     heißen, und Gebiete, die den Ort in ihrer Liste nennen. Findet die
+     Wikipedia nichts, kommt Wikisource dazu. Passende Artikel sind angehakt.
+     Im GenWiki liest das Plugin die Zeile "Hierarchie" und die Abschnitte zu
+     Verwaltung und Geschichte. Fehlen dort die Jahre, steht ACHTUNG dabei.
+  2. "Weiter: Angehakte Artikel auswerten" zeigt die gefundenen Zeiträume. Sie
+     lassen sich ändern. Vorschläge aus dem Fließtext bitte immer prüfen.
+  3. "Weiter: als Flussdiagramm zeigen", dort auswählen und übernehmen.
+  "Auch andere Webseiten durchsuchen" sucht überall allein nach dem Ortsnamen,
+  ohne Oberort, und öffnet dazu Google im Browser. So kommt die "Übersicht mit
+  KI" ins Plugin: auf der Google-Seite auf eine freie Stelle klicken, Strg+A
+  und Strg+C drücken, dann im Plugin "Übersicht mit KI übernehmen". Die KI kann
+  sich irren oder einen gleichnamigen Ort meinen. Deshalb steht ACHTUNG dabei,
+  und angehakt ist nichts.
+  Unter "Mehr": "Mit Oberort im Browser suchen" öffnet eine Google-Suche. Dort den Text
+  markieren, mit Strg+C kopieren und "Text einer Webseite einfügen ..."
+  drücken. Die Adresse wird als Quelle am Ort vermerkt.
+
+  Mit Claude (kostenloses Konto auf claude.ai genügt):
+  1. "Frage kopieren", auf claude.ai mit Strg+V einfügen, absenden.
+  2. Die Antwort dort kopieren, dann "Antwort einfügen".
+  Oder "Direkt auswerten" ohne Kopieren. Das kostet Geld je Auswertung und
+  braucht einen API-Schlüssel von platform.claude.com (eigenes Guthaben, ein
+  Pro-Abo auf claude.ai gilt dort nicht). Eintragen unter Einstellungen,
+  Reiter "Claude". Den Schlüssel niemandem weitergeben.
+  Übertragen werden nur Artikeltext und Ortsname.
+  Das Plugin vergleicht jede Zeile mit dem Artikel und kennzeichnet mit
+  ACHTUNG, was dort nicht steht. Angehakt wird nichts von selbst.
+
+Die Flussdiagramme
+  Oben: so steht der Ort jetzt in Gramps, mit allen Oberorten und Jahren.
+  Unten: das kann aus der Quelle übernommen werden. Links steht der Ort, nach
+  rechts folgen die größeren Gebiete.
+  - Zwei Kästen für denselben Ort: Halte die Maustaste gedrückt und ziehe den einen auf den
+    anderen. Der Ort, auf dem du loslässt, bleibt. Vorher zeigt ein Fenster beide Orte
+    nebeneinander, erst mit "Verschmelzen" ändert sich etwas. Im unteren Diagramm lässt
+    sich so auch ein neuer Ort einem vorhandenen aus Gramps zuordnen.
+  - Klick auf eine Jahreszahl mit Kästchen: an- oder abhaken.
+  - Klick auf einen Kasten: Zuordnung ändern, Ort bearbeiten, Namen,
+    Koordinaten und Links auswählen. Doppelklick öffnet den Ort.
+    Zu geht das kleine Fenster mit "Schließen", Esc oder einem Klick daneben.
+  - Gestrichelter Kasten "Lücke" (oben): Für diese Zeit fehlt ein Oberort oder
+    ein gültiger Name. Rot heißt, dass Ereignisse betroffen sind, Orange, dass
+    kein Ereignis betroffen ist. Mitgezählt werden auch Häuser und Straßen,
+    die zum Ort gehören.
+    Klick sucht im GOV, wozu der Ort in dieser Zeit gehörte. Gab es zum
+    Beispiel den Kreis damals nicht, geht die Suche eine Stufe zurück zum Dorf.
+    Vorab angehakt ist nur, was das GOV mit Jahren nennt. "Fundstelle" öffnet
+    die Seite dazu. Findet sich nichts, helfen "In Wikipedia und Webseiten
+    suchen" und "Oberort selbst wählen ...". Auch die betroffenen Ereignisse öffnest du dort.
+  - "Auffälligkeiten" an einem Kasten (oben): Klick zeigt, was die Prüfung
+    gefunden hat, und behebt auf Wunsch das Angehakte.
+    "Vorschläge suchen ..." fragt das GOV, wie es richtig sein könnte, zum Beispiel
+    bei zwei Oberorten zur gleichen Zeit: Seit wann und bis wann gab es die Gebiete?
+    Du wählst eine Möglichkeit oder "So lassen". Vorab gewählt ist nie etwas. Steht
+    "Nur aus deinen Jahren gerechnet" dabei, gibt es dafür keine Quelle. Von dort
+    geht es auch weiter zu Wikipedia und anderen Webseiten.
+    Ein Staat ohne Oberort gilt nicht als Lücke.
+  - Steht an einem Kasten "gleichnamige Orte", öffnet ein Klick darauf ein Fenster (oben
+    über den Knopf "Verschmelzen oder nicht ..."). Es zeigt die Orte nebeneinander und
+    sagt, was für oder gegen denselben Ort spricht. Du wählst, welcher bleibt und was
+    darin aufgeht, oder "Nicht verschmelzen". Die Entscheidung merkt sich das Plugin.
+    Im Reiter "Doppelte Orte" lassen sich getrennt gelassene Orte wieder anzeigen.
+  - "Nur umbenannt? ..." an einem Kasten: Aus dem Herzogtum Böhmen wurde 1198 das
+    Königreich Böhmen. Das ist ein Ort mit zwei Namen, jeder in seiner Zeit. Das Plugin
+    nennt das Jahr mit Fundstelle, du kannst es ändern. Erst mit "Ja" werden beide Orte
+    einer. Das gibt es auch unter "Doppelte Orte" und bei "Zeit vor 1806".
+  - Oberorte, die länger eingetragen sind, als es sie gab: Das Heilige Römische Reich
+    endete 1806. Ohne Datum gilt es in Gramps aber auch noch 1900. Das Plugin meldet
+    das und begrenzt den Eintrag auf Wunsch. Vorab angehakt ist nichts.
+    Quelle der Jahre: Wikidata (CC0), im Plugin für rund 900 Gebiete enthalten.
+  - Der Reiter "Zeit vor 1806" schlägt vor, zurück bis zum Jahr 0, zu welchem Reich
+    der Ort in alter Zeit gehörte, für Orte auf der ganzen Erde. Grundlage ist eine
+    Geschichtskarte, die im Plugin steckt. Sie ist grob und enthält Fehler, darum ist
+    nichts vorab angehakt. "Nachlesen" öffnet Wikipedia. "Eintragen bei" legt fest, an
+    welchem Ort der Hierarchie die Reiche stehen sollen. Nötig ist die Lage des Ortes:
+    aus Gramps, sonst aus GOV oder Wikipedia. Für Zeiten ohne Reich auf der Karte
+    kannst du selbst einen Oberort wählen.
+    Die Vorschläge stehen zusammen mit deinen vorhandenen Einträgen in einem Flussdiagramm.
+    Ein Klick auf ein Kästchen hakt eine Zeit an oder ab, ein Klick auf ein Gebiet alle
+    seine Zeiten. Im zweiten Reiter steht dasselbe als Liste mit Erklärungen. Darunter
+    zeigt der Abgleich sofort, welche Lücken mit deiner Auswahl noch bleiben, vom Jahr 1
+    bis heute und auf allen Stufen der Hierarchie.
+    Quelle: Cliopatria 0.2.2, Seshat Global History Databank, J. S. Bennett u. a. (2025),
+    https://doi.org/10.1038/s41597-025-04516-9, Lizenz CC BY 4.0
+    (https://creativecommons.org/licenses/by/4.0/). Geändert: Jahre 1 bis 1950,
+    vereinfachte Grenzen, deutsche Namen (Wikidata, CC0).
+  - "Namen kürzen ..." (Reiter "Hierarchie prüfen") macht aus "Königreich Böhmen" "Kgr. Böhmen" und aus
+    "Heiliges Römisches Reich" "HRR". Der spätere Name mit "Deutscher Nation"
+    (HRR DN) gehört zum selben Ort: Er bekommt beide Namen mit Zeitraum, der Wechsel ist
+    auf 1512 voreingestellt und änderbar. Getrennte Orte werden auf Wunsch einer. Du wählst vorher aus und kannst jeden kurzen Namen
+    ändern. Der ausgeschriebene Name bleibt als weiterer Name am Ort. Auch falsche
+    Abkürzungen werden berichtigt: "Fst." heißt Fürst, das Fürstentum ist "Fsm.".
+    Verwendet werden Kgr., Hzm., Ghzm., Kurfsm., Fsm., Mgft., Lgft., Gft., Ebt., Bt.,
+    Reg.-Bez., Ldkr. und Prov. Neue Orte bekommen gleich den kurzen Namen, wenn das in den
+    Einstellungen oder im Fenster "Zeit vor 1806" angehakt ist.
+  - "Wozu gehörte der Ort im Jahr ...?": zum Beispiel das Geburtsjahr eines
+    Vorfahren. Darunter steht die Antwort als Text, in beiden Diagrammen ist
+    dieser Weg dick gezeichnet und wird ins Bild geholt. Das ändert nichts in Gramps.
+    Zeigst du auf die Jahreszahl, klappt eine Liste mit Jahren auf. Fährst du
+    darin nach oben oder unten, läuft sie von selbst, außen schnell, zur Mitte
+    hin langsam. Ein Klick übernimmt das Jahr unter der Maus. Verlässt du die
+    Liste ohne Klick, bleibt das alte Jahr. Eintippen geht auch.
+  - Jahreswechsel: "bis 1999" und danach "ab 2000" schließen lückenlos an, die
+    Jahre müssen sich nicht überschneiden. In Gramps selbst steht dafür
+    "vor 2000" und "nach 31.12.1999". Von Hand in Gramps eingegeben zählt bei
+    "bis 1999" das Jahr 1999 nicht mit. Das meldet und behebt die Prüfung.
+  - Strg und Mausrad oder + und -: Größe ändern.
+  - Das Fenster wird von selbst breiter und höher, wenn die Diagramme mehr Platz
+    brauchen, höchstens bis 90 % des Bildschirms. Ziehst du es kleiner, bleibt es so.
+
+Rückgängig (oben rechts)
+  Nimmt zurück, was dieses Fenster zuletzt geändert hat, auch mehrere Schritte
+  nacheinander. Das geht, solange Gramps offen bleibt. Hast du danach etwas
+  anderes in Gramps geändert, musst du das zuerst selbst zurücknehmen.
+
+Mehrere Zeiträume beim selben Oberort
+  Steht ein Ort zum Beispiel 1850–1900 und 1901–1918 beim selben Kreis, bietet das
+  Plugin an, daraus 1850–1918 zu machen (Klick auf den Kasten im oberen Diagramm oder
+  "Hierarchie prüfen"). Liegt auch nur ein Tag dazwischen, bleiben sie getrennt.
+  Tag und Monat am Anfang und am Ende bleiben erhalten.
+
+Hierarchie prüfen
+  Sucht ohne Internet nach fehlenden Oberorten, Lücken und Überschneidungen und nach
+  Oberorten, die es in der eingetragenen Zeit nicht gab. "Im Internet nachsehen, wann es
+  die Orte gab" fragt für den gewählten Ort und seine Oberorte im GOV und bei Wikipedia
+  nach. Hier lässt sich auch der Name selbst mit der Zeit versehen.
+
+Doppelte Orte
+  Findet mehrfach angelegte Orte und führt die angehakten zusammen.
+
+Einstellungen
+  "Einstellungen …" oben rechts. Reiter "Allgemein": womit das Fenster
+  startet. Reiter "Claude": Schlüssel und Modell. Reiter
+  "Webseiten": was durchsucht wird. Haken weg heißt, die Seite wird nicht mehr
+  abgefragt. Neue Adressen gehen, wenn die Seite Wiki-Technik wie Wikipedia hat, das
+  prüft das Plugin beim Eintragen. Reiter "Info": Version, Autoren, Lizenz, Ordner.
+
+LIZENZ
+GNU General Public License (GPL), Version 2 oder später, Text in COPYING.
+Urheber: Stefan Fleischmann, mitentwickelt mit Claude (Anthropic).
+Anregung: GetGOV von Nick Hall und Gary Griffin (GPL 2 oder später). Es wurde
+kein Code übernommen.
+Ohne jede Gewährleistung.

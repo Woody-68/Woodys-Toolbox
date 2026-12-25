@@ -1,0 +1,3815 @@
+#
+# Copyright (C) 2026  Stefan Fleischmann
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+#
+# Developed with the help of Claude (Anthropic).
+# Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+#
+# Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1
+#
+# Datei:  beziehungsansicht_modern.py   (Ordner Beziehungsansicht_Modern)
+# In Gramps: Navigator "Beziehungen", Menü Ansicht > "Modern view"
+#
+# Drei Darstellungen, umschaltbar oben in der Ansicht:
+#   1. Karten – Großeltern, Eltern, Familie, Kinder als Karten
+#   2. Netz   – Beziehungsnetz um die Person (Eltern · Person · Kinder,
+#               Paten, Zeugen, Verknüpfungen)
+#   3. Kugel  – alle Verbindungen auf einer drehbaren Kugel
+#               (beziehungsansicht_kugel.py)
+# Rechts: Lebensereignisse, Beteiligte, Quellen, Medien …
+#
+# Das Aussehen von Gramps verändert dieses Plugin nicht. Die Stile unten
+# gelten nur für die eigenen Elemente der Ansicht (Klassen "mrv-...").
+# Das Gramplet "Ereigniskarte" ist ein eigenes Plugin (Ordner
+# Gramplet_Ereigniskarte); diese Ansicht fügt es beim ersten Start in die
+# untere Leiste ein.
+#
+
+import html
+import logging
+import math
+import os
+
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, Pango
+
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+from gramps.gen.display.name import displayer as name_displayer
+from gramps.gen.display.place import displayer as place_displayer
+from gramps.gen.datehandler import get_date
+from gramps.gen.errors import WindowActiveError
+from gramps.gen.lib import ChildRef, EventRoleType, EventType, Family, Person
+from gramps.gen.utils.db import get_birth_or_fallback, get_death_or_fallback
+from gramps.gui.editors import EditCitation, EditEvent, EditFamily, EditPerson
+from gramps.plugins.view.relview import RelationshipView
+
+# Übersetzungen (Deutsch ist die Grundsprache, Tabellen in beziehungsansicht_sprache.py)
+from beziehungsansicht_sprache import _  # noqa: E402
+from beziehungsansicht_kugel import KugelNetz  # noqa: E402
+from beziehungsansicht_buehne import Buehne, fills_screen  # noqa: E402
+from beziehungsansicht_info import info_knopf  # noqa: E402
+
+_LOG = logging.getLogger(".beziehungsansicht_modern")
+
+
+def _safe_get(db, kind, handle):
+    """Objekt aus der Datenbank holen – None statt Fehler, wenn es fehlt.
+
+    Gramps 6 meldet einen unbekannten Handle mit HandleError, z. B. wenn
+    eine Person gelöscht oder ein anderer Stammbaum geöffnet wurde.
+    """
+    if not handle or db is None:
+        return None
+    try:
+        return getattr(db, "get_%s_from_handle" % kind)(handle)
+    except Exception:
+        return None
+
+_SETTINGS_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "einstellungen.json"
+)
+
+
+# Verbindungen, die sich in Netz und Sphere einzeln ausblenden lassen (Einstellung "verbindungen_aus")
+_LINK_GROUPS = ("geschwister", "paten", "zeugen", "weitere")
+_GODPARENT_WORDS = ("pate", "patin", "göd", "goedel", "godparent", "godfather", "godmother",
+                    "sponsor", "parrain", "marraine", "peet", "meter", "fadder", "gudfar",
+                    "gudmor", "kummi", "kmotr", "chrzest", "padrin", "madrin", "guðfor")
+_WITNESS_WORDS = ("zeuge", "zeugin", "witness", "témoin", "temoin", "getuige", "vittne",
+                  "vidne", "vitne", "todistaja", "svědek", "świadek", "testimon", "testigo",
+                  "vottur", "beistand")
+
+
+def _link_group(kind, role=""):
+    """Gruppe einer Verbindung: geschwister, paten, zeugen oder weitere (Pfarrer, Hebamme, Verknüpfungen)."""
+    if kind == "sibling":
+        return "geschwister"
+    if kind == "role":
+        text = (role or "").lower()
+        if any(word in text for word in _GODPARENT_WORDS):
+            return "paten"
+        if any(word in text for word in _WITNESS_WORDS):
+            return "zeugen"
+        try:
+            if text and text == str(EventRoleType(EventRoleType.WITNESS)).lower():
+                return "zeugen"
+        except Exception:
+            pass
+    return "weitere"
+
+
+def _hidden_links():
+    """Die ausgeschalteten Verbindungsgruppen."""
+    hidden = _load_settings().get("verbindungen_aus") or []
+    return {group for group in hidden if group in _LINK_GROUPS} if isinstance(hidden, list) else set()
+
+
+def _load_settings():
+    try:
+        import json
+
+        with open(_SETTINGS_FILE, encoding="utf-8") as handle:
+            return json.load(handle)
+    except Exception:
+        return {}
+
+
+def _save_settings(**values):
+    try:
+        import json
+
+        data = _load_settings()
+        data.update(values)
+        with open(_SETTINGS_FILE, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, ensure_ascii=False, indent=1)
+    except Exception as err:
+        _LOG.warning("Beziehungsansicht Modern: Einstellungen nicht gespeichert (%s)", err)
+
+
+# Einpassen: größte Zoomstufe (wenige Kästchen werden nicht übergroß)
+_FIT_MAX_ZOOM = 0.9
+# Mausrad und Tasten: kleinste/größte Zoomstufe des Netzes (normal / Großansicht)
+_NET_ZOOM_MIN = 0.4
+_NET_ZOOM_MAX = 2.5
+_STAGE_ZOOM_MAX = 4.0
+# größte Zoomstufe der Sphere in der Großansicht (normal 2.6)
+_STAGE_SPHERE_MAX = 3.5
+
+# Generationen im Netz (Vorfahren / Nachkommen der aktiven Person)
+_NET_GENERATIONS_UP = 1
+_NET_GENERATIONS_DOWN = 1
+
+_EVENTMAP_ID = "grampsmodern_eventmap"
+_EVENTMAP_FLAG = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "ereigniskarte_eingerichtet.txt"
+)
+
+# ------------------------------------------------------------------------
+#
+# Aussehen (passt sich hellem und dunklem Gramps-Thema an)
+#
+# ------------------------------------------------------------------------
+_CSS = b"""
+.mrv-card {
+    background-image: none;
+    background-color: @theme_base_color;
+    border: 1px solid alpha(@theme_fg_color, 0.15);
+    border-radius: 8px;
+    padding: 6px 10px;
+    box-shadow: none;
+    text-shadow: none;
+}
+.mrv-card:hover {
+    border-color: alpha(@theme_fg_color, 0.35);
+    background-color: mix(@theme_base_color, @theme_selected_bg_color, 0.06);
+}
+.mrv-active {
+    border: 2px solid @theme_selected_bg_color;
+}
+.mrv-empty {
+    border: 1px dashed alpha(@theme_fg_color, 0.30);
+    background-color: transparent;
+}
+.mrv-couple {
+    background-color: alpha(@theme_selected_bg_color, 0.08);
+    border-radius: 10px;
+    padding: 8px;
+}
+/* Text colour always matches the card background: cards and panels use
+   theme_base_color, so their text uses theme_text_color (light theme,
+   dark theme and dark theme variant) */
+.mrv-card,
+.mrv-card label,
+.mrv-panel,
+.mrv-panel label,
+.mrv-panel .mrv-link label {
+    color: @theme_text_color;
+}
+.mrv-card:hover label {
+    color: @theme_text_color;
+}
+.mrv-zoom-s {
+    font-size: 8pt;
+}
+.mrv-zoom-l {
+    font-size: 11.5pt;
+}
+.mrv-panel {
+    background-color: @theme_base_color;
+    border: 1px solid alpha(@theme_fg_color, 0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+.mrv-link {
+    background-image: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0px 4px;
+    min-height: 0px;
+}
+.mrv-link:hover {
+    text-decoration-line: underline;
+}
+"""
+
+_MALE = "#3B6FD8"
+_FEMALE = "#C7447A"
+_UNKNOWN = "#8A8F98"
+_ROLE_COLOR = "#B08A3E"
+
+# Größenstufen für Schrift und Kästchen (Auswahl im Kopf der Ansicht)
+_SIZES = {
+    "klein": {"card": 150, "row": 132, "step": 120, "char": 6.4, "css": "mrv-zoom-s",
+              "cap": 15, "card_h": 80, "pt": 8.0},
+    "mittel": {"card": 190, "row": 150, "step": 136, "char": 7.3, "css": None,
+               "cap": 17, "card_h": 94, "pt": 9.0},
+    "gross": {"card": 240, "row": 174, "step": 158, "char": 8.8, "css": "mrv-zoom-l",
+              "cap": 20, "card_h": 114, "pt": 11.5},
+}
+_ASSOC_COLOR = "#2A9D8F"
+
+# Farben der Ereignistypen (wie die Etiketten: Taufe grün, Heirat orange,
+# Tod braun)
+_GREEN, _ORANGE, _BROWN = "#2E8B57", "#D9822B", "#8B5A2B"
+_EVENT_COLORS = {
+    int(EventType.BIRTH): _GREEN,
+    int(EventType.BAPTISM): _GREEN,
+    int(EventType.CHRISTEN): _GREEN,
+    int(EventType.MARRIAGE): _ORANGE,
+    int(EventType.ENGAGEMENT): _ORANGE,
+    int(EventType.MARR_BANNS): _ORANGE,
+    int(EventType.DEATH): _BROWN,
+    int(EventType.BURIAL): _BROWN,
+}
+
+_css_installed = False
+
+
+def _round_rect_path(ctx, x, y, w, h, r):
+    """Pfad eines Rechtecks mit runden Ecken (für das Glühen im Netz)."""
+    import math
+    r = max(0.0, min(r, w / 2.0, h / 2.0))
+    ctx.new_sub_path()
+    ctx.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+    ctx.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    ctx.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+    ctx.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
+    ctx.close_path()
+
+
+def _install_css():
+    global _css_installed
+    if _css_installed:
+        return
+    provider = Gtk.CssProvider()
+    provider.load_from_data(_CSS)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(),
+        provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+    )
+    _css_installed = True
+
+
+def _esc(text):
+    return html.escape(text or "", quote=False)
+
+
+# Helles oder dunkles Thema? Wird bei jedem Zeichnen neu geprüft.
+_LIGHT_THEME = False
+_text_provider = None
+
+
+def _muted(text):
+    # Nebentexte (Datum, Ort): im hellen Thema dunkler als im dunklen
+    return '<span alpha="%s">%s</span>' % ("78%" if _LIGHT_THEME else "65%", text)
+
+
+def _update_text_colour(widget):
+    """Im hellen Thema schwarze Schrift, im dunklen die Textfarbe des Themas.
+
+    Hell oder dunkel wird an der Helligkeit der Grundfarbe des Themas
+    (theme_base_color, der Hintergrund der Kästchen) erkannt; so passt es
+    auch, wenn in den Einstellungen die dunkle Variante gewählt ist.
+    """
+    global _LIGHT_THEME, _text_provider
+    light = False
+    try:
+        found, rgba = widget.get_style_context().lookup_color("theme_base_color")
+        if found:
+            luminance = 0.2126 * rgba.red + 0.7152 * rgba.green + 0.0722 * rgba.blue
+            light = luminance > 0.5
+    except Exception:
+        light = False
+    _LIGHT_THEME = light
+    css = b""
+    if light:
+        css = (
+            b".mrv-view label, .mrv-card, .mrv-card label, "
+            b".mrv-panel label, .mrv-panel .mrv-link label { color: #000000; }"
+        )
+    try:
+        if _text_provider is None:
+            _text_provider = Gtk.CssProvider()
+            Gtk.StyleContext.add_provider_for_screen(
+                Gdk.Screen.get_default(),
+                _text_provider,
+                Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2,
+            )
+        _text_provider.load_from_data(css or b"* {}")
+    except Exception as err:
+        _LOG.warning("Beziehungsansicht Modern: Schriftfarbe nicht gesetzt (%s)", err)
+
+
+_net_font_provider = None
+
+
+def _set_net_font(points):
+    """Schriftgröße im Netz (ändert sich mit dem Zoom)."""
+    global _net_font_provider
+    css = ".mrv-net { font-size: %.1fpt; }" % max(4.0, min(30.0, points))
+    try:
+        if _net_font_provider is None:
+            _net_font_provider = Gtk.CssProvider()
+            Gtk.StyleContext.add_provider_for_screen(
+                Gdk.Screen.get_default(),
+                _net_font_provider,
+                Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
+            )
+        _net_font_provider.load_from_data(css.encode("utf-8"))
+    except Exception as err:
+        _LOG.warning("Beziehungsansicht Modern: Schriftgröße nicht gesetzt (%s)", err)
+
+
+def _rect_exit(cx, cy, half_w, half_h, dx, dy):
+    """Punkt, an dem eine Linie von der Mitte eines Kästchens in Richtung
+    (dx, dy) dessen Rand verlässt – so enden Linien genau am Kästchen."""
+    if not dx and not dy:
+        return None
+    tx = half_w / abs(dx) if dx else float("inf")
+    ty = half_h / abs(dy) if dy else float("inf")
+    t = min(tx, ty)
+    return (cx + dx * t, cy + dy * t)
+
+
+def _fit_label(label, chars, lines):
+    """Text darf auf `lines` Zeilen umbrechen; was dann nicht passt,
+    endet mit … (der volle Text steht im Tooltip der Karte)."""
+    label.set_line_wrap(True)
+    label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+    label.set_lines(lines)
+    label.set_ellipsize(Pango.EllipsizeMode.END)
+    label.set_max_width_chars(max(4, int(chars)))
+
+
+def _tag_color(color):
+    """Gramps speichert Farben als #RRRRGGGGBBBB; Pango braucht #RRGGBB."""
+    color = color or ""
+    if len(color) == 13 and color.startswith("#"):
+        return "#" + color[1:3] + color[5:7] + color[9:11]
+    if len(color) == 7 and color.startswith("#"):
+        return color
+    return "#888888"
+
+
+def _crop_percent(pixbuf, rect):
+    """Schneidet den in Gramps gespeicherten Ausschnitt aus.
+
+    rect = (x1, y1, x2, y2) in Prozent der Bildgröße; leer oder
+    (0, 0, 100, 100) bedeutet das ganze Bild.
+    """
+    if not rect or len(rect) != 4 or tuple(rect) == (0, 0, 100, 100):
+        return pixbuf
+    w, h = pixbuf.get_width(), pixbuf.get_height()
+    x1, y1, x2, y2 = rect
+    x = max(0, min(w - 1, int(w * x1 / 100.0)))
+    y = max(0, min(h - 1, int(h * y1 / 100.0)))
+    cw = max(1, min(w - x, int(w * (x2 - x1) / 100.0)))
+    ch = max(1, min(h - y, int(h * (y2 - y1) / 100.0)))
+    return pixbuf.new_subpixbuf(x, y, cw, ch)
+
+
+class _ScanViewer:
+    """Fenster mit der Kirchenbuchseite eines Ereignisses.
+
+    Mausrad: vergrößern/verkleinern · Ziehen: verschieben ·
+    der im Medienverweis gespeicherte Ausschnitt ist rot markiert.
+    Mehrere Seiten: Knöpfe zum Blättern. PDF und andere Dateien:
+    Knopf "Mit Standardprogramm öffnen".
+    """
+
+    def __init__(self, dbstate, uistate, event):
+        self.db = dbstate.db
+        self.refs = list(event.get_media_list())
+        self.index = 0
+        self.zoom = None
+        self.pixbuf = None
+        self.drag = None
+        title = "%s %s" % (str(event.get_type()), get_date(event))
+        self.window = Gtk.Window(title=_("Kirchenbuchseite") + " – " + title)
+        parent = getattr(uistate, "window", None)
+        if parent is not None:
+            self.window.set_transient_for(parent)
+        self.window.set_default_size(900, 1000)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        bar.set_margin_start(6)
+        bar.set_margin_end(6)
+        bar.set_margin_top(6)
+        self.prev = Gtk.Button(label="◀")
+        self.prev.connect("clicked", lambda _b: self._show(self.index - 1))
+        self.next = Gtk.Button(label="▶")
+        self.next.connect("clicked", lambda _b: self._show(self.index + 1))
+        self.info = Gtk.Label(xalign=0)
+        self.info.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        fit = Gtk.Button(label=_("Einpassen"))
+        fit.connect("clicked", lambda _b: self._fit())
+        extern = Gtk.Button(label=_("Mit Standardprogramm öffnen"))
+        extern.connect("clicked", lambda _b: self._open_external())
+        for widget in (self.prev, self.next):
+            bar.pack_start(widget, False, False, 0)
+        bar.pack_start(self.info, True, True, 0)
+        bar.pack_end(extern, False, False, 0)
+        bar.pack_end(fit, False, False, 0)
+        box.pack_start(bar, False, False, 0)
+
+        self.area = Gtk.DrawingArea()
+        self.area.connect("draw", self._draw)
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.add(self.area)
+        events = Gtk.EventBox()
+        events.add(self.scroll)
+        events.add_events(
+            Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK
+            | Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
+            | Gdk.EventMask.POINTER_MOTION_MASK
+        )
+        self.area.add_events(
+            Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK
+            | Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
+            | Gdk.EventMask.POINTER_MOTION_MASK
+        )
+        self.area.connect("scroll-event", self._scroll)
+        self.area.connect("button-press-event", self._press)
+        self.area.connect("button-release-event", self._release)
+        self.area.connect("motion-notify-event", self._motion)
+        box.pack_start(events, True, True, 0)
+        self.window.add(box)
+        self.window.show_all()
+        self._show(0)
+
+    def _path(self):
+        from gramps.gen.utils.file import media_path_full
+
+        ref = self.refs[self.index]
+        media = _safe_get(self.db, "media", ref.ref)
+        if media is None:
+            return None, None, ref
+        return media_path_full(self.db, media.get_path()), media, ref
+
+    def _show(self, index):
+        if not self.refs:
+            return
+        self.index = max(0, min(len(self.refs) - 1, index))
+        self.prev.set_sensitive(self.index > 0)
+        self.next.set_sensitive(self.index < len(self.refs) - 1)
+        path, media, _ref = self._path()
+        self.pixbuf = None
+        text = os.path.basename(path or "")
+        if media is not None and (media.get_mime_type() or "").startswith("image"):
+            try:
+                self.pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 3000, 3000, True)
+                self.pixbuf = self.pixbuf.apply_embedded_orientation() or self.pixbuf
+            except Exception as err:
+                text += "  –  " + _("Bild nicht ladbar") + " (%s)" % err
+        elif media is not None:
+            text += "  –  " + _("kein Bild: mit Standardprogramm öffnen")
+        if len(self.refs) > 1:
+            text = "%d / %d   %s" % (self.index + 1, len(self.refs), text)
+        self.info.set_text(text)
+        self._fit()
+
+    def _fit(self):
+        if self.pixbuf is None:
+            self.area.set_size_request(1, 1)
+            self.area.queue_draw()
+            return
+        width = max(200, self.scroll.get_allocated_width() - 20) if self.scroll.get_allocated_width() > 50 else 860
+        height = max(200, self.scroll.get_allocated_height() - 20) if self.scroll.get_allocated_height() > 50 else 900
+        self.zoom = min(width / float(self.pixbuf.get_width()), height / float(self.pixbuf.get_height()))
+        self._resize()
+
+    def _resize(self):
+        self.area.set_size_request(
+            int(self.pixbuf.get_width() * self.zoom), int(self.pixbuf.get_height() * self.zoom)
+        )
+        self.area.queue_draw()
+
+    def _draw(self, _area, ctx):
+        if self.pixbuf is None:
+            return False
+        ctx.save()
+        ctx.scale(self.zoom, self.zoom)
+        Gdk.cairo_set_source_pixbuf(ctx, self.pixbuf, 0, 0)
+        ctx.paint()
+        ctx.restore()
+        rect = tuple(self.refs[self.index].get_rectangle() or ())
+        if len(rect) == 4 and rect != (0, 0, 100, 100):
+            w = self.pixbuf.get_width() * self.zoom
+            h = self.pixbuf.get_height() * self.zoom
+            x1, y1, x2, y2 = rect
+            ctx.set_source_rgba(0.85, 0.1, 0.1, 0.9)
+            ctx.set_line_width(3)
+            ctx.rectangle(w * x1 / 100.0, h * y1 / 100.0, w * (x2 - x1) / 100.0, h * (y2 - y1) / 100.0)
+            ctx.stroke()
+        return False
+
+    def _scroll(self, _widget, event):
+        if self.pixbuf is None:
+            return False
+        ok, _dx, dy = event.get_scroll_deltas()
+        if ok and dy:
+            up = dy < 0
+        else:
+            up = event.direction == Gdk.ScrollDirection.UP
+        self.zoom = max(0.05, min(4.0, self.zoom * (1.15 if up else 1 / 1.15)))
+        self._resize()
+        return True
+
+    def _press(self, _widget, event):
+        if event.button == 1:
+            self.drag = (
+                event.x_root, event.y_root,
+                self.scroll.get_hadjustment().get_value(),
+                self.scroll.get_vadjustment().get_value(),
+            )
+        return True
+
+    def _motion(self, _widget, event):
+        if self.drag:
+            x0, y0, h0, v0 = self.drag
+            self.scroll.get_hadjustment().set_value(h0 - (event.x_root - x0))
+            self.scroll.get_vadjustment().set_value(v0 - (event.y_root - y0))
+        return True
+
+    def _release(self, _widget, _event):
+        self.drag = None
+        return True
+
+    def _open_external(self):
+        path, _media, _ref = self._path()
+        if not path:
+            return
+        try:
+            from gramps.gui.utils import open_file_with_default_application
+
+            open_file_with_default_application(path, None)
+        except Exception as err:
+            _LOG.warning("Beziehungsansicht Modern: Datei nicht geöffnet: %s (%s)", path, err)
+
+
+def _trifft(a, b, x, y, hw, hh):
+    """Geht die Strecke a–b durch das Rechteck um (x, y)?"""
+    von, bis = 0.0, 1.0
+    for start, weg, mitte, halb in ((a[0], b[0] - a[0], x, hw), (a[1], b[1] - a[1], y, hh)):
+        if abs(weg) < 1e-6:
+            if abs(start - mitte) >= halb:
+                return False
+            continue
+        t1, t2 = sorted(((mitte - halb - start) / weg, (mitte + halb - start) / weg))
+        von, bis = max(von, t1), min(bis, t2)
+        if von >= bis:
+            return False
+    return True
+
+
+def _umweg(start, end, others, hw, hh, mid_a, mid_b):
+    """Punkte einer Linie. Läge ein fremdes Kästchen dazwischen, sähe es so aus,
+    als gehörte die Linie zu ihm: dann in einem Bogen um alle herum."""
+    blocked = [p for p in others if _trifft(start, end, p[0], p[1], hw, hh)]
+    if not blocked:
+        return [start, end]
+    gap = 14
+    left, right = min(p[0] for p in blocked) - hw - gap, max(p[0] for p in blocked) + hw + gap
+    top, bottom = min(p[1] for p in blocked) - hh - gap, max(p[1] for p in blocked) + hh + gap
+    ways = [[(left, top), (right, top)], [(left, bottom), (right, bottom)],
+            [(left, top), (left, bottom)], [(right, top), (right, bottom)],
+            [(left, top)], [(right, top)], [(left, bottom)], [(right, bottom)]]
+    best = None
+    for way in ways + [way[::-1] for way in ways if len(way) == 2]:
+        if min(min(p) for p in way) < 2:
+            continue
+        first = _rect_exit(mid_a[0], mid_a[1], hw, hh, way[0][0] - mid_a[0], way[0][1] - mid_a[1])
+        last = _rect_exit(mid_b[0], mid_b[1], hw, hh, way[-1][0] - mid_b[0], way[-1][1] - mid_b[1])
+        if not first or not last:
+            continue
+        points = [first] + way + [last]
+        legs = list(zip(points, points[1:]))
+        if any(_trifft(p, q, o[0], o[1], hw, hh) for p, q in legs for o in others):
+            continue
+        length = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in legs)
+        if best is None or length < best[0]:
+            best = (length, points)
+    return best[1] if best else [start, end]
+
+
+class _SizeBox(Gtk.Bin):
+    """Behälter mit fester Größe: meldet immer genau width × height und
+    gibt dem Inhalt genau diese Fläche (nicht mehr)."""
+
+    def __init__(self, width, height):
+        Gtk.Bin.__init__(self)
+        self.set_has_window(False)
+        self._w = max(1, int(width))
+        self._h = max(1, int(height))
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+    def do_get_preferred_width(self):
+        return self._w, self._w
+
+    def do_get_preferred_height(self):
+        return self._h, self._h
+
+    def do_get_preferred_width_for_height(self, _height):
+        return self._w, self._w
+
+    def do_get_preferred_height_for_width(self, _width):
+        return self._h, self._h
+
+    def do_size_allocate(self, allocation):
+        allocation.width = self._w
+        allocation.height = self._h
+        self.set_allocation(allocation)
+        child = self.get_child()
+        if child is not None and child.get_visible():
+            child.size_allocate(allocation)
+
+
+class _PhotoArea(Gtk.DrawingArea):
+    """Foto, das sich der Höhe seines Kästchens anpasst.
+
+    Die Höhe kommt vom Kästchen (Text, Heiratsangabe), die Breite folgt dem
+    Seitenverhältnis des Bildes. Zwischen min_height und max_height.
+    """
+
+    def __init__(self, pixbuf, min_height, max_height, start_height=None):
+        Gtk.DrawingArea.__init__(self)
+        self._src = pixbuf
+        self._aspect = pixbuf.get_width() / float(max(1, pixbuf.get_height()))
+        self._min = min_height
+        self._max = max_height
+        # start_height: erwartete Höhe (Netz: feste Kästchen). Dann stimmt die
+        # Breite gleich beim ersten Zeichnen und das Kästchen zuckt nicht
+        start = max(min_height, min(max_height, start_height or min_height))
+        self._width = max(1, int(start * self._aspect))
+        self._scaled = None
+        self.set_size_request(self._width, min_height)
+        self.set_valign(Gtk.Align.FILL)
+        self.connect("draw", self._on_draw)
+        self.connect("size-allocate", self._on_allocate)
+
+    def _on_allocate(self, _widget, alloc):
+        height = max(self._min, min(self._max, alloc.height))
+        width = max(1, int(height * self._aspect))
+        if abs(width - self._width) > 1:
+            self._width = width
+            GLib.idle_add(self._apply_width, width)
+
+    def _apply_width(self, width):
+        if width == self._width:
+            self.set_size_request(width, self._min)
+        return False
+
+    def _on_draw(self, _widget, ctx):
+        alloc = self.get_allocation()
+        height = max(1, min(self._max, alloc.height))
+        width = max(1, alloc.width)
+        factor = min(
+            width / float(self._src.get_width()),
+            height / float(self._src.get_height()),
+        )
+        w = max(1, int(self._src.get_width() * factor))
+        h = max(1, int(self._src.get_height() * factor))
+        if self._scaled is None or self._scaled.get_width() != w:
+            self._scaled = self._src.scale_simple(
+                w, h, GdkPixbuf.InterpType.BILINEAR
+            )
+        x = (width - w) / 2.0
+        y = (alloc.height - h) / 2.0
+        radius = 5.0
+        ctx.new_sub_path()
+        ctx.arc(x + w - radius, y + radius, radius, -1.5708, 0)
+        ctx.arc(x + w - radius, y + h - radius, radius, 0, 1.5708)
+        ctx.arc(x + radius, y + h - radius, radius, 1.5708, 3.1416)
+        ctx.arc(x + radius, y + radius, radius, 3.1416, 4.7124)
+        ctx.close_path()
+        ctx.clip()
+        Gdk.cairo_set_source_pixbuf(ctx, self._scaled, x, y)
+        ctx.paint()
+        return False
+
+
+def _double_click_type():
+    return getattr(
+        Gdk.EventType,
+        "DOUBLE_BUTTON_PRESS",
+        getattr(Gdk.EventType, "_2BUTTON_PRESS", None),
+    )
+
+
+
+# ========================================================================
+# TEIL 1: MODERNE BEZIEHUNGSANSICHT
+# ========================================================================
+
+# ------------------------------------------------------------------------
+#
+# ModernRelationshipView
+#
+# ------------------------------------------------------------------------
+class ModernRelationshipView(RelationshipView):
+    """Beziehungsansicht mit Karten, Netz und Kugel."""
+
+    # Welche Darstellungen diese Ansicht anbietet und wo die Wahl gespeichert wird
+    _MODES = ("karten", "netz", "kugel")
+    _MODE_KEY = "modus"
+    _MODE_DEFAULT = "karten"
+    _TITLE = "Moderne Beziehungen"
+    _PLUGIN_ID = "grampsmodern_relview"
+
+    def __init__(self, pdata, dbstate, uistate, nav_group=0):
+        RelationshipView.__init__(self, pdata, dbstate, uistate, nav_group)
+        # eigener Titel, damit sich die Aktionsgruppen nicht mit der
+        # klassischen Beziehungsansicht überschneiden
+        self.title = _(self._TITLE)
+        self._pending_click = None
+        self._photo_cache = {}
+        self._expanded = set()
+        self._expanded_for = None
+        self._mode = _load_settings().get(self._MODE_KEY, self._MODE_DEFAULT)
+        if self._mode not in self._MODES:
+            self._mode = self._MODE_DEFAULT
+        # Thema umgestellt (auch dunkle Variante): Schriftfarbe neu bestimmen
+        try:
+            gtk_settings = Gtk.Settings.get_default()
+            for prop in ("gtk-theme-name", "gtk-application-prefer-dark-theme"):
+                gtk_settings.connect(
+                    "notify::" + prop, lambda *_a: GLib.idle_add(self._theme_changed)
+                )
+        except Exception:
+            pass
+        try:
+            self._zoom = float(_load_settings().get("zoom", 1.0))
+        except (TypeError, ValueError):
+            self._zoom = 1.0
+        self._zoom_timer = None
+        self._zoom_anchor = None
+        self._drag = None
+        self._stage = None      # Großansicht über den ganzen Bildschirm (Buehne)
+        _install_css()
+
+    # --------------------------------------------------------------------
+    # Gramplet "Ereigniskarte" automatisch in der unteren Leiste
+    # --------------------------------------------------------------------
+    def get_default_gramplets(self):
+        """Standard-Gramplets beim ersten Öffnen dieser Ansicht."""
+        try:
+            side, bottom = RelationshipView.get_default_gramplets(self)
+        except Exception:
+            side, bottom = (), ()
+        bottom = tuple(bottom)
+        if _EVENTMAP_ID not in bottom:
+            bottom = bottom + (_EVENTMAP_ID,)
+        return (tuple(side), bottom)
+
+    def set_active(self):
+        RelationshipView.set_active(self)
+        self._ensure_eventmap()
+        if self._mode == "kugel":
+            GLib.idle_add(self._sphere_check)
+        if self._mode in ("netz", "kugel"):
+            GLib.idle_add(self._stage_auto)
+
+    def set_inactive(self):
+        # andere Ansicht gewählt: Großansicht schließen, ohne neu zu zeichnen
+        self._close_stage()
+        RelationshipView.set_inactive(self)
+
+    # --------------------------------------------------------------------
+    # Großansicht: Netz und Sphere über den ganzen Bildschirm
+    # --------------------------------------------------------------------
+    def _stage_auto(self):
+        """Beim Öffnen von Netz oder Sphere gleich groß zeigen (abschaltbar)."""
+        if (self._stage is None and getattr(self, "active", False)
+                and self._mode in ("netz", "kugel")
+                and _load_settings().get("grossansicht", True)):
+            self._open_stage()
+        return False
+
+    def _main_window(self):
+        uistate = getattr(self, "uistate", None)
+        return getattr(uistate, "window", None) if uistate is not None else None
+
+    def _open_stage(self, _button=None):
+        """Großansicht öffnen und Netz bzw. Sphere dorthin umziehen."""
+        parent = self._main_window()
+        handle = self.get_active() if hasattr(self, "get_active") else None
+        handle = handle or self.old_handle
+        if self._stage is not None or parent is None or not handle:
+            return False
+        texts = {
+            "close": "✕ " + _("Schließen (Esc)"),
+            "close_tip": _("Großansicht schließen und wieder in Gramps zeigen"),
+            "auto": _("Beim Öffnen groß zeigen"),
+            "auto_tip": _("Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen"),
+        }
+        stage = Buehne(parent, self._stage_key, lambda: self._stage_closed(stage), texts,
+                       auto=_load_settings().get("grossansicht", True),
+                       on_auto=lambda on: _save_settings(grossansicht=bool(on)))
+        self._stage = stage
+        self._manual_for = None          # in der Großansicht neu einpassen
+        self._zoom_anchor = None
+        self.old_handle = None
+        self._change_person(handle)
+        return False
+
+    def _close_stage(self):
+        """Großansicht schließen, ohne die Ansicht neu zu zeichnen."""
+        stage, self._stage = self._stage, None
+        if stage is not None:
+            stage.close()
+
+    def _stage_closed(self, stage):
+        """Großansicht wurde geschlossen (Esc oder Knopf): Bild zurück in
+        die Ansicht holen und wieder an deren Größe anpassen."""
+        if self._stage is not stage:
+            return
+        self._stage = None
+        self._manual_for = None
+        self._zoom_anchor = None
+        handle = self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+
+    def _stage_key(self, action):
+        """Tasten der Großansicht: "in", "out" (Größe) und "fit" (einpassen)."""
+        if self._mode == "kugel":
+            sphere = getattr(self, "_sphere", None)
+            if sphere is None:
+                return
+            if action == "fit":
+                sphere.zoom_to(1.0)
+            else:
+                sphere.zoom_step(0.12 if action == "in" else -0.12)
+            return
+        if self._mode != "netz":
+            return
+        if action == "fit":
+            self._fit_now()
+            return
+        scroller = self._scroller()
+        x = y = None
+        if scroller is not None:
+            hadj, vadj = scroller.get_hadjustment(), scroller.get_vadjustment()
+            # Mitte des sichtbaren Ausschnitts bleibt stehen
+            x = hadj.get_value() + hadj.get_page_size() / 2.0
+            y = vadj.get_value() + vadj.get_page_size() / 2.0
+        self._net_zoom_step(1 if action == "in" else -1, x, y, scroller)
+
+    def _stage_button(self):
+        """Knopf „Großansicht“ über Netz und Sphere (nur in Gramps selbst)."""
+        button = Gtk.Button(label="⛶ " + _("Großansicht"))
+        button.set_tooltip_text(_("Über den ganzen Bildschirm zeigen (Esc schließt, + und − ändern die Größe)"))
+        button.connect("clicked", self._open_stage)
+        return button
+
+    def _stage_placeholder(self):
+        """Platzhalter in Gramps, solange die Großansicht offen ist."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        box.set_margin_top(24)
+        label = Gtk.Label()
+        label.set_markup(_muted(_esc(_("Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet."))))
+        box.pack_start(label, False, False, 0)
+        back = Gtk.Button(label=_("Wieder hier zeigen"))
+        back.set_halign(Gtk.Align.CENTER)
+        back.connect("clicked", lambda _b: self._stage.close() if self._stage is not None else None)
+        box.pack_start(back, False, False, 0)
+        return box
+
+    def _sphere_check(self):
+        """Nach dem Wechsel in diese Ansicht: steht die Kugel wirklich da?
+        Wenn nicht (z. B. nach dem Umschalten zwischen Beziehungen und
+        Diagramme), die Ansicht neu aufbauen."""
+        sphere = getattr(self, "_sphere", None)
+        handle = self.get_active()
+        if not handle:
+            return False
+        if (sphere is None or sphere.get_parent() is None or not sphere.nodes
+                or sphere.focus != handle or not sphere.get_mapped()):
+            self.old_handle = None
+            self._change_person(handle)
+        else:
+            sphere.set_size_request(*self._available_area())
+            sphere.refresh()
+        return False
+
+    def _ensure_eventmap(self):
+        """Fügt die Ereigniskarte einmalig hinzu, auch wenn die untere
+        Leiste dieser Ansicht schon eingerichtet war. Entfernt man sie
+        danach von Hand, kommt sie nicht wieder."""
+        if os.path.exists(_EVENTMAP_FLAG):
+            return
+        bar = getattr(self, "bottombar", None)
+        if bar is None:
+            return
+        try:
+            if not bar.has_gramplet(_EVENTMAP_ID):
+                bar.add_gramplet(_EVENTMAP_ID)
+            with open(_EVENTMAP_FLAG, "w", encoding="utf-8") as handle:
+                handle.write("Ereigniskarte wurde eingerichtet.\n")
+        except Exception as err:
+            _LOG.warning("Beziehungsansicht Modern: Ereigniskarte nicht eingefügt (%s)", err)
+
+    # --------------------------------------------------------------------
+    # Hauptmethode: wird von RelationshipView.change_person aufgerufen
+    # --------------------------------------------------------------------
+    def _change_person(self, obj):
+        if self.redrawing:
+            return False
+        self.redrawing = True
+        try:
+            self._draw(obj)
+        finally:
+            self.redrawing = False
+        return True
+
+    def _draw(self, handle):
+        _update_text_colour(self.vbox)
+        for child in self.header.get_children():
+            self.header.remove(child)
+        for child in self.vbox.get_children():
+            self.vbox.remove(child)
+        self.child = None
+
+        db = self.dbstate.db
+        person = None
+        if handle and db.is_open():
+            person = _safe_get(db, "person", handle)
+
+        if person is None:
+            self.uimanager.set_actions_sensitive(self.family_action, False)
+            self.uimanager.set_actions_sensitive(self.order_action, False)
+            hint = Gtk.Label()
+            hint.set_markup(_muted(_("Keine aktive Person ausgewählt.")))
+            hint.set_margin_top(24)
+            self.vbox.pack_start(hint, False, False, 0)
+            self.vbox.show_all()
+            return
+
+        if handle != self._expanded_for:
+            self._expanded = set()
+            self._expanded_for = handle
+        self.old_handle = handle
+        self.uimanager.set_actions_sensitive(self.family_action, True)
+        self.reorder_sensitive = len(person.get_family_handle_list()) > 1
+        self.uimanager.set_actions_sensitive(
+            self.order_action, self.reorder_sensitive
+        )
+
+        self._draw_header(person)
+
+        columns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        columns.get_style_context().add_class("mrv-view")
+        columns.set_margin_top(8)
+        columns.set_margin_start(4)
+        columns.set_margin_end(4)
+
+        if self._mode not in ("netz", "kugel") and self._stage is not None:
+            self._close_stage()
+        if self._mode == "netz":
+            content = self._draw_network(person)
+        elif self._mode == "kugel":
+            content = self._draw_sphere(person)
+        else:
+            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+            self._draw_grandparents(content, person)
+            self._draw_parent_families(content, person)
+            self._draw_own_families(content, person)
+        if self._stage is not None:
+            # Großansicht offen: Netz bzw. Sphere dort zeigen, hier einen Hinweis
+            self._stage.set_content(content, '<span size="large" weight="bold">%s</span>  %s' % (
+                _esc(name_displayer.display(person)), _muted("[%s]" % _esc(person.get_gramps_id()))))
+            content = self._stage_placeholder()
+        columns.pack_start(content, True, True, 0)
+
+        size = self._size()
+        for css in ("mrv-zoom-s", "mrv-zoom-l"):
+            self.header.get_style_context().remove_class(css)
+        if size["css"]:
+            columns.get_style_context().add_class(size["css"])
+            self.header.get_style_context().add_class(size["css"])
+
+        info = self._draw_info(person)
+        info.set_size_request({"klein": 290, "gross": 400}.get(
+            _load_settings().get("groesse"), 330), -1)
+        columns.pack_start(info, False, False, 0)
+
+        self.child = columns
+        self.vbox.pack_start(columns, False, False, 0)
+        self.header.show_all()
+        self.vbox.show_all()
+
+    # --------------------------------------------------------------------
+    # Kopfbereich
+    # --------------------------------------------------------------------
+    def _draw_header(self, person):
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        box.get_style_context().add_class("mrv-view")
+
+        initials = "".join(
+            part[:1] for part in name_displayer.display(person).split()[:2]
+        )
+        avatar = Gtk.Label()
+        avatar.set_markup(
+            '<span size="x-large" weight="bold" foreground="%s">%s</span>'
+            % (self._sex_color(person), _esc(initials.upper()))
+        )
+        avatar.set_size_request(44, 44)
+        photo = self._photo(person, 72, 110)
+        box.pack_start(photo if photo is not None else avatar, False, False, 0)
+
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        title = Gtk.Label(xalign=0)
+        title.set_markup(
+            '<span size="x-large" weight="bold">%s</span>  %s'
+            % (
+                _esc(name_displayer.display(person)),
+                _muted("[%s]" % _esc(person.get_gramps_id())),
+            )
+        )
+        title.set_selectable(True)
+        text.pack_start(title, False, False, 0)
+
+        details = []
+        birth = self._event_text(get_birth_or_fallback(self.dbstate.db, person))
+        death = self._event_text(get_death_or_fallback(self.dbstate.db, person))
+        if birth:
+            details.append("*\u00a0" + birth)
+        if death:
+            details.append("†\u00a0" + death)     # Zeichen nie allein am Zeilenende
+        occupation = self._occupation(person)
+        if occupation:
+            details.append(_esc(occupation))
+        if details:
+            line = Gtk.Label(xalign=0)
+            line.set_markup(_muted("  ·  ".join(details)))
+            line.set_line_wrap(True)
+            text.pack_start(line, False, False, 0)
+        box.pack_start(text, True, True, 0)
+
+        tags = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        for tag_handle in person.get_tag_list():
+            tag = _safe_get(self.dbstate.db, "tag", tag_handle)
+            if tag is None:
+                continue
+            chip = Gtk.Label()
+            chip.set_markup(
+                '<span foreground="%s">●</span> %s'
+                % (_tag_color(tag.get_color()), _esc(tag.get_name()))
+            )
+            tags.pack_start(chip, False, False, 0)
+        box.pack_end(info_knopf(self._main_window, self._PLUGIN_ID), False, False, 0)
+        box.pack_end(self._mode_switch(), False, False, 0)
+        box.pack_end(self._size_switch(), False, False, 6)
+        box.pack_end(tags, False, False, 0)
+
+        self.header.pack_start(box, False, False, 0)
+
+    # --------------------------------------------------------------------
+    # Großeltern
+    # --------------------------------------------------------------------
+    def _draw_grandparents(self, content, person):
+        db = self.dbstate.db
+        fam_handle = person.get_main_parents_family_handle()
+        if not fam_handle:
+            return
+        family = _safe_get(db, "family", fam_handle)
+        if family is None:
+            return
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8)
+        grid.set_column_homogeneous(True)
+        col = 0
+        for parent_handle in (family.get_father_handle(), family.get_mother_handle()):
+            father = mother = None
+            parent = _safe_get(db, "person", parent_handle) if parent_handle else None
+            if parent is not None:
+                gp_handle = parent.get_main_parents_family_handle()
+                if gp_handle:
+                    gp_family = _safe_get(db, "family", gp_handle)
+                    if gp_family is not None:
+                        father = gp_family.get_father_handle()
+                        mother = gp_family.get_mother_handle()
+            for gp in (father, mother):
+                if gp:
+                    widget = self._person_card(gp)
+                elif parent is not None:
+                    widget = self._add_card(
+                        _("+ Eltern hinzufügen"),
+                        self._add_parents_for,
+                        parent.get_handle(),
+                    )
+                else:
+                    widget = self._empty_card(_("unbekannt"))
+                grid.attach(widget, col, 0, 1, 1)
+                col += 1
+
+        content.pack_start(self._section(_("Großeltern")), False, False, 0)
+        content.pack_start(grid, False, False, 0)
+
+    # --------------------------------------------------------------------
+    # Elternfamilien mit Geschwistern
+    # --------------------------------------------------------------------
+    def _draw_parent_families(self, content, person):
+        db = self.dbstate.db
+        handles = person.get_parent_family_handle_list()
+        if not handles:
+            content.pack_start(self._section(_("Eltern")), False, False, 0)
+            content.pack_start(
+                self._add_card(
+                    _("+ Eltern hinzufügen"),
+                    self._add_parents_for,
+                    person.get_handle(),
+                ),
+                False,
+                False,
+                0,
+            )
+            return
+
+        main = person.get_main_parents_family_handle()
+        handles = sorted(handles, key=lambda h: h != main)
+        for fam_handle in handles:
+            family = _safe_get(db, "family", fam_handle)
+            if family is None:
+                continue
+            label = _("Eltern") + "  ·  " + family.get_gramps_id()
+            if fam_handle != main:
+                label = _("Weitere Eltern") + "  ·  " + family.get_gramps_id()
+            content.pack_start(self._section(label), False, False, 0)
+            content.pack_start(
+                self._couple_row(
+                    family, family.get_father_handle(), family.get_mother_handle()
+                ),
+                False,
+                False,
+                0,
+            )
+
+            if self.show_siblings:
+                siblings = [
+                    ref.ref
+                    for ref in family.get_child_ref_list()
+                    if ref.ref != person.get_handle()
+                ]
+                if siblings:
+                    row = Gtk.FlowBox()
+                    row.set_selection_mode(Gtk.SelectionMode.NONE)
+                    row.set_max_children_per_line(12)
+                    lead = Gtk.Label()
+                    lead.set_markup(_muted(_("Geschwister:")))
+                    row.add(lead)
+                    for sib in siblings:
+                        row.add(self._person_link(sib))
+                    content.pack_start(row, False, False, 0)
+
+    # --------------------------------------------------------------------
+    # eigene Familien mit Kindern
+    # --------------------------------------------------------------------
+    def _draw_own_families(self, content, person):
+        db = self.dbstate.db
+        handles = person.get_family_handle_list()
+        if not handles:
+            content.pack_start(self._section(_("Familie")), False, False, 0)
+            content.pack_start(
+                self._add_card(
+                    _("+ Partner hinzufügen"),
+                    self._add_spouse_for,
+                    person.get_handle(),
+                ),
+                False,
+                False,
+                0,
+            )
+            return
+
+        for fam_handle in handles:
+            family = _safe_get(db, "family", fam_handle)
+            if family is None:
+                continue
+            content.pack_start(
+                self._section(_("Familie") + "  ·  " + family.get_gramps_id()),
+                False,
+                False,
+                0,
+            )
+            content.pack_start(
+                self._couple_row(
+                    family,
+                    family.get_father_handle(),
+                    family.get_mother_handle(),
+                    highlight=person.get_handle(),
+                ),
+                False,
+                False,
+                0,
+            )
+
+            kids = Gtk.FlowBox()
+            kids.set_selection_mode(Gtk.SelectionMode.NONE)
+            kids.set_homogeneous(True)
+            kids.set_min_children_per_line(2)
+            kids.set_max_children_per_line(6)
+            kids.set_column_spacing(8)
+            kids.set_row_spacing(8)
+            for ref in family.get_child_ref_list():
+                kids.add(self._person_card(ref.ref))
+            kids.add(
+                self._add_card(_("+ Kind"), self._edit_family, family.get_handle())
+            )
+            content.pack_start(kids, False, False, 0)
+
+    # --------------------------------------------------------------------
+    # Umschalter Ansicht 1 (Karten) / Ansicht 2 (Netz)
+    # --------------------------------------------------------------------
+    def _mode_switch(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        box.get_style_context().add_class("linked")
+        choices = {
+            "karten": (_("Karten"), _("Ansicht 1: Familie als Karten")),
+            "netz": (_("Netz"), _("Ansicht 2: Beziehungsnetz um die Person")),
+            "kugel": ("Sphere", _("Ansicht 3: Beziehungskugel – mit gedrückter Maustaste drehen")),
+        }
+        first = None
+        buttons = []
+        for mode in self._MODES:
+            text, tip = choices[mode]
+            if first is None:
+                first = Gtk.RadioButton.new_with_label(None, text)
+                button = first
+            else:
+                button = Gtk.RadioButton.new_with_label_from_widget(first, text)
+            buttons.append((button, mode, tip))
+        for button, mode, tip in buttons:
+            button.set_mode(False)
+            button.set_tooltip_text(tip)
+            button.set_active(self._mode == mode)
+            button.connect("toggled", self._mode_toggled, mode)
+            box.pack_start(button, False, False, 0)
+        box.set_valign(Gtk.Align.CENTER)
+        return box
+
+    def _size(self):
+        return _SIZES.get(_load_settings().get("groesse", "mittel"), _SIZES["mittel"])
+
+    def _size_switch(self):
+        combo = Gtk.ComboBoxText()
+        keys = ["klein", "mittel", "gross"]
+        for key, text in zip(keys, (_("Klein"), _("Mittel"), _("Groß"))):
+            combo.append(key, text)
+        current = _load_settings().get("groesse", "mittel")
+        combo.set_active(keys.index(current) if current in keys else 1)
+        combo.set_tooltip_text(_("Schrift- und Kästchengröße"))
+        combo.set_valign(Gtk.Align.CENTER)
+        combo.connect("changed", self._size_changed)
+        return combo
+
+    def _size_changed(self, combo):
+        key = combo.get_active_id()
+        if not key:
+            return
+        _save_settings(groesse=key)
+        handle = self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+
+    def _mode_toggled(self, button, mode):
+        if not button.get_active() or mode == self._mode:
+            return
+        self._mode = mode
+        _save_settings(**{self._MODE_KEY: mode})
+        # aktive Person nehmen (old_handle kann beim Netz gerade leer sein)
+        handle = self.get_active() or self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+        if mode == "kugel":
+            GLib.timeout_add(300, self._sphere_check)
+        if mode in ("netz", "kugel"):
+            GLib.timeout_add(350, self._stage_auto)
+
+    def show_net(self, handle):
+        """Netz dieser Person zeigen (Rechtsklick in den Referenzen). Die
+        gespeicherte Wahl der Darstellung bleibt unverändert."""
+        self._mode = "netz"
+        self.change_active(handle)
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+        GLib.timeout_add(350, self._stage_auto)
+
+    # --------------------------------------------------------------------
+    # Ansicht 2: Beziehungsnetz
+    # --------------------------------------------------------------------
+    _SLOT = 152     # Breite eines Platzes im Netz
+    _CARD = 144     # Breite einer Karte im Netz
+    _ROW = 118      # Abstand zwischen zwei Generationen
+    _SIDE = 210     # Breite einer Seitenspalte für Verbindungen
+    _LINK_STEP = 96 # Abstand der Verbindungskarten
+    _MAX_NET = 300  # höchstens so viele Vorfahren und Nachkommen zusammen
+    _MAX_LINKS = 40 # höchstens so viele Verbindungen im Netz
+    _MAX_GENERATIONS = 10 # höchstens so viele Reihen Vorfahren bzw. Nachkommen
+    _BIG_NET = 35   # ab so vielen Kästchen rückt das Netz enger zusammen …
+    _NET_ROOM = 4.0 # … bis so viel Platz je Kästchen bleibt (1 = lückenlos)
+    _SHRINK_PASSES = 8 # … in höchstens so vielen Schritten
+
+    def _apply_net_size(self, zoom):
+        """Maße aller Kästchen im Netz für eine Zoomstufe."""
+        size = self._size()
+        self._CARD = int(size["card"] * zoom)
+        self._SLOT = self._CARD + int(12 * zoom)
+        self._ROW = int(size["row"] * zoom)
+        self._LINK_STEP = int(size["step"] * zoom)
+        self._SIDE = self._CARD + int(60 * zoom)
+        self._CHAR = size["char"] * zoom
+        self._CAP_H = int(size["cap"] * zoom)
+        self._CARD_H = int(size["card_h"] * zoom)
+        self._NODE_H = self._CAP_H + self._CARD_H
+        # Schrift nie kleiner als 7 pt, damit sie lesbar bleibt
+        _set_net_font(max(7.0, size["pt"] * zoom))
+
+    def _fit_mode(self):
+        """Einpassen ist immer an – außer man hat für die gerade gezeigte
+        Person selbst gezoomt (Mausrad oder 100 %). Beim nächsten
+        Personenwechsel wird wieder eingepasst."""
+        manual = getattr(self, "_manual_for", None)
+        return manual is None or manual != getattr(self, "_net_person", None)
+
+    def _available_area(self):
+        """Freier Platz für das Netz im sichtbaren Bereich (Breite, Höhe)."""
+        if self._stage is not None:
+            # Großansicht: ganzer Bildschirm, keine rechte Spalte
+            width, height = self._stage.area()
+            return max(300, width), max(250, height - (44 + 34 + 24))
+        scroller = self._scroller()
+        width = height = 0
+        if scroller is not None:
+            width = scroller.get_allocated_width()
+            height = scroller.get_allocated_height()
+        if width < 300 or height < 250:
+            return 1000, 650
+        info = {"klein": 290, "gross": 400}.get(_load_settings().get("groesse"), 330)
+        width -= info + 16 + 24          # rechte Spalte, Abstände, Rollbalken
+        height -= 44 + 34 + 24           # Zeile über dem Netz, Legende, Ränder
+        return max(300, width), max(250, height)
+
+    def _watch_resize(self):
+        """Bei geänderter Fenstergröße neu einpassen."""
+        scroller = self._scroller()
+        if scroller is None or getattr(self, "_resize_watch", None) is scroller:
+            return
+        self._resize_watch = scroller
+        self._fit_size = (scroller.get_allocated_width(), scroller.get_allocated_height())
+        self._resize_timer = None
+
+        def changed(widget, allocation):
+            old = getattr(self, "_fit_size", (0, 0))
+            new = (allocation.width, allocation.height)
+            if abs(new[0] - old[0]) < 60 and abs(new[1] - old[1]) < 60:
+                return
+            self._fit_size = new
+            if self._mode == "netz" and self._fit_mode():
+                # schon für (fast) diese Größe angeordnet? Dann nicht noch
+                # einmal aufbauen – sonst zucken die Kästchen beim Öffnen
+                # der Großansicht
+                done = getattr(self, "_net_target", None)
+                area = self._available_area()
+                if done and abs(area[0] - done[0]) < 60 and abs(area[1] - done[1]) < 60:
+                    return
+            if self._mode == "kugel":
+                if self._resize_timer is not None:
+                    GLib.source_remove(self._resize_timer)
+                self._resize_timer = GLib.timeout_add(300, self._sphere_resize)
+                return
+            if self._mode != "netz" or not self._fit_mode():
+                return
+            if self._resize_timer is not None:
+                GLib.source_remove(self._resize_timer)
+            self._resize_timer = GLib.timeout_add(300, self._refit)
+
+        scroller.connect("size-allocate", changed)
+
+    def _theme_changed(self):
+        if getattr(self, "old_handle", None):
+            self._refit()
+        return False
+
+    def _refit(self):
+        self._resize_timer = None
+        handle = self.old_handle
+        self.old_handle = None
+        db = self.dbstate.db
+        if handle and (db is None or not db.is_open() or _safe_get(db, "person", handle) is None):
+            # Person gelöscht oder anderer Stammbaum geöffnet: aktive Person nehmen
+            handle = self.get_active() if hasattr(self, "get_active") else None
+        self._change_person(handle)
+        return False
+
+    def _draw_network(self, person):
+        """Beziehungsnetz: bis zu 10 Generationen Vorfahren über der Person,
+        bis zu 10 Generationen Nachkommen darunter (getrennt einstellbar,
+        zusammen höchstens _MAX_NET Personen, die nächsten zuerst),
+        Geschwister links, Partner rechts und alle Verbindungen zu anderen
+        Personen in den Seitenspalten. Wird bei jedem Personenwechsel neu
+        aufgebaut."""
+        db = self.dbstate.db
+        me = person.get_handle()
+        settings = _load_settings()
+        # Reihen Vorfahren und Nachkommen (einstellbar über dem Netz)
+        up, down = self._net_generations()
+        self._net_person = person.get_handle()
+        if getattr(self, "_manual_for", None) not in (None, self._net_person):
+            # andere Person: eigene Größe vergessen, wieder einpassen
+            self._manual_for = None
+        fit = self._fit_mode()
+        # immer bei 100 % anordnen und danach vergrößern/verkleinern: so
+        # behält das Netz beim Zoomen seine Form (quer wie der Bildschirm)
+        self._apply_net_size(1.0)
+        half = self._NODE_H / 2.0                 # halbe Höhe eines Knotens
+        card_mid = half - self._CARD_H / 2.0      # Mitte des Kästchens zur Knotenmitte
+        slot, row_h = self._SLOT, self._ROW
+
+        # --- Vorfahren und Nachkommen Reihe für Reihe sammeln, die nächsten
+        # zuerst; nie mehr als nötig aus der Datenbank lesen
+        def parents_of(handle):
+            pers = _safe_get(db, "person", handle)
+            fam_h = pers.get_main_parents_family_handle() if pers else None
+            fam = _safe_get(db, "family", fam_h) if fam_h else None
+            if fam is None:
+                return None, None
+            return fam.get_father_handle(), fam.get_mother_handle()
+
+        def kids_of(handle):
+            pers = _safe_get(db, "person", handle)
+            kids = []
+            for fam_h in pers.get_family_handle_list() if pers else []:
+                fam = _safe_get(db, "family", fam_h)
+                if fam is None:
+                    continue
+                for ref in fam.get_child_ref_list():
+                    if ref.ref not in kids:
+                        kids.append(ref.ref)
+            return kids
+
+        # Einträge: [Reihe, Platz bzw. Nummer des Elternteils, Handle]; known
+        # = Zahl der bekannten Verwandten der Einträge, die schon geprüft sind
+        def collect(depth, relatives):
+            found, known, at = [[0, 0, me]], [], 0
+            while at < len(found) and len(found) <= self._MAX_NET:
+                level, place_no, handle = found[at]
+                nearest = relatives(handle, place_no, at) if level < depth else []
+                known.append(len(nearest))
+                found.extend([level + 1, number, h] for number, h in nearest)
+                at += 1
+            return found, known
+
+        anc_found, anc_known = collect(up, lambda h, place_no, _at: [
+            (place_no * 2 + side, p) for side, p in enumerate(parents_of(h)) if p])
+        desc_found, desc_known = collect(down, lambda h, _no, at: [(at, kid) for kid in kids_of(h)])
+
+        # Plätze verteilen: jede Seite bekommt mindestens die Hälfte, was die
+        # eine nicht braucht, darf die andere nutzen
+        anc_count, desc_count = len(anc_found) - 1, len(desc_found) - 1
+        room = self._MAX_NET
+        desc_count = min(desc_count, max(room // 2, room - anc_count))
+        anc_count = min(anc_count, room - desc_count)
+
+        def left_out(known, shown):
+            # bekannte, aber nicht gezeigte Verwandte der gezeigten Personen
+            return max(0, sum(known[:shown + 1]) - shown)
+
+        hidden_anc = left_out(anc_known, anc_count)
+        hidden = [left_out(desc_known, desc_count)]
+
+        # Ahnenreihen: Platz 0 = Vater des Vaters …, leere Plätze sind None
+        anc = {0: [me]}
+        for level, place_no, handle in anc_found[1:anc_count + 1]:
+            anc.setdefault(level, [None] * (2 ** level))[place_no] = handle
+        up = max(anc)
+
+        # Nachkommen als Baum (Handle, [Kinder])
+        nodes = [(me, [])]
+        for _level, parent_no, handle in desc_found[1:desc_count + 1]:
+            node = (handle, [])
+            nodes[parent_no][1].append(node)
+            nodes.append(node)
+        tree = nodes[0]
+        desc_pos = {}
+
+        def place(node, left, depth):
+            handle, kids = node
+            if not kids:
+                desc_pos[(handle, depth, left)] = (left + slot / 2.0, depth, handle)
+                return left + slot, left + slot / 2.0
+            cursor = left
+            centers = []
+            for kid in kids:
+                cursor, center = place(kid, cursor, depth + 1)
+                centers.append(center)
+            middle = (centers[0] + centers[-1]) / 2.0
+            desc_pos[(handle, depth, left)] = (middle, depth, handle)
+            return cursor, middle
+
+        desc_width, root_x = place(tree, 0.0, 0)
+
+        # --- Geschwister und Partner
+        siblings = []
+        fam_h = person.get_main_parents_family_handle()
+        fam = _safe_get(db, "family", fam_h) if fam_h else None
+        if fam is not None:
+            siblings = [r.ref for r in fam.get_child_ref_list() if r.ref != me]
+        spouses = []
+        for fh in person.get_family_handle_list():
+            family = _safe_get(db, "family", fh)
+            if family is None:
+                continue
+            for handle in (family.get_father_handle(), family.get_mother_handle()):
+                if handle and handle != me and handle not in spouses:
+                    spouses.append(handle)
+        if "geschwister" in _hidden_links():
+            siblings = []
+        more_sib = max(0, len(siblings) - 6)
+        siblings = siblings[:6]
+        spouses = spouses[:3]
+
+        # --- Verbindungen zu anderen Personen
+        # Jede Person erscheint nur einmal: Ist sie schon in der Familie
+        # zu sehen (z. B. Bruder und Trauzeuge), wird die Rolle an ihre
+        # Beschriftung gehängt ("Bruder / Zeuge"). Mehrere Rollen einer
+        # anderen Person werden in einer Karte zusammengefasst.
+        family_handles = set(h for row in anc.values() for h in row if h)
+        family_handles.update(self._tree_handles(tree))
+        family_handles.update(siblings)
+        family_handles.update(spouses)
+        link_total, raw_links = self._connections(person, self._MAX_LINKS)
+        extra_roles = {}
+        grouped = []
+        index_of = {}
+        for handle, caption, kind, short in raw_links:
+            if handle in family_handles:
+                roles = extra_roles.setdefault(handle, [])
+                if short not in roles:
+                    roles.append(short)
+                continue
+            if handle in index_of:
+                entry = grouped[index_of[handle]]
+                if caption not in entry[1]:
+                    entry[1].append(caption)
+                continue
+            index_of[handle] = len(grouped)
+            grouped.append([handle, [caption], kind])
+        links = [(h, " / ".join(c), k) for h, c, k in grouped]
+
+        # --- Netz rund um die Person berechnen
+        positions, edges = self._radial_layout(
+            me, anc, up, tree, desc_width, siblings, spouses, links
+        )
+        # Form immer am sichtbaren Bereich ausrichten (breiter Bildschirm ->
+        # Netz in die Breite), auch wenn man selbst gezoomt hat
+        target = self._available_area()
+        self._net_target = target
+        positions = self._force_layout(positions, edges, target)
+        ext_w, ext_h = self._net_extent
+        if fit:
+            # so skalieren, dass das Netz in den sichtbaren Bereich passt
+            # (nicht kleiner als 55 %, damit die Schrift lesbar bleibt).
+            # Wenige Kästchen werden nicht größer als normal – auch in der
+            # Großansicht nicht (Platz für mehr Generationen)
+            avail_w, avail_h = target
+            factor = max(0.55, min(_FIT_MAX_ZOOM, min(avail_w / ext_w, avail_h / ext_h)))
+            self._zoom = factor
+        else:
+            factor = self._zoom
+        self._apply_net_size(factor)
+        positions = {k: (x * factor, y * factor) for k, (x, y) in positions.items()}
+        self._net_extent = (int(ext_w * factor) + 1, int(ext_h * factor) + 1)
+        if fit:
+            self._watch_resize()
+        width, height = self._net_extent
+
+        lines = []
+        hw = self._CARD / 2.0
+        hh = self._NODE_H / 2.0
+        for key_a, key_b, kind in edges:
+            ax, ay = positions[key_a]
+            bx, by = positions[key_b]
+            start = _rect_exit(ax, ay, hw, hh, bx - ax, by - ay)
+            end = _rect_exit(bx, by, hw, hh, ax - bx, ay - by)
+            if start and end:
+                lines.append((_umweg(start, end, [p for k, p in positions.items() if k not in (key_a, key_b)],
+                                     hw, hh, (ax, ay), (bx, by)) if len(positions) <= 60 else [start, end], kind))
+
+        # --- Zeichenfläche
+        area = Gtk.DrawingArea()
+        area.set_size_request(width, height)
+        # Großansicht und das Netz füllt den Bildschirm: leichtes Glühen
+        self._net_glows = (self._stage is not None
+                           and fills_screen(self._net_extent, target or self._available_area()))
+        area._mrv_glow = ([(x - hw, y - hh, self._CARD, self._NODE_H) for x, y in positions.values()]
+                          if self._net_glows else None)
+        area.connect("draw", self._draw_lines, lines)
+        fixed = Gtk.Fixed()
+        fixed.set_size_request(width, height)
+        for key, (x, y) in positions.items():
+            handle, caption, active = self._net_labels[key]
+            if handle in extra_roles and not active:
+                caption = " / ".join([caption] + extra_roles[handle])
+            fixed.put(
+                self._net_node(handle, caption, self._CARD, active=active),
+                int(round(x - hw)),
+                int(round(y - hh)),
+            )
+        overlay = Gtk.Overlay()
+        overlay.add(area)
+        overlay.add_overlay(fixed)
+
+        # Mausrad: Größe ändern · gedrückte Maustaste: verschieben
+        events = Gtk.EventBox()
+        events.add(overlay)
+        # ein kleines Netz steht mittig im freien Bereich
+        events.set_halign(Gtk.Align.CENTER if fit or width <= target[0] else Gtk.Align.START)
+        if self._stage is not None and height < target[1]:
+            events.set_margin_top(int((target[1] - height) / 2))
+            events.set_margin_bottom(int((target[1] - height) / 2))
+        events.add_events(
+            Gdk.EventMask.SCROLL_MASK
+            | Gdk.EventMask.SMOOTH_SCROLL_MASK
+            | Gdk.EventMask.BUTTON_PRESS_MASK
+            | Gdk.EventMask.BUTTON_RELEASE_MASK
+            | Gdk.EventMask.POINTER_MOTION_MASK
+        )
+        events.connect("scroll-event", self._net_scroll)
+        events.connect("button-press-event", self._net_press)
+        events.connect("button-release-event", self._net_release)
+        events.connect("motion-notify-event", self._net_motion)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        outer.pack_start(self._net_controls(), False, False, 0)
+        outer.pack_start(events, False, False, 0)
+        if self._zoom_anchor is not None:
+            GLib.idle_add(self._apply_zoom_anchor)
+        elif fit and (width > target[0] or height > target[1]):
+            # größer als der Bildschirm: aktive Person in die Mitte holen
+            # (etwas später, wenn Gramps die Größe des Netzes kennt)
+            GLib.timeout_add(150, self._center_net, me, positions[("me",)], target)
+
+        more = []
+        if more_sib:
+            more.append(_("%d weitere Geschwister") % more_sib)
+        if hidden_anc:
+            more.append(_("%d weitere Vorfahren") % hidden_anc)
+        if hidden[0]:
+            more.append(_("%d weitere Nachkommen") % hidden[0])
+        if link_total > len(links):
+            more.append(_("%d weitere Verbindungen") % (link_total - len(links)))
+        legend = Gtk.Label(xalign=0)
+        legend.set_markup(
+            _muted(
+                "—— %s    <span foreground=\"%s\">——</span> %s    "
+                "<span foreground=\"%s\">- - -</span> %s    "
+                "<span foreground=\"%s\">- - -</span> %s    %s%s"
+                % (
+                    _esc(_("Familie")),
+                    _FEMALE,
+                    _esc(_("Ehe")),
+                    _ROLE_COLOR,
+                    _esc(_("Paten, Zeugen, Pfarrer")),
+                    _ASSOC_COLOR,
+                    _esc(_("Verknüpfungen")),
+                    _esc(_("„Pate → Taufe“ = aktive Person war Pate bei dieser Person")),
+                    ("    · " + _esc(", ".join(more))) if more else "",
+                )
+            )
+        )
+        outer.pack_start(legend, False, False, 0)
+        return outer
+
+    # --------------------------------------------------------------------
+    # Ansicht 3: Beziehungskugel (Zeichnen in beziehungsansicht_kugel.py)
+    # --------------------------------------------------------------------
+    def _draw_sphere(self, person):
+        settings = _load_settings()
+        depth = int(settings.get("kugel_tiefe", 6))
+        # jedes Mal eine frische Zeichenfläche, Zustand der alten übernehmen
+        old = getattr(self, "_sphere", None)
+        sphere = KugelNetz(self, _)
+        sphere.adopt(old)
+        self._sphere = sphere
+        sphere.simple = bool(settings.get("kugel_einfach", False))
+        # Großansicht: größer zoomen erlaubt, Glühen, wenn sie den Bildschirm füllt
+        sphere.max_zoom = _STAGE_SPHERE_MAX if self._stage is not None else 2.6
+        sphere.zoom = min(sphere.zoom, sphere.max_zoom)
+        sphere.glow_full = self._stage is not None
+        width, height = self._available_area()
+        sphere.set_size_request(width, height)
+
+        controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        label = Gtk.Label(label=_("Stufen"))
+        controls.pack_start(label, False, False, 0)
+        combo = Gtk.ComboBoxText()
+        for value in range(3, 9):
+            combo.append(str(value), str(value))
+        combo.set_active_id(str(depth))
+        combo.set_tooltip_text(_("Wie viele Verbindungsstufen die Kugel zeigt (vorn 3, dahinter der Rest)"))
+        combo.connect("changed", self._sphere_depth_changed)
+        controls.pack_start(combo, False, False, 0)
+        back = Gtk.Button(label="◀ " + _("Zurück"))
+        back.set_tooltip_text(_("Zur vorherigen Hauptperson der Kugel"))
+        back.connect("clicked", lambda _b: sphere.back())
+        controls.pack_start(back, False, False, 0)
+        align = Gtk.Button(label=_("Ausrichten"))
+        align.set_tooltip_text(_("Kugel wieder auf die Person ausrichten"))
+        align.connect("clicked", lambda _b: sphere.realign())
+        controls.pack_start(align, False, False, 0)
+        simple = Gtk.CheckButton(label=_("Einfach"))
+        simple.set_active(sphere.simple)
+        simple.set_tooltip_text(_(
+            "Einfache Darstellung für schwächere PCs: ohne Gitter, Unschärfe und Fotos. "
+            "Beim Drehen schaltet die Kugel bei Bedarf von selbst darauf um."))
+        simple.connect("toggled", self._sphere_simple_toggled)
+        controls.pack_start(simple, False, False, 8)
+        controls.pack_start(self._link_switches(self._links_changed_sphere, live=True), False, False, 0)
+        if self._stage is None:
+            controls.pack_start(self._stage_button(), False, False, 0)
+        tip = Gtk.Label()
+        tip.set_markup(_muted(_esc(_(
+            "Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · "
+            "Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe")
+            + ("  ·  " + _("Tasten + − 0, Esc schließt") if self._stage is not None else ""))))
+        tip.set_ellipsize(Pango.EllipsizeMode.END)
+        controls.pack_start(tip, True, True, 0)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        outer.pack_start(controls, False, False, 0)
+        outer.pack_start(sphere, True, True, 0)
+        legend = Gtk.Label(xalign=0)
+        legend.set_markup(_muted(
+            "—— %s    <span foreground=\"%s\">——</span> %s    "
+            "<span foreground=\"%s\">- - -</span> %s"
+            % (_esc(_("Familie")), _FEMALE, _esc(_("Ehe")), _ROLE_COLOR,
+               _esc(_("Paten, Zeugen, Pfarrer, Verknüpfungen")))))
+        outer.pack_start(legend, False, False, 0)
+        sphere.show_person(person.get_handle(), depth=depth)
+        GLib.idle_add(self._watch_resize)
+        self._sphere_diag = Gtk.Label(xalign=0)
+        outer.pack_start(self._sphere_diag, False, False, 0)
+        GLib.timeout_add(1500, self._sphere_verify, sphere, getattr(self, "_sphere_retries", 0))
+        return outer
+
+    def _sphere_verify(self, sphere, tries):
+        """Prüfen, ob die Kugel wirklich gezeichnet wurde. Wenn nicht: neu
+        aufbauen; klappt auch das nicht, einen Hinweis zur Fehlersuche zeigen."""
+        if sphere is not self._sphere or self._mode != "kugel" or not self.active:
+            return False
+        if getattr(sphere, "draw_count", 0) > 0:
+            self._sphere_retries = 0
+            return False
+        if tries == 0:
+            self._sphere_retries = 1
+            sphere.queue_draw()
+            self.old_handle = None
+            self._change_person(self.get_active())
+            return False
+        label = getattr(self, "_sphere_diag", None)
+        if label is not None:
+            alloc = sphere.get_allocation()
+            label.set_text(
+                "Sphere: nicht gezeichnet – Größe %dx%d, sichtbar=%s, abgebildet=%s, "
+                "Personen=%d" % (alloc.width, alloc.height, sphere.get_visible(),
+                                 sphere.get_mapped(), len(sphere.nodes)))
+        return False
+
+    def _sphere_simple_toggled(self, button):
+        _save_settings(kugel_einfach=button.get_active())
+        sphere = getattr(self, "_sphere", None)
+        if sphere is not None:
+            sphere.simple = button.get_active()
+            sphere.queue_draw()
+
+    def _sphere_depth_changed(self, combo):
+        value = combo.get_active_id()
+        if not value:
+            return
+        _save_settings(kugel_tiefe=int(value))
+        sphere = getattr(self, "_sphere", None)
+        if sphere is not None and sphere.focus:
+            sphere.depth = int(value)
+            sphere._rebuild(sphere.focus, keep_rotation=True)
+
+    def _sphere_resize(self):
+        self._resize_timer = None
+        sphere = getattr(self, "_sphere", None)
+        if sphere is not None and self._mode == "kugel":
+            sphere.set_size_request(*self._available_area())
+            GLib.idle_add(lambda: sphere._relayout() and False)
+        return False
+
+    # Schnittstelle für die Kugel -------------------------------------------
+    def _ahnen(self, handle, stufen=12):
+        """Handles der Vorfahren (Haupteltern) einer Person"""
+        db, found, row = self.dbstate.db, set(), [handle]
+        for _stufe in range(stufen):
+            above = []
+            for h in row:
+                person = _safe_get(db, "person", h)
+                family = _safe_get(db, "family", person.get_main_parents_family_handle()) if person else None
+                if family is not None:
+                    above += [p for p in (family.get_father_handle(), family.get_mother_handle())
+                              if p and p not in found]
+            found.update(above)
+            row = above
+            if not row:
+                break
+        return found
+
+    def kugel_nachbarn(self, handle, depth):
+        """Direkte Verbindungen einer Person: [(Handle, Art, Beschriftung)]."""
+        db = self.dbstate.db
+        person = _safe_get(db, "person", handle)
+        if person is None:
+            return []
+        if depth == 0:
+            # Sind Geschwister ausgeschaltet, dürfen sie auch nicht als „Tochter
+            # von Vater“ über die Eltern wiederkommen
+            self._kugel_mitte = handle
+            self._kugel_ahnen = self._ahnen(handle) if "geschwister" in _hidden_links() else set()
+        ahnen = getattr(self, "_kugel_ahnen", set())
+        out = []
+        family = _safe_get(db, "family", person.get_main_parents_family_handle())
+        if family is not None:
+            for parent in (family.get_father_handle(), family.get_mother_handle()):
+                if parent:
+                    other = _safe_get(db, "person", parent)
+                    female = other is not None and other.get_gender() == Person.FEMALE
+                    out.append((parent, "parent", _("Mutter") if female else _("Vater")))
+            if "geschwister" not in _hidden_links():
+                for ref in family.get_child_ref_list():
+                    if ref.ref != handle:
+                        out.append((ref.ref, "sibling", self._kin_caption(ref.ref, "sib")))
+        for fam_handle in person.get_family_handle_list():
+            fam = _safe_get(db, "family", fam_handle)
+            if fam is None:
+                continue
+            for partner in (fam.get_father_handle(), fam.get_mother_handle()):
+                if partner and partner != handle:
+                    out.append((partner, "spouse", self._kin_caption(partner, "spouse")))
+            for ref in fam.get_child_ref_list():
+                if handle in ahnen and ref.ref not in ahnen and ref.ref != self._kugel_mitte:
+                    continue            # Geschwister sind ausgeschaltet
+                out.append((ref.ref, "child", self._kin_caption(ref.ref, "child")))
+        if depth <= 2:
+            # Paten, Zeugen, Verknüpfungen – nur in den vorderen Stufen,
+            # sonst würde die Kugel unübersichtlich (und langsam)
+            try:
+                _total, links = self._connections(person, limit=12 if depth == 0 else 6)
+            except Exception:
+                links = []
+            for other, _caption, _kind, short in links:
+                out.append((other, "link", short))
+        return out
+
+    def kugel_info(self, handle):
+        db = self.dbstate.db
+        person = _safe_get(db, "person", handle)
+        if person is None:
+            return {"name": "?", "dates": "", "color": _UNKNOWN}
+
+        def year(event):
+            if event is None:
+                return ""
+            date = event.get_date_object()
+            text = str(date.get_year()) if date and date.get_year() else ""
+            if text and event.get_type() not in (EventType.BIRTH, EventType.DEATH):
+                text = "~" + text   # Ersatzereignis (Taufe, Begräbnis)
+            return text
+
+        birth = year(get_birth_or_fallback(db, person))
+        death = year(get_death_or_fallback(db, person))
+        if birth and death:
+            dates = "%s – %s" % (birth, death)
+        elif birth:
+            dates = "* " + birth
+        elif death:
+            dates = "† " + death
+        else:
+            dates = person.get_gramps_id()
+        return {
+            "name": name_displayer.display(person),
+            "dates": dates,
+            "color": self._sex_color(person),
+            "photo": self._photo_pixbuf(person),
+        }
+
+    def _photo_pixbuf(self, person):
+        """Kleines Foto für die Kugel (oder None)."""
+        db = self.dbstate.db
+        for ref in person.get_media_list():
+            media = _safe_get(db, "media", ref.ref)
+            if media is None:
+                continue
+            mime = media.get_mime_type() or ""
+            if mime and not mime.startswith("image"):
+                continue
+            rect = tuple(ref.get_rectangle() or ())
+            key = ("kugel", ref.ref, rect, media.get_change_time())
+            pixbuf = self._photo_cache.get(key)
+            if pixbuf is None:
+                pixbuf = self._load_photo(media, rect, 120, 150)
+                if pixbuf is None:
+                    continue
+                if len(self._photo_cache) > 500:
+                    self._photo_cache.clear()
+                self._photo_cache[key] = pixbuf
+            return pixbuf
+        return None
+
+    def kugel_beschriftung(self, path):
+        """Beschriftung über einer Karte, aus dem Weg von der Hauptperson.
+
+        path: [(Art, Handle, Kurzbeschriftung), …]
+        """
+        if not path:
+            return ""
+        kinds = [kind for kind, _h, _s in path]
+        handle = path[-1][1]
+        person = _safe_get(self.dbstate.db, "person", handle)
+        female = person is not None and person.get_gender() == Person.FEMALE
+        if len(path) == 1:
+            return path[0][2]
+        if all(kind == "parent" for kind in kinds):
+            return self._anc_caption(len(path), 1 if female else 0)
+        if all(kind == "child" for kind in kinds):
+            return self._desc_caption(len(path), handle)
+        pairs = {
+            ("parent", "sibling"): (_("Onkel"), _("Tante")),
+            ("sibling", "child"): (_("Neffe"), _("Nichte")),
+            ("spouse", "parent"): (_("Schwiegervater"), _("Schwiegermutter")),
+            ("child", "spouse"): (_("Schwiegersohn"), _("Schwiegertochter")),
+            ("spouse", "sibling"): (_("Schwager"), _("Schwägerin")),
+            ("sibling", "spouse"): (_("Schwager"), _("Schwägerin")),
+            ("parent", "sibling", "child"): (_("Cousin"), _("Cousine")),
+        }
+        pair = pairs.get(tuple(kinds))
+        if pair:
+            return pair[1] if female else pair[0]
+        return _("%s von %s") % (path[-1][2], self.kugel_beschriftung(path[:-1]))
+
+    def kugel_aktivieren(self, handle):
+        if handle != self.get_active():
+            self.change_active(handle)
+
+    def kugel_bearbeiten(self, handle):
+        self._edit_person(handle)
+
+    def kugel_menue(self, event, handle):
+        self._popup(event, handle)
+
+    # --------------------------------------------------------------------
+    # Zoom mit dem Mausrad und Verschieben mit gedrückter Maustaste
+    # --------------------------------------------------------------------
+    def _scroller(self, widget=None):
+        if getattr(self, "_stage", None) is not None:
+            return self._stage.scroll
+        scroll = getattr(self, "scroll", None)
+        if isinstance(scroll, Gtk.ScrolledWindow):
+            return scroll
+        if widget is not None:
+            return widget.get_ancestor(Gtk.ScrolledWindow)
+        return None
+
+    def _local_xy(self, widget, event):
+        try:
+            origin = widget.get_window().get_origin()
+            ox, oy = origin[-2], origin[-1]
+            return event.x_root - ox, event.y_root - oy
+        except Exception:
+            return event.x, event.y
+
+    def _net_scroll(self, widget, event):
+        step = 0
+        ok, dx, dy = False, 0.0, 0.0
+        try:
+            ok, dx, dy = event.get_scroll_deltas()
+        except Exception:
+            ok = False
+        if ok and dy:
+            step = -1 if dy > 0 else 1
+        elif event.direction == Gdk.ScrollDirection.UP:
+            step = 1
+        elif event.direction == Gdk.ScrollDirection.DOWN:
+            step = -1
+        if not step:
+            return True
+        x, y = self._local_xy(widget, event)
+        self._net_zoom_step(step, x, y, self._scroller(widget))
+        return True
+
+    def _net_zoom_step(self, step, x, y, scroller):
+        """Netz eine Stufe größer (step > 0) oder kleiner; der Punkt x, y
+        (im Netz gemessen) bleibt ungefähr an seinem Platz."""
+        old = self._zoom
+        biggest = _STAGE_ZOOM_MAX if self._stage is not None else _NET_ZOOM_MAX
+        new = max(_NET_ZOOM_MIN, min(biggest, old * (1.12 if step > 0 else 1 / 1.12)))
+        if abs(new - old) < 0.001:
+            return
+        if scroller is not None and x is not None:
+            hadj, vadj = scroller.get_hadjustment(), scroller.get_vadjustment()
+            base = self._zoom_anchor
+            ratio = new / (base[4] if base else old)
+            start = base[:4] if base else (x, y, hadj.get_value(), vadj.get_value())
+            self._zoom_anchor = start + (base[4] if base else old,)
+            self._zoom_target_ratio = new / self._zoom_anchor[4]
+        self._zoom = new
+        # eigene Größe nur für die gerade gezeigte Person
+        self._manual_for = getattr(self, "_net_person", None)
+        if self._zoom_timer is not None:
+            GLib.source_remove(self._zoom_timer)
+        self._zoom_timer = GLib.timeout_add(120, self._zoom_redraw)
+
+    def _zoom_redraw(self):
+        self._zoom_timer = None
+        _save_settings(zoom=round(self._zoom, 3))
+        handle = self.old_handle
+        self.old_handle = None
+        self._change_person(handle)
+        return False
+
+    def _apply_zoom_anchor(self):
+        """Hält den Punkt unter der Maus beim Zoomen ungefähr an seinem Platz."""
+        anchor, self._zoom_anchor = self._zoom_anchor, None
+        scroller = self._scroller()
+        if anchor is None or scroller is None:
+            return False
+        x, y, hval, vval, _base = anchor
+        ratio = getattr(self, "_zoom_target_ratio", 1.0)
+        hadj, vadj = scroller.get_hadjustment(), scroller.get_vadjustment()
+        hadj.set_value(max(0, hval + x * (ratio - 1)))
+        vadj.set_value(max(0, vval + y * (ratio - 1)))
+        return False
+
+    def _center_net(self, handle, point, target):
+        """Schiebt ein großes Netz so, dass die aktive Person mittig steht."""
+        scroller = self._scroller()
+        if scroller is None or self._mode != "netz" or self._net_person != handle:
+            return False
+        scroller.get_hadjustment().set_value(max(0, point[0] - target[0] / 2.0))
+        scroller.get_vadjustment().set_value(max(0, point[1] - target[1] / 2.0))
+        return False
+
+    def _net_press(self, widget, event):
+        if event.button != 1 or event.type != Gdk.EventType.BUTTON_PRESS:
+            return False
+        scroller = self._scroller(widget)
+        if scroller is None:
+            return False
+        self._drag = (
+            event.x_root,
+            event.y_root,
+            scroller.get_hadjustment().get_value(),
+            scroller.get_vadjustment().get_value(),
+            scroller,
+        )
+        try:
+            cursor = Gdk.Cursor.new_from_name(widget.get_display(), "grabbing")
+            widget.get_window().set_cursor(cursor)
+        except Exception:
+            pass
+        return True
+
+    def _net_motion(self, widget, event):
+        if self._drag is None:
+            return False
+        x0, y0, h0, v0, scroller = self._drag
+        scroller.get_hadjustment().set_value(h0 - (event.x_root - x0))
+        scroller.get_vadjustment().set_value(v0 - (event.y_root - y0))
+        return True
+
+    def _net_release(self, widget, event):
+        if self._drag is None:
+            return False
+        self._drag = None
+        try:
+            widget.get_window().set_cursor(None)
+        except Exception:
+            pass
+        return True
+
+    def _fit_now(self, _button=None):
+        """Sofort wieder einpassen."""
+        self._manual_for = None
+        self._zoom_anchor = None
+        handle = self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+
+    def _zoom_reset(self, _button=None):
+        self._zoom = 1.0
+        self._zoom_anchor = None
+        self._manual_for = getattr(self, "_net_person", None)
+        _save_settings(zoom=1.0)
+        handle = self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+
+    def _radial_layout(self, me, anc, up, tree, desc_width, siblings, spouses, links):
+        """Ordnet alle Personen als Netz um die Mitte an.
+
+        Vorfahren: Ringe oben (Vaterseite links, Mutterseite rechts),
+        Nachkommen: Ringe unten, Geschwister links, Partner rechts,
+        Verbindungen auf einem äußeren Ring. Überlappen sich Kästchen,
+        wird das ganze Netz etwas weiter aufgezogen, bis alles frei ist.
+        """
+        import math
+
+        slot = self._SLOT
+        node_w, node_h = self._CARD, self._NODE_H
+        base = self._ROW * 1.15
+        arc = math.radians(140)
+        labels = {("me",): (me, _("aktive Person"), True)}
+        edges = []
+
+        # Nachkommen: Winkel aus der Blattposition im Baum
+        desc_nodes = []
+
+        def walk(node, depth, left, parent_key):
+            handle, kids = node
+            if depth:
+                key = ("d", depth, handle, left)
+                labels[key] = (handle, self._desc_caption(depth, handle), False)
+                desc_nodes.append((key, depth, self._desc_center(node, left)))
+                edges.append((parent_key, key, "fam"))
+            else:
+                key = ("me",)
+            cursor = left
+            for kid in kids:
+                walk(kid, depth + 1, cursor, key)
+                cursor += self._leaves(kid) * slot
+
+        walk(tree, 0, 0.0, None)
+        # Winkel: jeder Teilbaum bekommt einen Bogenabschnitt; Kinder liegen
+        # so immer in der Nähe ihrer Eltern und Linien kreuzen sich kaum
+        desc_angle = {}
+
+        def assign(node, depth, left, a0, a1):
+            handle, kids = node
+            if depth:
+                desc_angle[("d", depth, handle, left)] = (a0 + a1) / 2.0
+            if not kids:
+                return
+            weights = [math.sqrt(self._leaves(kid)) for kid in kids]
+            total = sum(weights)
+            cursor_a, cursor = a0, left
+            for kid, weight in zip(kids, weights):
+                span = (a1 - a0) * weight / total
+                assign(kid, depth + 1, cursor, cursor_a, cursor_a + span)
+                cursor_a += span
+                cursor += self._leaves(kid) * slot
+
+        assign(tree, 0, 0.0, 20.0, 160.0)
+        per_depth = {}
+        for _key, depth, _x in desc_nodes:
+            per_depth[depth] = per_depth.get(depth, 0) + 1
+
+        anc_nodes = []
+        for level in range(1, up + 1):
+            for index, handle in enumerate(anc[level]):
+                if not handle:
+                    continue
+                key = ("a", level, index)
+                labels[key] = (handle, self._anc_caption(level, index), False)
+                anc_nodes.append((key, level, index))
+                child = ("me",) if level == 1 else ("a", level - 1, index // 2)
+                if level == 1 or anc[level - 1][index // 2]:
+                    edges.append((child, key, "fam"))
+
+        for index, handle in enumerate(siblings):
+            key = ("s", index)
+            labels[key] = (handle, self._kin_caption(handle, "sib"), False)
+            edges.append((("me",), key, "sib"))
+        for index, handle in enumerate(spouses):
+            key = ("p", index)
+            labels[key] = (handle, self._kin_caption(handle, "spouse"), False)
+            edges.append((("me",), key, "spouse"))
+        for index, (handle, caption, kind) in enumerate(links):
+            key = ("l", index)
+            labels[key] = (handle, caption, False)
+            edges.append((("me",), key, kind))
+
+        # Abstand zweier Nachbarn auf einem Ring: Diagonale eines Kästchens,
+        # damit sich auch schräg versetzte Kästchen nicht berühren
+        spacing = math.hypot(node_w + 12, node_h + 12)
+
+        # Ringradien: jeder Ring mindestens eine Kästchendiagonale weiter
+        # außen als der vorige und groß genug für alle seine Kästchen
+        def rings(counts, gaps=None):
+            radii, previous = {}, 0.0
+            for level in sorted(counts):
+                need = counts[level] * spacing / arc
+                if gaps and gaps.get(level):
+                    need = max(need, spacing / gaps[level])
+                previous = max(previous + spacing, need)
+                radii[level] = previous
+            return radii
+
+        # kleinster Winkelabstand je Nachkommen-Ring
+        desc_gaps = {}
+        for depth in set(d for _k, d, _x in desc_nodes):
+            angles = sorted(a for k, a in desc_angle.items() if k[1] == depth)
+            diffs = [b - a for a, b in zip(angles, angles[1:])]
+            if diffs:
+                desc_gaps[depth] = math.radians(max(1.0, min(diffs)))
+
+        big = len(labels) > self._BIG_NET
+        anc_angle = {}
+        if big:
+            # großes Netz: nur die wirklich vorhandenen Vorfahren zählen; jeder
+            # Zweig bekommt so viel Bogen, wie er Endpunkte hat
+            present = set((level, index) for _k, level, index in anc_nodes)
+            ends = {}
+            for level, index in sorted(present, reverse=True):
+                ends[(level, index)] = max(1, sum(
+                    ends.get((level + 1, index * 2 + side), 0) for side in (0, 1)))
+
+            def spread(level, index, a0, a1):
+                if level:
+                    anc_angle[(level, index)] = (a0 + a1) / 2.0
+                above = [(level + 1, index * 2 + side) for side in (0, 1)
+                         if (level + 1, index * 2 + side) in present]
+                total = sum(math.sqrt(ends[node]) for node in above)
+                for node in above:
+                    part = (a1 - a0) * math.sqrt(ends[node]) / total
+                    spread(node[0], node[1], a0, a0 + part)
+                    a0 += part
+
+            spread(0, 0, -160.0, -20.0)
+            per_level = {}
+            for level, _index in present:
+                per_level[level] = per_level.get(level, 0) + 1
+            anc_r = rings(per_level)
+            desc_gaps = {}
+        else:
+            anc_r = rings({level: 2 ** level for level in range(1, up + 1)})
+
+        def compute(scale):
+            pos = {("me",): (0.0, 0.0)}
+            outer = 0.0
+            desc_r = rings(per_depth, desc_gaps)
+            for key, level, index in anc_nodes:
+                r = scale * anc_r[level]
+                degrees = anc_angle.get((level, index))
+                if degrees is None:
+                    degrees = -160 + (index + 0.5) * 140.0 / (2 ** level)
+                angle = math.radians(degrees)
+                pos[key] = (r * math.cos(angle), r * math.sin(angle))
+                outer = max(outer, r)
+            for key, depth, x in desc_nodes:
+                r = scale * desc_r[depth]
+                angle = math.radians(desc_angle[key])
+                pos[key] = (r * math.cos(angle), r * math.sin(angle))
+                outer = max(outer, r)
+            for group, items, centre in (("s", siblings, 180.0), ("p", spouses, 0.0)):
+                if not items:
+                    continue
+                # so weit außen, dass die Gruppe höchstens 40° einnimmt
+                r = scale * max(base * 1.25, len(items) * (node_h + 16) / math.radians(40))
+                step = math.degrees((node_h + 16) / r)
+                for index in range(len(items)):
+                    angle = math.radians(centre + (index - (len(items) - 1) / 2.0) * step)
+                    pos[(group, index)] = (r * math.cos(angle), r * math.sin(angle))
+                outer = max(outer, r)
+            if links:
+                r = max(outer + spacing * scale, len(links) * spacing / (2 * math.pi))
+                for index in range(len(links)):
+                    angle = math.radians(-90 + 360.0 * (index + 0.5) / len(links))
+                    pos[("l", index)] = (r * math.cos(angle), r * math.sin(angle))
+            return pos
+
+        def overlaps(pos):
+            items = list(pos.values())
+            for i, (x1, y1) in enumerate(items):
+                for x2, y2 in items[i + 1:]:
+                    if abs(x1 - x2) < node_w + 8 and abs(y1 - y2) < node_h + 8:
+                        return True
+            return False
+
+        scale = 1.0
+        pos = compute(scale)
+        for _attempt in range(25):
+            # große Netze entzerrt allein das Kräfte-Modell (schneller)
+            if big or not overlaps(pos):
+                break
+            scale *= 1.06
+            pos = compute(scale)
+        self._net_scale = scale
+
+        # verschieben, damit alles im sichtbaren Bereich liegt
+        margin = 20
+        min_x = min(x for x, y in pos.values()) - node_w / 2.0 - margin
+        min_y = min(y for x, y in pos.values()) - node_h / 2.0 - margin
+        max_x = max(x for x, y in pos.values()) + node_w / 2.0 + margin
+        max_y = max(y for x, y in pos.values()) + node_h / 2.0 + margin
+        pos = {k: (x - min_x, y - min_y) for k, (x, y) in pos.items()}
+        self._net_extent = (int(max_x - min_x), int(max_y - min_y))
+        self._net_labels = labels
+        return pos, edges
+
+    def _force_layout(self, start, edges, target=None):
+        """Die Kästchen richten sich selbst aus (Kräfte-Modell).
+
+        Verbundene Personen ziehen sich an, alle Kästchen stoßen sich ab,
+        bis keines mehr ein anderes berührt. Die aktive Person bleibt in der
+        Mitte; Eltern streben nach oben, Kinder nach unten, Geschwister nach
+        links, Partner nach rechts, Paten/Zeugen/Verknüpfungen nach außen.
+        Gleiche Daten ergeben immer dasselbe Bild.
+        """
+        import math
+
+        width, height = self._CARD, self._NODE_H
+        if target:
+            # Einpassen: Kästchen enger zusammen, damit sie größer bleiben
+            gap = 26.0
+            length = math.hypot(width, height) * 1.05
+        else:
+            gap = 44 * self._zoom
+            length = math.hypot(width, height) * 1.25
+        keys = list(start)
+        mx, my = start[("me",)]
+        pos = {k: [x - mx, y - my] for k, (x, y) in start.items()}
+        movable = [k for k in keys if k != ("me",)]
+        temperature = length * 0.6
+        rounds = 240 if len(keys) <= 50 else 140
+
+        big = len(keys) > self._BIG_NET
+
+        def neighbours(cell_w, cell_h):
+            """Für jedes Kästchen die, die ihm nahe sein könnten. Kleine Netze:
+            alle; große: nur die aus den angrenzenden Feldern eines Rasters."""
+            if not big:
+                for i, a in enumerate(keys):
+                    yield a, keys[i + 1:]
+                return
+            cells, where = {}, []
+            for i, key in enumerate(keys):
+                cell = (int(pos[key][0] // cell_w), int(pos[key][1] // cell_h))
+                where.append(cell)
+                cells.setdefault(cell, []).append(i)
+            for i, a in enumerate(keys):
+                cx, cy = where[i]
+                near = [j for x in (cx - 1, cx, cx + 1) for y in (cy - 1, cy, cy + 1)
+                        for j in cells.get((x, y), ()) if j > i]
+                yield a, [keys[j] for j in sorted(near)]
+
+        for _round in range(rounds):
+            push = {k: [0.0, 0.0] for k in keys}
+            # Abstoßung zwischen allen Kästchen (weiter weg als 2,6 Längen
+            # wirkt sie nicht mehr)
+            for a, others in neighbours(length * 2.6, length * 2.6):
+                ax, ay = pos[a]
+                for b in others:
+                    dx, dy = ax - pos[b][0], ay - pos[b][1]
+                    if dx == 0 and dy == 0:
+                        dx = 0.5
+                    over_x = width + gap - abs(dx)
+                    over_y = height + gap - abs(dy)
+                    if over_x > 0 and over_y > 0:
+                        # Kästchen berühren sich: entlang der kleineren
+                        # Überlappung auseinanderschieben
+                        if over_x * height < over_y * width:
+                            fx, fy = math.copysign(over_x * 0.6, dx), 0.0
+                        else:
+                            fx, fy = 0.0, math.copysign(over_y * 0.6, dy)
+                    else:
+                        dist = math.hypot(dx, dy)
+                        if dist > length * 2.6:
+                            continue
+                        strength = length * length / (dist * dist) * length * 0.03
+                        fx, fy = dx / dist * strength, dy / dist * strength
+                    push[a][0] += fx
+                    push[a][1] += fy
+                    push[b][0] -= fx
+                    push[b][1] -= fy
+            # Anziehung entlang der Verbindungen
+            for a, b, kind in edges:
+                dx = pos[b][0] - pos[a][0]
+                dy = pos[b][1] - pos[a][1]
+                dist = math.hypot(dx, dy) or 0.01
+                wanted = length * (1.7 if kind in ("role", "assoc") else 1.0)
+                force = (dist - wanted) * 0.08
+                fx, fy = dx / dist * force, dy / dist * force
+                push[a][0] += fx
+                push[a][1] += fy
+                push[b][0] -= fx
+                push[b][1] -= fy
+            # Richtung je Beziehung
+            reach = length * 0.85
+            for key in movable:
+                x, y = pos[key]
+                group = key[0]
+                if group == "a" and y > -reach:
+                    push[key][1] -= (y + reach) * 0.12
+                elif group == "d" and y < reach:
+                    push[key][1] += (reach - y) * 0.12
+                elif group == "s" and x > -reach:
+                    push[key][0] -= (x + reach) * 0.12
+                elif group == "p" and x < reach:
+                    push[key][0] += (reach - x) * 0.12
+                elif group == "l":
+                    dist = math.hypot(x, y) or 0.01
+                    if dist < length * 1.8:
+                        push[key][0] += x / dist * (length * 1.8 - dist) * 0.06
+                        push[key][1] += y / dist * (length * 1.8 - dist) * 0.06
+            # Bewegen, begrenzt durch die "Temperatur"
+            for key in movable:
+                fx, fy = push[key]
+                size = math.hypot(fx, fy)
+                if size > 0:
+                    step = min(size, temperature)
+                    pos[key][0] += fx / size * step
+                    pos[key][1] += fy / size * step
+            temperature = max(length * 0.02, temperature * 0.982)
+
+        def separate(rounds):
+            """Letzte Berührungen sicher auflösen (Kästchen auseinanderschieben)."""
+            for _round in range(rounds):
+                moved = False
+                for a, others in list(neighbours(width + gap, height + gap)):
+                    for b in others:
+                        dx = pos[a][0] - pos[b][0]
+                        dy = pos[a][1] - pos[b][1]
+                        over_x = width + gap / 2 - abs(dx)
+                        over_y = height + gap / 2 - abs(dy)
+                        if over_x > 0 and over_y > 0:
+                            moved = True
+                            if over_x * height < over_y * width:
+                                shift = math.copysign(over_x / 2 + 0.5, dx or 1)
+                                axis = 0
+                            else:
+                                shift = math.copysign(over_y / 2 + 0.5, dy or 1)
+                                axis = 1
+                            if a == ("me",):
+                                pos[b][axis] -= shift * 2
+                            elif b == ("me",):
+                                pos[a][axis] += shift * 2
+                            else:
+                                pos[a][axis] += shift
+                                pos[b][axis] -= shift
+                if not moved:
+                    break
+
+        separate(200)
+
+        if big:
+            # großes Netz: schrittweise zusammenrücken, bis die großen Lücken
+            # zwischen den Generationen weg sind. Nicht weiter, sonst würden
+            # sich die Linien kreuzen.
+            enough = len(keys) * (width + gap) * (height + gap) * self._NET_ROOM
+            for _pass in range(self._SHRINK_PASSES):
+                ext_w = max(x for x, y in pos.values()) - min(x for x, y in pos.values()) + width
+                ext_h = max(y for x, y in pos.values()) - min(y for x, y in pos.values()) + height
+                if ext_w * ext_h < enough:
+                    break
+                for key in movable:
+                    pos[key][0] *= 0.9
+                    pos[key][1] *= 0.9
+                separate(60)
+            separate(400)
+
+        if target:
+            # Form an den Bildschirm anpassen: breiter Bildschirm -> Netz in
+            # die Breite ziehen, danach stoßen sich die Kästchen wieder ab
+            for _pass in range(3):
+                ext_w = max(x for x, y in pos.values()) - min(x for x, y in pos.values()) + width
+                ext_h = max(y for x, y in pos.values()) - min(y for x, y in pos.values()) + height
+                wanted = target[0] / float(target[1])
+                current = ext_w / float(ext_h)
+                stretch = max(0.7, min(1.5, math.sqrt(wanted / current)))
+                if abs(stretch - 1.0) < 0.04:
+                    break
+                for key in movable:
+                    pos[key][0] *= stretch
+                    pos[key][1] /= stretch
+                separate(200)
+
+        margin = 20
+        min_x = min(x for x, y in pos.values()) - width / 2.0 - margin
+        min_y = min(y for x, y in pos.values()) - height / 2.0 - margin
+        max_x = max(x for x, y in pos.values()) + width / 2.0 + margin
+        max_y = max(y for x, y in pos.values()) + height / 2.0 + margin
+        self._net_extent = (int(max_x - min_x), int(max_y - min_y))
+        return {k: (x - min_x, y - min_y) for k, (x, y) in pos.items()}
+
+    def _desc_center(self, node, left):
+        """Mittelpunkt eines Nachkommen im Baum (in Blatt-Einheiten)."""
+        handle, kids = node
+        slot = self._SLOT
+        if not kids:
+            return left + slot / 2.0
+        first = self._desc_center(kids[0], left)
+        cursor = left
+        for kid in kids[:-1]:
+            cursor += self._leaves(kid) * slot
+        last = self._desc_center(kids[-1], cursor)
+        return (first + last) / 2.0
+
+    def _tree_handles(self, node):
+        handle, kids = node
+        result = [handle]
+        for kid in kids:
+            result.extend(self._tree_handles(kid))
+        return result
+
+    def _leaves(self, node):
+        handle, kids = node
+        if not kids:
+            return 1
+        return sum(self._leaves(kid) for kid in kids)
+
+    @staticmethod
+    def _net_generations():
+        """(Reihen Vorfahren 1–10, Reihen Nachkommen 0–10). Wer noch die
+        frühere gemeinsame Einstellung (2–10 Generationen) hat, behält sie."""
+        settings = _load_settings()
+
+        def number(key, default):
+            try:
+                return int(settings.get(key, default))
+            except (TypeError, ValueError):
+                return default
+
+        total = max(2, min(10, number("netz_generationen", 3)))
+        most = ModernRelationshipView._MAX_GENERATIONS
+        up = number("netz_vorfahren", total // 2)
+        down = number("netz_nachkommen", (total - 1) // 2)
+        return max(1, min(most, up)), max(0, min(most, down))
+
+    def _net_controls(self):
+        """Generationen, Zoom-Anzeige und Bedienhinweis über dem Netz."""
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        up, down = self._net_generations()
+        for text, key, first, value in (
+            (_("Vorfahren"), "netz_vorfahren", 1, up),
+            (_("Nachkommen"), "netz_nachkommen", 0, down),
+        ):
+            box.pack_start(Gtk.Label(label=text), False, False, 0)
+            combo = Gtk.ComboBoxText()
+            for number in range(first, self._MAX_GENERATIONS + 1):
+                combo.append(str(number), str(number))
+            combo.set_active_id(str(value))
+            combo.set_tooltip_text(_("So viele Generationen zeigt das Netz (höchstens 10)"))
+            combo.connect("changed", self._net_generations_changed, key)
+            box.pack_start(combo, False, False, 0)
+        box.pack_start(self._link_switches(self._links_changed_net, live=False), False, False, 8)
+        fit = Gtk.Button(label=_("Einpassen"))
+        fit.set_tooltip_text(_("Netz automatisch an den sichtbaren Bereich anpassen"))
+        fit.set_sensitive(not self._fit_mode())
+        fit.connect("clicked", self._fit_now)
+        box.pack_start(fit, False, False, 12)
+        reset = Gtk.Button(label="100 %")
+        reset.set_tooltip_text(_("Größe zurücksetzen auf 100 %"))
+        reset.connect("clicked", self._zoom_reset)
+        box.pack_start(reset, False, False, 0)
+        current = Gtk.Label()
+        current.set_markup(_muted("%d %%" % round(self._zoom * 100)))
+        box.pack_start(current, False, False, 4)
+        if self._stage is None:
+            box.pack_start(self._stage_button(), False, False, 4)
+        tip = Gtk.Label()
+        tip.set_markup(
+            _muted(_("Mausrad: Größe ändern · mit gedrückter Maustaste verschieben")
+                   + ("  ·  " + _("Tasten + − 0, Esc schließt") if self._stage is not None else ""))
+        )
+        box.pack_start(tip, False, False, 0)
+        return box
+
+    def _link_switches(self, changed, live):
+        """Aufklappmenü „Verbindungen“: Geschwister, Paten, Zeugen und weitere Verbindungen einzeln zeigen
+        oder ausblenden. Gilt für Netz und Sphere gemeinsam. live: sofort neu zeichnen (Sphere); sonst erst
+        beim Schließen des Menüs, weil das Netz die ganze Ansicht samt Menü neu aufbaut."""
+        hidden = _hidden_links()
+        button = Gtk.MenuButton()
+        button.set_tooltip_text(_("Wählen, welche Verbindungen Netz und Sphere zeigen"))
+        caption = Gtk.Label()
+        inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        inner.pack_start(caption, False, False, 0)
+        inner.pack_start(Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.MENU), False, False, 0)
+        button.add(inner)
+
+        def show_count():
+            shown = len(_LINK_GROUPS) - len(_hidden_links())
+            text = _("Verbindungen")
+            caption.set_text(text if shown == len(_LINK_GROUPS) else "%s (%d/%d)" % (text, shown, len(_LINK_GROUPS)))
+
+        show_count()
+        popover = Gtk.Popover()
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        column.set_border_width(8)
+        pending = []
+        for group, text, tip in (
+            # "Verbindungen|…": eigener Übersetzungsschlüssel, weil "Geschwister" allein auch für eine
+            # einzelne Person steht (englisch "Sibling"); im Menü ist die Mehrzahl gemeint
+            ("geschwister", _("Verbindungen|Geschwister").split("|")[-1], _("Brüder und Schwestern zeigen oder ausblenden")),
+            ("paten", _("Paten"), _("Paten und Patinnen zeigen oder ausblenden (in beide Richtungen)")),
+            ("zeugen", _("Zeugen"), _("Trauzeugen und andere Zeugen zeigen oder ausblenden")),
+            ("weitere", _("Weitere"), _("Pfarrer, Hebamme, andere Rollen und Verknüpfungen zeigen oder ausblenden")),
+        ):
+            check = Gtk.CheckButton(label=text)
+            check.set_active(group not in hidden)
+            check.set_tooltip_text(tip)
+            check.connect("toggled", self._link_toggled, group, changed if live else (lambda: pending.append(True)), show_count)
+            column.pack_start(check, False, False, 0)
+        column.show_all()
+        popover.add(column)
+        button.set_popover(popover)
+
+        def closed(_popover):
+            if pending:
+                del pending[:]
+                changed()
+
+        popover.connect("closed", closed)
+        return button
+
+    def _link_toggled(self, button, group, changed, show_count=None):
+        hidden = _hidden_links()
+        if button.get_active():
+            hidden.discard(group)
+        else:
+            hidden.add(group)
+        _save_settings(verbindungen_aus=sorted(hidden))
+        if show_count is not None:
+            show_count()
+        changed()
+
+    def _links_changed_net(self):
+        handle = self.get_active() or self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+
+    def _links_changed_sphere(self):
+        sphere = getattr(self, "_sphere", None)
+        if sphere is not None and sphere.focus:
+            sphere._rebuild(sphere.focus, keep_rotation=True)
+
+    def _net_generations_changed(self, combo, key):
+        value = combo.get_active_id()
+        if not value:
+            return
+        _save_settings(**{key: int(value)})
+        handle = self.get_active() or self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+
+    def _generations_changed(self, combo, key):
+        value = combo.get_active()
+        if value < 0:
+            return
+        _save_settings(**{key: value})
+        handle = self.old_handle
+        self.old_handle = None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
+
+    def _anc_caption(self, level, index):
+        male = index % 2 == 0
+        names = {
+            1: (_("Vater"), _("Mutter")),
+            2: (_("Großvater"), _("Großmutter")),
+            3: (_("Urgroßvater"), _("Urgroßmutter")),
+            4: (_("Ururgroßvater"), _("Ururgroßmutter")),
+        }
+        if level > 4:
+            # ab der 5. Reihe "3× Urgroßvater", "4× Urgroßvater" …
+            return "%d× %s" % (level - 2, names[3][0] if male else names[3][1])
+        pair = names.get(level, (_("Vorfahr"), _("Vorfahrin")))
+        return pair[0] if male else pair[1]
+
+    def _desc_caption(self, depth, handle):
+        if depth == 1:
+            return self._kin_caption(handle, "child")
+        person = _safe_get(self.dbstate.db, "person", handle)
+        female = person is not None and person.get_gender() == Person.FEMALE
+        names = {
+            2: (_("Enkel"), _("Enkelin")),
+            3: (_("Urenkel"), _("Urenkelin")),
+            4: (_("Ururenkel"), _("Ururenkelin")),
+        }
+        if depth > 4:
+            # ab der 5. Reihe "3× Urenkel", "4× Urenkel" …
+            return "%d× %s" % (depth - 2, names[3][1] if female else names[3][0])
+        pair = names.get(depth, (_("Nachkomme"), _("Nachkomme")))
+        return pair[1] if female else pair[0]
+
+    def _connections(self, person, limit):
+        """Alle Verbindungen zu anderen Personen.
+
+        - Paten, Zeugen, Pfarrer … bei eigenen Ereignissen (auch Heirat)
+        - Ereignisse anderer, bei denen die Person eine Rolle hat
+          (z. B. Pate bei der Taufe von …)
+        - Verknüpfungen, die die Person selbst hat
+        - Verknüpfungen anderer Personen zu ihr
+        Gibt (Gesamtzahl, Liste[(Handle, Beschriftung, Art)]) zurück.
+        """
+        db = self.dbstate.db
+        me = person.get_handle()
+        result, seen = [], set()
+        hidden = _hidden_links()                    # ausgeschaltete Gruppen (Paten, Zeugen, Weitere)
+
+        def add(handle, caption, kind, short, role=None):
+            key = (handle, caption)
+            if _link_group(kind, short if role is None else role) in hidden:
+                return
+            if handle and handle != me and key not in seen:
+                seen.add(key)
+                result.append((handle, caption, kind, short))
+
+        for event in self._own_events(person):
+            for role, handle in self._participants(event, exclude=me):
+                add(handle, "%s · %s" % (role, str(event.get_type())), "role", role)
+        for ref in person.get_person_ref_list():
+            relation = ref.get_relation() or _("verknüpft")
+            add(ref.ref, relation, "assoc", relation)
+        for handle, relation in self._associations_in(person):
+            relation = relation or _("verknüpft")
+            add(handle, "%s ←" % relation, "assoc", relation + " ←")
+        if {"paten", "zeugen", "weitere"} <= hidden:
+            total_roles, roles = 0, []              # alle Rollen ausgeblendet: gar nicht erst suchen
+        else:
+            total_roles, roles = self._roles_elsewhere(person, limit=limit)
+        for role, event, main in roles:
+            date = get_date(event)
+            # bei einer Heirat beide Brautleute (der Trauzeuge gehört zum Paar)
+            mains = self._main_people(event) if event is not None else [main]
+            for handle in mains or [main]:
+                add(
+                    handle,
+                    ("%s → %s %s" % (role, str(event.get_type()), date)).strip(),
+                    "role",
+                    "%s → %s" % (role, str(event.get_type())),
+                    role,
+                )
+        total = len(result) + max(0, total_roles - len(roles))
+        return total, result[:limit]
+
+    def _associations_in(self, person):
+        """Personen, die eine Verknüpfung zu dieser Person haben."""
+        db = self.dbstate.db
+        me = person.get_handle()
+        found = []
+        for cls, handle in db.find_backlink_handles(me, include_classes=["Person"]):
+            other = _safe_get(db, "person", handle)
+            if other is None:
+                continue
+            for ref in other.get_person_ref_list():
+                if ref.ref == me:
+                    found.append((handle, ref.get_relation()))
+        return found
+
+    def _net_node(self, handle, caption, width, active=False):
+        """Knoten im Netz: Beschriftung (1 Zeile) über einem Kästchen.
+        Alle Knoten sind gleich groß, damit Linien genau anschließen."""
+        card = self._person_card(
+            handle, active=active, compact=True, width=width,
+            height=getattr(self, "_NODE_H", None), caption=caption,
+        )
+        card.get_style_context().add_class("mrv-net")
+        # feste Größe erzwingen: das Kästchen kann nicht mehr wachsen,
+        # zu lange Texte werden mit … gekürzt (voller Text im Tooltip)
+        holder = _SizeBox(width, getattr(self, "_NODE_H", 90))
+        holder.add(card)
+        return holder
+
+    def _kin_caption(self, handle, kind):
+        person = _safe_get(self.dbstate.db, "person", handle)
+        female = person is not None and person.get_gender() == Person.FEMALE
+        male = person is not None and person.get_gender() == Person.MALE
+        if kind == "sib":
+            return _("Schwester") if female else _("Bruder") if male else _("Geschwister")
+        if kind == "child":
+            return _("Tochter") if female else _("Sohn") if male else _("Kind")
+        return _("Ehefrau") if female else _("Ehemann") if male else _("Partner")
+
+    def _draw_lines(self, area, ctx, lines):
+        color = area.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+        glow = getattr(area, "_mrv_glow", None)
+        if glow:
+            self._draw_glow(area, ctx, lines, glow)
+        for points, kind in lines:
+            ctx.save()
+            if kind == "spouse":
+                rgba = Gdk.RGBA()
+                rgba.parse(_FEMALE)
+                ctx.set_source_rgba(rgba.red, rgba.green, rgba.blue, 0.9)
+                ctx.set_line_width(2.5)
+            elif kind in ("role", "assoc"):
+                rgba = Gdk.RGBA()
+                rgba.parse(_ROLE_COLOR if kind == "role" else _ASSOC_COLOR)
+                ctx.set_source_rgba(rgba.red, rgba.green, rgba.blue, 0.75)
+                ctx.set_line_width(1.3)
+                ctx.set_dash([5.0, 5.0])
+            else:
+                ctx.set_source_rgba(color.red, color.green, color.blue, 0.4)
+                ctx.set_line_width(1.5)
+            ctx.move_to(*points[0])
+            for point in points[1:]:
+                ctx.line_to(*point)
+            ctx.stroke()
+            ctx.restore()
+        return False
+
+    def _draw_glow(self, area, ctx, lines, rects):
+        """Leichtes Glühen hinter Kästchen und Linien (Großansicht, wenn
+        das Netz den Bildschirm füllt). Mehrere weiche, immer größere und
+        blassere Lagen in der Akzentfarbe des Themas."""
+        try:
+            found, accent = area.get_style_context().lookup_color("theme_selected_bg_color")
+            rgb = (accent.red, accent.green, accent.blue) if found else (0.35, 0.6, 1.0)
+        except Exception:
+            rgb = (0.35, 0.6, 1.0)
+        ctx.save()
+        for points, _kind in lines:
+            ctx.set_source_rgba(rgb[0], rgb[1], rgb[2], 0.10)
+            ctx.set_line_width(7.0)
+            ctx.move_to(*points[0])
+            for point in points[1:]:
+                ctx.line_to(*point)
+            ctx.stroke()
+        for spread, alpha in ((14, 0.05), (9, 0.07), (5, 0.10), (2, 0.14)):
+            ctx.set_source_rgba(rgb[0], rgb[1], rgb[2], alpha)
+            for x, y, w, h in rects:
+                _round_rect_path(ctx, x - spread, y - spread, w + 2 * spread, h + 2 * spread, 8 + spread)
+                ctx.fill()
+        ctx.restore()
+
+    # --------------------------------------------------------------------
+    # rechte Spalte: Personendaten
+    # --------------------------------------------------------------------
+    def _draw_info(self, person):
+        db = self.dbstate.db
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+
+        own_events = self._own_events(person)
+
+        # Lebensereignisse
+        if own_events:
+            panel, body = self._panel(_("Lebensereignisse"))
+            for event in own_events:
+                body.pack_start(self._event_row(event), False, False, 0)
+            column.pack_start(panel, False, False, 0)
+
+        # Paten, Zeugen, Pfarrer bei den eigenen Ereignissen
+        others = []
+        for event in own_events:
+            for role, other in self._participants(event, exclude=person.get_handle()):
+                others.append((event, role, other))
+        if others:
+            panel, body = self._panel(_("Beteiligte an eigenen Ereignissen"))
+            for event, role, other in others:
+                body.pack_start(
+                    self._link_row(
+                        "%s · %s" % (str(event.get_type()), role), other, event
+                    ),
+                    False,
+                    False,
+                    0,
+                )
+            column.pack_start(panel, False, False, 0)
+
+        # Rollen bei Ereignissen anderer (z. B. Pate bei …)
+        total, roles = self._roles_elsewhere(
+            person, limit=500 if "roles" in self._expanded else 10
+        )
+        if total:
+            panel, body = self._panel(
+                _("Beteiligt bei anderen") + "  (%d)" % total
+            )
+            for role, event, main in roles:
+                text = "%s · %s %s" % (role, str(event.get_type()), get_date(event))
+                if main:
+                    # bei einer Heirat: Bräutigam und Braut
+                    for index, handle in enumerate(self._main_people(event) or [main]):
+                        body.pack_start(
+                            self._link_row(text.strip() if index == 0 else "", handle, event),
+                            False, False, 0,
+                        )
+                else:
+                    body.pack_start(
+                        self._event_clickable(
+                            self._text_row(_esc(text.strip()), ""), event
+                        ),
+                        False,
+                        False,
+                        0,
+                    )
+            if total > len(roles):
+                body.pack_start(
+                    self._more_row("roles", total - len(roles)), False, False, 0
+                )
+            column.pack_start(panel, False, False, 0)
+
+        # Namensvarianten
+        names = person.get_alternate_names()
+        if names:
+            panel, body = self._panel(_("Weitere Namen"))
+            for name in names:
+                body.pack_start(
+                    self._clickable(
+                        self._text_row(
+                            _esc(name_displayer.display_name(name)),
+                            _esc(str(name.get_type())),
+                        ),
+                        self._edit_active,
+                        _("Doppelklick: Person bearbeiten (Reiter Namen)"),
+                    ),
+                    False,
+                    False,
+                    0,
+                )
+            column.pack_start(panel, False, False, 0)
+
+        # Attribute
+        attributes = person.get_attribute_list()
+        if attributes:
+            panel, body = self._panel(_("Attribute"))
+            for attr in attributes:
+                body.pack_start(
+                    self._clickable(
+                        self._text_row(
+                            _esc(attr.get_value()), _esc(str(attr.get_type()))
+                        ),
+                        self._edit_active,
+                        _("Doppelklick: Person bearbeiten (Reiter Attribute)"),
+                    ),
+                    False,
+                    False,
+                    0,
+                )
+            column.pack_start(panel, False, False, 0)
+
+        # Verknüpfungen (Associations)
+        assoc = person.get_person_ref_list()
+        if assoc:
+            panel, body = self._panel(_("Verknüpfungen"))
+            for ref in assoc:
+                body.pack_start(
+                    self._link_row(
+                        ref.get_relation() or _("verknüpft"),
+                        ref.ref,
+                        lead_action=self._edit_active,
+                        lead_tip=_("Doppelklick: Person bearbeiten (Reiter Verknüpfungen)"),
+                    ),
+                    False,
+                    False,
+                    0,
+                )
+            column.pack_start(panel, False, False, 0)
+
+        # Verknüpfungen anderer zu dieser Person
+        incoming = self._associations_in(person)
+        if incoming:
+            panel, body = self._panel(_("Verknüpft von anderen"))
+            for handle, relation in incoming:
+                body.pack_start(
+                    self._link_row(relation or _("verknüpft"), handle), False, False, 0
+                )
+            column.pack_start(panel, False, False, 0)
+
+        # Quellen
+        sources = self._sources(person, own_events)
+        if sources:
+            panel, body = self._panel(_("Quellen") + "  (%d)" % len(sources))
+            limit = len(sources) if "sources" in self._expanded else 8
+            for title, page, cit_handle in sources[:limit]:
+                body.pack_start(
+                    self._clickable(
+                        self._text_row(_esc(title), _esc(page)),
+                        lambda h=cit_handle: self._edit_citation(h),
+                        _("Doppelklick: Fundstelle bearbeiten"),
+                    ),
+                    False,
+                    False,
+                    0,
+                )
+            if len(sources) > limit:
+                body.pack_start(
+                    self._more_row("sources", len(sources) - limit), False, False, 0
+                )
+            column.pack_start(panel, False, False, 0)
+
+        # Zähler
+        counts = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        for text, tab in (
+            (_("Notizen %d") % len(person.get_note_list()), _("Notizen")),
+            (_("Medien %d") % len(person.get_media_list()), _("Galerie")),
+            (_("Fundstellen %d") % len(person.get_citation_list()), _("Quellenangaben")),
+        ):
+            label = Gtk.Label()
+            label.set_markup(_muted(_esc(text)))
+            counts.pack_start(
+                self._clickable(
+                    label,
+                    self._edit_active,
+                    _("Doppelklick: Person bearbeiten (Reiter %s)") % tab,
+                ),
+                False,
+                False,
+                0,
+            )
+        column.pack_start(counts, False, False, 0)
+        return column
+
+    def _panel(self, title):
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        panel.get_style_context().add_class("mrv-panel")
+        head = Gtk.Label(xalign=0)
+        head.set_markup('<span weight="bold">%s</span>' % _esc(title))
+        panel.pack_start(head, False, False, 0)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        panel.pack_start(body, False, False, 0)
+        return panel, body
+
+    def _event_row(self, event):
+        etype = event.get_type()
+        color = _EVENT_COLORS.get(int(etype), _UNKNOWN)
+        date = get_date(event)
+        place = place_displayer.display_event(self.dbstate.db, event)
+        line = '<span foreground="%s">●</span> %s' % (color, _esc(str(etype)))
+        if date:
+            line += "  " + _esc(date)
+        extra = [x for x in (place, event.get_description()) if x]
+        label = Gtk.Label(xalign=0)
+        label.set_line_wrap(True)
+        text = line
+        if extra:
+            text += "\n    " + _muted(_esc(" · ".join(extra)))
+        label.set_markup(text)
+        tip = [_("Doppelklick: Ereignis bearbeiten")]
+        tip.extend(p for _t, p in self._event_sources(event) if p)
+        clickable = self._event_clickable(label, event, "\n".join(tip))
+        media = event.get_media_list()
+        if not media:
+            return clickable
+        # Kirchenbuchseite(n) am Ereignis: Knopf zum Anzeigen
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        row.pack_start(clickable, True, True, 0)
+        button = Gtk.Button.new_from_icon_name("image-x-generic", Gtk.IconSize.MENU)
+        button.set_relief(Gtk.ReliefStyle.NONE)
+        button.set_valign(Gtk.Align.START)
+        button.set_tooltip_text(
+            _("Kirchenbuchseite anzeigen") + (" (%d)" % len(media) if len(media) > 1 else "")
+        )
+        button.connect("clicked", lambda _b: _ScanViewer(self.dbstate, self.uistate, event))
+        row.pack_start(button, False, False, 0)
+        return row
+
+    def _event_clickable(self, widget, event, tooltip=None):
+        """Macht ein Element doppelklickbar: öffnet den Ereigniseditor."""
+        handle = event.get_handle()
+        return self._clickable(
+            widget,
+            lambda: self._edit_event(handle),
+            tooltip or _("Doppelklick: Ereignis bearbeiten"),
+        )
+
+    def _clickable(self, widget, on_double=None, tooltip=None, on_single=None):
+        """Macht ein Element anklickbar (Doppelklick und/oder Klick)."""
+        box = Gtk.EventBox()
+        box.set_visible_window(False)
+        box.add(widget)
+        if tooltip:
+            box.set_tooltip_text(tooltip)
+
+        def press(_widget, event):
+            if event.button != 1:
+                return False
+            if event.type == _double_click_type() and on_double is not None:
+                on_double()
+                return True
+            if event.type == Gdk.EventType.BUTTON_PRESS and on_single is not None:
+                GLib.idle_add(lambda: on_single() and False)
+                return True
+            return False
+
+        box.connect("button-press-event", press)
+        return box
+
+    def _edit_active(self):
+        if self.old_handle:
+            self._edit_person(self.old_handle)
+
+    def _more_row(self, key, count):
+        """ "und N weitere" – ein Klick zeigt alle Einträge."""
+        label = Gtk.Label(xalign=0)
+        label.set_markup(_muted(_("und %d weitere – anklicken für alle") % count))
+        return self._clickable(
+            label,
+            tooltip=_("Klick: alle Einträge zeigen"),
+            on_single=lambda: self._expand(key),
+        )
+
+    def _expand(self, key):
+        self._expanded.add(key)
+        handle = self.old_handle
+        self.old_handle = None
+        self._change_person(handle)
+
+    def _text_row(self, value, kind):
+        label = Gtk.Label(xalign=0)
+        label.set_line_wrap(True)
+        label.set_markup("%s  %s" % (value, _muted(kind)) if kind else value)
+        return label
+
+    def _link_row(self, lead, handle, event=None, lead_action=None, lead_tip=None):
+        """Zeile "Rolle: Person". Mit Ereignis ist der vordere Teil
+        doppelklickbar (Ereigniseditor), der Name immer (Personeneditor)."""
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        lab = Gtk.Label(xalign=0)
+        # ohne Text (zweite Person eines Paares): nur das Heiratszeichen
+        lab.set_markup(_muted(_esc(lead) + ":" if lead else "   ⚭"))
+        lab.set_ellipsize(Pango.EllipsizeMode.END)
+        if event is not None:
+            row.pack_start(self._event_clickable(lab, event), False, False, 0)
+        elif lead_action is not None:
+            row.pack_start(self._clickable(lab, lead_action, lead_tip), False, False, 0)
+        else:
+            row.pack_start(lab, False, False, 0)
+        row.pack_start(self._person_link(handle), False, False, 0)
+        return row
+
+    # --------------------------------------------------------------------
+    # Daten für die rechte Spalte
+    # --------------------------------------------------------------------
+    def _own_events(self, person):
+        """Eigene Ereignisse und Familienereignisse (Heirat), nach Datum."""
+        db = self.dbstate.db
+        events = []
+        refs = [ref for ref in person.get_event_ref_list() if ref.get_role().is_primary()]
+        for fam_handle in person.get_family_handle_list():
+            family = _safe_get(db, "family", fam_handle)
+            if family is not None:
+                refs.extend(family.get_event_ref_list())
+        seen = set()
+        for ref in refs:
+            if ref.ref in seen:
+                continue
+            seen.add(ref.ref)
+            event = _safe_get(db, "event", ref.ref)
+            if event is not None:
+                events.append(event)
+        events.sort(key=lambda e: e.get_date_object().get_sort_value())
+        return events
+
+    def _participants(self, event, exclude=None):
+        """Andere Personen an einem Ereignis mit ihrer Rolle (Pate, Zeuge …)."""
+        db = self.dbstate.db
+        result = []
+        for cls, handle in db.find_backlink_handles(
+            event.get_handle(), include_classes=["Person"]
+        ):
+            if handle == exclude:
+                continue
+            other = _safe_get(db, "person", handle)
+            if other is None:
+                continue
+            for ref in other.get_event_ref_list():
+                if ref.ref == event.get_handle() and not ref.get_role().is_primary():
+                    result.append((str(ref.get_role()), handle))
+        result.sort(key=lambda item: item[0])
+        return result
+
+    def _roles_elsewhere(self, person, limit=10):
+        """Ereignisse anderer, an denen die Person mit Rolle beteiligt ist.
+
+        Gibt (Gesamtzahl, Liste der ersten `limit` Einträge) zurück. Die
+        Hauptperson wird nur für die angezeigten Einträge gesucht, damit die
+        Ansicht auch bei einem Pfarrer mit tausend Taufen schnell bleibt.
+        """
+        db = self.dbstate.db
+        found = []
+        for ref in person.get_event_ref_list():
+            role = ref.get_role()
+            if role.is_primary() or role.is_family():
+                continue
+            event = _safe_get(db, "event", ref.ref)
+            if event is not None:
+                found.append((str(role), event))
+        found.sort(key=lambda item: item[1].get_date_object().get_sort_value())
+        result = []
+        for role, event in found[:limit]:
+            mains = self._main_people(event)
+            result.append((role, event, mains[0] if mains else None))
+        return len(found), result
+
+    def _main_people(self, event):
+        """Hauptpersonen eines Ereignisses. Bei Familienereignissen (Heirat,
+        Aufgebot …) hat keine Person die Rolle Hauptperson – dann das
+        Brautpaar aus der Familie, an der das Ereignis hängt."""
+        db = self.dbstate.db
+        main = self._main_person(event)
+        if main:
+            return [main]
+        people = []
+        for cls, handle in db.find_backlink_handles(
+            event.get_handle(), include_classes=["Family"]
+        ):
+            family = _safe_get(db, "family", handle)
+            if family is None:
+                continue
+            for partner in (family.get_father_handle(), family.get_mother_handle()):
+                if partner and partner not in people:
+                    people.append(partner)
+        return people
+
+    def _main_person(self, event):
+        db = self.dbstate.db
+        for cls, handle in db.find_backlink_handles(
+            event.get_handle(), include_classes=["Person"]
+        ):
+            other = _safe_get(db, "person", handle)
+            if other is None:
+                continue
+            for oref in other.get_event_ref_list():
+                if oref.ref == event.get_handle() and oref.get_role().is_primary():
+                    return handle
+        return None
+
+    def _event_sources(self, event):
+        db = self.dbstate.db
+        result = []
+        for cit_handle in event.get_citation_list():
+            citation = _safe_get(db, "citation", cit_handle)
+            if citation is None:
+                continue
+            source = _safe_get(db, "source", citation.get_reference_handle())
+            title = source.get_title() if source is not None else ""
+            result.append((title, citation.get_page()))
+        return result
+
+    def _sources(self, person, events):
+        db = self.dbstate.db
+        seen = []
+        handles = list(person.get_citation_list())
+        for event in events:
+            handles.extend(event.get_citation_list())
+        for cit_handle in handles:
+            citation = _safe_get(db, "citation", cit_handle)
+            if citation is None:
+                continue
+            source = _safe_get(db, "source", citation.get_reference_handle())
+            item = (
+                source.get_title() if source is not None else _("Quelle"),
+                citation.get_page(),
+            )
+            if item not in [entry[:2] for entry in seen]:
+                seen.append(item + (cit_handle,))
+        return seen
+
+    def _photo(self, person, min_height, max_height, start_height=None):
+        """Erstes Bild der Person (mit gespeichertem Ausschnitt), verkleinert.
+
+        Das Bild wird direkt aus der Datei geladen; nur wenn das scheitert,
+        wird das Gramps-Vorschaubild verwendet. Ergebnisse werden
+        zwischengespeichert, ein geändertes Medium wird über seine
+        Änderungszeit erkannt. Probleme stehen im Gramps-Protokoll.
+        """
+        db = self.dbstate.db
+        for ref in person.get_media_list():
+            media = _safe_get(db, "media", ref.ref)
+            if media is None:
+                continue
+            mime = media.get_mime_type() or ""
+            if mime and not mime.startswith("image"):
+                continue
+            rect = tuple(ref.get_rectangle() or ())
+            key = (ref.ref, rect, media.get_change_time())
+            pixbuf = self._photo_cache.get(key)
+            if pixbuf is None:
+                pixbuf = self._load_photo(media, rect, 260, 340)
+                if pixbuf is None:
+                    continue
+                if len(self._photo_cache) > 500:
+                    self._photo_cache.clear()
+                self._photo_cache[key] = pixbuf
+            return _PhotoArea(pixbuf, min_height, max_height, start_height)
+        return None
+
+    def _load_photo(self, media, rect, width, height):
+        from gramps.gen.utils.file import media_path_full
+
+        path = media_path_full(self.dbstate.db, media.get_path())
+        source = None
+        try:
+            source = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 1200, 1200, True)
+            try:
+                source = source.apply_embedded_orientation() or source
+            except Exception:
+                pass
+            source = _crop_percent(source, rect)
+        except Exception as err:
+            _LOG.warning("Beziehungsansicht Modern: Bild nicht ladbar: %s (%s)", path, err)
+            source = None
+        if source is None:
+            try:
+                try:
+                    from gramps.gui.thumbnails import get_thumbnail_image
+                except ImportError:                 # Gramps 5.2
+                    from gramps.gen.utils.thumbnails import get_thumbnail_image
+
+                source = get_thumbnail_image(path, media.get_mime_type(), rect or None)
+            except Exception as err:
+                _LOG.warning("Beziehungsansicht Modern: kein Vorschaubild: %s (%s)", path, err)
+                return None
+        if source is None:
+            return None
+        factor = min(
+            width / float(source.get_width()), height / float(source.get_height())
+        )
+        return source.scale_simple(
+            max(1, int(source.get_width() * factor)),
+            max(1, int(source.get_height() * factor)),
+            GdkPixbuf.InterpType.HYPER,
+        )
+
+    def _age_at(self, person, event):
+        """Alter einer Person zum Zeitpunkt eines Ereignisses."""
+        birth = get_birth_or_fallback(self.dbstate.db, person)
+        if birth is None or event is None:
+            return ""
+        try:
+            start = birth.get_date_object()
+            end = event.get_date_object()
+            if not (start.get_year() and end.get_year()):
+                return ""
+            span = end - start
+            precision = getattr(self, "age_precision", 1) or 1
+            text = span.format(precision=precision)
+            return str(text) if text else ""
+        except Exception:
+            return ""
+
+    # --------------------------------------------------------------------
+    # Bausteine
+    # --------------------------------------------------------------------
+    def _section(self, text):
+        label = Gtk.Label(xalign=0)
+        label.set_markup(
+            '<span size="small" weight="bold" alpha="60%%">%s</span>'
+            % _esc(text.upper())
+        )
+        label.set_margin_top(6)
+        return label
+
+    def _couple_row(self, family, father, mother, highlight=None):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        row.get_style_context().add_class("mrv-couple")
+
+        for index, handle in enumerate((father, mother)):
+            if handle:
+                card = self._person_card(handle, active=(handle == highlight))
+            else:
+                card = self._add_card(
+                    _("+ Partner hinzufügen"),
+                    self._edit_family,
+                    family.get_handle(),
+                )
+            row.pack_start(card, True, True, 0)
+            if index == 0:
+                row.pack_start(self._marriage_widget(family), False, False, 0)
+        return row
+
+    def _marriage_widget(self, family):
+        db = self.dbstate.db
+        lines = []
+        for ref in family.get_event_ref_list():
+            event = _safe_get(db, "event", ref.ref)
+            if event is None:
+                continue
+            if event.get_type() == EventType.MARRIAGE:
+                date = get_date(event)
+                lines.append("⚭ " + _esc(date) if date else "⚭")
+                place = place_displayer.display_event(db, event)
+                if place:
+                    lines.append(_muted(_esc(place)))
+                if event.get_description():
+                    lines.append(_muted(_esc(event.get_description())))
+                ages = []
+                for handle in (family.get_father_handle(), family.get_mother_handle()):
+                    partner = _safe_get(db, "person", handle) if handle else None
+                    if partner is not None:
+                        age = self._age_at(partner, event)
+                        if age:
+                            # farbiger Punkt wie auf den Karten: wessen Alter es ist
+                            ages.append('<span foreground="%s">●</span>\u00a0%s'
+                                        % (self._sex_color(partner), _esc(age)))
+                if ages:
+                    lines.append('<span size="small">%s</span>' % _muted(" | ".join(ages)))
+                break
+        if not lines:
+            lines.append("⚭")
+
+        label = Gtk.Label()
+        label.set_markup("\n".join(lines))
+        label.set_justify(Gtk.Justification.CENTER)
+        label.set_line_wrap(True)
+        label.set_max_width_chars(18)
+
+        box = Gtk.EventBox()
+        box.add(label)
+        box.set_tooltip_text(_("Doppelklick: Familie bearbeiten"))
+        box.connect(
+            "button-press-event", self._family_press, family.get_handle()
+        )
+        box.set_size_request(120, -1)
+        return box
+
+    def _person_card(self, handle, active=False, compact=False, width=None, height=None,
+                     caption=None):
+        db = self.dbstate.db
+        person = _safe_get(db, "person", handle)
+        button = Gtk.Button()
+        button.set_relief(Gtk.ReliefStyle.NONE)
+        style = button.get_style_context()
+        style.add_class("mrv-card")
+        if active:
+            style.add_class("mrv-active")
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+        name = Gtk.Label(xalign=0)
+        name.set_ellipsize(Pango.EllipsizeMode.END)
+        if person is None:
+            name.set_text(_("unbekannt"))
+            button.add(name)
+            return button
+
+        if compact:
+            zoom = getattr(self, "_zoom", 1.0)
+            photo = self._photo(person, int(34 * zoom), int(52 * zoom), int(52 * zoom))
+        else:
+            photo = self._photo(person, 48, 170)
+        if width:
+            # feste Größe im Netz: alle Kästchen gleich groß
+            button.set_size_request(-1, -1)
+            box.set_valign(Gtk.Align.START)
+            room = width - 26 - (int(52 * getattr(self, "_zoom", 1.0)) if photo is not None else 0)
+            chars = max(8, int(room / getattr(self, "_CHAR", 7.3)))
+        else:
+            chars = 0
+
+        weight = "bold" if active else "normal"
+        name.set_markup(
+            '<span foreground="%s">●</span> <span weight="%s">%s</span>'
+            % (self._sex_color(person), weight, _esc(name_displayer.display(person)))
+        )
+        if chars:
+            _fit_label(name, chars, 2)
+        if caption:
+            # Beziehung (z. B. "Bruder / Zeuge") klein über dem Namen
+            head = Gtk.Label(xalign=0)
+            head.set_markup('<span size="small">%s</span>' % _muted(_esc(caption)))
+            head.set_ellipsize(Pango.EllipsizeMode.END)
+            head.set_max_width_chars(max(4, int((chars or 20) * 1.15)))
+            box.pack_start(head, False, False, 0)
+        box.pack_start(name, False, False, 0)
+
+        dates = Gtk.Label(xalign=0)
+        if chars:
+            dates.set_markup('<span size="small">%s</span>' % _muted(self._life_span(person)))
+            dates.set_max_width_chars(int(chars * 1.15))
+        else:
+            dates.set_markup(_muted(self._life_span(person)))
+        dates.set_ellipsize(Pango.EllipsizeMode.END)
+        box.pack_start(dates, False, False, 0)
+
+        extra = []
+        db = self.dbstate.db
+        first = get_birth_or_fallback(db, person)
+        if first is not None:
+            place = place_displayer.display_event(db, first)
+            if place:
+                extra.append(_esc(place))
+        last = get_death_or_fallback(db, person)
+        if last is not None:
+            age = self._age_at(person, last)
+            if age:
+                extra.append("† " + _esc(age))
+        if extra:
+            more = Gtk.Label(xalign=0)
+            more.set_markup('<span size="small">%s</span>' % _muted(" · ".join(extra)))
+            if chars:
+                more.set_markup('<span size="x-small">%s</span>' % _muted(" · ".join(extra)))
+                more.set_ellipsize(Pango.EllipsizeMode.END)
+                more.set_max_width_chars(int(chars * 1.3))
+            else:
+                _fit_label(more, 60, 2)
+            box.pack_start(more, False, False, 0)
+
+        if photo is not None:
+            outer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            outer.pack_start(photo, False, False, 0)
+            outer.pack_start(box, True, True, 0)
+            button.add(outer)
+        else:
+            button.add(box)
+        button.set_tooltip_text(
+            "%s [%s]\n%s"
+            % (
+                name_displayer.display(person),
+                person.get_gramps_id(),
+                _("Klick: zur Mitte · Doppelklick: bearbeiten"),
+            )
+        )
+        button.connect("button-press-event", self._person_press, handle)
+        return button
+
+    def _person_link(self, handle):
+        person = _safe_get(self.dbstate.db, "person", handle)
+        button = Gtk.Button()
+        button.set_relief(Gtk.ReliefStyle.NONE)
+        button.get_style_context().add_class("mrv-link")
+        label = Gtk.Label()
+        if person is not None:
+            birth = self._event_text(
+                get_birth_or_fallback(self.dbstate.db, person), with_place=False
+            )
+            text = _esc(name_displayer.display(person))
+            if birth:
+                text += " " + _muted(birth)
+            label.set_markup(text)
+        button.add(label)
+        button.set_tooltip_text(_("Klick: zur Mitte · Doppelklick: Person bearbeiten"))
+        button.connect("button-press-event", self._person_press, handle)
+        return button
+
+    def _add_card(self, text, callback, handle):
+        button = Gtk.Button()
+        button.set_relief(Gtk.ReliefStyle.NONE)
+        style = button.get_style_context()
+        style.add_class("mrv-card")
+        style.add_class("mrv-empty")
+        label = Gtk.Label(xalign=0)
+        label.set_markup(_muted(_esc(text)))
+        button.add(label)
+        button.connect("clicked", lambda _b: callback(handle))
+        return button
+
+    def _empty_card(self, text):
+        frame = Gtk.Box()
+        frame.get_style_context().add_class("mrv-card")
+        frame.get_style_context().add_class("mrv-empty")
+        label = Gtk.Label(xalign=0)
+        label.set_markup(_muted(_esc(text)))
+        frame.pack_start(label, True, True, 0)
+        return frame
+
+    # --------------------------------------------------------------------
+    # Texte
+    # --------------------------------------------------------------------
+    def _sex_color(self, person):
+        gender = person.get_gender()
+        if gender == Person.MALE:
+            return _MALE
+        if gender == Person.FEMALE:
+            return _FEMALE
+        return _UNKNOWN
+
+    def _event_text(self, event, with_place=True):
+        if event is None:
+            return ""
+        text = _esc(get_date(event))
+        if with_place:
+            place = place_displayer.display_event(self.dbstate.db, event)
+            if place:
+                text = (text + " " + _esc(place)).strip()
+        if event.get_type() not in (EventType.BIRTH, EventType.DEATH):
+            # Ersatzereignis (z. B. Taufe statt Geburt) kursiv wie in Gramps
+            text = "<i>%s</i>" % text
+        return text
+
+    def _life_span(self, person):
+        db = self.dbstate.db
+        birth = self._event_text(get_birth_or_fallback(db, person), with_place=False)
+        death = self._event_text(get_death_or_fallback(db, person), with_place=False)
+        if birth and death:
+            return "%s – %s" % (birth, death)
+        if birth:
+            return "* " + birth
+        if death:
+            return "† " + death
+        return _esc(person.get_gramps_id())
+
+    def _occupation(self, person):
+        db = self.dbstate.db
+        for ref in person.get_event_ref_list():
+            event = _safe_get(db, "event", ref.ref)
+            if event is not None and event.get_type() == EventType.OCCUPATION:
+                return event.get_description()
+        return ""
+
+    # --------------------------------------------------------------------
+    # Mausaktionen
+    # --------------------------------------------------------------------
+    def _person_press(self, widget, event, handle):
+        if event.button == 3 and event.type == Gdk.EventType.BUTTON_PRESS:
+            self._popup(event, handle)
+            return True
+        if event.button != 1:
+            return False
+        if event.type == _double_click_type():
+            self._cancel_pending()
+            self._edit_person(handle)
+            return True
+        if event.type == Gdk.EventType.BUTTON_PRESS:
+            self._cancel_pending()
+            delay = Gtk.Settings.get_default().props.gtk_double_click_time
+            self._pending_click = GLib.timeout_add(
+                delay + 20, self._activate_later, handle
+            )
+            return True
+        return False
+
+    def _activate_later(self, handle):
+        self._pending_click = None
+        if handle != self.get_active():
+            self.change_active(handle)
+        return False
+
+    def _cancel_pending(self):
+        if self._pending_click is not None:
+            GLib.source_remove(self._pending_click)
+            self._pending_click = None
+
+    def _event_press(self, widget, event, event_handle):
+        if event.button == 1 and event.type == _double_click_type():
+            self._edit_event(event_handle)
+            return True
+        return False
+
+    def _family_press(self, widget, event, family_handle):
+        if event.button == 1 and event.type == _double_click_type():
+            self._edit_family(family_handle)
+            return True
+        return False
+
+    def _popup(self, event, handle):
+        menu = Gtk.Menu()
+        item = Gtk.MenuItem(label=_("Person bearbeiten …"))
+        item.connect("activate", lambda _i: self._edit_person(handle))
+        menu.append(item)
+        item = Gtk.MenuItem(label=_("Zur Mitte (aktive Person)"))
+        item.connect("activate", lambda _i: self.change_active(handle))
+        menu.append(item)
+        menu.append(Gtk.SeparatorMenuItem())
+        item = Gtk.MenuItem(label=_("Patenverbindungen dieser Person …"))
+        item.connect("activate", lambda _i: self._open_paten(handle))
+        if not self._has_sponsor_role(handle):
+            item.set_sensitive(False)
+            item.set_tooltip_text(_("Diese Person war nirgends Pate oder Zeuge"))
+        menu.append(item)
+        menu.show_all()
+        menu.attach_to_widget(self.vbox, None)
+        menu.popup_at_pointer(event)
+
+    def _has_sponsor_role(self, handle):
+        """War die Person bei einem Ereignis anderer Pate, Zeuge o. ä.?"""
+        person = _safe_get(self.dbstate.db, "person", handle)
+        if person is None:
+            return False
+        for ref in person.get_event_ref_list():
+            role = ref.get_role()
+            if not role.is_primary() and not role.is_family():
+                return True
+        return False
+
+    def _open_paten(self, handle):
+        """Öffnet das Werkzeug "Patenverbindungen" mit dieser Person."""
+        module = None
+        try:
+            from gramps.gen.plug import BasePluginManager
+
+            pmgr = BasePluginManager.get_instance()
+            pdata = pmgr.get_plugin("werkzeug_patenverbindungen")
+            module = pmgr.load_plugin(pdata) if pdata is not None else None
+        except Exception:
+            module = None
+        if module is None or not hasattr(module, "open_for"):
+            from gramps.gui.dialog import OkDialog
+
+            OkDialog(_("Patenverbindungen"),
+                     _("Das Werkzeug „Patenverbindungen“ ist nicht installiert. "
+                       "Es gehört zu Woodys-Toolbox (Ordner Werkzeug_Patenverbindungen)."),
+                     parent=self.uistate.window)
+            return
+        module.open_for(self.dbstate, self.uistate, handle)
+
+    # --------------------------------------------------------------------
+    # Editoren
+    # --------------------------------------------------------------------
+    def _edit_person(self, handle):
+        person = _safe_get(self.dbstate.db, "person", handle)
+        if person is None:
+            return
+        try:
+            EditPerson(self.dbstate, self.uistate, [], person)
+        except WindowActiveError:
+            pass
+
+    def _edit_citation(self, cit_handle):
+        citation = _safe_get(self.dbstate.db, "citation", cit_handle)
+        if citation is None:
+            return
+        try:
+            EditCitation(self.dbstate, self.uistate, [], citation)
+        except WindowActiveError:
+            pass
+
+    def _edit_event(self, event_handle):
+        event = _safe_get(self.dbstate.db, "event", event_handle)
+        if event is None:
+            return
+        try:
+            EditEvent(self.dbstate, self.uistate, [], event)
+        except WindowActiveError:
+            pass
+
+    def _edit_family(self, family_handle):
+        family = _safe_get(self.dbstate.db, "family", family_handle)
+        if family is None:
+            return
+        try:
+            EditFamily(self.dbstate, self.uistate, [], family)
+        except WindowActiveError:
+            pass
+
+    def _add_parents_for(self, child_handle):
+        family = Family()
+        ref = ChildRef()
+        ref.ref = child_handle
+        family.add_child_ref(ref)
+        try:
+            EditFamily(self.dbstate, self.uistate, [], family)
+        except WindowActiveError:
+            pass
+
+    def _add_spouse_for(self, person_handle):
+        person = _safe_get(self.dbstate.db, "person", person_handle)
+        if person is None:
+            return
+        family = Family()
+        if person.get_gender() == Person.FEMALE:
+            family.set_mother_handle(person_handle)
+        else:
+            family.set_father_handle(person_handle)
+        try:
+            EditFamily(self.dbstate, self.uistate, [], family)
+        except WindowActiveError:
+            pass
+
+
+# ========================================================================
+# "Sphere": Netz und Kugel als eigene Ansicht unter Diagramme
+# ========================================================================
+class SphereView(ModernRelationshipView):
+    """Die beiden Netzdiagramme (Netz und Kugel) als Ansicht in der
+    Kategorie Diagramme – mit eigener Merkposition für die Darstellung."""
+
+    _MODES = ("kugel", "netz")
+    _MODE_KEY = "sphere_modus"
+    _MODE_DEFAULT = "kugel"
+    _TITLE = "Sphere"
+    _PLUGIN_ID = "beziehungsansicht_sphere"
+
+    def _ensure_eventmap(self):
+        # die Ereigniskarte wird nur in der Beziehungsansicht automatisch eingefügt
+        return

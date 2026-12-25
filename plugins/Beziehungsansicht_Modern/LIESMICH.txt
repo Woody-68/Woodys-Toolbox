@@ -1,0 +1,201 @@
+Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.29.0
+(Windows, Linux, macOS)
+
+Ordner:   Beziehungsansicht_Modern
+Dateien:  beziehungsansicht_modern.py      die Ansicht (Karten, Netz, rechte Spalte)
+          beziehungsansicht_kugel.py       Darstellung 3: die Kugel
+          beziehungsansicht_buehne.py      Großansicht über den ganzen Bildschirm
+          beziehungsansicht_sprache.py     Übersetzungen (16 Sprachen)
+          beziehungsansicht_modern.gpr.py  Anmeldung bei Gramps
+          einstellungen.json               entsteht beim ersten Gebrauch
+In Gramps: Navigator "Beziehungen", Menü Ansicht > "Modern view"
+           Ansicht "Sphere" unter "Diagramme"
+(früher hieß das Plugin "Gramps Modern", Ordner GrampsModern)
+
+Das Aussehen von Gramps verändert dieses Plugin nicht.
+
+DREI DARSTELLUNGEN – oben rechts umschalten: Karten | Netz | Sphere
+
+GROSSANSICHT ÜBER DEN GANZEN BILDSCHIRM (NETZ UND SPHERE)
+Öffnet man Netz oder Sphere, erscheinen sie gleich über den ganzen
+Bildschirm, auf dem Gramps liegt. Gramps schimmert leicht durch (wenn
+Windows bzw. der Fenstermanager durchscheinende Fenster kann, sonst ist
+der Hintergrund deckend). Die Bildschirmgröße wird beim Öffnen gemessen.
+  Mausrad oder Tasten + und −: größer und kleiner, auch über den
+  Bildschirm hinaus (Netz bis 400 %, Sphere bis 3,5-fach) ·
+  Taste 0: wieder einpassen · Esc oder "✕ Schließen": zurück in Gramps.
+Das Netz richtet seine Form nach dem Bildschirm (breiter Bildschirm =
+breites Netz) und behält sie auch beim Zoomen mit dem Mausrad.
+Das Netz öffnet in der gewohnten Kästchengröße, so bleibt Platz für mehr
+Generationen; große Netze werden eingepasst.
+Füllt das Bild den Bildschirm aus, bekommen Netz und Sphere ein leichtes
+Glühen in der Akzentfarbe des Themas.
+Oben rechts in der Großansicht: Haken "Beim Öffnen groß zeigen" – weg
+nehmen, dann bleiben Netz und Sphere in Gramps; der Knopf "⛶ Großansicht"
+über dem Bild öffnet sie dann von Hand. Wechselt man zu den Karten oder in
+eine andere Ansicht, schließt sich die Großansicht von selbst.
+
+VERBINDUNGEN EIN- UND AUSSCHALTEN (NETZ UND SPHERE)
+In der oberen Zeile von Netz und Sphere öffnet "Verbindungen" ein
+kleines Menü mit Haken für Geschwister, Paten, Zeugen und Weitere. Haken
+weg blendet diese Verbindungen aus, Haken setzen zeigt sie wieder. Sind
+nicht alle gewählt, steht die Zahl dabei, z. B. "Verbindungen (3/4)".
+Die Sphere ändert sich sofort, das Netz beim Schließen des Menüs. "Weitere" sind Pfarrer, Hebamme, andere Rollen und Verknüpfungen.
+Die Wahl gilt für Netz und Sphere gemeinsam und bleibt gespeichert.
+
+ANSICHT "SPHERE" (UNTER DIAGRAMME)
+Netz und Kugel gibt es auch als eigene Ansicht "Sphere" in der Kategorie
+"Diagramme" (neben Stammbaum, Fächerdiagramm …). Unter "Beziehungen"
+erreicht man die Kugel über Modern view, Knopf "Sphere".
+Oben rechts umschalten: Sphere | Netz. Die Wahl merkt sich Sphere getrennt
+von der Beziehungsansicht. Bedienung wie unten beschrieben; die rechte
+Spalte mit Ereignissen, Paten und Quellen ist auch hier dabei.
+Öffnen: Navigator "Diagramme", dann Menü Ansicht >
+"Sphere" oder das Symbol in der Werkzeugleiste.
+Wechselt man zwischen den Ansichten, prüft die Kugel beim Zurückkommen,
+ob sie richtig dasteht, und baut sich sonst neu auf. Tritt beim Zeichnen
+ein Fehler auf, steht er im Gramps-Protokoll ("Kugel: Fehler beim
+Zeichnen") – bitte dann melden.
+
+Rechtsklick auf eine Person (Karten, Netz und Sphere):
+"Person bearbeiten …", "Zur Mitte (aktive Person)" und
+"Patenverbindungen dieser Person …" – öffnet das Werkzeug
+Patenverbindungen gleich mit dieser Person (ausgegraut, wenn sie
+nirgends Pate oder Zeuge war; braucht den Ordner
+Werkzeug_Patenverbindungen).
+
+Darstellung 1: Karten
+Großeltern, Eltern (mit Geschwistern), die Person mit Partnern und
+Kindern als Karten mit Fotos.
+
+Darstellung 2: Netz
+Vorfahren (1–10) und Nachkommen (0–10): zwei Auswahlfelder oben im Netz,
+jeweils die Zahl der Generationen. Zusammen zeigt das Netz höchstens 300
+Vorfahren und Nachkommen, damit es flüssig bleibt. Gibt es mehr, kommen
+die nächsten Generationen zuerst; jede Seite bekommt mindestens die Hälfte
+der Plätze. Wie viele weitere direkt anschließen, steht unter dem Netz.
+Passt ein großes Netz nicht auf den Bildschirm, steht die aktive Person in
+der Mitte; den Rest mit gedrückter Maustaste heranziehen. (Gilt nur für
+das Netz; die Sphere hat ihre eigenen "Stufen".)
+Standard sind drei Generationen: Eltern, die aktive Person (mit
+Geschwistern und Partnern) und ihre Kinder, dazu alle Verbindungen zu
+anderen Personen (Paten, Zeugen, Pfarrer, "Pate → Taufe 1771",
+Verknüpfungen hin und zurück "←").
+Die Kästchen richten sich selbst aus: verbundene Personen ziehen sich an,
+alle Kästchen stoßen sich ab, bis keines mehr ein anderes berührt.
+Eltern streben nach oben, Kinder nach unten, Geschwister nach links,
+Partner nach rechts, Verbindungen nach außen. Gleiche Daten ergeben immer
+dasselbe Bild. Alle Kästchen sind gleich groß; die Linien laufen gerade
+von Kästchenrand zu Kästchenrand.
+Einpassen (immer an): das Netz passt sich an den freien Bildschirm an.
+Es nimmt die Form des Bereichs an (breit oder hoch), die Kästchen stoßen
+sich weiter ab, und alles wird so groß wie möglich dargestellt, zwischen
+55 % und 90 % (Schrift mindestens 7 pt); ein kleines Netz steht mittig.
+Bei Personenwechsel und geänderter Fenstergröße passt es sich neu ein.
+Mausrad: Netz vergrößern/verkleinern – gilt nur für die gerade gezeigte
+Person; beim nächsten Personenwechsel wird wieder eingepasst.
+Knopf "Einpassen": sofort wieder einpassen. Knopf "100 %": Normalgröße.
+Mit gedrückter linker Maustaste auf freier Fläche: Netz verschieben.
+Jede Person erscheint nur einmal, z. B. "Bruder / Zeuge".
+Ein Klick auf eine Person holt sie in die Mitte, das Netz baut sich neu auf.
+
+
+Darstellung 3: Kugel (neu)
+Alle Verbindungen liegen auf einer Kugel. Vorn in der Mitte steht die
+aktive Person, um sie herum die ersten drei Stufen:
+  1. Eltern (oben), Partner (rechts), Kinder (unten), Paten, Zeugen,
+     Pfarrer, Verknüpfungen (links unten), Geschwister (links)
+  2. Großeltern, Enkel, Onkel/Tante, Neffen/Nichten, Schwiegereltern …
+  3. Urgroßeltern, Urenkel, Cousins …
+Weitere Stufen liegen auf der Rückseite der Kugel: kleiner, blasser
+und unscharf. Die Beschriftung über jeder Karte sagt, wie die Person
+mit der Hauptperson verbunden ist (z. B. "Großvater", "Tante",
+"Pate von Vater"); der Tooltip zeigt den ganzen Weg.
+Bedienung:
+- eine Person anfassen (auch ganz hinten, als Punkt mit blassem Namen)
+  und mit gedrückter linker Maustaste ziehen: die Person wird nach vorn
+  geholt – je weiter man zieht, desto weiter kommt sie nach vorn
+- auf freier Fläche oder an einer vorderen Person ziehen: Kugel frei
+  drehen – dabei kommen die hinteren Stufen nach vorn
+- loslassen: die angefasste Person rastet ein, wenn sie nach vorn
+  gezogen wurde; sonst die Person, die jetzt am weitesten vorn liegt.
+  Sie wird zur Hauptperson, die Kugel ordnet sich neu um sie, und
+  dahinter erscheinen ihre weiteren Verbindungen
+- Klick auf eine Person: sie dreht nach vorn und wird Hauptperson
+- Doppelklick: Personeneditor; Rechtsklick: Menü
+- Mausrad: Kugel größer/kleiner
+- "Stufen" (3–8): wie viele Verbindungsstufen gezeigt werden
+- "◀ Zurück": zur vorherigen Hauptperson der Kugel (merkt sich bis zu
+  50 Schritte; ganz Gramps hat außerdem den Knopf "Zurück" oben links)
+- "Ausrichten": Kugel zurück auf die Hauptperson drehen
+- "Einfach": einfache Darstellung für schwächere PCs (siehe unten)
+Linien: grau = Familie, rosa = Ehe, gestrichelt = Paten, Zeugen,
+Pfarrer, Verknüpfungen. Paten usw. werden nur in den vorderen Stufen
+gesucht, sonst würde die Kugel unübersichtlich. Höchstens 220 Personen;
+was darüber hinausgeht, steht unten links ("N weitere nicht gezeigt").
+Wird eine Person zur Hauptperson, folgt ganz Gramps (rechte Spalte,
+andere Ansichten).
+Trauzeugen, Paten, Zeugen: Wer Trauzeuge bei einer Heirat war, ist mit
+beiden Brautleuten verbunden (gestrichelte Linie). Holt man den
+Trauzeugen nach vorn, stehen Bräutigam und Braut neben ihm – von dort
+geht es zurück.
+
+Leistung / schwächere PCs
+Die Kugel braucht keine Grafikkarte: sie wird wie die übrigen Gramps-
+Ansichten mit der Grafikbibliothek cairo vom Prozessor gezeichnet.
+Gerechnet wird nur, solange man dreht oder eine Person einrastet; steht
+die Kugel still, braucht sie keine Rechenzeit.
+Bei vielen Personen wird der Hintergrund ausgedünnt: auf der Rückseite
+stehen in Ruhe höchstens 70 Personen, beim Drehen 25 (die vordersten
+bleiben), insgesamt höchstens 160 bzw. beim Drehen 90. Die Zahl der
+ausgeblendeten steht unten links ("N weitere nicht gezeigt"). Beim
+Drehen entfällt außerdem das Gitter, Schriften werden zwischengespeichert.
+Mit 220 Personen dauert ein Bild beim Drehen dadurch etwa ein Viertel
+so lange wie vorher. Auf einem schwächeren PC zusätzlich:
+- Häkchen "Einfach": ohne Gitter, Unschärfe, Fotos und Schrift auf den
+  hinteren Karten, Linien vereinfacht – etwa doppelt so schnell
+- dauert ein Bild beim Drehen länger als 45 ms, schaltet die Kugel
+  während des Drehens von selbst auf "Einfach" und zeichnet weniger
+  Bilder pro Sekunde; im Stillstand wieder voll
+- "Stufen" verkleinern (z. B. 4): weniger Personen auf der Kugel
+- Fenster kleiner bzw. Mausrad: kleinere Kugel ist schneller
+
+Bedienung der Beziehungsansicht
+- Klick auf Karte oder Namen: Person rückt in die Mitte
+- Doppelklick auf eine Karte: Personeneditor
+- Rechtsklick auf eine Karte: Menü
+- Doppelklick auf die Heiratsangabe: Familieneditor
+- gestrichelte Karten: Eltern, Partner oder Kind hinzufügen
+- rechte Spalte, Doppelklick:
+    Lebensereignis / vorderer Teil "Taufe · Pate" -> Ereigniseditor
+    Name -> Personeneditor dieser Person (einfacher Klick: zur Mitte)
+    Quelle -> Fundstelleneditor
+    Weitere Namen, Attribute, Verknüpfung, Notizen/Medien/Fundstellen
+      -> Personeneditor der aktiven Person
+- "und N weitere" anklicken: alle Einträge zeigen
+- Maus über einem Eintrag: Hinweis, was ein Doppelklick öffnet
+
+Fotos und Personendaten
+und das Größe
+Im Kopf der Ansicht "Modern" die Größe wählen: Klein, Mittel oder Groß.
+Das ändert Schrift und Kästchen in Karten und Netz. Namen und Orte
+brechen auf zwei Zeilen um; was dann noch nicht passt, steht im Tooltip.
+
+Sprachen
+Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Tschechisch,
+Italienisch, Spanisch, Schwedisch, Dänisch, Norwegisch, Finnisch,
+Isländisch, Portugiesisch, Ungarisch, Slowenisch – nach der Spracheinstellung von Gramps. Andere Sprachen
+erhalten Englisch. Texte: beziehungsansicht_sprache.py.
+
+Ereigniskarte
+Das Gramplet "Ereigniskarte" ist jetzt ein eigenes Plugin (Ordner
+Gramplet_Ereigniskarte). Diese Ansicht setzt es beim ersten Öffnen
+automatisch in die untere Leiste (Merker: ereigniskarte_eingerichtet.txt).
+
+Info: Der Knopf „Info …“ (oben neben den Darstellungen) zeigt Version, Autoren
+und Lizenz dieses Plugins.
+
+Netzdiagramm aus den Referenzen: In der Liste „Referenzen“ (unten in der
+Ansicht oder als Reiter im Bearbeiten-Fenster, z. B. eines Ereignisses)
+Rechtsklick auf eine Person > „Netzdiagramm öffnen“. Bei einer Familie
+lässt sich das Netz für beide Partner öffnen.

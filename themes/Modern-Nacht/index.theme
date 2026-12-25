@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Nacht
+Comment=Nachtblau mit türkisem Akzent, moderne schmale Schrift
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Nacht
+
+[X-Gramps]
+# Standardschrift dieses Themas (für das Plugin Themen-Schrift)
+Font=Bahnschrift 10

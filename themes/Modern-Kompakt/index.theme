@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Kompakt
+Comment=Schlicht, kleine Schrift, enge Zeilen – viele Personen auf einen Blick
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Kompakt
+
+[X-Gramps]
+# Standardschrift dieses Themas (für das Plugin Themen-Schrift)
+Font=Tahoma 9

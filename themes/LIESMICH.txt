@@ -1,0 +1,119 @@
+Gramps-Themen – 24 GTK-3-Themen für Gramps, jeweils hell und dunkel
+
+Alle Themen bauen auf dem in GTK eingebauten Thema Adwaita auf; es wird
+nichts zusätzlich installiert. Jedes Thema enthält:
+  gtk-3.0/gtk.css       helle Variante
+  gtk-3.0/gtk-dark.css  dunkle Variante (wird genommen, wenn in den
+                        Einstellungen die dunkle Variante eingeschaltet ist)
+Die Hintergründe sind bewusst zurückhaltend: nur ein Hauch der
+Themenfarbe, die kräftigen Farben bleiben für Menüleiste, Auswahl und
+Akzente. Die dunklen Varianten sind nicht ganz schwarz, sondern ein
+mittleres Dunkel – angenehmer zu lesen. Der aktive Bereich (Navigator
+links, Ansichtsknöpfe der Werkzeugleiste) ist in der Akzentfarbe hinterlegt.
+
+Die Themen
+ 0. Modern               Adwaita, nur moderner: luftigere Listen, Reiter, runde Ecken
+    Schrift: Segoe UI 10
+ 1. Modern-Pergament     Warmes Pergament mit brauner Tinte – wie ein altes Kirchenbuch
+    Schrift: Segoe UI 10 · Rundung 4 px · Zeilenabstand 6 px
+ 2. Modern-Archiv        Sepia wie ein Archivraum bei Lampenlicht, goldener Akzent
+    Schrift: Calibri 11 · Rundung 5 px · Zeilenabstand 6 px
+ 3. Modern-Nordisch      Kühles Weiß und Eisblau, klare serifenlose Schrift, viel Luft
+    Schrift: Segoe UI 10 · Rundung 8 px · Zeilenabstand 8 px
+ 4. Modern-Nacht         Nachtblau mit türkisem Akzent, moderne schmale Schrift
+    Schrift: Bahnschrift 10 · Rundung 8 px · Zeilenabstand 7 px
+ 5. Modern-Wald          Moosgrün und Holz, freundliche runde Schrift
+    Schrift: Candara 10.5 · Rundung 10 px · Zeilenabstand 7 px
+ 6. Modern-Schiefer      Neutrales Graphitgrau mit orangem Akzent, sachlich und kontrastreich
+    Schrift: Segoe UI 10 · Rundung 4 px · Zeilenabstand 6 px
+ 7. Modern-Kirchenbuch   Elfenbein mit Bordeaux-Rot, klassische Buchschrift, etwas größer
+    Schrift: Calibri 11 · Rundung 3 px · Zeilenabstand 7 px
+ 8. Modern-Kontrast      Maximaler Kontrast, gelbe Auswahl, große klare Schrift – besonders gut lesbar
+    Schrift: Verdana 11.5 · Rundung 2 px · Zeilenabstand 9 px
+ 9. Modern-Lavendel      Sanftes Violett und Rosé, weiche runde Formen
+    Schrift: Corbel 10.5 · Rundung 12 px · Zeilenabstand 7 px
+10. Modern-Kompakt       Schlicht, kleine Schrift, enge Zeilen – viele Personen auf einen Blick
+    Schrift: Tahoma 9 · Rundung 2 px · Zeilenabstand 1 px
+11. Modern-Terminal      Grüner Phosphor auf Schwarz wie ein alter Großrechner; hell: grün gestreiftes Endlospapier
+    Schrift: Consolas 10 · Rundung 0 px · Zeilenabstand 4 px
+12. Modern-Abendrot      Sonnenuntergang: Menüleiste und Auswahl als Verlauf von Orange über Rosa zu Violett
+    Schrift: Trebuchet MS 10 · Rundung 10 px · Zeilenabstand 7 px
+13. Modern-Synthwave     Neon der 80er: Pink und Cyan leuchten auf Mitternachtsviolett; hell: Vaporwave-Pastell
+    Schrift: Bahnschrift 10 · Rundung 4 px · Zeilenabstand 6 px
+14. Modern-Bauhaus       Rot, Blau, Gelb und kräftige schwarze Linien, keine Rundungen – Form folgt Funktion
+    Schrift: Century Gothic 10 · Rundung 0 px · Zeilenabstand 6 px
+15. Modern-Relief        Weiche Schatten statt Linien: Knöpfe treten hervor, Felder sind eingedrückt (Neumorphismus)
+    Schrift: Segoe UI 10 · Rundung 12 px · Zeilenabstand 7 px
+16. Modern-Blaupause     Technische Zeichnung: weißes Raster auf Blau, gestrichelte Linien; hell: Millimeterpapier
+    Schrift: Bahnschrift 10 · Rundung 0 px · Zeilenabstand 6 px
+17. Modern-Polarlicht    Nordlicht: grün-violetter Schimmer über dem Nachthimmel; hell: Morgenhimmel
+    Schrift: Segoe UI Semilight 10.5 · Rundung 8 px · Zeilenabstand 7 px
+18. Modern-Kupferstich   Kupfer und Druckerschwärze, doppelte Linien wie der Rahmen eines alten Stichs
+    Schrift: Candara 10.5 · Rundung 2 px · Zeilenabstand 6 px
+19. Modern-Sakura        Japanische Ruhe: Weiß und Kirschblütenrosa, feine Linien, viel Raum; dunkel: Nachtkirsche
+    Schrift: Yu Gothic UI 10 · Rundung 14 px · Zeilenabstand 9 px
+20. Modern-Ozean         Tiefsee: Türkis über dunklem Petrol, Wellenverläufe, sehr runde Formen; hell: Lagune
+    Schrift: Segoe UI 10.5 · Rundung 16 px · Zeilenabstand 7 px
+21. Modern-Raumschiff     Brücke eines Raumschiffs: runde Bedienfelder in Bernstein und Flieder auf Nachtblau; hell: Tagschicht
+    Schrift: Bahnschrift 10 · Rundung 14 px (Bedienfelder ganz rund) · Zeilenabstand 6 px
+22. Modern-Sternensaga    Weltraum-Saga: Sternenhimmel, goldgelbe Schrift und Laserrot; hell: Wüstenplanet im Sonnenlicht
+    Schrift: Franklin Gothic Medium 10 · Rundung 3 px · Zeilenabstand 6 px
+23. Modern-Sagenwelt      Fantasy-Chronik: Pergament, Waldgrün und Gold, verzierte Doppelrahmen; dunkel: Elbenwald bei Nacht
+    Schrift: Palatino Linotype 10.5 · Rundung 4 px · Zeilenabstand 7 px
+
+Nr. 21–23 sind Themen mit Geschichte: im Stil von Science-Fiction und
+Fantasy, aber eigene Gestaltung ohne Namen, Zeichen oder Bilder bekannter
+Filme und Bücher.
+
+Jedes Thema bringt zwei Vorschaubilder mit (vorschau.png, vorschau-dunkel.png).
+Sie zeigen ein kleines Gramps-Fenster mit echten Bedienelementen und werden
+von der Themen-Werkstatt als Karte angezeigt.
+
+Nr. 11–20 sind experimentell: Farbverläufe (Abendrot, Polarlicht, Ozean),
+Neonleuchten (Synthwave, dunkles Terminal), Zeilen- und Rasterhintergrund
+(Terminal, Blaupause), dicke Linien in Grundfarben (Bauhaus), weiche
+Schatten statt Linien (Relief), Doppellinien (Kupferstich), zarte Auswahl
+mit Blütenschimmer (Sakura).
+
+Installation
+Am einfachsten mit dem Installationsskript des Gesamtpakets
+(Installieren.bat bzw. installieren.sh). Von Hand: die Themen-Ordner
+kopieren nach
+   Windows:        %LOCALAPPDATA%\themes   (z. B. C:\Users\<Name>\AppData\Local\themes)
+   Linux, macOS:   ~/.themes
+   Flatpak-Gramps: ~/.var/app/org.gramps_project.Gramps/data/themes
+Dann in Gramps: Bearbeiten > Einstellungen > Thema (Addon "Themes"),
+dort auch die dunkle Variante ein- oder ausschalten – oder bequemer mit
+Werkzeuge > Woodys Toolbox > Themen-Werkstatt (mit Vorschau).
+Nicht benötigte Themen kann man einfach löschen.
+
+Schrift
+Die Themen geben keine feste Schrift vor. Es gilt die Schrift, die in
+Gramps unter Bearbeiten > Einstellungen > Thema > Schriftart gewählt ist.
+Jedes Thema hat eine eigene Standardschrift (oben genannt, eingetragen in
+index.theme unter [X-Gramps] Font=...). Die Themen-Werkstatt stellt sie
+beim Wechsel des Themas automatisch ein. Gibt es die Schrift auf dem
+Rechner nicht (Century Gothic z. B. nur mit Microsoft Office, unter
+Linux/macOS keine der Windows-Schriften), nimmt die Werkstatt eine
+passende Ersatzschrift.
+
+Symbole
+Zu jedem Thema gehört ein Symbolsatz in seinem Stil und seinen Farben. Ihn
+bringt die Themen-Werkstatt mit (Reiter "Symbole"; Übersicht im Ordner
+Themen-Vorschau, Datei Symbole-Vorschau.png). Ohne die Themen-Werkstatt
+zeigt Gramps seine Originalsymbole.
+
+Etikettfarben
+Gramps färbt mit der Etikettfarbe die Schrift der Listenzeilen. Dunkle
+Etikettfarben sind im dunklen Thema schlecht lesbar: in der Themen-
+Werkstatt, Reiter "Etikettfarben", lassen sie sich anpassen.
+
+Anpassen
+In gtk.css bzw. gtk-dark.css unter der @import-Zeile:
+  @define-color theme_...    Grundfarben (Hintergrund, Text, Auswahl)
+  border-radius              Rundung von Knöpfen, Feldern, Reitern
+  -GtkTreeView-vertical-separator   Zeilenabstand der Listen
+Danach Gramps neu starten.
+
+Zurück zum alten Aussehen
+In den Einstellungen das vorherige Thema wählen oder den Ordner löschen.

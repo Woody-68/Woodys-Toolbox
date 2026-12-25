@@ -1,0 +1,319 @@
+/*
+ * GTK-Thema "Modern-Terminal" für Gramps (GTK 3)
+ * Grüner Phosphor auf Schwarz wie ein alter Großrechner; hell: grün gestreiftes Endlospapier (dunkle Variante)
+ *
+ * Grundlage: das in GTK eingebaute Thema Adwaita. Darüber liegen eigene
+ * Farben, Schrift, Rundungen und Abstände. Werte unten frei anpassbar.
+ */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+/* ---- Farben, die auch Gramps und Plugins verwenden ---- */
+@define-color theme_bg_color #374137;
+@define-color theme_fg_color #33FF66;
+@define-color theme_base_color #181E18;
+@define-color theme_text_color #39FF6E;
+@define-color theme_selected_bg_color #33FF66;
+@define-color theme_selected_fg_color #001A06;
+@define-color insensitive_bg_color #3B453B;
+@define-color insensitive_fg_color #1E9E45;
+@define-color insensitive_base_color #3B453B;
+@define-color theme_unfocused_bg_color #374137;
+@define-color theme_unfocused_fg_color #33FF66;
+@define-color theme_unfocused_base_color #181E18;
+@define-color theme_unfocused_text_color #39FF6E;
+@define-color theme_unfocused_selected_bg_color #33FF66;
+@define-color theme_unfocused_selected_fg_color #001A06;
+@define-color borders #3B483E;
+@define-color unfocused_borders #3B483E;
+@define-color warning_color #C77C02;
+@define-color error_color #C0392B;
+@define-color success_color #2E8B57;
+
+/* ---- Schrift ----
+ * Das Thema gibt keine feste Schrift vor: es gilt die Schrift aus
+ * Gramps (Bearbeiten > Einstellungen > Thema > Schriftart), ohne eigene
+ * Wahl die Systemschrift (Windows: Segoe UI).
+ * Empfohlen für dieses Thema: Consolas 10
+ */
+window, dialog, .background {
+    background-color: #374137;
+    color: #33FF66;
+}
+label {
+    font-weight: normal;
+}
+
+/* ---- Menüleiste und Menüs ---- */
+menubar, .menubar {
+    background-color: #2B2B2B;
+    color: #33FF66;
+    border-bottom: 1px solid #3B483E;
+    box-shadow: none;
+}
+menubar > menuitem {
+    color: #33FF66;
+    padding: 4px 10px;
+}
+menubar > menuitem:hover {
+    background-color: #33FF66;
+    color: #001A06;
+    box-shadow: none;
+}
+menu, .menu, .context-menu {
+    background-color: #181E18;
+    color: #39FF6E;
+    border: 1px solid #3B483E;
+    padding: 4px 0;
+}
+menu menuitem {
+    padding: 5px 14px;
+    color: #39FF6E;
+}
+menu menuitem:hover {
+    background-color: #33FF66;
+    color: #001A06;
+}
+menu menuitem:disabled {
+    color: #1E9E45;
+}
+
+/* ---- Werkzeugleiste und Statuszeile ---- */
+toolbar, .toolbar, .primary-toolbar {
+    background-color: #3B453B;
+    background-image: none;
+    border-bottom: 1px solid #3B483E;
+    padding: 4px 6px;
+}
+toolbar button {
+    border-radius: 0px;
+    padding: 4px 6px;
+}
+statusbar {
+    background-color: #3B453B;
+    color: #1E9E45;
+    border-top: 1px solid #3B483E;
+    padding: 2px 8px;
+}
+
+/* ---- Knöpfe ---- */
+button {
+    background-image: none;
+    background-color: #3B453B;
+    color: #33FF66;
+    border: 1px solid #3B483E;
+    border-radius: 0px;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+button:hover {
+    background-color: #2A332C;
+    border-color: #33FF66;
+}
+button:active, button:checked {
+    background-color: #33FF66;
+    color: #001A06;
+    border-color: #33FF66;
+}
+button:disabled {
+    background-color: #3B453B;
+    color: #1E9E45;
+}
+button.flat, toolbar button.flat, toolbar toolbutton button {
+    background-color: transparent;
+    border-color: transparent;
+}
+button.flat:hover, toolbar toolbutton button:hover {
+    background-color: #2A332C;
+    border-color: #3B483E;
+}
+/* aktiver Bereich: Navigator links und Ansichtsknöpfe der Werkzeugleiste */
+button.flat:checked, button.flat:active,
+toolbar toolbutton button:checked, toolbar toolbutton button:active {
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    background-color: #33FF66;
+    border-color: #33FF66;
+    color: #001A06;
+}
+button:checked label, button:active label,
+toolbar toolbutton button:checked label {
+    color: #001A06;
+}
+
+/* ---- Eingabefelder ---- */
+entry, spinbutton, combobox button.combo {
+    background-image: none;
+    background-color: #181E18;
+    color: #39FF6E;
+    border: 1px solid #3B483E;
+    border-radius: 0px;
+    box-shadow: none;
+    min-height: 26px;
+}
+entry:focus, spinbutton:focus {
+    border-color: #33FF66;
+    box-shadow: inset 0 0 0 1px #33FF66;
+}
+entry selection, textview text selection, label selection {
+    background-color: #33FF66;
+    color: #001A06;
+}
+textview, textview text {
+    background-color: #181E18;
+    color: #39FF6E;
+}
+
+/* ---- Listen: Personen, Familien, Ereignisse, Orte, Quellen ---- */
+treeview.view {
+    background-color: #181E18;
+    color: #39FF6E;
+    -GtkTreeView-vertical-separator: 4;
+    -GtkTreeView-horizontal-separator: 10;
+}
+treeview.view:hover {
+    background-color: #2A332C;
+}
+treeview.view:selected, treeview.view:selected:focus {
+    background-color: #33FF66;
+    color: #001A06;
+}
+treeview.view header button {
+    background-image: none;
+    background-color: #3B453B;
+    color: #1E9E45;
+    font-weight: bold;
+    border-width: 0 1px 1px 0;
+    border-style: solid;
+    border-color: #3B483E;
+    border-radius: 0;
+    padding: 5px 8px;
+}
+treeview.view header button:hover {
+    color: #33FF66;
+}
+list, listbox {
+    background-color: #181E18;
+    color: #39FF6E;
+}
+list row:selected, listbox row:selected {
+    background-color: #33FF66;
+    color: #001A06;
+}
+
+/* ---- Reiter: Gramplet-Leisten, Editoren ---- */
+notebook > header {
+    background-color: #3B453B;
+    border-color: #3B483E;
+    padding: 2px 4px;
+}
+notebook > header tab {
+    padding: 5px 12px;
+    margin: 2px 1px;
+    border-radius: 0px 0px 0 0;
+    color: #1E9E45;
+    box-shadow: none;
+}
+notebook > header tab:hover {
+    background-color: #2A332C;
+    color: #33FF66;
+}
+notebook > header tab:checked,
+notebook > header.top > tabs > tab:checked,
+notebook > header.bottom > tabs > tab:checked,
+notebook > header.left > tabs > tab:checked,
+notebook > header.right > tabs > tab:checked {
+    background-color: #181E18;
+    color: #33FF66;
+    box-shadow: inset 0 -3px #33FF66;
+}
+notebook > header.top > tabs > tab:hover:not(:checked),
+notebook > header.bottom > tabs > tab:hover:not(:checked) {
+    box-shadow: inset 0 -3px alpha(#33FF66, 0.4);
+}
+notebook > stack:not(:only-child) {
+    background-color: #181E18;
+}
+
+/* ---- Kontrollkästchen, Fortschritt, Schieber ---- */
+check:checked, radio:checked {
+    background-image: none;
+    background-color: #33FF66;
+    border-color: #33FF66;
+    color: #001A06;
+}
+progressbar progress, scale highlight, levelbar block.filled {
+    background-image: none;
+    background-color: #33FF66;
+    border-color: #33FF66;
+}
+switch:checked {
+    background-color: #33FF66;
+}
+
+/* ---- Rollbalken, Trenner, Rahmen ---- */
+scrollbar {
+    background-color: transparent;
+    border: none;
+}
+scrollbar slider {
+    background-color: alpha(#33FF66, 0.35);
+    border-radius: 8px;
+    min-width: 8px;
+    min-height: 8px;
+    border: 2px solid transparent;
+}
+scrollbar slider:hover {
+    background-color: alpha(#33FF66, 0.55);
+}
+paned > separator {
+    background-image: none;
+    background-color: #3B483E;
+    min-width: 1px;
+    min-height: 1px;
+}
+frame > border, scrolledwindow.frame {
+    border-color: #3B483E;
+    border-radius: 0px;
+}
+
+/* ---- Hinweise, Links ---- */
+tooltip, tooltip.background {
+    background-color: #33FF66;
+    color: #001A06;
+    border-radius: 0px;
+    border: none;
+}
+tooltip * {
+    color: #001A06;
+}
+*:link, button.link > label {
+    color: #33FF66;
+}
+
+/* ---- Terminal: Zeilenmuster, Leuchtschrift, eckige Kästen ---- */
+window, dialog, .background {
+    background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, alpha(#33FF66, 0.05) 2px, alpha(#33FF66, 0.05) 4px);
+}
+label, entry, menubar > menuitem, treeview.view, textview text {
+    text-shadow: 0 0 4px alpha(#33FF66, 0.75);
+}
+button, entry, spinbutton, combobox button.combo {
+    border-color: #33FF66;
+}
+treeview.view header button {
+    background-color: #2B2B2B;
+    color: #33FF66;
+    border-color: #33FF66;
+}
+treeview.view:selected, treeview.view:selected:focus {
+    text-shadow: none;
+}
+scrollbar slider {
+    border-radius: 0;
+    background-color: alpha(#33FF66, 0.5);
+}
+notebook > header tab {
+    border-radius: 0;
+}

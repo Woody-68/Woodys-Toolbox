@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Modern-Lavendel
+Comment=Sanftes Violett und Rosé, weiche runde Formen
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Modern-Lavendel
+
+[X-Gramps]
+# Standardschrift dieses Themas (für das Plugin Themen-Schrift)
+Font=Corbel 10.5
