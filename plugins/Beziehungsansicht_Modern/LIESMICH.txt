@@ -1,4 +1,4 @@
-Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.29.0
+Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.30.0
 (Windows, Linux, macOS)
 
 Ordner:   Beziehungsansicht_Modern
@@ -198,4 +198,9 @@ und Lizenz dieses Plugins.
 Netzdiagramm aus den Referenzen: In der Liste „Referenzen“ (unten in der
 Ansicht oder als Reiter im Bearbeiten-Fenster, z. B. eines Ereignisses)
 Rechtsklick auf eine Person > „Netzdiagramm öffnen“. Bei einer Familie
-lässt sich das Netz für beide Partner öffnen.
+lässt sich das Netz für beide Partner öffnen. Es öffnet sich in einem eigenen
+Fenster, Gramps bleibt dahinter stehen, wo es war. Klick auf eine Person zeigt
+ihr Netz im selben Fenster, Doppelklick öffnet sie zum Bearbeiten. Mehrere
+Fenster nebeneinander sind möglich, die Größe merkt sich das Plugin. Tasten:
++ und − ändern die Größe, 0 passt ein, Esc schließt. „In Gramps zeigen“
+wechselt zur Beziehungsansicht.

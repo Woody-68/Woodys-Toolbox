@@ -58,7 +58,7 @@ from gramps.plugins.view.relview import RelationshipView
 # Übersetzungen (Deutsch ist die Grundsprache, Tabellen in beziehungsansicht_sprache.py)
 from beziehungsansicht_sprache import _  # noqa: E402
 from beziehungsansicht_kugel import KugelNetz  # noqa: E402
-from beziehungsansicht_buehne import Buehne, fills_screen  # noqa: E402
+from beziehungsansicht_buehne import Buehne, fills_screen, key_action, monitor_geometry  # noqa: E402
 from beziehungsansicht_info import info_knopf  # noqa: E402
 
 _LOG = logging.getLogger(".beziehungsansicht_modern")
@@ -1360,7 +1360,10 @@ class ModernRelationshipView(RelationshipView):
         self._CARD_H = int(size["card_h"] * zoom)
         self._NODE_H = self._CAP_H + self._CARD_H
         # Schrift nie kleiner als 7 pt, damit sie lesbar bleibt
-        _set_net_font(max(7.0, size["pt"] * zoom))
+        self._net_font(max(7.0, size["pt"] * zoom))
+
+    def _net_font(self, points):
+        _set_net_font(points)
 
     def _fit_mode(self):
         """Einpassen ist immer an – außer man hat für die gerade gezeigte
@@ -3687,7 +3690,7 @@ class ModernRelationshipView(RelationshipView):
         item = Gtk.MenuItem(label=_("Person bearbeiten …"))
         item.connect("activate", lambda _i: self._edit_person(handle))
         menu.append(item)
-        item = Gtk.MenuItem(label=_("Zur Mitte (aktive Person)"))
+        item = Gtk.MenuItem(label=self._mitte_text())
         item.connect("activate", lambda _i: self.change_active(handle))
         menu.append(item)
         menu.append(Gtk.SeparatorMenuItem())
@@ -3700,6 +3703,9 @@ class ModernRelationshipView(RelationshipView):
         menu.show_all()
         menu.attach_to_widget(self.vbox, None)
         menu.popup_at_pointer(event)
+
+    def _mitte_text(self):
+        return _("Zur Mitte (aktive Person)")
 
     def _has_sponsor_role(self, handle):
         """War die Person bei einem Ereignis anderer Pate, Zeuge o. ä.?"""
@@ -3813,3 +3819,209 @@ class SphereView(ModernRelationshipView):
     def _ensure_eventmap(self):
         # die Ereigniskarte wird nur in der Beziehungsansicht automatisch eingefügt
         return
+
+
+# ========================================================================
+# Netz in einem eigenen Fenster (Rechtsklick in den Referenzen)
+# ========================================================================
+class NetzFenster(ModernRelationshipView):
+    """Das Netz einer Person in einem eigenen, frei beweglichen Fenster.
+
+    Benutzt das Zeichnen der Ansicht, ist aber selbst keine: Gramps wechselt
+    weder die Ansicht noch die aktive Person. __init__ der Basisklasse wird
+    deshalb bewusst nicht aufgerufen (es meldet eine Ansicht bei Gramps an).
+    """
+
+    offen = []          # alle offenen Fenster
+    _nummer = 0
+
+    def __init__(self, dbstate, uistate, handle, in_gramps):
+        self.dbstate, self.uistate = dbstate, uistate
+        self.in_gramps = in_gramps      # Aufruf mit der Person: Netz in Gramps zeigen
+        self.redrawing = self.closed = False
+        self.old_handle = self._person = None
+        self._mode = "netz"
+        self._stage = None
+        self._pending_click = self._zoom_timer = self._resize_timer = None
+        self._zoom_anchor = self._drag = self._manual_for = None
+        self._zoom = 1.0
+        self._photo_cache = {}
+        self._expanded = set()
+        self._expanded_for = None
+        self._font_provider = None
+        NetzFenster._nummer += 1
+        self._klasse = "mrv-fenster-%d" % NetzFenster._nummer
+        _install_css()
+
+        win = self.window = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+        win.get_style_context().add_class(self._klasse)
+        parent = self._main_window()
+        icon = parent.get_icon() if parent is not None else None
+        if icon is not None:
+            win.set_icon(icon)
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        self.vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.vbox.set_border_width(8)
+        self.scroll.add(self.vbox)
+        win.add(self.scroll)
+        win.set_default_size(*self._start_size(parent))
+        win.connect("key-press-event", self._key)
+        win.connect("delete-event", lambda *_a: self.close() or True)
+        win.connect("destroy", lambda *_a: self.close())
+
+        # Änderungen in Gramps gleich zeigen; anderer Stammbaum: schließen
+        self._signale = []
+        db = dbstate.db
+        for name in ("person-update", "person-delete", "person-rebuild", "family-add",
+                     "family-update", "family-delete", "family-rebuild", "event-update"):
+            self._signale.append((db, db.connect(name, self._geaendert)))
+        for name in ("database-changed", "no-database"):
+            self._signale.append((dbstate, dbstate.connect(name, self._stammbaum_weg)))
+        self._neu_timer = None
+        self._gramps_ende = (parent, parent.connect("destroy", lambda *_a: self.close())) if parent is not None else None
+
+        NetzFenster.offen.append(self)
+        win.show_all()
+        self._change_person(handle)
+        win.present()
+
+    @classmethod
+    def zeige(cls, dbstate, uistate, handle, in_gramps):
+        """Fenster öffnen; zeigt schon eines diese Person, kommt es nach vorne."""
+        for fenster in cls.offen:
+            if fenster._person == handle and fenster.dbstate is dbstate:
+                fenster.window.present()
+                return fenster
+        return cls(dbstate, uistate, handle, in_gramps)
+
+    # ------------------------------------------------------------ Größe
+    @staticmethod
+    def _start_size(parent):
+        """Zuletzt benutzte Größe, nie größer als der Bildschirm."""
+        _x, _y, width, height = monitor_geometry(parent)
+        try:
+            w, h = (int(v) for v in _load_settings()["netzfenster"])
+        except (KeyError, TypeError, ValueError):
+            w, h = 1200, 800
+        return max(500, min(w, int(width * 0.95))), max(350, min(h, int(height * 0.88)))
+
+    def _available_area(self):
+        width = self.scroll.get_allocated_width()
+        height = self.scroll.get_allocated_height()
+        if width < 300 or height < 250:         # noch nicht auf dem Bildschirm
+            width, height = self.window.get_default_size()
+        return max(300, width - 24), max(250, height - (44 + 34 + 24))
+
+    def _scroller(self, widget=None):
+        return None if self.closed else self.scroll     # Zeitgeber laufen noch nach
+
+    def _net_font(self, points):
+        """Schrift nur für dieses Fenster, andere Netze behalten ihre Größe."""
+        if self._font_provider is None:
+            self._font_provider = Gtk.CssProvider()
+            Gtk.StyleContext.add_provider_for_screen(
+                Gdk.Screen.get_default(), self._font_provider,
+                Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        css = ".%s .mrv-net { font-size: %.1fpt; }" % (self._klasse, max(4.0, min(30.0, points)))
+        self._font_provider.load_from_data(css.encode("utf-8"))
+
+    # ------------------------------------------------------------ Person
+    def get_active(self):
+        return self._person
+
+    def change_active(self, handle):
+        """Klick auf eine Person: ihr Netz im selben Fenster zeigen."""
+        self._zoom_anchor = None
+        self._change_person(handle)
+
+    def _change_person(self, obj):
+        return False if self.closed else ModernRelationshipView._change_person(self, obj)
+
+    def _draw(self, handle):
+        person = _safe_get(self.dbstate.db, "person", handle) if handle else None
+        if person is None:                      # Person gelöscht
+            self.close()
+            return
+        _update_text_colour(self.vbox)
+        for child in self.vbox.get_children():
+            self.vbox.remove(child)
+        self.old_handle = self._person = handle
+        self.window.set_title("%s – %s [%s]" % (
+            _("Netzdiagramm"), name_displayer.display(person), person.get_gramps_id()))
+        content = self._draw_network(person)
+        content.get_style_context().add_class("mrv-view")
+        self.vbox.pack_start(content, False, False, 0)
+        self.vbox.show_all()
+
+    def _stage_button(self):
+        """Statt „Großansicht“: das Netz wie bisher in Gramps zeigen."""
+        button = Gtk.Button(label=_("In Gramps zeigen"))
+        button.set_tooltip_text(_("Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen"))
+        button.connect("clicked", self._nach_gramps)
+        return button
+
+    def _nach_gramps(self, _button=None):
+        person, parent = self._person, self._main_window()
+        self.close()
+        self.in_gramps(person)
+        if parent is not None:
+            parent.present()
+
+    def _mitte_text(self):
+        return _("Zur Mitte")
+
+    # ------------------------------------------------------------ Ereignisse
+    def _geaendert(self, *_args):
+        """In Gramps wurde etwas geändert: einmal neu zeichnen, wenn Ruhe ist."""
+        if self._neu_timer is None and not self.closed:
+            self._neu_timer = GLib.timeout_add(200, self._neu)
+
+    def _stammbaum_weg(self, *_args):
+        # erst danach schließen: Trennt sich ein Fenster schon während der Meldung ab,
+        # überspringt Gramps das nächste
+        GLib.idle_add(self.close)
+
+    def _neu(self):
+        self._neu_timer = None
+        self._photo_cache = {}
+        self._change_person(self._person)
+        return False
+
+    def _key(self, _widget, event):
+        action = key_action(Gdk.keyval_name(event.keyval))
+        if action is None:
+            return False
+        if action == "close":
+            self.close()
+        else:
+            self._stage_key(action)
+        return True
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        if self in NetzFenster.offen:
+            NetzFenster.offen.remove(self)
+        self._cancel_pending()
+        for name in ("_zoom_timer", "_resize_timer", "_neu_timer"):
+            timer = getattr(self, name, None)
+            if timer is not None:
+                GLib.source_remove(timer)
+                setattr(self, name, None)
+        for quelle, nummer in self._signale:
+            try:
+                quelle.disconnect(nummer)
+            except Exception:
+                _LOG.debug("Signal schon getrennt", exc_info=True)
+        self._signale = []
+        if self._gramps_ende is not None:
+            parent, nummer = self._gramps_ende
+            if parent.handler_is_connected(nummer):
+                parent.disconnect(nummer)
+        if not self.window.is_maximized() and self.window.get_mapped():
+            _save_settings(netzfenster=list(self.window.get_size()))
+        if self._font_provider is not None:
+            Gtk.StyleContext.remove_provider_for_screen(Gdk.Screen.get_default(), self._font_provider)
+        self.window.destroy()

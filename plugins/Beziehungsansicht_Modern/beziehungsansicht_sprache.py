@@ -55,7 +55,9 @@ def _(text):
     return TABELLE["en"].get(text, text)
 
 
-TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close full screen and show it in Gramps again',
+TABELLE = {'en': {'Zur Mitte (aktive Person)': 'Move to centre (active person)',
+        'Zur Mitte': 'Move to centre',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Close full screen and show it in Gramps again',
         'Beim Öffnen groß zeigen': 'Show full screen when opening',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Show the '
                                                                                             'network and '
@@ -107,6 +109,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Double-click: edit family',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Click: move to centre · Double-click: edit '
                                                              'person',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Switch to the relationship '
+                                                                                 'view and show this '
+                                                                                 "person's network there",
         'Einpassen': 'Fit',
         'Mit Standardprogramm öffnen': 'Open with default application',
         'Schließen (Esc)': 'Close (Esc)',
@@ -187,7 +192,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Click: show all entries',
         'unbekannt': 'unknown',
         'Person bearbeiten …': 'Edit person …',
-        'Zur Mitte (aktive Person)': 'Move to centre (active person)',
         'Patenverbindungen dieser Person …': 'Godparent connections of this person …',
         'Diese Person war nirgends Pate oder Zeuge': 'This person was never a godparent or witness',
         'Patenverbindungen': 'Godparent connections',
@@ -205,6 +209,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(folder '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Show in Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'not an image: open with default application',
         'Großansicht': 'Full screen',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'The picture is open in full '
@@ -234,6 +239,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'and %d more – click to show all',
         'Quelle': 'Source',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Click: move to centre · Double-click: edit',
+        'Netzdiagramm': 'Network diagram',
         'Kirchenbuchseite': 'Parish register page',
         'Weitere Eltern': 'Other parents',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Drag: '
@@ -308,7 +314,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Open network diagram of %s',
         '%d weitere nicht gezeigt': '%d more not shown',
         'Moderne Beziehungen': 'Modern Relationships'},
- 'fr': {'Großansicht schließen und wieder in Gramps zeigen': 'Quitter le plein écran et réafficher dans '
+ 'fr': {'Zur Mitte (aktive Person)': 'Placer au centre (personne active)',
+        'Zur Mitte': 'Placer au centre',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Quitter le plein écran et réafficher dans '
                                                              'Gramps',
         'Beim Öffnen groß zeigen': "Afficher en plein écran à l'ouverture",
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Afficher le '
@@ -362,6 +370,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Double-clic : modifier la famille',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Clic : placer au centre · Double-clic : '
                                                              'modifier la personne',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Passer à la vue des '
+                                                                                 'relations et y afficher le '
+                                                                                 'réseau de cette personne',
         'Einpassen': 'Ajuster',
         'Mit Standardprogramm öffnen': "Ouvrir avec l'application par défaut",
         'Schließen (Esc)': 'Fermer (Échap)',
@@ -444,7 +455,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Clic : afficher toutes les entrées',
         'unbekannt': 'inconnu',
         'Person bearbeiten …': 'Modifier la personne …',
-        'Zur Mitte (aktive Person)': 'Placer au centre (personne active)',
         'Patenverbindungen dieser Person …': 'Liens par les parrains de cette personne …',
         'Diese Person war nirgends Pate oder Zeuge': "Cette personne n'a jamais été parrain ou témoin",
         'Patenverbindungen': 'Liens par les parrains',
@@ -465,6 +475,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(dossier '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Afficher dans Gramps',
         'kein Bild: mit Standardprogramm öffnen': "pas une image : ouvrir avec l'application par défaut",
         'Großansicht': 'Plein écran',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': "L'image est ouverte en "
@@ -494,6 +505,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'et %d autres – cliquer pour tout afficher',
         'Quelle': 'Source',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Clic : placer au centre · Double-clic : modifier',
+        'Netzdiagramm': 'Diagramme en réseau',
         'Kirchenbuchseite': 'Page du registre paroissial',
         'Weitere Eltern': 'Autres parents',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Glisser '
@@ -579,7 +591,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Ouvrir le diagramme en réseau de %s',
         '%d weitere nicht gezeigt': '%d autres non affichés',
         'Moderne Beziehungen': 'Relations modernes'},
- 'nl': {'Großansicht schließen und wieder in Gramps zeigen': 'Volledig scherm sluiten en weer in Gramps '
+ 'nl': {'Zur Mitte (aktive Person)': 'Naar het midden (actieve persoon)',
+        'Zur Mitte': 'Naar het midden',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Volledig scherm sluiten en weer in Gramps '
                                                              'tonen',
         'Beim Öffnen groß zeigen': 'Bij openen volledig scherm tonen',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Netwerk en '
@@ -634,6 +648,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Dubbelklik: gezin bewerken',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Klik: naar het midden · Dubbelklik: persoon '
                                                              'bewerken',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Naar de relatieweergave '
+                                                                                 'gaan en daar het netwerk '
+                                                                                 'van deze persoon tonen',
         'Einpassen': 'Passend maken',
         'Mit Standardprogramm öffnen': 'Openen met standaardprogramma',
         'Schließen (Esc)': 'Sluiten (Esc)',
@@ -715,7 +732,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Klik: alle items tonen',
         'unbekannt': 'onbekend',
         'Person bearbeiten …': 'Persoon bewerken …',
-        'Zur Mitte (aktive Person)': 'Naar het midden (actieve persoon)',
         'Patenverbindungen dieser Person …': 'Peetoudersverbanden van deze persoon …',
         'Diese Person war nirgends Pate oder Zeuge': 'Deze persoon was nergens peetouder of getuige',
         'Patenverbindungen': 'Peetoudersverbanden',
@@ -731,6 +747,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(map '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'In Gramps tonen',
         'kein Bild: mit Standardprogramm öffnen': 'geen afbeelding: openen met standaardprogramma',
         'Großansicht': 'Volledig scherm',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'De afbeelding is geopend op '
@@ -760,6 +777,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'en nog %d – klik om alles te tonen',
         'Quelle': 'Bron',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Klik: naar het midden · Dubbelklik: bewerken',
+        'Netzdiagramm': 'Netwerkdiagram',
         'Kirchenbuchseite': 'Kerkboekpagina',
         'Weitere Eltern': 'Andere ouders',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Slepen: '
@@ -834,7 +852,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Netwerkdiagram van %s openen',
         '%d weitere nicht gezeigt': '%d andere niet getoond',
         'Moderne Beziehungen': 'Moderne relaties'},
- 'pl': {'Großansicht schließen und wieder in Gramps zeigen': 'Zamknij pełny ekran i pokaż ponownie w Gramps',
+ 'pl': {'Zur Mitte (aktive Person)': 'Na środek (aktywna osoba)',
+        'Zur Mitte': 'Na środek',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Zamknij pełny ekran i pokaż ponownie w Gramps',
         'Beim Öffnen groß zeigen': 'Pokazuj na pełnym ekranie przy otwarciu',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Po otwarciu '
                                                                                             'widoku od razu '
@@ -881,6 +901,8 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Ereignis bearbeiten': 'Dwuklik: edytuj wydarzenie',
         'Doppelklick: Familie bearbeiten': 'Dwuklik: edytuj rodzinę',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Klik: na środek · Dwuklik: edytuj osobę',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Przejdź do widoku relacji '
+                                                                                 'i pokaż tam sieć tej osoby',
         'Einpassen': 'Dopasuj',
         'Mit Standardprogramm öffnen': 'Otwórz w domyślnym programie',
         'Schließen (Esc)': 'Zamknij (Esc)',
@@ -961,7 +983,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Klik: pokaż wszystkie wpisy',
         'unbekannt': 'nieznany',
         'Person bearbeiten …': 'Edytuj osobę …',
-        'Zur Mitte (aktive Person)': 'Na środek (aktywna osoba)',
         'Patenverbindungen dieser Person …': 'Powiązania przez chrzestnych tej osoby …',
         'Diese Person war nirgends Pate oder Zeuge': 'Ta osoba nigdy nie była chrzestnym ani świadkiem',
         'Patenverbindungen': 'Powiązania przez chrzestnych',
@@ -977,6 +998,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(folder '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Pokaż w Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'to nie obraz: otwórz w domyślnym programie',
         'Großansicht': 'Pełny ekran',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Obraz jest otwarty na '
@@ -1007,6 +1029,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'i jeszcze %d – kliknij, aby pokazać wszystkie',
         'Quelle': 'Źródło',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Klik: na środek · Dwuklik: edytuj',
+        'Netzdiagramm': 'Diagram sieci',
         'Kirchenbuchseite': 'Strona księgi parafialnej',
         'Weitere Eltern': 'Inni rodzice',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Przeciągnij: '
@@ -1078,7 +1101,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Otwórz diagram sieci: %s',
         '%d weitere nicht gezeigt': '%d kolejnych nie pokazano',
         'Moderne Beziehungen': 'Nowoczesne relacje'},
- 'cs': {'Großansicht schließen und wieder in Gramps zeigen': 'Zavřít celou obrazovku a znovu zobrazit v '
+ 'cs': {'Zur Mitte (aktive Person)': 'Do středu (aktivní osoba)',
+        'Zur Mitte': 'Do středu',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Zavřít celou obrazovku a znovu zobrazit v '
                                                              'Gramps',
         'Beim Öffnen groß zeigen': 'Při otevření zobrazit přes celou obrazovku',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Při otevření '
@@ -1124,6 +1149,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Ereignis bearbeiten': 'Dvojklik: upravit událost',
         'Doppelklick: Familie bearbeiten': 'Dvojklik: upravit rodinu',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Klik: do středu · Dvojklik: upravit osobu',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Přejít do zobrazení vztahů '
+                                                                                 'a ukázat tam síť této '
+                                                                                 'osoby',
         'Einpassen': 'Přizpůsobit',
         'Mit Standardprogramm öffnen': 'Otevřít ve výchozím programu',
         'Schließen (Esc)': 'Zavřít (Esc)',
@@ -1204,7 +1232,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Klik: zobrazit všechny položky',
         'unbekannt': 'neznámý',
         'Person bearbeiten …': 'Upravit osobu …',
-        'Zur Mitte (aktive Person)': 'Do středu (aktivní osoba)',
         'Patenverbindungen dieser Person …': 'Spojení přes kmotry této osoby …',
         'Diese Person war nirgends Pate oder Zeuge': 'Tato osoba nikdy nebyla kmotrem ani svědkem',
         'Patenverbindungen': 'Spojení přes kmotry',
@@ -1219,6 +1246,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(složka '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Zobrazit v Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'není obrázek: otevřít ve výchozím programu',
         'Großansicht': 'Celá obrazovka',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Obrázek je otevřen přes '
@@ -1249,6 +1277,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'a dalších %d – kliknutím zobrazit vše',
         'Quelle': 'Pramen',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Klik: do středu · Dvojklik: upravit',
+        'Netzdiagramm': 'Síťový diagram',
         'Kirchenbuchseite': 'Stránka matriky',
         'Weitere Eltern': 'Další rodiče',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Tažení: '
@@ -1317,7 +1346,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Otevřít síťový diagram: %s',
         '%d weitere nicht gezeigt': '%d dalších nezobrazeno',
         'Moderne Beziehungen': 'Moderní vztahy'},
- 'it': {'Großansicht schließen und wieder in Gramps zeigen': 'Chiudi lo schermo intero e mostra di nuovo in '
+ 'it': {'Zur Mitte (aktive Person)': 'Al centro (persona attiva)',
+        'Zur Mitte': 'Al centro',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Chiudi lo schermo intero e mostra di nuovo in '
                                                              'Gramps',
         'Beim Öffnen groß zeigen': "Mostra a schermo intero all'apertura",
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Mostra subito '
@@ -1370,6 +1401,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Doppio clic: modifica famiglia',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Clic: al centro · Doppio clic: modifica '
                                                              'persona',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Passa alla vista delle '
+                                                                                 'relazioni e mostra lì la '
+                                                                                 'rete di questa persona',
         'Einpassen': 'Adatta',
         'Mit Standardprogramm öffnen': "Apri con l'applicazione predefinita",
         'Schließen (Esc)': 'Chiudi (Esc)',
@@ -1453,7 +1487,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Clic: mostra tutte le voci',
         'unbekannt': 'sconosciuto',
         'Person bearbeiten …': 'Modifica persona …',
-        'Zur Mitte (aktive Person)': 'Al centro (persona attiva)',
         'Patenverbindungen dieser Person …': 'Collegamenti tramite padrini di questa persona …',
         'Diese Person war nirgends Pate oder Zeuge': 'Questa persona non è mai stata padrino o testimone',
         'Patenverbindungen': 'Collegamenti tramite padrini',
@@ -1471,6 +1504,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(cartella '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Mostra in Gramps',
         'kein Bild: mit Standardprogramm öffnen': "non è un'immagine: apri con l'applicazione predefinita",
         'Großansicht': 'Schermo intero',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': "L'immagine è aperta a "
@@ -1500,6 +1534,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'e altri %d – clic per vederli tutti',
         'Quelle': 'Fonte',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Clic: al centro · Doppio clic: modifica',
+        'Netzdiagramm': 'Diagramma a rete',
         'Kirchenbuchseite': 'Pagina del registro parrocchiale',
         'Weitere Eltern': 'Altri genitori',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Trascina: '
@@ -1576,7 +1611,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Apri il diagramma a rete di %s',
         '%d weitere nicht gezeigt': 'altri %d non mostrati',
         'Moderne Beziehungen': 'Relazioni moderne'},
- 'es': {'Großansicht schließen und wieder in Gramps zeigen': 'Cerrar la pantalla completa y volver a mostrar '
+ 'es': {'Zur Mitte (aktive Person)': 'Al centro (persona activa)',
+        'Zur Mitte': 'Al centro',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Cerrar la pantalla completa y volver a mostrar '
                                                              'en Gramps',
         'Beim Öffnen groß zeigen': 'Mostrar en pantalla completa al abrir',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Mostrar la red '
@@ -1628,6 +1665,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Ereignis bearbeiten': 'Doble clic: editar evento',
         'Doppelklick: Familie bearbeiten': 'Doble clic: editar familia',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Clic: al centro · Doble clic: editar persona',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Ir a la vista de '
+                                                                                 'relaciones y mostrar allí '
+                                                                                 'la red de esta persona',
         'Einpassen': 'Ajustar',
         'Mit Standardprogramm öffnen': 'Abrir con la aplicación predeterminada',
         'Schließen (Esc)': 'Cerrar (Esc)',
@@ -1709,7 +1749,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Clic: mostrar todas las entradas',
         'unbekannt': 'desconocido',
         'Person bearbeiten …': 'Editar persona …',
-        'Zur Mitte (aktive Person)': 'Al centro (persona activa)',
         'Patenverbindungen dieser Person …': 'Conexiones por padrinos de esta persona …',
         'Diese Person war nirgends Pate oder Zeuge': 'Esta persona nunca fue padrino ni testigo',
         'Patenverbindungen': 'Conexiones por padrinos',
@@ -1727,6 +1766,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(carpeta '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Mostrar en Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'no es una imagen: abrir con la aplicación predeterminada',
         'Großansicht': 'Pantalla completa',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'La imagen está abierta en '
@@ -1756,6 +1796,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'y %d más: clic para ver todos',
         'Quelle': 'Fuente',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Clic: al centro · Doble clic: editar',
+        'Netzdiagramm': 'Diagrama de red',
         'Kirchenbuchseite': 'Página del libro parroquial',
         'Weitere Eltern': 'Otros padres',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Arrastrar: '
@@ -1828,7 +1869,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Abrir el diagrama de red de %s',
         '%d weitere nicht gezeigt': '%d más no mostrados',
         'Moderne Beziehungen': 'Relaciones modernas'},
- 'sv': {'Großansicht schließen und wieder in Gramps zeigen': 'Stäng helskärm och visa i Gramps igen',
+ 'sv': {'Zur Mitte (aktive Person)': 'Till mitten (aktiv person)',
+        'Zur Mitte': 'Till mitten',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Stäng helskärm och visa i Gramps igen',
         'Beim Öffnen groß zeigen': 'Visa i helskärm vid öppning',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Visa nätet och '
                                                                                             'Sphere över '
@@ -1875,6 +1918,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Dubbelklick: redigera familj',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Klick: till mitten · Dubbelklick: redigera '
                                                              'person',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Växla till relationsvyn '
+                                                                                 'och visa personens nätverk '
+                                                                                 'där',
         'Einpassen': 'Anpassa',
         'Mit Standardprogramm öffnen': 'Öppna med standardprogram',
         'Schließen (Esc)': 'Stäng (Esc)',
@@ -1955,7 +2001,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Klick: visa alla poster',
         'unbekannt': 'okänd',
         'Person bearbeiten …': 'Redigera person …',
-        'Zur Mitte (aktive Person)': 'Till mitten (aktiv person)',
         'Patenverbindungen dieser Person …': 'Fadderkopplingar för denna person …',
         'Diese Person war nirgends Pate oder Zeuge': 'Personen var aldrig fadder eller vittne',
         'Patenverbindungen': 'Fadderkopplingar',
@@ -1970,6 +2015,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(mappen '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Visa i Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'ingen bild: öppna med standardprogram',
         'Großansicht': 'Helskärm',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Bilden är öppen i helskärm.',
@@ -1998,6 +2044,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'och %d till – klicka för alla',
         'Quelle': 'Källa',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Klick: till mitten · Dubbelklick: redigera',
+        'Netzdiagramm': 'Nätverksdiagram',
         'Kirchenbuchseite': 'Kyrkboksida',
         'Weitere Eltern': 'Andra föräldrar',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Dra: '
@@ -2068,7 +2115,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Öppna nätverksdiagram för %s',
         '%d weitere nicht gezeigt': '%d till visas inte',
         'Moderne Beziehungen': 'Moderna relationer'},
- 'da': {'Großansicht schließen und wieder in Gramps zeigen': 'Luk fuld skærm og vis i Gramps igen',
+ 'da': {'Zur Mitte (aktive Person)': 'Til midten (aktiv person)',
+        'Zur Mitte': 'Til midten',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Luk fuld skærm og vis i Gramps igen',
         'Beim Öffnen groß zeigen': 'Vis i fuld skærm ved åbning',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Vis nettet og '
                                                                                             'Sphere over '
@@ -2114,6 +2163,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Ereignis bearbeiten': 'Dobbeltklik: rediger begivenhed',
         'Doppelklick: Familie bearbeiten': 'Dobbeltklik: rediger familie',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Klik: til midten · Dobbeltklik: rediger person',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Skift til '
+                                                                                 'relationsvisningen og vis '
+                                                                                 'personens netværk der',
         'Einpassen': 'Tilpas',
         'Mit Standardprogramm öffnen': 'Åbn med standardprogram',
         'Schließen (Esc)': 'Luk (Esc)',
@@ -2193,7 +2245,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Klik: vis alle poster',
         'unbekannt': 'ukendt',
         'Person bearbeiten …': 'Rediger person …',
-        'Zur Mitte (aktive Person)': 'Til midten (aktiv person)',
         'Patenverbindungen dieser Person …': 'Fadderforbindelser for denne person …',
         'Diese Person war nirgends Pate oder Zeuge': 'Personen var aldrig fadder eller vidne',
         'Patenverbindungen': 'Fadderforbindelser',
@@ -2208,6 +2259,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(mappen '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Vis i Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'intet billede: åbn med standardprogram',
         'Großansicht': 'Fuld skærm',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Billedet er åbent i fuld '
@@ -2237,6 +2289,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'og %d mere – klik for alle',
         'Quelle': 'Kilde',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Klik: til midten · Dobbeltklik: rediger',
+        'Netzdiagramm': 'Netværksdiagram',
         'Kirchenbuchseite': 'Kirkebogsside',
         'Weitere Eltern': 'Andre forældre',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Træk: '
@@ -2309,7 +2362,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Åbn netværksdiagram for %s',
         '%d weitere nicht gezeigt': '%d mere vises ikke',
         'Moderne Beziehungen': 'Moderne relationer'},
- 'nb': {'Großansicht schließen und wieder in Gramps zeigen': 'Lukk fullskjerm og vis i Gramps igjen',
+ 'nb': {'Zur Mitte (aktive Person)': 'Til midten (aktiv person)',
+        'Zur Mitte': 'Til midten',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Lukk fullskjerm og vis i Gramps igjen',
         'Beim Öffnen groß zeigen': 'Vis i fullskjerm ved åpning',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Vis nettet og '
                                                                                             'Sphere over '
@@ -2357,6 +2412,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Dobbeltklikk: rediger familie',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Klikk: til midten · Dobbeltklikk: rediger '
                                                              'person',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Bytt til '
+                                                                                 'relasjonsvisningen og vis '
+                                                                                 'personens nettverk der',
         'Einpassen': 'Tilpass',
         'Mit Standardprogramm öffnen': 'Åpne med standardprogram',
         'Schließen (Esc)': 'Lukk (Esc)',
@@ -2436,7 +2494,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Klikk: vis alle oppføringer',
         'unbekannt': 'ukjent',
         'Person bearbeiten …': 'Rediger person …',
-        'Zur Mitte (aktive Person)': 'Til midten (aktiv person)',
         'Patenverbindungen dieser Person …': 'Fadderforbindelser for denne personen …',
         'Diese Person war nirgends Pate oder Zeuge': 'Personen var aldri fadder eller vitne',
         'Patenverbindungen': 'Fadderforbindelser',
@@ -2451,6 +2508,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(mappen '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Vis i Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'ikke et bilde: åpne med standardprogram',
         'Großansicht': 'Fullskjerm',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Bildet er åpent i '
@@ -2480,6 +2538,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'og %d til – klikk for alle',
         'Quelle': 'Kilde',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Klikk: til midten · Dobbeltklikk: rediger',
+        'Netzdiagramm': 'Nettverksdiagram',
         'Kirchenbuchseite': 'Kirkebokside',
         'Weitere Eltern': 'Andre foreldre',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Dra: '
@@ -2551,7 +2610,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Åpne nettverksdiagram for %s',
         '%d weitere nicht gezeigt': '%d til vises ikke',
         'Moderne Beziehungen': 'Moderne relasjoner'},
- 'fi': {'Großansicht schließen und wieder in Gramps zeigen': 'Sulje koko näyttö ja näytä taas Grampsissa',
+ 'fi': {'Zur Mitte (aktive Person)': 'Keskelle (aktiivinen henkilö)',
+        'Zur Mitte': 'Keskelle',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Sulje koko näyttö ja näytä taas Grampsissa',
         'Beim Öffnen groß zeigen': 'Näytä koko näytöllä avattaessa',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Näytä verkko ja '
                                                                                             'Sphere heti '
@@ -2594,6 +2655,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Kaksoisnapsautus: muokkaa perhettä',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Napsautus: keskelle · Kaksoisnapsautus: '
                                                              'muokkaa henkilöä',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Siirry suhdenäkymään ja '
+                                                                                 'näytä tämän henkilön '
+                                                                                 'verkosto siellä',
         'Einpassen': 'Sovita',
         'Mit Standardprogramm öffnen': 'Avaa oletusohjelmalla',
         'Schließen (Esc)': 'Sulje (Esc)',
@@ -2674,7 +2738,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Napsautus: näytä kaikki merkinnät',
         'unbekannt': 'tuntematon',
         'Person bearbeiten …': 'Muokkaa henkilöä …',
-        'Zur Mitte (aktive Person)': 'Keskelle (aktiivinen henkilö)',
         'Patenverbindungen dieser Person …': 'Tämän henkilön kummiyhteydet …',
         'Diese Person war nirgends Pate oder Zeuge': 'Henkilö ei ollut koskaan kummi tai todistaja',
         'Patenverbindungen': 'Kummiyhteydet',
@@ -2688,6 +2751,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolboxiin '
                                                                                                                                     '(kansio '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Näytä Grampsissa',
         'kein Bild: mit Standardprogramm öffnen': 'ei kuva: avaa oletusohjelmalla',
         'Großansicht': 'Koko näyttö',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Kuva on auki koko näytöllä.',
@@ -2716,6 +2780,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'ja %d lisää – napsauta nähdäksesi kaikki',
         'Quelle': 'Lähde',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Napsautus: keskelle · Kaksoisnapsautus: muokkaa',
+        'Netzdiagramm': 'Verkostokaavio',
         'Kirchenbuchseite': 'Kirkonkirjan sivu',
         'Weitere Eltern': 'Muut vanhemmat',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Vedä: '
@@ -2788,7 +2853,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Avaa verkostokaavio: %s',
         '%d weitere nicht gezeigt': '%d lisää ei näytetä',
         'Moderne Beziehungen': 'Modernit suhteet'},
- 'is': {'Großansicht schließen und wieder in Gramps zeigen': 'Loka öllum skjánum og sýna aftur í Gramps',
+ 'is': {'Zur Mitte (aktive Person)': 'Á miðju (virkur einstaklingur)',
+        'Zur Mitte': 'Í miðju',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Loka öllum skjánum og sýna aftur í Gramps',
         'Beim Öffnen groß zeigen': 'Sýna á öllum skjánum við opnun',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Sýna netið og '
                                                                                             'Sphere strax á '
@@ -2835,6 +2902,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Tvísmella: breyta fjölskyldu',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Smella: á miðju · Tvísmella: breyta '
                                                              'einstaklingi',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Skipta yfir í tengslasýn '
+                                                                                 'og sýna net þessa '
+                                                                                 'einstaklings þar',
         'Einpassen': 'Laga að',
         'Mit Standardprogramm öffnen': 'Opna með sjálfgefnu forriti',
         'Schließen (Esc)': 'Loka (Esc)',
@@ -2913,7 +2983,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Smella: sýna allar færslur',
         'unbekannt': 'óþekkt',
         'Person bearbeiten …': 'Breyta einstaklingi …',
-        'Zur Mitte (aktive Person)': 'Á miðju (virkur einstaklingur)',
         'Patenverbindungen dieser Person …': 'Guðforeldratengsl þessa einstaklings …',
         'Diese Person war nirgends Pate oder Zeuge': 'Þessi einstaklingur var aldrei guðforeldri eða vottur',
         'Patenverbindungen': 'Tengsl um guðforeldra',
@@ -2929,6 +2998,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(mappa '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Sýna í Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'ekki mynd: opna með sjálfgefnu forriti',
         'Großansicht': 'Allur skjárinn',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Myndin er opin á öllum '
@@ -2958,6 +3028,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'og %d til viðbótar – smelltu fyrir allt',
         'Quelle': 'Heimild',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Smella: á miðju · Tvísmella: breyta',
+        'Netzdiagramm': 'Netrit',
         'Kirchenbuchseite': 'Síða í kirkjubók',
         'Weitere Eltern': 'Aðrir foreldrar',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Draga: '
@@ -3030,7 +3101,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Opna netrit: %s',
         '%d weitere nicht gezeigt': '%d til viðbótar ekki sýnd',
         'Moderne Beziehungen': 'Nútímaleg tengsl'},
- 'pt': {'Großansicht schließen und wieder in Gramps zeigen': 'Fechar o ecrã inteiro e mostrar de novo no '
+ 'pt': {'Zur Mitte (aktive Person)': 'Para o centro (pessoa ativa)',
+        'Zur Mitte': 'Para o centro',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Fechar o ecrã inteiro e mostrar de novo no '
                                                              'Gramps',
         'Beim Öffnen groß zeigen': 'Mostrar em ecrã inteiro ao abrir',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Mostrar a rede '
@@ -3080,6 +3153,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Duplo clique: editar família',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Clique: para o centro · duplo clique: editar '
                                                              'pessoa',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Mudar para a vista de '
+                                                                                 'relações e mostrar aí a '
+                                                                                 'rede desta pessoa',
         'Einpassen': 'Ajustar',
         'Mit Standardprogramm öffnen': 'Abrir com o programa predefinido',
         'Schließen (Esc)': 'Fechar (Esc)',
@@ -3160,7 +3236,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Clique: mostrar todas as entradas',
         'unbekannt': 'desconhecido',
         'Person bearbeiten …': 'Editar pessoa …',
-        'Zur Mitte (aktive Person)': 'Para o centro (pessoa ativa)',
         'Patenverbindungen dieser Person …': 'Ligações por padrinhos desta pessoa …',
         'Diese Person war nirgends Pate oder Zeuge': 'Esta pessoa nunca foi padrinho nem testemunha',
         'Patenverbindungen': 'Ligações por padrinhos',
@@ -3178,6 +3253,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(pasta '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Mostrar no Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'não é imagem: abrir com o programa predefinido',
         'Großansicht': 'Ecrã inteiro',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'A imagem está aberta em '
@@ -3207,6 +3283,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'e mais %d – clique para ver todos',
         'Quelle': 'Fonte',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Clique: para o centro · duplo clique: editar',
+        'Netzdiagramm': 'Diagrama de rede',
         'Kirchenbuchseite': 'Página do registo paroquial',
         'Weitere Eltern': 'Outros pais',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Arrastar: '
@@ -3283,7 +3360,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Abrir diagrama de rede de %s',
         '%d weitere nicht gezeigt': 'mais %d não mostrados',
         'Moderne Beziehungen': 'Relações modernas'},
- 'hu': {'Großansicht schließen und wieder in Gramps zeigen': 'Teljes képernyő bezárása és megjelenítés újra '
+ 'hu': {'Zur Mitte (aktive Person)': 'Középre (aktív személy)',
+        'Zur Mitte': 'Középre',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Teljes képernyő bezárása és megjelenítés újra '
                                                              'a Grampsban',
         'Beim Öffnen groß zeigen': 'Megnyitáskor teljes képernyőn',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'A háló és a '
@@ -3330,6 +3409,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Familie bearbeiten': 'Dupla kattintás: család szerkesztése',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Kattintás: középre · dupla kattintás: személy '
                                                              'szerkesztése',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Váltás a kapcsolatnézetre, '
+                                                                                 'és a személy hálójának '
+                                                                                 'megjelenítése ott',
         'Einpassen': 'Igazítás',
         'Mit Standardprogramm öffnen': 'Megnyitás az alapértelmezett programmal',
         'Schließen (Esc)': 'Bezárás (Esc)',
@@ -3411,7 +3493,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Kattintás: minden bejegyzés',
         'unbekannt': 'ismeretlen',
         'Person bearbeiten …': 'Személy szerkesztése …',
-        'Zur Mitte (aktive Person)': 'Középre (aktív személy)',
         'Patenverbindungen dieser Person …': 'E személy keresztszülői kapcsolatai …',
         'Diese Person war nirgends Pate oder Zeuge': 'Ez a személy sehol sem volt keresztszülő vagy tanú',
         'Patenverbindungen': 'Keresztszülői kapcsolatok',
@@ -3426,6 +3507,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'része '
                                                                                                                                     '(Werkzeug_Patenverbindungen '
                                                                                                                                     'mappa).',
+        'In Gramps zeigen': 'Megjelenítés a Grampsban',
         'kein Bild: mit Standardprogramm öffnen': 'nem kép: megnyitás az alapértelmezett programmal',
         'Großansicht': 'Teljes képernyő',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'A kép teljes képernyőn van '
@@ -3455,6 +3537,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'és további %d – kattintson az összeshez',
         'Quelle': 'Forrás',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Kattintás: középre · dupla kattintás: szerkesztés',
+        'Netzdiagramm': 'Hálódiagram',
         'Kirchenbuchseite': 'Anyakönyvi oldal',
         'Weitere Eltern': 'További szülők',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Húzás: '
@@ -3526,7 +3609,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Netzdiagramm von %s öffnen': 'Hálódiagram megnyitása: %s',
         '%d weitere nicht gezeigt': 'további %d nem látható',
         'Moderne Beziehungen': 'Modern kapcsolatok'},
- 'sl': {'Großansicht schließen und wieder in Gramps zeigen': 'Zapri celoten zaslon in znova prikaži v Gramps',
+ 'sl': {'Zur Mitte (aktive Person)': 'V sredino (aktivna oseba)',
+        'Zur Mitte': 'Na sredino',
+        'Großansicht schließen und wieder in Gramps zeigen': 'Zapri celoten zaslon in znova prikaži v Gramps',
         'Beim Öffnen groß zeigen': 'Ob odpiranju prikaži čez cel zaslon',
         'Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen': 'Ob odprtju '
                                                                                             'pogleda takoj '
@@ -3571,6 +3656,9 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Doppelklick: Ereignis bearbeiten': 'Dvoklik: uredi dogodek',
         'Doppelklick: Familie bearbeiten': 'Dvoklik: uredi družino',
         'Klick: zur Mitte · Doppelklick: Person bearbeiten': 'Klik: v sredino · dvoklik: uredi osebo',
+        'Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen': 'Preklopi na pogled '
+                                                                                 'razmerij in tam pokaži '
+                                                                                 'mrežo te osebe',
         'Einpassen': 'Prilagodi',
         'Mit Standardprogramm öffnen': 'Odpri s privzetim programom',
         'Schließen (Esc)': 'Zapri (Esc)',
@@ -3651,7 +3739,6 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'Klick: alle Einträge zeigen': 'Klik: pokaži vse vnose',
         'unbekannt': 'neznano',
         'Person bearbeiten …': 'Uredi osebo …',
-        'Zur Mitte (aktive Person)': 'V sredino (aktivna oseba)',
         'Patenverbindungen dieser Person …': 'Botrske povezave te osebe …',
         'Diese Person war nirgends Pate oder Zeuge': 'Ta oseba ni bila nikjer boter ali priča',
         'Patenverbindungen': 'Botrske povezave',
@@ -3666,6 +3753,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
                                                                                                                                     'Woodys-Toolbox '
                                                                                                                                     '(mapa '
                                                                                                                                     'Werkzeug_Patenverbindungen).',
+        'In Gramps zeigen': 'Pokaži v Gramps',
         'kein Bild: mit Standardprogramm öffnen': 'ni slika: odpri s privzetim programom',
         'Großansicht': 'Celoten zaslon',
         'Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet.': 'Slika je odprta čez cel '
@@ -3695,6 +3783,7 @@ TABELLE = {'en': {'Großansicht schließen und wieder in Gramps zeigen': 'Close 
         'und %d weitere – anklicken für alle': 'in še %d – kliknite za vse',
         'Quelle': 'Vir',
         'Klick: zur Mitte · Doppelklick: bearbeiten': 'Klik: v sredino · dvoklik: uredi',
+        'Netzdiagramm': 'Mrežni diagram',
         'Kirchenbuchseite': 'Stran matične knjige',
         'Weitere Eltern': 'Drugi starši',
         'Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe': 'Vlečenje: '

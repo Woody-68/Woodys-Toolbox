@@ -23,7 +23,8 @@
 # Gramps zeigt Referenzen an zwei Stellen: in der Leiste „Referenzen“ unter
 # den Ansichten (Gramplet) und im Reiter „Referenzen“ der Bearbeiten-Fenster.
 # Beide bekommen bei Personen (und bei Familien für beide Partner) den Eintrag
-# „Netzdiagramm öffnen“. Alle anderen Zeilen verhalten sich wie bisher.
+# „Netzdiagramm öffnen“. Das Netz öffnet sich in einem eigenen Fenster, Gramps
+# bleibt stehen, wo es ist. Alle anderen Zeilen verhalten sich wie bisher.
 #
 # Gramps lädt diese Datei beim Start (load_on_reg), bevor die Listen entstehen.
 #
@@ -60,6 +61,18 @@ def netz_oeffnen(uistate, handle):
     return False
 
 
+def netz_fenster(dbstate, uistate, handle):
+    """Netz dieser Person in einem eigenen Fenster; geht das nicht, wie früher in Gramps."""
+    pmgr = BasePluginManager.get_instance()
+    pdata = pmgr.get_plugin(VIEW_ID)
+    module = pmgr.load_plugin(pdata) if pdata is not None else None
+    klasse = getattr(module, "NetzFenster", None)
+    if klasse is None:
+        return netz_oeffnen(uistate, handle)
+    klasse.zeige(dbstate, uistate, handle, lambda person: netz_oeffnen(uistate, person))
+    return True
+
+
 def netz_eintraege(db, objclass, handle):
     """[(Beschriftung, Person)] für das Menü; leer, wenn es nichts zu zeigen gibt."""
     if objclass == "Person":
@@ -89,7 +102,7 @@ def _menue(owner, event, objclass, handle, aktivieren):
         menu.append(item)
 
     for text, person in eintraege:
-        dazu(text, lambda p=person: netz_oeffnen(owner.uistate, p))
+        dazu(text, lambda p=person: netz_fenster(owner.dbstate, owner.uistate, p))
     menu.append(Gtk.SeparatorMenuItem())
     dazu(_gramps("_Edit"), lambda: edit_object(owner.dbstate, owner.uistate, objclass, handle), True)
     if aktivieren:

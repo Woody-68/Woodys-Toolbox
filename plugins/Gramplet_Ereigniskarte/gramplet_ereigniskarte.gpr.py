@@ -87,7 +87,7 @@ register(
     id="grampsmodern_eventmap",
     name=_ek[0],
     description=_ek[1],
-    version="0.29.0",
+    version="0.30.0",
     gramps_target_version=_ek_target,
     status=STABLE,
     fname="gramplet_ereigniskarte.py",

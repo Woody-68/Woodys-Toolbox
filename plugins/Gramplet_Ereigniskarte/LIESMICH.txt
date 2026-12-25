@@ -1,4 +1,4 @@
-Gramplet Ereigniskarte – für Gramps 5.2, 6.0 und 6.1 – Version 0.29.0
+Gramplet Ereigniskarte – für Gramps 5.2, 6.0 und 6.1 – Version 0.30.0
 (Windows, Linux, macOS)
 
 Ordner:   Gramplet_Ereigniskarte
