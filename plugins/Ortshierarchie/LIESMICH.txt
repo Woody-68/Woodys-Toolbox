@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.24.1)
+Ortshierarchie (Version 1.24.2)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -59,7 +59,8 @@ Aus Wikipedia und Webseiten
      erscheint dort als Kästchen, das ist richtig.
   2. Warten, bis die Antwort fertig ist, und unter der Antwort auf das Kopieren-Zeichen
      klicken. Zurück in Gramps wird sie von selbst übernommen, sonst
-     "Antwort von Claude einfügen" drücken.
+     "Antwort von Claude einfügen" drücken. "KEINE ANGABEN" heißt: Im Artikel steht
+     nichts dazu. Bei Ländern ist das meist richtig, darum fragt das Plugin dort vorher.
   Oder "Direkt auswerten" ohne Kopieren. Das kostet Geld je Auswertung und
   braucht einen API-Schlüssel von platform.claude.com (eigenes Guthaben, ein
   Pro-Abo auf claude.ai gilt dort nicht). Eintragen unter Einstellungen,

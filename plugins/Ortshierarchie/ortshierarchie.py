@@ -727,6 +727,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         }
         self._webseiten_anwenden()
         self.funde = []
+        self.trotzdem = set()  # Länder, zu denen Claude trotz Hinweis lesen soll
         self.wartet_auf_claude = None  # Artikel, dessen Text für Claude kopiert wurde
         self.vor_google = ""  # Zwischenablage, bevor Google geöffnet wurde
         self.artikel = None
@@ -2527,12 +2528,46 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         artikel.nur_geschichte = False
         self._zeige_auswertung(place, [(artikel, netzsuche.UEBER_ORT)])
 
+    def _claude_lohnt(self, place):
+        """Länder stehen meist selbst ganz oben: vorher Bescheid sagen, einmal je Ort."""
+        if int(place.get_type()) != kern.PT.COUNTRY or place.handle in self.trotzdem:
+            return True
+        frage = QuestionDialog2(
+            "Hier findet Claude meist nichts",
+            "„%s“ ist als Land eingetragen. Länder stehen oft selbst ganz oben, dann nennt "
+            "der Artikel kein größeres Gebiet darüber. Fehlt dir ein Oberort, klicke im "
+            "Flussdiagramm auf den Kasten des Landes."
+            % place.get_name().get_value(),
+            "Trotzdem lesen lassen", "Abbrechen", parent=self.window,
+        )  # fmt: skip
+        if not frage.run():
+            return False
+        self.trotzdem.add(place.handle)
+        return True
+
+    def _nichts_gefunden(self):
+        """Was „KEINE ANGABEN“ bedeutet und wie es weitergeht"""
+        place = kern.ort(self.dbstate.db, self.place)
+        text = "Claude hat im Artikel nichts dazu gefunden, wozu der Ort gehörte. "
+        if place and int(place.get_type()) == kern.PT.COUNTRY:
+            return text + (
+                "Bei Ländern ist das oft richtig, sie stehen selbst ganz oben. Klicke im "
+                "Flussdiagramm auf den Kasten des Landes und wähle „Das ist der oberste "
+                "Ort“, oder lass dir dort Vorschläge zeigen."
+            )
+        return text + (
+            "Hake unter „1. Gefundene Artikel“ andere Artikel an, zum Beispiel über den Kreis "
+            "oder die Herrschaft, oder versuche es mit „Aus GOV aufbauen“."
+        )
+
     def _claude_fragen(self, _knopf):
         place = kern.ort(self.dbstate.db, self.place)
         if self.artikel is None:
             self._auswerten(None)
         if place is None or self.artikel is None:
             return  # die Meldung kam schon beim Laden
+        if not self._claude_lohnt(place):
+            return
         frage, gekuerzt = wiki.claude_frage(
             self.artikel, kern.suchname(place)
         )
@@ -2585,6 +2620,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         text = self._ablage_text()
         if wiki.lies_antwort(text, self.artikel):
             self._claude_uebernehmen(text, "")
+        elif wiki.nichts_gefunden(text):
+            self.wartet_auf_claude = None
+            self.wiki_status.set_text(self._nichts_gefunden())
         return False
 
     def _claude_direkt(self, _knopf):
@@ -2604,6 +2642,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self._auswerten(None)
         if place is None or self.artikel is None:
             return  # die Meldung kam schon beim Laden
+        if not self._claude_lohnt(place):
+            return
         text, _gekuerzt = wiki.claude_frage(
             self.artikel, kern.suchname(place), None
         )
@@ -2677,9 +2717,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self._fehler(
                 "Keine Zeiträume gefunden",
                 (
-                    "Claude hat im Artikel nichts dazu gefunden, wozu der Ort gehörte. "
-                    "Bei Staaten ist das oft so. Dort hilft im Flussdiagramm ein Klick "
-                    "auf den Kasten des Staates."
+                    self._nichts_gefunden()
                     if "KEINE ANGABEN" in rest
                     else "Claude nennt Gebiete, aber keine Jahreszahlen dazu. Ohne Jahre "
                     "lässt sich nichts übernehmen."

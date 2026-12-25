@@ -659,6 +659,15 @@ def ohne_frage(text):
     return "\n".join(z for z in text.splitlines() if kern_(z) not in vorlage), True
 
 
+def nichts_gefunden(text):
+    """Ist das die Antwort „KEINE ANGABEN“? Ein langer Text, der es nur erwähnt, nicht."""
+    rest, ganze_seite = ohne_frage(text)
+    rest = " ".join(rest.split())
+    if ganze_seite:
+        rest = rest[-300:]  # davor steht noch der Artikel
+    return "KEINE ANGABEN" in rest and len(rest) <= 300
+
+
 def lies_antwort(antwort, artikel):
     """
     Antwort von Claude in Abschnitte umwandeln. Jede Zeile wird mit dem Artikel

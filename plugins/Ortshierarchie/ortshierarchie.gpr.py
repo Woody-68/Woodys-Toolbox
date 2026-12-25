@@ -51,7 +51,7 @@ register(
         "prüft vorhandene Hierarchien und findet doppelte Orte. "
         "Vorhandene Daten werden nicht überschrieben."
     ),
-    version="1.24.1",
+    version="1.24.2",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="ortshierarchie.py",
@@ -69,7 +69,7 @@ register(
     id="ortshierarchie_menue",
     name="Ortshierarchie (Rechtsklick-Menü)",
     description="Startet die Ortshierarchie mit einem Rechtsklick auf einen Ort.",
-    version="1.24.1",
+    version="1.24.2",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="oh_menue.py",
