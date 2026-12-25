@@ -44,12 +44,14 @@ class Merker:
 
     def __init__(self):
         self.oberste = set()  # Handles: hier fehlt kein Oberort
+        self.namen = set()  # {(Handle, Name)}: Hauptname soll trotz dieses Fundes bleiben
         self.verschieden = set()  # {(Handle, Handle)}, jeweils geordnet
         try:
             with open(DATEI, encoding="utf-8") as datei:
                 werte = json.load(datei)
             self.verschieden = {tuple(sorted(p)) for p in werte["verschieden"]}
             self.oberste = set(werte.get("oberste", ()))
+            self.namen = {tuple(p) for p in werte.get("namen", ())}
             kern.GEWAEHLT.update({k: list(v) for k, v in werte["gewaehlt"].items()})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass  # noch nichts gespeichert oder unlesbar
@@ -62,6 +64,7 @@ class Merker:
                         "verschieden": sorted(self.verschieden),
                         "gewaehlt": kern.GEWAEHLT,
                         "oberste": sorted(self.oberste),
+                        "namen": sorted(self.namen),
                     },
                     datei, indent=1,
                 )  # fmt: skip
@@ -83,6 +86,13 @@ class Merker:
             alte = [h for h in kern.GEWAEHLT.get(schluessel, []) if h != handle]
             kern.GEWAEHLT[schluessel] = [handle] + alte[:9]
             self.sichern()
+
+    def name_bleibt(self, handle, namen):
+        return any((handle, kern.norm(n)) in self.namen for n, _sprache in namen)
+
+    def behalte_namen(self, handle, namen):
+        self.namen |= {(handle, kern.norm(n)) for n, _sprache in namen}
+        self.sichern()
 
     def vergiss_getrennte(self):
         self.verschieden.clear()

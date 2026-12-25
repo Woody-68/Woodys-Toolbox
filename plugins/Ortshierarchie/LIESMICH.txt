@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.24.2)
+Ortshierarchie (Version 1.25.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -32,6 +32,15 @@ Aus GOV aufbauen
   Nennt das GOV eine Quelle, erscheint sie, wenn du auf die Jahreszahl zeigst. Beim
   Übernehmen kommt ihr Link an den Ort. "belegt 1885" heißt: Das GOV kennt nur
   dieses eine Jahr. Wie lange die Zugehörigkeit dauerte, ist offen.
+
+Falsch geschrieben oder Mundart
+  Findest du einen Ort nicht, schreib den richtigen Namen selbst in das Suchfeld (beim
+  GOV oder bei Wikipedia). Kennt der Fund deinen Namen nicht, fragt ein Fenster nach:
+  "Richtigen Namen übernehmen, alten behalten" macht den richtigen Namen zum Hauptnamen.
+  Der alte bleibt als weiterer Name am selben Ort, eine Notiz sagt, was er war (Mundart,
+  Schreibweise in der Quelle, Schreibfehler) und wo der neue steht. Gibt es den richtigen
+  Ort schon in Gramps, kannst du beide zusammenführen. Vorab gewählt ist nichts.
+  Von anderen Webseiten: Kasten des Ortes anklicken, "Richtigen Namen eintragen ...".
 
 Aus Wikipedia und Webseiten
   1. "Suchen" durchsucht Wikipedia und GenWiki (wiki.genealogy.net) nach dem

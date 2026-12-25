@@ -153,6 +153,11 @@ def menue(plan, handle, rechteck):
         "Zum Beispiel, wenn ein Herzogtum als „%s“ eingetragen ist"
         % PlaceType(PlaceType.COUNTRY),
     )
+    eintrag(
+        "Richtigen Namen eintragen …",
+        lambda: fen.richtiger_name(handle, plan),
+        "Wenn der Name Mundart oder ein Schreibfehler ist. Der alte Name bleibt erhalten",
+    )
     eintrag("Ort bearbeiten …", lambda: fen._bearbeite(handle), "Öffnet den Ort in Gramps")
     blase = Blase(plan.jetzt, handle, rechteck, box)
     return blase

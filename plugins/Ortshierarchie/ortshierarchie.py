@@ -49,6 +49,7 @@ import oh_gleiche as gleiche
 import oh_namen as namen
 import oh_namenfenster as namenfenster
 import oh_richtig as richtig
+import oh_schreibweise as schreibweise
 import oh_spitze as spitze
 import oh_stelle as stelle
 import oh_suche as netzsuche
@@ -70,6 +71,10 @@ OFFEN = []  # das offene Fenster (höchstens eines)
 ANTWORT_EREIGNISSE, ANTWORT_WIKIPEDIA, ANTWORT_SELBST, ANTWORT_FRUEH = 1, 2, 3, 4
 ANTWORT_KLAEREN = 6
 REITER_ZEIT = 2  # Reiter „Zeit vor 1806“
+NAME_KNOPF = "Richtigen Namen eintragen …"
+NAME_HINWEIS = (
+    "Wenn der Name Mundart oder ein Schreibfehler ist. Der alte Name bleibt am Ort erhalten"
+)
 SCHRITTE = 60  # Verwendungen je Leerlauf-Durchgang
 
 
@@ -368,7 +373,9 @@ class Plan:
             return None
         funde = fen.ortsbefunde.get(schluessel)
         if not funde:
-            return spitze.menue(self, schluessel, rechteck)
+            return spitze.menue(self, schluessel, rechteck) or self._einfaches_menue(
+                schluessel, rechteck
+            )
         box = fen._seite()
         kopf = fen._text()
         kopf.set_markup("<b>%s</b>" % html.escape(funde[0].ort))
@@ -472,12 +479,47 @@ class Plan:
                 ),
                 False, False, 0,
             )  # fmt: skip
+        def name(_knopf):
+            blase.schliesse()
+            fen.richtiger_name(schluessel, self)
+
+        knoepfe.pack_start(fen._knopf(NAME_KNOPF, name, NAME_HINWEIS), False, False, 0)
         knoepfe.pack_start(fen._knopf("Ort bearbeiten …", bearbeiten), False, False, 0)
         knoepfe.pack_end(
             fen._knopf("Schließen", lambda _k: blase.schliesse()), False, False, 0
         )
         box.pack_start(knoepfe, False, False, 0)
         blase = Blase(self.jetzt, schluessel, rechteck, box)
+        return blase
+
+    def _einfaches_menue(self, handle, rechteck):
+        """Kleines Fenster an einem Ort ohne Auffälligkeiten"""
+        fen, place = self.fenster, kern.ort(self.db, handle)
+        if place is None:
+            return None
+        box = fen._seite()
+        kopf = fen._text()
+        kopf.set_markup("<b>%s</b>" % html.escape(place.get_name().get_value()))
+        box.pack_start(kopf, False, False, 0)
+
+        def danach(tun):
+            def geklickt(_knopf):
+                blase.schliesse()
+                tun()
+
+            return geklickt
+
+        box.pack_start(
+            fen._zeile(
+                fen._knopf(
+                    NAME_KNOPF, danach(lambda: fen.richtiger_name(handle, self)), NAME_HINWEIS
+                ),
+                fen._knopf("Ort bearbeiten …", danach(lambda: fen._bearbeite(handle))),
+                fen._knopf("Schließen", lambda _k: blase.schliesse()),
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        blase = Blase(self.jetzt, handle, rechteck, box)
         return blase
 
     def _ort_menue(self, schluessel, rechteck):
@@ -1940,8 +1982,30 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         hierarchie = self._gov_hierarchie(kennung)
         if hierarchie is None:
             return
+        fund = schreibweise.aus_gov(kern.ort(self.dbstate.db, self.place), hierarchie)
+        meldung = fund and self.richtiger_name(self.place, self.gov_plan, fund)
+        if kern.ort(self.dbstate.db, self.place) is None:
+            return
         self._gov_meldung(hierarchie)
         self.gov_plan.zeige(hierarchie)
+        if meldung:
+            self.gov_plan.meldung.set_text(meldung)
+
+    def richtiger_name(self, handle, plan, fund=None):
+        """Mundart oder Schreibfehler: richtigen Namen eintragen, der alte bleibt erhalten."""
+        if RUECKGAENGIG.laeuft or not self.inhalt.get_sensitive():
+            return None
+        meldung = schreibweise.frage(
+            self, handle, fund or schreibweise.Fund(), self.merker, RUECKGAENGIG
+        )
+        if meldung:
+            place = kern.ort(self.dbstate.db, self.place)
+            if place:
+                self.ort_label.set_text(kern.bezeichnung(place))
+                self.titel_feld.set_text(kern.suchname(place))
+            self.auffrischen()
+            plan.meldung.set_text(meldung)
+        return meldung
 
     def _alle_umschalten(self, _haken):
         alt = self.gov_plan.hierarchie
@@ -2439,6 +2503,13 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self._fehler("Artikel nicht verfügbar", "\n".join(probleme))
             return
         self._zeige_auswertung(place, geladen, probleme)
+        fund = schreibweise.aus_artikeln(
+            place, [a for a, art in geladen if art == netzsuche.UEBER_ORT],
+            self.titel_feld.get_text().strip(),
+        )
+        meldung = fund and self.richtiger_name(place.handle, self.wiki_plan, fund)
+        if meldung:
+            self.wiki_status.set_text(meldung)
 
     def _zeige_auswertung(self, place, geladen, probleme=()):
         """geladen: [(Artikel, wovon er handelt)]"""
