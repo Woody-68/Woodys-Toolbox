@@ -41,6 +41,7 @@ from gramps.gen.utils.location import get_location_list
 from gramps.gen.utils.place import conv_lat_lon
 
 import oh_namen as namen
+import oh_sprachen as sprachen
 from oh_typen import TYPEN
 
 GOV = "https://gov.genealogy.net/"
@@ -267,12 +268,13 @@ class GovObjekt:
         self.webseiten = []
 
     def hauptname(self):
-        """Neuester deutscher Name, sonst neuester Name."""
+        """Neuester deutscher Name, sonst neuester Name; angehakte Sprachen gehen vor."""
         if not self.namen:
             return (self.id, "", None, None)
         return max(
             self.namen,
             key=lambda n: (
+                sprachen.erlaubt(n[1]),
                 n[1] in ("deu", "ger"),
                 math.inf if n[3] is None else n[3],
                 -math.inf if n[2] is None else n[2],
@@ -282,10 +284,11 @@ class GovObjekt:
     def name_am(self, tag):
         # Gibt es deutsche Namen, zählen nur sie: Fremdsprachige sind im GOV oft
         # undatiert und würden sonst für alte Zeiten gewinnen.
-        deutsch = [n for n in self.namen if n[1] in ("deu", "ger")]
+        moeglich = sprachen.erlaubte(self.namen) or self.namen
+        deutsch = [n for n in moeglich if n[1] in ("deu", "ger")]
         gueltig = [
             n
-            for n in deutsch or self.namen
+            for n in deutsch or moeglich
             if (n[2] is None or n[2] <= tag) and (n[3] is None or n[3] >= tag)
         ]
         return gueltig[0][0] if gueltig else self.hauptname()[0]
@@ -1451,13 +1454,7 @@ class Aktion:
         self.kante = kante
 
 
-ISO = {
-    "deu": "de", "ger": "de", "eng": "en", "fra": "fr", "fre": "fr", "pol": "pl",
-    "ces": "cs", "cze": "cs", "nld": "nl", "dut": "nl", "dan": "da", "lat": "la",
-    "ita": "it", "hun": "hu", "rus": "ru", "lit": "lt", "lav": "lv", "slk": "sk",
-    "slo": "sk", "slv": "sl", "swe": "sv", "ron": "ro", "rum": "ro", "hrv": "hr",
-    "ukr": "uk", "est": "et", "spa": "es", "nds": "nds", "ltz": "lb",
-}  # fmt: skip
+ISO = sprachen.ISO
 
 
 def _ortsname(eintrag):
@@ -1713,7 +1710,7 @@ class Planer:
             return ergebnis
         obj = self.hier.objekte[gov_id]
         vorhanden = ortsnamen(place)
-        for eintrag in obj.namen:
+        for eintrag in sprachen.erlaubte(obj.namen):
             if norm(eintrag[0]) not in vorhanden:
                 vorhanden.add(norm(eintrag[0]))
                 name = _ortsname(eintrag)
@@ -1840,7 +1837,7 @@ class Planer:
         place = Place()
         haupt = obj.hauptname()
         place.set_name(_ortsname(haupt))
-        uebrige = list(obj.namen)
+        uebrige = sprachen.erlaubte(obj.namen)
         if haupt in uebrige:
             uebrige.remove(haupt)
         for eintrag in uebrige:

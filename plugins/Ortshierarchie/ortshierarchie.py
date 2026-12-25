@@ -760,6 +760,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.kenner = bestand.Kenner()  # von wann bis wann es die Orte gab
         self.quelle = kern.GovQuelle(os.path.join(USER_DATA, "ortshierarchie_gov"))
         self.werte = einstellungen.laden()
+        kern.sprachen.anwenden(self.werte)
         namen.KUERZEN = self.werte["namen_kuerzen"]
         self.place = None
         self.leser = stelle.Leser()  # Artikel für „Nachlesen“
@@ -1806,7 +1807,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             return
         if werte is None:
             return
+        vorher = self.werte.get("sprachen_aus")
         werte = self.werte = dict(self.werte, **werte)
+        kern.sprachen.anwenden(werte)
         namen.KUERZEN = werte["namen_kuerzen"]
         self._webseiten_anwenden()
         self._setze_verwaltung(werte["verwaltung"])
@@ -1817,6 +1820,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             einstellungen.speichern(werte)
         except OSError as err:
             self._fehler("Einstellungen nicht gespeichert", str(err))
+        if werte.get("sprachen_aus") != vorher:
+            self.auffrischen()  # Vorschläge mit den neuen Sprachen
 
     # ------------------------------------------------------------ Reiter 1
     def _seite_gov(self):

@@ -52,8 +52,9 @@ def aus_gov(place, hierarchie):
     obj = hierarchie.objekte[hierarchie.wurzel]
     if kern.ortsnamen(place) & {kern.norm(n[0]) for n in obj.namen}:
         return None
-    namen = {kern.norm(n[0]): (n[0], n[1] or "") for n in [obj.hauptname(), *obj.namen]}
-    return Fund(namen.values(), "GOV", kern.gov_link(hierarchie.wurzel).get_path())
+    moeglich = kern.sprachen.erlaubte([obj.hauptname(), *obj.namen])
+    namen = {kern.norm(n[0]): (n[0], n[1] or "") for n in moeglich}
+    return namen and Fund(namen.values(), "GOV", kern.gov_link(hierarchie.wurzel).get_path()) or None
 
 
 def aus_artikeln(place, artikel, gesucht=""):

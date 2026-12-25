@@ -502,7 +502,13 @@ class Suche:
             )
             return self.luecke
         place, offen = kern.ort(self.db, self.ort), self.luecke
-        namen = self.hier.objekte[kennung].namen
+        alle = self.hier.objekte[kennung].namen
+        namen = kern.sprachen.erlaubte(alle)
+        if alle and not namen:
+            self.schritte.append(
+                "Das GOV nennt Namen nur in Sprachen, die in den Einstellungen nicht "
+                "angehakt sind."
+            )
         namen = [n for n in namen if n[1] in ("deu", "ger")] or namen
         for name, sprache, von, bis in sorted(
             namen, key=lambda n: (n[2], n[3]) == (None, None)

@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.25.1)
+Ortshierarchie (Version 1.26.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -193,7 +193,10 @@ Einstellungen
   startet. Reiter "Claude": Schlüssel und Modell. Reiter
   "Webseiten": was durchsucht wird. Haken weg heißt, die Seite wird nicht mehr
   abgefragt. Neue Adressen gehen, wenn die Seite Wiki-Technik wie Wikipedia hat, das
-  prüft das Plugin beim Eintragen. Reiter "Info": Version, Autoren, Lizenz, Ordner.
+  prüft das Plugin beim Eintragen. Reiter "Sprachen": in welchen Sprachen Ortsnamen
+  aus dem GOV übernommen werden. Namen, die schon in Gramps stehen, bleiben. Gibt es
+  für einen neuen Ort keinen Namen in einer angehakten Sprache, bekommt er trotzdem
+  einen aus dem GOV. Reiter "Info": Version, Autoren, Lizenz, Ordner.
 
 LIZENZ
 GNU General Public License (GPL), Version 2 oder später, Text in COPYING.

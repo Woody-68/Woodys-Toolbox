@@ -33,6 +33,7 @@ from gramps.gui.utils import process_pending_events
 
 import oh_claude as claude
 import oh_kern as kern
+import oh_sprachen as sprachen
 import oh_webseiten as webseiten
 
 LOG = logging.getLogger(".ortshierarchie")
@@ -47,6 +48,7 @@ STANDARD = {
     "claude_modell": claude.STANDARD_MODELL,
     "folgen": True,
     "namen_kuerzen": False,
+    "sprachen_aus": [],
     "webseiten_aus": [],
     "webseiten": [],
 }
@@ -85,6 +87,7 @@ def laden():
         jahr = gelesen.get(name)
         if type(jahr) is int and 800 <= jahr <= 2100:
             werte[name] = jahr
+    werte["sprachen_aus"] = sprachen.bereinigt(gelesen)
     werte["webseiten_aus"], werte["webseiten"] = webseiten.bereinigt(gelesen)
     return werte
 
@@ -223,7 +226,7 @@ def _seite_info(dialog):
 
 
 class Einstellungen:
-    """Fenster mit den Reitern Allgemein, Claude, Webseiten und Info."""
+    """Fenster mit den Reitern Allgemein, Claude, Webseiten, Sprachen und Info."""
 
     def __init__(self, eltern, werte, reiter=0):
         self.reiter = reiter
@@ -236,6 +239,7 @@ class Einstellungen:
         self.buch.append_page(self._allgemein(werte), Gtk.Label(label="Allgemein"))
         self.buch.append_page(self._claude(werte), Gtk.Label(label="Claude"))
         self.buch.append_page(self._webseiten(werte), Gtk.Label(label="Webseiten"))
+        self.buch.append_page(self._sprachen(werte), Gtk.Label(label="Sprachen"))
         self.buch.append_page(_seite_info(self.dialog), Gtk.Label(label="Info"))
         self.dialog.get_content_area().pack_start(self.buch, True, True, 0)
 
@@ -366,6 +370,43 @@ class Einstellungen:
         seite.pack_start(self.web_stand, False, False, 0)
         return seite
 
+    def _sprachen(self, werte):
+        seite = _seite()
+        seite.pack_start(
+            _text("Ortsnamen aus dem GOV werden nur in den angehakten Sprachen übernommen:"),
+            False, False, 0,
+        )  # fmt: skip
+        aus, self.sprachen = sprachen.bereinigt(werte), {}
+        gitter = Gtk.Grid(column_spacing=22, row_spacing=4)
+        zeilen = -(-len(sprachen.SPRACHEN) // 3)
+        for nummer, (kennung, name) in enumerate(sprachen.SPRACHEN):
+            haken = self.sprachen[kennung] = Gtk.CheckButton(label=name)
+            haken.set_active(kennung not in aus)
+            gitter.attach(haken, nummer // zeilen, nummer % zeilen, 1, 1)
+        seite.pack_start(gitter, False, False, 0)
+        knoepfe = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        for text, welche in (
+            ("Alle anhaken", sprachen.BEKANNT), ("Nur Deutsch", ["de"]),
+        ):  # fmt: skip
+            knopf = Gtk.Button(label=text)
+            knopf.connect("clicked", lambda _k, w=welche: self._sprachen_setzen(w))
+            knoepfe.pack_start(knopf, False, False, 0)
+        seite.pack_start(knoepfe, False, False, 0)
+        seite.pack_start(
+            _text(
+                "Namen, die schon in Gramps stehen, bleiben. Hauptname eines neuen Ortes "
+                "wird der deutsche, wenn Deutsch angehakt ist. Kennt das GOV einen neuen "
+                "Ort in keiner angehakten Sprache, bekommt er trotzdem einen Namen von "
+                "dort, damit er nicht namenlos ist."
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        return seite
+
+    def _sprachen_setzen(self, welche):
+        for kennung, haken in self.sprachen.items():
+            haken.set_active(kennung in welche)
+
     def _web_dazu(self, eintrag):
         """Zeile für eine selbst eingetragene Webseite"""
         haken = Gtk.CheckButton(label=eintrag["name"])
@@ -437,6 +478,7 @@ class Einstellungen:
             "namen_kuerzen": self.kuerzen.get_active(),
             "jahr_gov": self.jahr_gov.get_value_as_int(),
             "jahr_wiki": self.jahr_wiki.get_value_as_int(),
+            "sprachen_aus": [k for k, h in self.sprachen.items() if not h.get_active()],
             "webseiten_aus": [k for k, h in self.web_fest.items() if not h.get_active()],
             "webseiten": [dict(e, an=h.get_active()) for h, e in self.web_eigene],
         }
