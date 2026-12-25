@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.27.0)
+Ortshierarchie (Version 1.28.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -137,10 +137,17 @@ Die Flussdiagramme
     nichts vorab angehakt. Im Reiter "Liste mit Erklärungen" öffnet "Nachlesen" Wikipedia
     gleich an der Stelle, an der etwas über den Ort oder diese Zeit steht. Der Browser
     markiert den Satz farbig, und das Plugin zeigt ihn unter dem Vorschlag. Nennt der
-    Artikel weder Ort noch Jahr, sagt das Plugin es dazu. "Eintragen bei" legt fest, an
+    Artikel weder Ort noch Jahr, sagt das Plugin es dazu. "Reiche eintragen bei" legt fest, an
     welchem Ort der Hierarchie die Reiche stehen sollen. Nötig ist die Lage des Ortes:
     aus Gramps, sonst aus GOV oder Wikipedia. Für Zeiten ohne Reich auf der Karte
     kannst du selbst einen Oberort wählen.
+    Zwischen Ort und Land stehen Herrschaften, Klöster, Ämter und alte Kreise. Dafür liest
+    das Plugin beim Öffnen die Artikel über den Ort in Wikipedia und GenWiki. Der gelesene
+    Satz steht bei jedem Vorschlag. Fehlt ein Jahr, sagt das Plugin, was es angenommen hat,
+    und mit "Jahre ändern ..." stellst du es richtig. Was über der Herrschaft liegt, kommt
+    aus dem Artikel. Steht dort nichts, bleibt darüber das Gebiet, das jetzt in Gramps
+    steht. Zu vielen Dörfern nennen die Webseiten nichts. Weißt du es aus einem Buch oder
+    einer Urkunde, nimm "Herrschaft selbst eintragen ...".
     Die Vorschläge stehen zusammen mit deinen vorhandenen Einträgen in einem Flussdiagramm.
     Ein Klick auf ein Kästchen hakt eine Zeit an oder ab, ein Klick auf ein Gebiet alle
     seine Zeiten. Im zweiten Reiter steht dasselbe als Liste mit Erklärungen. Darunter

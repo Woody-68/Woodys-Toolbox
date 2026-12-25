@@ -41,6 +41,7 @@ from gramps.gen.lib import PlaceType, Url, UrlType
 from gramps.gen.utils.place import conv_lat_lon
 
 import oh_kern as kern
+import oh_stufen as stufenmodul
 from oh_luecke import (
     KURZ, _aussen, _innen, _mache_vorrang, _ohne, _schnitt, _stoert, _vereint, zeit,
 )  # fmt: skip
@@ -199,9 +200,9 @@ def abschnitte(quelle, breite, laenge, fein=False, letztes=LETZTES):
 
 class _Einordnung:
     @staticmethod
-    def gramps_typ(_obj):
+    def gramps_typ(obj):
         # die Karte kennt nur Staaten und Reiche; so entstehen auch keine neuen Lücken
-        return PlaceType(PlaceType.COUNTRY)
+        return PlaceType(getattr(obj, "typ_gramps", PlaceType.COUNTRY))
 
 
 class KartenHierarchie:
@@ -261,7 +262,7 @@ class KartenHierarchie:
     def link(self, titel):
         if titel not in self._links:
             return None
-        return _url(self._links[titel], "Wikipedia: " + titel)
+        return _url(self._links[titel], "Wikipedia: " + self.objekte[titel].namen[0][0])
 
     @staticmethod
     def belege(*_eintrag):
@@ -289,6 +290,7 @@ class Vorschlag:
         self.unklar = None  # Kennung mit mehreren gleichnamigen Orten
         self.ziel = self.ziel_name = self.teil = None
         self.achtung = False  # besonders gut prüfen
+        self.stufe, self.zwischen = None, False  # Herrschaft oder Amt, siehe oh_stufen
         self.aendert = aendert  # greift in vorhandene Angaben ein
 
 
@@ -331,8 +333,12 @@ def _raster(verwendung, handle, teile):
 class Suche:
     """Vorschläge für einen Ort; punkt: (Breite, Länge)"""
 
-    def __init__(self, db, handle, punkt, fein=False, quelle=None, getrennt=None, nur=None):
-        """nur: Zeiten, auf die sich die Vorschläge beschränken, sonst alle"""
+    def __init__(self, db, handle, punkt, fein=False, quelle=None, getrennt=None, nur=None,
+                 unten=None, stufen=()):  # fmt: skip
+        """
+        nur: Zeiten, auf die sich die Vorschläge beschränken, sonst alle. stufen: Herrschaften
+        und Ämter (oh_stufen.Stufe), zu denen der Ort 'unten' gehörte.
+        """
         self.db, self.handle, self.nur = db, handle, nur
         self.umbenannt = {}  # Gebiet der Karte -> Wechsel, siehe oh_umbenannt
         self.ort = kern.ort(db, handle)
@@ -345,13 +351,17 @@ class Suche:
             self.folge = abschnitte(quelle, *punkt, fein, UEBERSEE)
         self.hier = KartenHierarchie(quelle, self.folge)
         self.hier.objekte["ort"].namen = [(self.name, "", None, None)]
+        self.einbau = stufenmodul.Einbau(self, unten or handle, stufen)
         self.treffer = kern.gleiche_ab(db, self.hier, handle)
+        self.einbau.fertig()
         self._selbst()
         self._andere_art()
         self._umbenannt(getrennt or (lambda _a, _b: False))
         self.planer = kern.Planer(db, self.hier, self.treffer)
         self.vorschlaege, self.stimmt = [], []
         self._vergleiche()
+        for eintrag in self.einbau.vorschlaege():
+            self._stufe(*eintrag)
         self.leer = self._ohne_angabe()
 
     def _selbst(self):
@@ -390,7 +400,10 @@ class Suche:
 
     def _andere_art(self):
         """„Grafschaft Waldeck“ kann als Kreis eingetragen sein: nicht doppelt anlegen."""
-        offen = {kern.norm(k): k for k, t in self.treffer.items() if t.guete == kern.NEU}
+        offen = {
+            kern.norm(self.hier.objekte[k].namen[0][0]): k
+            for k, t in self.treffer.items() if t.guete == kern.NEU
+        }  # fmt: skip
         if not offen:
             return
         belegt = {t.handle for t in self.treffer.values() if t.handle}
@@ -498,6 +511,50 @@ class Suche:
         neu.achtung = treffer.guete == kern.PRUEFEN or any(
             g.startswith(("Achtung", "Nur wenige Jahre")) for g in gruende
         )
+
+    raster = staticmethod(_raster)
+    mitte = staticmethod(_mitte)
+    staat = staticmethod(_staat)
+
+    def _stufe(self, handle, ziel, teil, stufe, gruende):
+        """Vorschlag für Herrschaft, Kloster, Amt oder Kreis zwischen Ort und Land"""
+        db, treffer = self.db, self.treffer[ziel]
+        titel = self.hier.objekte[ziel].namen[0][0]
+        name = kern.ort(db, handle).get_name().get_value()
+        gruende, links = list(gruende), []
+        if stufe is not None:
+            if stufe.satz:
+                gruende.insert(0, "%s: „%s“." % (stufe.herkunft(), stufe.satz[:400].rstrip(". ")))
+            if stufe.hinweis:
+                gruende.append(stufe.hinweis)
+            fundstelle = stufenmodul.adresse(stufe.artikel)
+            if fundstelle:
+                links = [_url(fundstelle, "Fundstelle für „%s“: %s" % (titel, stufe.herkunft()))]
+        aendert = any(
+            _stoert(kern.wirksam(r.get_date_object()), teil)
+            for r in kern.ort(db, handle).get_placeref_list()
+        )
+        if aendert:
+            gruende.append("Deine jetzigen Oberorte mit Datum werden in dieser Zeit ausgespart.")
+        tun = _mache_vorrang(ziel, teil, links)
+        if self.planer.offen(ziel):
+            tun = None
+            gruende.append("Nicht auswählbar: Bitte zuerst rechts auf „Klären …“ klicken.")
+        elif treffer.handle:
+            gruende.append("In Gramps: %s." % kern.bezeichnung(kern.ort(db, treffer.handle)))
+            if treffer.guete == kern.PRUEFEN:
+                gruende.append("Bitte prüfen, ob das derselbe Ort ist.")
+        else:
+            gruende.append("Wird neu angelegt.")
+        self._dazu(
+            handle, "%s  →  %s,  %s" % (name, titel, zeit(teil)), gruende, tun,
+            stufenmodul.adresse(stufe.artikel) if stufe else self.hier.adresse(ziel), aendert,
+        )  # fmt: skip
+        neu = self.vorschlaege[-1]
+        neu.unklar = self.planer.unklar(ziel)
+        neu.ziel, neu.ziel_name, neu.teil = ziel, titel, teil
+        neu.stufe, neu.zwischen = stufe, True
+        neu.achtung = treffer.guete == kern.PRUEFEN
 
     def _dazu(self, handle, text, gruende, tun, adresse, aendert):
         aktion = kern.Aktion(

@@ -1803,6 +1803,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _webseiten_anwenden(self):
         """Haken und eigene Einträge aus dem Reiter „Webseiten“ gelten ab jetzt."""
         self.seiten_zuerst, self.seiten_weitere = webseiten.anwenden(self.werte)
+        self.zwischenstufen = {}  # neu suchen, siehe oh_fruehfenster._suche_stufen
         for seite in self.seiten_zuerst:
             self.netz.setdefault(seite, wiki.WikiQuelle(None, seite))
 

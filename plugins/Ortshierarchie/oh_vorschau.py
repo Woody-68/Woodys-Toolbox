@@ -169,19 +169,21 @@ def diagramm(suche, wurzel, offen):
             )
             return schluessel
         unklar = treffer.guete == kern.MEHRDEUTIG
-        titel = kern.neuer_name(ziel, suche.hier.einordnung.gramps_typ(None))
+        obj = suche.hier.objekte[ziel]
+        name = obj.namen[0][0]
+        titel = kern.neuer_name(name, suche.hier.einordnung.gramps_typ(obj))
         knoten[schluessel] = Knoten(
-            ziel if unklar else titel,
+            name if unklar else titel,
             ["⚠ %s: anklicken" % treffer.grund if unklar else "noch nicht in Gramps"],
             "pruefen" if unklar else "neu",
         )
         for oben, von, bis in suche.hier.leisten.get(ziel, ()):
-            linien[schluessel, kasten_fuer(oben)] = [
+            linien.setdefault((schluessel, kasten_fuer(oben)), []).append(
                 Zeile(
                     kern.kurz_datum(kern.als_datum(von, bis)), (von, bis), "folgt",
                     hinweis="Kommt mit, wenn das Gebiet neu angelegt wird",
                 )
-            ]  # fmt: skip
+            )  # fmt: skip
         return schluessel
 
     for v in suche.vorschlaege:
@@ -206,6 +208,14 @@ def diagramm(suche, wurzel, offen):
             )
             if knoten[schluessel].art == "neu":
                 knoten[schluessel].blass = not any(v.aktion.an for v in vs)
+    # was mit einem angehakten neuen Gebiet angelegt wird, ist nicht mehr blass
+    offen = [k for k, vs in ziele.items() if knoten[k].art == "neu" and not knoten[k].blass]
+    while offen:
+        stelle = offen.pop()
+        for (von, nach), zeilen in linien.items():
+            if von == stelle and knoten[nach].blass and any(z.art == "folgt" for z in zeilen):
+                knoten[nach].blass = False
+                offen.append(nach)
     # nur, was mit dem Ort verbunden ist, in zeitlicher Folge
     for zeilen in linien.values():
         zeilen.sort(key=_anfang)

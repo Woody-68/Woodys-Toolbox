@@ -31,11 +31,12 @@ import oh_kern as kern
 import oh_luecke as lueckensuche
 import oh_namen as namen
 import oh_stelle as stelle
+import oh_stufen as stufen
 import oh_vorschau as vorschau
 from oh_diagramm import Diagramm
 
 GRENZE = kern.gov_tag("1806", False)  # Lücken, die davor beginnen, führen hierher
-WIKIPEDIA, SELBST, NEU, KLAEREN = 2, 3, 5, 6
+WIKIPEDIA, SELBST, NEU, KLAEREN, EIGENE = 2, 3, 5, 6, 7
 RAHMEN = 640  # Höhe
 ZEILEN = 5  # so viele Lücken nennt die Meldung nach dem Übernehmen höchstens
 
@@ -83,6 +84,74 @@ def _punkt(fen, place, plan):
     return None, ""
 
 
+def _suche_stufen(fen, plan):
+    """
+    Herrschaften, Klöster und Ämter des Ortes aus den angehakten Webseiten. Bleibt bis zum
+    Schließen des Fensters gemerkt, damit der Reiter danach sofort aufgeht.
+    """
+    gemerkt = fen.zwischenstufen
+    if fen.place in gemerkt:
+        return gemerkt[fen.place]
+
+    def melden(text):
+        plan.meldung.set_text("Suche Herrschaften und Ämter bei %s …" % text)
+        process_pending_events()
+
+    seiten = {s: fen.netz[s] for s in fen.seiten_zuerst if s in fen.netz}
+    ergebnis = stufen.Suche(fen.dbstate.db, kern.ort(fen.dbstate.db, fen.place), seiten, melden)
+    if not ergebnis.fehler:
+        gemerkt[fen.place] = ergebnis
+    return ergebnis
+
+
+def _frage_stufe(eltern, ortsname, stufe=None):
+    """Name und Jahre einer Herrschaft erfragen; Stufe oder None"""
+    dialog = Gtk.Dialog(
+        title="Jahre ändern" if stufe else "Herrschaft oder Amt eintragen",
+        transient_for=eltern, modal=True,
+    )  # fmt: skip
+    dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
+    dialog.add_button("Vorschlagen", Gtk.ResponseType.OK)
+    dialog.set_default_response(Gtk.ResponseType.OK)
+    gitter = Gtk.Grid(row_spacing=8, column_spacing=8, border_width=12)
+    felder = []
+    for zeile, (text, wert, hinweis) in enumerate((
+        ("„%s“ gehörte zu:" % ortsname, stufe.name if stufe else "", "zum Beispiel Herrschaft Joslowitz"),
+        ("vom Jahr:", str(stufe.von or "") if stufe else "", "leer, wenn unbekannt"),
+        ("bis zum Jahr:", str(stufe.bis or "") if stufe else "", "leer, wenn unbekannt"),
+    )):  # fmt: skip
+        feld = Gtk.Entry(text=wert, placeholder_text=hinweis, activates_default=True)
+        feld.set_width_chars(36 if not zeile else 22)
+        feld.set_sensitive(bool(zeile) or stufe is None)
+        gitter.attach(Gtk.Label(label=text, xalign=0), 0, zeile, 1, 1)
+        gitter.attach(feld, 1, zeile, 1, 1)
+        felder.append(feld)
+    meldung = Gtk.Label(xalign=0)
+    gitter.attach(meldung, 0, 3, 2, 1)
+    dialog.get_content_area().add(gitter)
+    dialog.show_all()
+    try:
+        while dialog.run() == Gtk.ResponseType.OK:
+            name, von, bis = (" ".join(f.get_text().split()) for f in felder)
+            if not name:
+                meldung.set_text("Bitte einen Namen eintragen.")
+            elif any(j and not (j.isdigit() and 1 <= int(j) <= stufen.LETZTES) for j in (von, bis)):
+                meldung.set_text("Bitte nur Jahreszahlen bis %d eintragen." % stufen.LETZTES)
+            elif von and bis and int(von) > int(bis):
+                meldung.set_text("Das erste Jahr liegt nach dem letzten.")
+            else:
+                von, bis = int(von) if von else None, int(bis) if bis else None
+                if stufe is None:
+                    return stufen.Stufe(name, von, bis, "", None)
+                if (von, bis) != (stufe.von, stufe.bis):
+                    stufe.von, stufe.bis = von, bis
+                    stufe.hinweis = "Jahre von dir geändert."
+                return stufe
+        return None
+    finally:
+        dialog.destroy()
+
+
 def zeige(fen, plan, rueckgaengig, spitze=None):
     """
     Vorschläge suchen, zeigen und Angehaktes übernehmen. spitze: Handle eines obersten
@@ -90,9 +159,11 @@ def zeige(fen, plan, rueckgaengig, spitze=None):
     """
     db, stand = fen.dbstate.db, fen.place
     fen.inhalt.set_sensitive(False)
-    fehler = ""
+    fehler, zwischen = "", None
     try:
         punkt, herkunft = _punkt(fen, kern.ort(db, stand), plan)
+        if punkt and not spitze:
+            zwischen = _suche_stufen(fen, plan)
     except kern.GovFehler as err:
         punkt, herkunft, fehler = None, "", "Die Abfrage hat nicht geklappt: %s" % err
     finally:
@@ -121,7 +192,9 @@ def zeige(fen, plan, rueckgaengig, spitze=None):
             suche = frueh.Suche(
                 db, ziel, punkt, fein, getrennt=fen.merker.getrennt,
                 nur=fen.spitzen.get(ziel) if ziel == spitze else None,
+                unten=fen.place, stufen=zwischen.stufen if zwischen else (),
             )
+            suche.zwischen = zwischen
         dialog, wahl, haken = baue(fen, suche, orte, herkunft, fein)
         antwort = dialog.run()
         ziel, fein = wahl.get_active_id() or ziel, haken.get_active()
@@ -132,6 +205,14 @@ def zeige(fen, plan, rueckgaengig, spitze=None):
             if fen._klaere(suche, plan):
                 orte, sonst = bezug()
                 ziel = ziel if ziel in orte else sonst
+                suche = None
+        elif antwort == EIGENE:
+            stufe = _frage_stufe(
+                fen.window, kern.ort(db, fen.place).get_name().get_value(), suche.aendern
+            )
+            if stufe is not None:
+                if stufe not in zwischen.stufen:
+                    zwischen.stufen.append(stufe)
                 suche = None
         elif antwort == SELBST:
             oben = fen._waehle_ort()
@@ -199,14 +280,35 @@ def _passe_an(fen, dialog, bild):
     )
 
 
+def _ohne_stufen(zwischen, name):
+    """Was die Suche nach Herrschaften ergab, wenn es keinen Vorschlag gibt"""
+    if zwischen.fehler:
+        return "Die Suche hat nicht ganz geklappt: %s" % " ".join(dict.fromkeys(zwischen.fehler))
+    if not zwischen.quellen:
+        return "In den Einstellungen ist keine Webseite zum Suchen angehakt."
+    if zwischen.stufen:
+        return "Alles Gefundene steht schon in Gramps."
+    gelesen = ", ".join("„%s“" % a.titel for a in zwischen.gelesen[:3])
+    return "%s für „%s“ keine Herrschaft und kein Amt mit Jahr. Weißt du mehr, dann „%s“." % (
+        "Gelesen: %s. Dort steht" % gelesen if gelesen else "Die Webseiten nennen", name,
+        "Herrschaft selbst eintragen …",
+    )  # fmt: skip
+
+
 def baue(fen, suche, orte, herkunft, fein):
     """(Dialog, Auswahl des Ortes, Haken für kleine Herrschaften)"""
     db = fen.dbstate.db
+    zwischen = getattr(suche, "zwischen", None)
+    suche.aendern = None
     dialog = Gtk.Dialog(
         title="Zeit vor 1806 bei „%s“" % kern.ort(db, fen.place).get_name().get_value(),
         transient_for=fen.window, modal=True,
     )  # fmt: skip
     dialog.add_button("In Wikipedia und Webseiten suchen", WIKIPEDIA)
+    if zwischen is not None:
+        dialog.add_button("Herrschaft selbst eintragen …", EIGENE).set_tooltip_text(
+            "Wenn du aus einem Buch oder einer Urkunde weißt, wozu der Ort gehörte"
+        )
     if suche.leer:
         dialog.add_button("Oberort selbst wählen …", SELBST).set_tooltip_text(
             "Für die Zeit ohne Angabe (%s) einen vorhandenen Ort aus Gramps setzen"
@@ -226,7 +328,7 @@ def baue(fen, suche, orte, herkunft, fein):
         )
         box.pack_start(zeile, False, False, 4 if fett else 0)
 
-    absatz("Zu welchem Reich gehörte der Ort bis zum Jahr %d?" % suche.letztes, True, box=kopf)
+    absatz("Wozu gehörte der Ort bis zum Jahr %d?" % suche.letztes, True, box=kopf)
     wahl = Gtk.ComboBoxText()
     for handle in orte:
         wahl.append(handle, kern.bezeichnung(kern.ort(db, handle)))
@@ -249,7 +351,7 @@ def baue(fen, suche, orte, herkunft, fein):
         "als weiterer Name am Ort. Für vorhandene Orte gibt es „Namen kürzen …“ "
         "im Reiter „Hierarchie prüfen“."
     )
-    kopf.pack_start(fen._zeile(fen._text("Eintragen bei:"), wahl, haken, kuerzen), False, False, 0)
+    kopf.pack_start(fen._zeile(fen._text("Reiche eintragen bei:"), wahl, haken, kuerzen), False, False, 0)
     absatz(
         "Die Karte ist grob und enthält Fehler. Darum ist nichts vorab angehakt. Prüfe jeden "
         "Vorschlag, bevor du ihn übernimmst. " + herkunft,
@@ -356,13 +458,33 @@ def baue(fen, suche, orte, herkunft, fein):
     ergebnis = fen._text()
     ergebnis.set_max_width_chars(110)
 
+    def aendere(vorschlag):
+        suche.aendern = vorschlag.stufe
+        dialog.response(EIGENE)
+
+    dazwischen = [v for v in suche.vorschlaege if v.zwischen]
+    dazwischen.sort(key=lambda v: (v.aktion.handle != fen.place, v.teil[0]))
+    gruppen = [("Herrschaften, Klöster und Ämter zwischen Ort und Land", dazwischen)]
     for aendert, titel in (
-        (False, "Fehlt in Gramps"),
-        (True, "Anders als jetzt in Gramps"),
+        (False, "Große Reiche: fehlt in Gramps"),
+        (True, "Große Reiche: anders als jetzt in Gramps"),
     ):
-        gruppe = [v for v in suche.vorschlaege if v.aendert == aendert]
+        gruppen.append(
+            (titel, [v for v in suche.vorschlaege if v.aendert == aendert and not v.zwischen])
+        )
+    for titel, gruppe in gruppen:
         if gruppe:
             absatz(titel, True)
+        if gruppe is dazwischen and gruppe:
+            absatz(
+                "Gelesen in den Artikeln, der Satz steht dabei. Fehlt ein Jahr oder ist es nur "
+                "angenommen, kannst du es ändern. Hakst du mehrere für dieselbe Zeit an, gilt das "
+                "kleinere Gebiet, bei gleich großen das spätere.",
+                klein=True,
+            )
+        elif gruppe is dazwischen and zwischen is not None:
+            absatz(titel, True)
+            absatz(_ohne_stufen(zwischen, kern.ort(db, fen.place).get_name().get_value()))
         for vorschlag in gruppe:
             text = fen._text()
             text.set_max_width_chars(85)
@@ -391,12 +513,16 @@ def baue(fen, suche, orte, herkunft, fein):
                 )
                 knopf.set_valign(Gtk.Align.START)
                 reihe.pack_start(knopf, False, False, 0)
+            if vorschlag.stufe is not None:
+                knopf = fen._knopf("Jahre ändern …", lambda _k, v=vorschlag: aendere(v))
+                knopf.set_valign(Gtk.Align.START)
+                reihe.pack_start(knopf, False, False, 0)
             if vorschlag.unklar:
                 fen._klaer_knopf(reihe, suche, vorschlag, dialog, KLAEREN)
             box.pack_start(reihe, False, False, 2)
             if vorschlag.adresse:
                 box.pack_start(fundstelle, False, False, 0)
-    if not suche.vorschlaege:
+    if not any(not v.zwischen for v in suche.vorschlaege):
         absatz("Die Karte hat hier keinen Vorschlag, der nicht schon in Gramps steht.")
     if suche.stimmt:
         absatz(
@@ -430,8 +556,9 @@ def baue(fen, suche, orte, herkunft, fein):
     knoepfe = fen._zeile(
         fen._knopf(
             "Alles Fehlende anhaken",
-            lambda _k: setze([v for v in suche.vorschlaege if not v.aendert], True),
-            "Hakt alle grünen Zeiten an. Danach kannst du einzelne wieder abwählen",
+            lambda _k: setze([v for v in suche.vorschlaege if not v.aendert and not v.zwischen], True),
+            "Hakt alle fehlenden Reiche an. Herrschaften und Ämter wählst du einzeln, weil du "
+            "dort den Satz und die Jahre prüfen solltest",
         ),
         fen._knopf("Nichts anhaken", lambda _k: setze(suche.vorschlaege, False)),
     )
