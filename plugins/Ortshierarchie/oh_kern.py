@@ -2357,6 +2357,8 @@ def _fasse_zusammen(handle):
     def tun(place):
         weg = []
         for teile, zeit in zusammenfassbar(place):
+            if zeit == (None, None):
+                continue  # „ohne Datum“ würde den fehlenden Anfang nur verstecken
             if teile[0].ref == handle:
                 teile[0].set_date_object(fasse_datum(teile, zeit))
                 weg += teile[1:]
@@ -2494,6 +2496,20 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
     # Mehrere Zeiträume beim selben Oberort
     je_ort = defaultdict(list)
     for teile, zeit in zusammenfassbar(place):
+        if zeit == (None, None):
+            if db.has_place_handle(teile[0].ref):
+                befunde.append(
+                    Befund(
+                        HINWEIS, place,
+                        "Bei %s fehlt der Anfang: „%s“ gilt auch für alle Jahrhunderte davor."
+                        % (
+                            bezeichnung(db.get_place_from_handle(teile[0].ref)),
+                            zeit_text(teile[0].get_date_object()),
+                        ),
+                        "Eintragen, ab wann der Ort dazugehörte",
+                    )  # fmt: skip
+                )
+            continue
         je_ort[teile[0].ref].append((teile, zeit))
     for handle, bloecke in je_ort.items():
         if not db.has_place_handle(handle):

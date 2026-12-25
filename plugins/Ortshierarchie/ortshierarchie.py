@@ -1244,7 +1244,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
         db = self.dbstate.db
         place = kern.ort(db, handle)
-        hierarchie, fehler = None, ""
+        hierarchie, fehler, leben = None, "", {}
         self.inhalt.set_sensitive(False)
         try:
             melden(place.get_name().get_value())
@@ -1264,13 +1264,42 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 )  # fmt: skip
             else:
                 fehler = "Der Ort ist im GOV nicht zugeordnet."
+            leben = self._leben_der_oberorte(place, melden)
         except kern.GovFehler as err:
             fehler = "Das GOV ist gerade nicht erreichbar: %s" % err
         finally:
             self.inhalt.set_sensitive(True)
             plan.meldung.set_text("")
         place = kern.ort(db, handle) if self.dbstate.db is db else None
-        return place and richtig.Richtigstellung(db, place, hierarchie), fehler
+        return place and richtig.Richtigstellung(db, place, hierarchie, leben), fehler
+
+    def _leben_der_oberorte(self, place, melden):
+        """{Handle: (von, bis, Fundstelle)} der Oberorte, bei denen der Anfang fehlt"""
+        db, ergebnis, offen = self.dbstate.db, {}, []
+        for ref in place.get_placeref_list():
+            oben, zeit = kern.ort(db, ref.ref), kern.gemeint(ref.get_date_object())
+            if not oben or not zeit or zeit[0] is not None or zeit[1] is None:
+                continue
+            geladen = self.gov_plan.hierarchie  # steht er schon im unteren Diagramm?
+            for kennung, treffer in self.gov_plan.treffer.items():
+                if geladen and treffer.handle == ref.ref and treffer.guete in (
+                    kern.SICHER, kern.WAHRSCHEINLICH,
+                ):  # fmt: skip
+                    obj = geladen.objekte.get(kennung)
+                    teile = lueckensuche.bestehen(obj) if hasattr(obj, "typen") else []
+                    if teile and teile != [lueckensuche.IMMER]:
+                        ergebnis[ref.ref] = teile[0][0], teile[-1][1], "GOV"
+            if ref.ref not in ergebnis:
+                offen.append(oben)
+        if offen:
+            self.kenner.suche(
+                offen, self.quelle, self.netz[netzsuche.WIKIPEDIA], melden=melden
+            )
+            for oben in offen:
+                fund = self.kenner.frage(oben)
+                if fund:
+                    ergebnis[oben.handle] = (*fund.spanne(), fund.quelle)
+        return ergebnis
 
     def _stelle_richtig(self, handle, plan):
         """Vorschläge zu den Auffälligkeiten eines Ortes zeigen und übernehmen."""

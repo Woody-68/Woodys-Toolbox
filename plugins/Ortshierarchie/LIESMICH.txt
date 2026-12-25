@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.25.0)
+Ortshierarchie (Version 1.25.1)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.

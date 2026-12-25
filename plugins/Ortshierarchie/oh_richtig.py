@@ -109,7 +109,9 @@ def _setze_typ(typ):
 class Richtigstellung:
     """hierarchie: LueckenHierarchie mit diesem Ort als Wurzel oder None (ohne GOV)"""
 
-    def __init__(self, db, place, hierarchie=None):
+    def __init__(self, db, place, hierarchie=None, leben=None):
+        """leben: {Handle: (von, bis, Fundstelle)} für Oberorte, die das GOV hier nicht nennt"""
+        self.leben = leben or {}
         self.db, self.hier, self.handle = db, hierarchie, place.handle
         self.ort = kern.bezeichnung(place)
         self.name = place.get_name().get_value()
@@ -127,10 +129,14 @@ class Richtigstellung:
                 self.eintraege.append(
                     Eintrag(ref, oben.get_name().get_value(), nach_handle.get(ref.ref))
                 )
+        self.fertig = set()
         strittig = self._ueberschneidungen()
         if hierarchie:
             self._laut_gov(place, strittig)
             self._schritte(place)
+        for eintrag in self.eintraege:
+            if eintrag not in strittig and eintrag not in self.fertig:
+                self._anfang(eintrag)
 
     def _aktion(self, text, tun):
         return kern.Aktion(self.handle, self.ort, "Richtigstellung", "", text, False, tun)
@@ -326,6 +332,7 @@ class Richtigstellung:
                     self._aktion(text, _ersetze([(eintrag, teile)])), [wurzel],
                 )  # fmt: skip
             )
+            self.fertig.add(eintrag)
         belegt = [e.zeit for e in self.eintraege if e.zeit and not e.undatiert]
         eigene = {e.gov for e in self.eintraege if e.undatiert}
         for ziel, teil, genannt in self.laut_gov:
@@ -336,6 +343,29 @@ class Richtigstellung:
                     continue
                 belegt.append(frei)
                 self.zusaetze.append(self._ergaenzen(ziel, frei, genannt))
+
+    def _anfang(self, eintrag):
+        """Offener Anfang: frühestens, seit es das Gebiet gab"""
+        leben, quelle = self._leben(eintrag), "GOV"
+        if not leben and eintrag.handle in self.leben:
+            *leben, quelle = self.leben[eintrag.handle]
+        if not leben or not eintrag.zeit or eintrag.undatiert:
+            return
+        von, bis = eintrag.zeit
+        if not math.isinf(von) or math.isinf(leben[0]) or leben[0] >= bis:
+            return
+        teil = (leben[0], bis)
+        text = "%s: %s  (statt %s)" % (eintrag.name, zeit(teil), zeit(eintrag.zeit))
+        self.zusaetze.append(
+            Moeglichkeit(
+                text,
+                "„%s“ gab es laut %s erst %s. Ob „%s“ von Anfang an dazugehörte, steht "
+                "dort nicht, bitte prüfen."
+                % (eintrag.name, quelle, zeit((leben[0], math.inf)), self.name),
+                self._aktion(text, _ersetze([(eintrag, [teil])])),
+                [eintrag.gov] if eintrag.gov else (),
+            )  # fmt: skip
+        )
 
     @staticmethod
     def _weiter(eigen, gov):
