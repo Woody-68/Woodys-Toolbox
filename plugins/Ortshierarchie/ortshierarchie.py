@@ -727,7 +727,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         }
         self._webseiten_anwenden()
         self.funde = []
-        self.wartet_auf_claude = None  # Artikel, zu dem die Frage kopiert wurde
+        self.wartet_auf_claude = None  # Artikel, dessen Text für Claude kopiert wurde
         self.vor_google = ""  # Zwischenablage, bevor Google geöffnet wurde
         self.artikel = None
         self.abschnitte = []
@@ -2213,14 +2213,14 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self._zeile(
                 self._text("Claude den Text lesen lassen:"),
                 self._knopf(
-                    "1. Frage kopieren",
+                    "1. Artikeltext für Claude kopieren",
                     self._claude_fragen,
                     "Kopiert Artikeltext und Auftrag und öffnet claude.ai. Dort mit "
                     "Strg+V einfügen. Es geht nur der Wikipedia-Text hinaus, nichts "
                     "aus deinem Stammbaum außer dem Ortsnamen.",
                 ),
                 self._knopf(
-                    "2. Antwort einfügen",
+                    "2. Antwort von Claude einfügen",
                     self._claude_antwort,
                     "Vorher auf claude.ai die Antwort kopieren. Meist nicht nötig: Beim "
                     "Zurückkehren wird eine kopierte Antwort von selbst übernommen.",
@@ -2542,7 +2542,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.wartet_auf_claude = self.artikel
         display_url(wiki.CLAUDE)
         self.wiki_status.set_text(
-            "Die Frage ist kopiert. Auf claude.ai: 1. mit Strg+V einfügen und absenden "
+            "Der Artikeltext ist kopiert, mit einer Anweisung für Claude. Auf claude.ai: 1. mit Strg+V einfügen und absenden "
             "(der lange Text erscheint dort als Kästchen, das ist richtig). 2. Warten, bis "
             "die Antwort fertig ist. 3. Unter der Antwort auf das Kopieren-Zeichen klicken. "
             "4. Hierher zurückkehren, die Antwort wird dann von selbst übernommen."
@@ -2553,14 +2553,14 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if self.artikel is None:
             self._fehler(
                 "Kein Artikel geladen",
-                "Bitte zuerst den Artikel auswerten und die Frage kopieren.",
+                "Bitte zuerst den Artikel auswerten und den Artikeltext für Claude kopieren.",
             )
             return
         self._claude_uebernehmen(
             self._ablage_text(),
             "In der Zwischenablage steht keine passende Antwort. Bitte auf claude.ai "
             "unter der Antwort auf das Kopieren-Zeichen klicken und dann noch einmal "
-            "„2. Antwort einfügen“ drücken.",
+            "„2. Antwort von Claude einfügen“ drücken.",
         )
 
     @staticmethod
@@ -2666,8 +2666,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         rest, war_frage = wiki.ohne_frage(text)
         if not neue and war_frage and "KEINE ANGABEN" not in rest:
             self._fehler(
-                "Das ist noch die Frage",
-                "In der Zwischenablage liegt noch die Frage an Claude, nicht die Antwort. "
+                "Das ist noch der Artikeltext",
+                "In der Zwischenablage liegt noch der Artikeltext, nicht die Antwort von Claude. "
                 "Bitte auf claude.ai mit Strg+V einfügen, absenden und warten, bis die "
                 "Antwort fertig ist. Dann unter der Antwort auf das Kopieren-Zeichen "
                 "klicken und hierher zurückkehren.",
