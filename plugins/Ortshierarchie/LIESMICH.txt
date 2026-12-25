@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.26.0)
+Ortshierarchie (Version 1.27.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -61,6 +61,12 @@ Aus Wikipedia und Webseiten
   Unter "Mehr": "Mit Oberort im Browser suchen" öffnet eine Google-Suche. Dort den Text
   markieren, mit Strg+C kopieren und "Text einer Webseite einfügen ..."
   drücken. Die Adresse wird als Quelle am Ort vermerkt.
+
+  Andere Schreibweisen: Aus denselben Texten (auch aus eingefügtem Text) sucht das
+  Plugin, wie der Ort noch geschrieben wurde, mit oder ohne Jahr, zum Beispiel "1349
+  Kalndorf". Sie stehen im Reiter "Andere Schreibweisen". Fundstelle lesen, Richtiges
+  anhaken, "Angehakte als weitere Namen eintragen". Der Hauptname bleibt, eine Notiz am
+  Ort nennt die Fundstellen. Schreibweise und Jahr lassen sich vorher ändern.
 
   Mit Claude (kostenloses Konto auf claude.ai genügt):
   1. "Artikeltext für Claude kopieren" kopiert den Text der Artikel mit einer kurzen

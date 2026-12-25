@@ -49,6 +49,7 @@ import oh_gleiche as gleiche
 import oh_namen as namen
 import oh_namenfenster as namenfenster
 import oh_richtig as richtig
+import oh_namensfund as namensfund
 import oh_schreibweise as schreibweise
 import oh_spitze as spitze
 import oh_stelle as stelle
@@ -71,6 +72,11 @@ OFFEN = []  # das offene Fenster (höchstens eines)
 ANTWORT_EREIGNISSE, ANTWORT_WIKIPEDIA, ANTWORT_SELBST, ANTWORT_FRUEH = 1, 2, 3, 4
 ANTWORT_KLAEREN = 6
 REITER_ZEIT = 2  # Reiter „Zeit vor 1806“
+NAMEN_REITER = "Andere Schreibweisen"
+NAMEN_LEER = (
+    "Hier stehen andere Schreibweisen des Ortes, sobald Artikel oder ein eingefügter Text "
+    "ausgewertet sind."
+)
 NAME_KNOPF = "Richtigen Namen eintragen …"
 NAME_HINWEIS = (
     "Wenn der Name Mundart oder ein Schreibfehler ist. Der alte Name bleibt am Ort erhalten"
@@ -775,6 +781,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.vor_google = ""  # Zwischenablage, bevor Google geöffnet wurde
         self.artikel = None
         self.abschnitte = []
+        self.alle_namen = []  # andere Schreibweisen aus den Texten
+        self.namensfunde = []  # davon am Ort noch nicht eingetragen
         self.befunde = []
         self.paare = []
         # zum gewählten Ort: Verwendung, Lücken und Prüfung für das Diagramm
@@ -1613,6 +1621,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self._untersuche()
         for plan in (self.gov_plan, self.wiki_plan):
             plan.auffrischen()
+        self._namen_zeigen()
         self._folge_auswahl()
         text, fremd = RUECKGAENGIG.stand(self.dbstate.db)
         self.zurueck.set_sensitive(text is not None)
@@ -1965,6 +1974,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.wiki_plan.leeren()
         self.schritte.set_visible_child_name("funde")
         self.artikel, self.abschnitte, self.funde = None, [], []
+        self.alle_namen = []
+        self._namen_zeigen()
         self.abschnitt_modell.clear()
         self.fund_modell.clear()
         self.status.set_text("")
@@ -2372,8 +2383,97 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.schritte.add_titled(funde, "funde", "1. Gefundene Artikel")
         self.schritte.add_titled(oben, "zeiten", "2. Gefundene Zeiträume")
         self.schritte.add_titled(self.wiki_plan.widget, "bild", "3. Flussdiagramm")
+        self.schritte.add_titled(self._seite_namen(), "namen", NAMEN_REITER)
         seite.pack_start(self.schritte, True, True, 0)
         return seite
+
+    def _seite_namen(self):
+        """Andere Schreibweisen aus den gelesenen Texten, zum Anhaken"""
+        self.namen_seite = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.namen_text = self._text(NAMEN_LEER)
+        self.namen_seite.pack_start(self.namen_text, False, False, 0)
+        rahmen, self.namen_modell = self._tabelle(
+            [("Schreibweise", 180), ("Jahr", 90), ("Sprache", 100), ("Fundstelle", 560),
+             ("Webseite", 160)],
+            haken=self._umschalter(lambda: self.namensfunde),
+            geaendert=self._name_geaendert,
+            aenderbar=(0, 1),
+        )  # fmt: skip
+        self.namen_seite.pack_start(rahmen, True, True, 0)
+        self.namen_seite.pack_start(
+            self._zeile(
+                self._knopf("Alle anhaken", lambda _k: self._namen_haken(True)),
+                self._knopf("Keine anhaken", lambda _k: self._namen_haken(False)),
+                self._betont(
+                    self._knopf(
+                        "Angehakte als weitere Namen eintragen",
+                        self._namen_eintragen,
+                        "Der Hauptname bleibt. Die Fundstellen kommen als Notiz an den Ort.",
+                    )
+                ),
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        return self.namen_seite
+
+    def _namen_zeigen(self):
+        """Nur zeigen, was am Ort noch fehlt"""
+        place = kern.ort(self.dbstate.db, self.place)
+        self.namensfunde = namensfund.offene(place, self.alle_namen) if place else []
+        self.namen_modell.clear()
+        for fund in self.namensfunde:
+            self.namen_modell.append(
+                [
+                    fund.an, True, fund.name, namensfund.zeit_text(fund.zeit),
+                    namensfund.sprachname(fund), fund.fundstelle, fund.artikel.herkunft
+                    if fund.artikel.seite else fund.artikel.titel,
+                ]  # fmt: skip
+            )
+        anzahl = len(self.namensfunde)
+        self.schritte.child_set_property(
+            self.namen_seite, "title", NAMEN_REITER + (" (%d)" % anzahl if anzahl else "")
+        )
+        if anzahl:
+            text = (
+                "So wird der Ort in den Texten auch geschrieben. Bitte die Fundstelle lesen und "
+                "Richtiges anhaken. Schreibweise und Jahr lassen sich anklicken und ändern, "
+                "zum Beispiel 1349, ab 1342 oder um 1120."
+            )
+        elif self.alle_namen:
+            text = "Alle gefundenen Schreibweisen stehen schon am Ort."
+        else:
+            text = NAMEN_LEER
+        self.namen_text.set_text(text)
+
+    def _namen_haken(self, an):
+        for zeile, fund in enumerate(self.namensfunde):
+            fund.an = self.namen_modell[zeile][0] = an
+
+    def _name_geaendert(self, index, spalte, text):
+        fund, text = self.namensfunde[index], text.strip()
+        if spalte == 0:
+            fund.name = text or fund.name
+            return fund.name
+        try:
+            fund.zeit = namensfund.lies_zeit(text)
+        except ValueError:
+            return None
+        return namensfund.zeit_text(fund.zeit)
+
+    def _namen_eintragen(self, _knopf):
+        place = kern.ort(self.dbstate.db, self.place)
+        auswahl = [f for f in self.namensfunde if f.an]
+        if place is None or not auswahl:
+            self._fehler("Nichts angehakt", "Bitte mindestens eine Schreibweise anhaken.")
+            return
+        if RUECKGAENGIG.laeuft or not self.inhalt.get_sensitive():
+            return
+        anzahl = namensfund.trage_ein(self.dbstate.db, place.handle, auswahl, RUECKGAENGIG)
+        self.auffrischen()
+        self.wiki_status.set_text(
+            "%s eingetragen. „Rückgängig“ nimmt es zurück."
+            % ("1 weiterer Name" if anzahl == 1 else "%d weitere Namen" % anzahl)
+        )
 
     def _suchnamen(self, place):
         """(Namen, Oberorte) für die Suche: Eingabe, Namen aus Gramps und dem GOV"""
@@ -2554,6 +2654,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             t for artikel, art in geladen for t in netzsuche.lies(artikel, art, namen)
         ]
         self.abschnitte.sort(key=lambda t: (not t.an, t.von or 0, t.bis or 9999))
+        self.alle_namen = namensfund.sammle(
+            [a for a, art in geladen if art in (netzsuche.UEBER_ORT, netzsuche.KI)], namen
+        )
+        self._namen_zeigen()
         self.abschnitt_modell.clear()
         for teil in self.abschnitte:
             self._abschnitt_zeigen(teil)
@@ -2572,6 +2676,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 if listen
                 else ". Bitte prüfen und Richtiges anhaken."
             )
+        if self.namensfunde:
+            meldung += " Andere Schreibweisen des Ortes: %d, siehe Reiter „%s“." % (
+                len(self.namensfunde), NAMEN_REITER,
+            )  # fmt: skip
         self.wiki_status.set_text(" ".join([meldung, *probleme]))
         if listen:
             self._wiki_planen(None, still=True)

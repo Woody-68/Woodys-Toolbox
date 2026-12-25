@@ -2572,6 +2572,9 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
     namen = place.get_all_names()
     if namen[0].get_date_object().is_empty() and any(
         not n.get_date_object().is_empty() and n.get_language() == namen[0].get_language()
+        # nur in einem Jahr so geschrieben: kein Zeitraum des Namens
+        and n.get_date_object().get_modifier()
+        not in (Date.MOD_NONE, Date.MOD_ABOUT, Date.MOD_RANGE)
         for n in namen[1:]
     ):
         befunde.append(
