@@ -49,6 +49,7 @@ import oh_gleiche as gleiche
 import oh_namen as namen
 import oh_namenfenster as namenfenster
 import oh_richtig as richtig
+import oh_spitze as spitze
 import oh_stelle as stelle
 import oh_suche as netzsuche
 import oh_umbenannt as umbenannt
@@ -307,7 +308,10 @@ class Plan:
             self.jetzt.setze({}, [], None, "Oben einen Ort wählen.")
         else:
             fen = self.fenster
-            knoten, kanten = ansicht.bestand(db, wurzel, fen.luecken, fen.ortsbefunde)
+            knoten, kanten = ansicht.bestand(
+                db, wurzel, fen.luecken, fen.ortsbefunde,
+                spitze.hinweise(db, fen.spitzen, fen.merker),
+            )  # fmt: skip
             self.jetzt.setze(knoten, kanten, wurzel)
         if self.hierarchie is None:
             self.bild.setze({}, [], None, "Noch nichts geladen.")
@@ -364,7 +368,7 @@ class Plan:
             return None
         funde = fen.ortsbefunde.get(schluessel)
         if not funde:
-            return None
+            return spitze.menue(self, schluessel, rechteck)
         box = fen._seite()
         kopf = fen._text()
         kopf.set_markup("<b>%s</b>" % html.escape(funde[0].ort))
@@ -452,6 +456,19 @@ class Plan:
                 fen._knopf(
                     "Vorschläge suchen …", vorschlaege,
                     "Sucht im GOV, wie sich das richtigstellen lässt",
+                ),
+                False, False, 0,
+            )  # fmt: skip
+        if schluessel in fen.spitzen:
+
+            def oberort(_knopf):
+                blase.schliesse()
+                spitze.menue(self, schluessel, rechteck)
+
+            knoepfe.pack_start(
+                fen._knopf(
+                    "Oberort eintragen …", oberort,
+                    "Vorschläge suchen, selbst wählen oder als obersten Ort bestätigen",
                 ),
                 False, False, 0,
             )  # fmt: skip
@@ -710,6 +727,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         }
         self._webseiten_anwenden()
         self.funde = []
+        self.wartet_auf_claude = None  # Artikel, zu dem die Frage kopiert wurde
         self.vor_google = ""  # Zwischenablage, bevor Google geöffnet wurde
         self.artikel = None
         self.abschnitte = []
@@ -719,6 +737,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.verwendung = self._bekannt = None
         self.luecken = []
         self.ortsbefunde = {}
+        self.spitzen = {}  # oberste Orte mit Zeit ohne Oberort, siehe oh_spitze
         self._lauf = 0
         self.merker = gleiche.Merker()
 
@@ -726,6 +745,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self._groesse, self._gesetzt = None, 0.0  # zuletzt selbst eingestellt
         fenster.set_default_size(1240, 820)
         self.set_window(fenster, None, TITEL)
+        fenster.connect("notify::is-active", self._claude_zurueck)
 
         # Plananzeigen: Abgleich, Vorschläge und Vorschau je Datenquelle
         self.gov_plan = Plan(self, self.werte["jahr_gov"])
@@ -869,7 +889,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _untersuche(self):
         """Lücken und Auffälligkeiten sofort zeigen, Verwendungen nach und nach."""
         self._lauf += 1
-        self.luecken, self.ortsbefunde = [], {}
+        self.luecken, self.ortsbefunde, self.spitzen = [], {}, {}
         self.verwendung = None
         db = self.dbstate.db
         if kern.ort(db, self.place) is None:
@@ -877,6 +897,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 plan.befund.set_text("")
             return
         self.verwendung = kern.Verwendung(db, self.place)
+        self.spitzen = spitze.offene(db, self.place, self.kenner)
         for handle in [self.place] + sorted(kern.vorfahren(db, self.place)):
             place = kern.ort(db, handle)
             funde = place and (
@@ -1100,7 +1121,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self.inhalt.set_current_page(1)
             self._netz_suchen(None)
         elif antwort == ANTWORT_FRUEH:
-            self._fruehe_zeit()
+            self._fruehe_zeit(luecken[0].ort if luecken[0].ort in self.spitzen else None)
         elif antwort == Gtk.ResponseType.OK and suche:
             geaendert, neu = RUECKGAENGIG.ausfuehren(
                 db,
@@ -1158,7 +1179,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             )
         return False
 
-    def _fruehe_zeit(self):
+    def _fruehe_zeit(self, oberster=None):
         """Vorschläge aus der Geschichtskarte, Jahr 1 bis 1850; True, wenn übernommen."""
         if RUECKGAENGIG.laeuft or not self.inhalt.get_sensitive():
             return
@@ -1168,7 +1189,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         reiter = self.inhalt.get_current_page()
         reiter = self._davor if reiter == REITER_ZEIT else reiter
         plan = self.wiki_plan if reiter == 1 else self.gov_plan
-        return fruehfenster.zeige(self, plan, RUECKGAENGIG)
+        return fruehfenster.zeige(self, plan, RUECKGAENGIG, oberster)
 
     # --- Richtigstellung
     def _suche_richtig(self, handle, plan):
@@ -1388,10 +1409,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             "<b>%s</b>"
             % html.escape(
                 "Welchen Namen hatte „%s“ in dieser Zeit: %s?"
-                % (place.get_name().get_value(), ", ".join(x.zeit() for x in luecken))
+                % (place.get_name().get_value(), ", ".join(x.zeit() or "immer" for x in luecken))
                 if luecken[0].art == "name"
                 else "Wozu gehörte „%s“ in dieser Zeit: %s?"
-                % (place.get_name().get_value(), ", ".join(x.zeit() for x in luecken))
+                % (place.get_name().get_value(), ", ".join(x.zeit() or "immer" for x in luecken))
             )
         )
         box.pack_start(kopf, False, False, 0)
@@ -2201,7 +2222,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 self._knopf(
                     "2. Antwort einfügen",
                     self._claude_antwort,
-                    "Vorher die Antwort auf claude.ai kopieren",
+                    "Vorher auf claude.ai die Antwort kopieren. Meist nicht nötig: Beim "
+                    "Zurückkehren wird eine kopierte Antwort von selbst übernommen.",
                 ),
                 self._text("oder"),
                 self._knopf(
@@ -2517,10 +2539,13 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         ablage = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
         ablage.set_text(frage, -1)
         ablage.store()
+        self.wartet_auf_claude = self.artikel
         display_url(wiki.CLAUDE)
         self.wiki_status.set_text(
-            "Kopiert. Auf claude.ai mit Strg+V einfügen und absenden, dann die Antwort "
-            "kopieren und hier „2. Antwort einfügen“ drücken."
+            "Die Frage ist kopiert. Auf claude.ai: 1. mit Strg+V einfügen und absenden "
+            "(der lange Text erscheint dort als Kästchen, das ist richtig). 2. Warten, bis "
+            "die Antwort fertig ist. 3. Unter der Antwort auf das Kopieren-Zeichen klicken. "
+            "4. Hierher zurückkehren, die Antwort wird dann von selbst übernommen."
             + (" Der Artikel ist sehr lang, das Ende fehlt." if gekuerzt else "")
         )
 
@@ -2531,18 +2556,36 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 "Bitte zuerst den Artikel auswerten und die Frage kopieren.",
             )
             return
-        text = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() or ""
-        if text.startswith(wiki.FRAGE[:40]):
-            self._fehler(
-                "Das ist noch die Frage",
-                "Bitte auf claude.ai die Antwort kopieren und dann noch einmal drücken.",
-            )
-            return
         self._claude_uebernehmen(
-            text,
-            "In der Zwischenablage steht keine passende Antwort. Bitte die "
-            "ganze Antwort von Claude kopieren.",
+            self._ablage_text(),
+            "In der Zwischenablage steht keine passende Antwort. Bitte auf claude.ai "
+            "unter der Antwort auf das Kopieren-Zeichen klicken und dann noch einmal "
+            "„2. Antwort einfügen“ drücken.",
         )
+
+    @staticmethod
+    def _ablage_zeigen(text):
+        """Anfang des gelesenen Textes für die Fehlermeldung"""
+        kurz = " ".join(text.split())
+        if not kurz:
+            return "\n\nGelesen wurde: nichts, es ist kein Text da."
+        return "\n\nGelesen wurde: „%s%s“" % (kurz[:150], " …" if len(kurz) > 150 else "")
+
+    def _claude_zurueck(self, *_args):
+        """Zurück aus dem Browser: Ist die Antwort schon kopiert, gleich übernehmen."""
+        if self.wartet_auf_claude is not None and self.window.is_active():
+            GLib.idle_add(self._claude_nachsehen)
+
+    def _claude_nachsehen(self):
+        if self._signal is None or self.wartet_auf_claude is None:
+            return False
+        if self.wartet_auf_claude is not self.artikel or not self.inhalt.get_sensitive():
+            self.wartet_auf_claude = None  # inzwischen ein anderer Artikel
+            return False
+        text = self._ablage_text()
+        if wiki.lies_antwort(text, self.artikel):
+            self._claude_uebernehmen(text, "")
+        return False
 
     def _claude_direkt(self, _knopf):
         """Auswertung über die kostenpflichtige Schnittstelle."""
@@ -2620,17 +2663,33 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
     def _claude_uebernehmen(self, text, unpassend, zusatz=""):
         neue = wiki.lies_antwort(text, self.artikel)
+        rest, war_frage = wiki.ohne_frage(text)
+        if not neue and war_frage and "KEINE ANGABEN" not in rest:
+            self._fehler(
+                "Das ist noch die Frage",
+                "In der Zwischenablage liegt noch die Frage an Claude, nicht die Antwort. "
+                "Bitte auf claude.ai mit Strg+V einfügen, absenden und warten, bis die "
+                "Antwort fertig ist. Dann unter der Antwort auf das Kopieren-Zeichen "
+                "klicken und hierher zurückkehren.",
+            )
+            return
         if not neue:
             self._fehler(
                 "Keine Zeiträume gefunden",
                 (
-                    "Claude hat im Artikel nichts gefunden."
-                    if "KEINE ANGABEN" in text
-                    else unpassend
+                    "Claude hat im Artikel nichts dazu gefunden, wozu der Ort gehörte. "
+                    "Bei Staaten ist das oft so. Dort hilft im Flussdiagramm ein Klick "
+                    "auf den Kasten des Staates."
+                    if "KEINE ANGABEN" in rest
+                    else "Claude nennt Gebiete, aber keine Jahreszahlen dazu. Ohne Jahre "
+                    "lässt sich nichts übernehmen."
+                    if re.search(r"^\W*[-–—?]\s*\|\s*[-–—?]\s*\|.+\|", rest, re.M)
+                    else unpassend + self._ablage_zeigen(text)
                 )
                 + zusatz,
             )
             return
+        self.wartet_auf_claude = None
         # erneutes Einfügen ersetzt die vorige Antwort
         self.abschnitte = [
             a for a in self.abschnitte if "Claude: „" not in a.fundstelle

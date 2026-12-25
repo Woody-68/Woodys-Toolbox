@@ -42,7 +42,7 @@ from gramps.gen.utils.place import conv_lat_lon
 
 import oh_kern as kern
 from oh_luecke import (
-    KURZ, _aussen, _innen, _mache_vorrang, _ohne, _stoert, _vereint, zeit,
+    KURZ, _aussen, _innen, _mache_vorrang, _ohne, _schnitt, _stoert, _vereint, zeit,
 )  # fmt: skip
 
 LETZTES, UEBERSEE = 1850, 1950  # wo die Karte erst spät beginnt, reicht sie bis 1950
@@ -331,8 +331,9 @@ def _raster(verwendung, handle, teile):
 class Suche:
     """Vorschläge für einen Ort; punkt: (Breite, Länge)"""
 
-    def __init__(self, db, handle, punkt, fein=False, quelle=None, getrennt=None):
-        self.db, self.handle = db, handle
+    def __init__(self, db, handle, punkt, fein=False, quelle=None, getrennt=None, nur=None):
+        """nur: Zeiten, auf die sich die Vorschläge beschränken, sonst alle"""
+        self.db, self.handle, self.nur = db, handle, nur
         self.umbenannt = {}  # Gebiet der Karte -> Wechsel, siehe oh_umbenannt
         self.ort = kern.ort(db, handle)
         self.name = self.ort.get_name().get_value()
@@ -411,7 +412,7 @@ class Suche:
         for a in self.folge:
             unten = self.treffer[a.gebiet].handle
             oben = self.treffer[a.oben].handle if a.oben else None
-            for teil in _raster(verwendung, self.handle, [a.tage()]):
+            for teil in _raster(verwendung, self.handle, self._tage(a)):
                 weg = verwendung.gang(self.handle, _mitte(*teil))[0]
                 if self.handle in (unten, oben):
                     # der Ort selbst: nur das Reich darüber kann noch fehlen
@@ -507,9 +508,16 @@ class Suche:
             Vorschlag(text, " ".join(gruende), aktion, adresse, aendert)
         )
 
+    def _tage(self, abschnitt):
+        if self.nur is None:
+            return [abschnitt.tage()]
+        return _schnitt([abschnitt.tage()], self.nur)
+
     def _ohne_angabe(self):
         """Zeiten, für die weder die Karte noch Gramps etwas weiß"""
         ganz = [(-math.inf, kern.gov_tag(str(self.letztes), True))]
+        if self.nur is not None:
+            ganz = _schnitt(ganz, self.nur)
         rest = _ohne(ganz, _vereint([a.tage() for a in self.folge]))
         verwendung = kern.Verwendung(self.db, self.handle)
         return _vereint(
@@ -526,7 +534,7 @@ class Suche:
         if wurzel == self.handle:
             return []
         verwendung = kern.Verwendung(self.db, wurzel)
-        alle = [a.tage() for a in self.folge]
+        alle = [t for a in self.folge for t in self._tage(a)]
         return _vereint(
             [
                 t

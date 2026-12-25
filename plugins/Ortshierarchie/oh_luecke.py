@@ -231,6 +231,7 @@ class Suche:
         self.db, self.hier, self.wurzel = db, hierarchie, wurzel
         self.ort, self.art = luecken[0].ort, luecken[0].art
         self.waehle = waehle
+        self.nur_hier = getattr(luecken[0], "spitze", False)  # oberster Ort, siehe oh_spitze
         self.luecke = _vereint([_innen(x.von, x.bis) for x in luecken])
         tage = [
             e[0].sortval - kern.SDN_NULL for x in luecken for e in x.ereignisse[:1]
@@ -307,13 +308,13 @@ class Suche:
             darunter = kennungen[handle]
         for handle in reversed(self.weg):  # der erste, den es damals gab
             self.unten = handle
-            if not kennungen[handle] or not _ohne(
+            if self.nur_hier or not kennungen[handle] or not _ohne(
                 self.luecke[:1], bestehen(self.hier.objekte[kennungen[handle]])
             ):
                 break
         offen, oben = self.luecke, None
         for stufe, handle in enumerate(reversed(self.weg)):
-            if not offen:
+            if not offen or (stufe and self.nur_hier):
                 break
             kennung = kennungen[handle]
             if not kennung:
@@ -392,6 +393,7 @@ class Suche:
             )
         sicher = self.treffer[kennung].guete in (kern.SICHER, kern.WAHRSCHEINLICH)
         an = genannt and frei and not stufe and not eigene and sicher
+        an = an and not self.nur_hier  # oberste Orte: nichts vorab anhaken
         if treffer.handle:
             gruende.append("In Gramps: %s." % kern.bezeichnung(kern.ort(db, treffer.handle)))
             if treffer.guete == kern.PRUEFEN:

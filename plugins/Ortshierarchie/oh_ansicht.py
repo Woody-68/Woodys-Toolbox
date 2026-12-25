@@ -23,10 +23,11 @@ import oh_kern as kern
 from oh_diagramm import Knoten, Zeile
 
 
-def bestand(db, wurzel, luecken=(), befunde=None):
+def bestand(db, wurzel, luecken=(), befunde=None, spitzen=None):
     """
     Alle Oberorte eines Ortes, wie sie jetzt in Gramps stehen, dazu die zeitlichen
-    Lücken und je Ort die Ergebnisse der Prüfung {Handle: [Befund]}.
+    Lücken und je Ort die Ergebnisse der Prüfung {Handle: [Befund]}. spitzen:
+    {Handle: Zeile}, siehe oh_spitze.
     """
     knoten, kanten, offen = {}, [], [wurzel]
     while offen:
@@ -59,6 +60,12 @@ def bestand(db, wurzel, luecken=(), befunde=None):
                 kasten.art = "fremd"
             elif handle != wurzel and kern.WARNUNG in stufen:
                 kasten.art = "pruefen"
+        if spitzen and handle in spitzen:
+            knoten[handle].zeilen.append(spitzen[handle])
+            knoten[handle].hinweis += (
+                "\nAnklicken: Oberort vorschlagen lassen, selbst wählen oder als obersten "
+                "Ort bestätigen"
+            )
         linien = {}
         for rang, ref in enumerate(place.get_placeref_list()):
             datum = ref.get_date_object()

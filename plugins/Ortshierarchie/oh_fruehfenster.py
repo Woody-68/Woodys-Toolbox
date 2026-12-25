@@ -83,8 +83,11 @@ def _punkt(fen, place, plan):
     return None, ""
 
 
-def zeige(fen, plan, rueckgaengig):
-    """Vorschläge suchen, zeigen und Angehaktes übernehmen."""
+def zeige(fen, plan, rueckgaengig, spitze=None):
+    """
+    Vorschläge suchen, zeigen und Angehaktes übernehmen. spitze: Handle eines obersten
+    Ortes, für den nur die Zeit ohne Oberort zählt (siehe oh_spitze).
+    """
     db, stand = fen.dbstate.db, fen.place
     fen.inhalt.set_sensitive(False)
     fehler = ""
@@ -105,12 +108,19 @@ def zeige(fen, plan, rueckgaengig):
             "zu. " + fehler,
         )
         return
-    orte, ziel = frueh.bezugsorte(db, stand)
+    def bezug():
+        orte, ziel = frueh.bezugsorte(db, fen.place)
+        if spitze and kern.ort(db, spitze):
+            return [h for h in orte if h != spitze] + [spitze], spitze
+        return orte, ziel
+
+    orte, ziel = bezug()
     fein, suche = False, None
     while True:
         if suche is None:
             suche = frueh.Suche(
-                db, ziel, punkt, fein, getrennt=fen.merker.getrennt
+                db, ziel, punkt, fein, getrennt=fen.merker.getrennt,
+                nur=fen.spitzen.get(ziel) if ziel == spitze else None,
             )
         dialog, wahl, haken = baue(fen, suche, orte, herkunft, fein)
         antwort = dialog.run()
@@ -120,8 +130,8 @@ def zeige(fen, plan, rueckgaengig):
             suche = None
         elif antwort == KLAEREN:
             if fen._klaere(suche, plan):
-                orte, bezug = frueh.bezugsorte(db, fen.place)
-                ziel = ziel if ziel in orte else bezug
+                orte, sonst = bezug()
+                ziel = ziel if ziel in orte else sonst
                 suche = None
         elif antwort == SELBST:
             oben = fen._waehle_ort()

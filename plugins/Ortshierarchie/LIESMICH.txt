@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.23.0)
+Ortshierarchie (Version 1.24.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -54,8 +54,10 @@ Aus Wikipedia und Webseiten
   drücken. Die Adresse wird als Quelle am Ort vermerkt.
 
   Mit Claude (kostenloses Konto auf claude.ai genügt):
-  1. "Frage kopieren", auf claude.ai mit Strg+V einfügen, absenden.
-  2. Die Antwort dort kopieren, dann "Antwort einfügen".
+  1. "Frage kopieren", auf claude.ai mit Strg+V einfügen, absenden. Der lange Text
+     erscheint dort als Kästchen, das ist richtig.
+  2. Warten, bis die Antwort fertig ist, und unter der Antwort auf das Kopieren-Zeichen
+     klicken. Zurück in Gramps wird sie von selbst übernommen, sonst "Antwort einfügen".
   Oder "Direkt auswerten" ohne Kopieren. Das kostet Geld je Auswertung und
   braucht einen API-Schlüssel von platform.claude.com (eigenes Guthaben, ein
   Pro-Abo auf claude.ai gilt dort nicht). Eintragen unter Einstellungen,
@@ -93,6 +95,11 @@ Die Flussdiagramme
     "Nur aus deinen Jahren gerechnet" dabei, gibt es dafür keine Quelle. Von dort
     geht es auch weiter zu Wikipedia und anderen Webseiten.
     Ein Staat ohne Oberort gilt nicht als Lücke.
+  - "Kein Oberort: anklicken" in einem Land: Ein Klick auf den Kasten bietet an, was
+    das Land früher war. Vorschläge gibt es aus der Geschichtskarte (ohne Internet) und
+    aus dem GOV, vorab angehakt ist nichts. Du kannst den Oberort auch selbst wählen und
+    die Jahre eintragen, die Art des Ortes ändern oder "Das ist der oberste Ort"
+    anklicken. Dann verschwindet der Hinweis und bleibt weg.
   - Steht an einem Kasten "gleichnamige Orte", öffnet ein Klick darauf ein Fenster (oben
     über den Knopf "Verschmelzen oder nicht ..."). Es zeigt die Orte nebeneinander und
     sagt, was für oder gegen denselben Ort spricht. Du wählst, welcher bleibt und was

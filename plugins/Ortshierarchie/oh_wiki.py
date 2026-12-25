@@ -644,6 +644,21 @@ def _glatt(text):
     return " ".join(re.sub(r"[‐‑–—]", "-", text).casefold().split())
 
 
+def ohne_frage(text):
+    """
+    (Text ohne die Vorlage der Frage, Frage war enthalten). Wer die ganze Seite von
+    claude.ai kopiert, hat Frage und Antwort zusammen.
+    """
+
+    def kern_(zeile):
+        return _glatt(zeile).strip("-• |")
+
+    if "Du hilfst bei der Ahnenforschung. Unten steht der Text" not in text:
+        return text, False
+    vorlage = {kern_(z) for z in FRAGE.splitlines() if "%(" not in z}
+    return "\n".join(z for z in text.splitlines() if kern_(z) not in vorlage), True
+
+
 def lies_antwort(antwort, artikel):
     """
     Antwort von Claude in Abschnitte umwandeln. Jede Zeile wird mit dem Artikel
@@ -651,17 +666,17 @@ def lies_antwort(antwort, artikel):
     """
     quelle = _glatt(bereinige(artikel.text))
     roh = []
-    for zeile in antwort.splitlines():
+    for zeile in ohne_frage(antwort)[0].splitlines():
         felder = [f.strip() for f in zeile.strip().strip("|").split("|", 3)]
         if len(felder) != 4:
             continue
         jahre = []
         for feld in felder[:2]:
             feld = feld.strip("*` ")
-            treffer = re.fullmatch(r"(?:ab|seit|bis|ca\.|um)?\s*(\d{3,4})", feld, re.I)
-            if treffer:
-                jahre.append(int(treffer.group(1)))
-            elif feld in ("", "-", "–", "—", "?"):
+            zahlen = re.findall(r"(?<!\d)\d{3,4}(?!\d)", feld)
+            if len(zahlen) == 1 and len(feld) <= 30:  # auch „1. Juli 1867“
+                jahre.append(int(zahlen[0]))
+            elif feld.lower() in ("", "-", "–", "—", "?", "heute", "unbekannt"):
                 jahre.append(None)
         kette = [t.strip(" *`.") for t in re.split(r">|→|&gt;", felder[2])]
         kette = [t for t in kette if t and t not in ("-", "...", "…")]

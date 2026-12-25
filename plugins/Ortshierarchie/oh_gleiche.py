@@ -43,11 +43,13 @@ class Merker:
     """Entscheidungen des Nutzers"""
 
     def __init__(self):
+        self.oberste = set()  # Handles: hier fehlt kein Oberort
         self.verschieden = set()  # {(Handle, Handle)}, jeweils geordnet
         try:
             with open(DATEI, encoding="utf-8") as datei:
                 werte = json.load(datei)
             self.verschieden = {tuple(sorted(p)) for p in werte["verschieden"]}
+            self.oberste = set(werte.get("oberste", ()))
             kern.GEWAEHLT.update({k: list(v) for k, v in werte["gewaehlt"].items()})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass  # noch nichts gespeichert oder unlesbar
@@ -59,6 +61,7 @@ class Merker:
                     {
                         "verschieden": sorted(self.verschieden),
                         "gewaehlt": kern.GEWAEHLT,
+                        "oberste": sorted(self.oberste),
                     },
                     datei, indent=1,
                 )  # fmt: skip
