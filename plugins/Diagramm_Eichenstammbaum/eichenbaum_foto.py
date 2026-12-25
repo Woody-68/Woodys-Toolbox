@@ -75,6 +75,8 @@ _HIER = os.path.dirname(os.path.abspath(__file__))
 _MERKZETTEL = ".originale.json"       # Prüfsummen der unveränderten Bilder
 _PRUEFSUMMEN = {}
 _ORDNER_BILDER = None
+ORDNERNAME = "Stammbaum Hintergrundbilder"
+ORDNERNAME_ALT = "Eichen-Stammbaum Hintergrundbilder"      # bis 0.2.3
 
 ANLEITUNG = """Hintergrundbilder des Eichen-Stammbaums
 
@@ -107,8 +109,28 @@ def bilderordner():
             bilder = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)
         except Exception:
             bilder = None
-        _ORDNER_BILDER = os.path.join(bilder or os.path.expanduser("~"), "Eichen-Stammbaum Hintergrundbilder")
+        bilder = bilder or os.path.expanduser("~")
+        _ORDNER_BILDER = _umbenannt(os.path.join(bilder, ORDNERNAME_ALT), os.path.join(bilder, ORDNERNAME))
     return _ORDNER_BILDER
+
+
+def _umbenannt(alt, neu):
+    """Ordner aus einer früheren Fassung umbenennen. Gibt es den neuen schon oder
+    geht es nicht (Datei offen), bleibt der alte unangetastet."""
+    if os.path.isdir(alt) and not os.path.exists(neu):
+        try:
+            os.rename(alt, neu)
+        except OSError:
+            return alt
+    return neu
+
+
+def neuer_ort(pfad):
+    """Gespeicherter Pfad eines Bildes, das mit dem Bilderordner umgezogen ist"""
+    if not isinstance(pfad, str) or ORDNERNAME_ALT not in pfad or os.path.exists(pfad):
+        return pfad
+    ziel = os.path.join(bilderordner(), os.path.basename(pfad))
+    return ziel if os.path.exists(ziel) else pfad
 
 
 def original(kennung):

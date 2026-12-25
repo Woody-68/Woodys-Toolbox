@@ -42,7 +42,7 @@ Bedienung
 - Fotos stehen als Foto 1, 2, 3 ... unter "Gestaltung" > "Fotos", dort hinzufügen,
   einstellen und entfernen.
 - "Bilderordner öffnen" (im selben Fenster): Dort liegen alle Hintergrundbilder als
-  Dateien (Bilder > Eichen-Stammbaum Hintergrundbilder). Jedes Bild lässt sich
+  Dateien (Bilder > Stammbaum Hintergrundbilder). Jedes Bild lässt sich
   bearbeiten oder unter demselben Namen austauschen; löschen bringt das Original zurück.
 - Baum, Banner und Fotos lassen sich einzeln mit der Maus auf dem Blatt verschieben.
   Den Baum am Stamm anfassen und ziehen, oder

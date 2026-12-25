@@ -170,6 +170,7 @@ def lade_einstellungen():
     for satz in [werte] + list((werte.get("je_art") or {}).values()):
         _wappen_umstellen(satz)
         _fotos_umstellen(satz)
+        _bilder_umstellen(satz)
     return werte
 
 
@@ -203,6 +204,18 @@ def _wappen_umstellen(werte):
         if teile[0] == "ritter":
             werte["form"] = "wappen"
     werte.setdefault("schild_groesse", 1.0)
+
+
+def _bilder_umstellen(werte):
+    """Der Bilderordner heißt seit 0.2.4 anders: gespeicherte Pfade anpassen."""
+    eichenbaum_foto.bilderordner()
+    neu = eichenbaum_foto.neuer_ort
+    if werte.get("hintergrund_bild"):
+        werte["hintergrund_bild"] = neu(werte["hintergrund_bild"])
+    if werte.get("fotos"):
+        werte["fotos"] = [neu(p) for p in werte["fotos"]]
+    if werte.get("foto_info"):
+        werte["foto_info"] = {neu(p): info for p, info in werte["foto_info"].items()}
 
 
 def _fotos_umstellen(werte):
