@@ -84,9 +84,11 @@ STANDARD = {
     "hintergrund": "pergament",
     "hintergrund_bild": "",
     "hintergrund_hell": 0.0,
+    "angleichen": 0.0,
     "hintergrund_lage": 0.5,
     "hintergrund_hoch": None,         # None = wie hintergrund_lage
     "hintergrund_groesse": 1.0,
+    "bildfassung": 29,                # Hintergrundbilder seit 0.2.9
     "rahmen": True,
     "blatt_x": 0.0,            # Platz des Baums auf dem Blatt: -1 links … 1 rechts
     "blatt_y": 0.0,            # -1 unten … 1 oben
@@ -134,7 +136,9 @@ STANDARD = {
 # Diese Einstellungen gelten für alle Baumarten gemeinsam; alles andere
 # (der ganze Reiter Gestaltung) merkt sich jede Baumart für sich.
 GEMEINSAM = ("stammvater", "endperson", "ast_generationen", "krone_generationen",
-             "ordner", "speicher_groesse", "baumart", "je_art")
+             "ordner", "speicher_groesse", "baumart", "je_art", "bildfassung")
+# Größe und Lage des Hintergrundbildes gehören zu einem bestimmten Bild
+BILDLAGE = ("hintergrund_groesse", "hintergrund_lage", "hintergrund_hoch")
 
 
 def wechsle_baumart(werte, neu):
@@ -148,6 +152,8 @@ def wechsle_baumart(werte, neu):
     je_art[alt] = copy.deepcopy({k: v for k, v in werte.items() if k not in GEMEINSAM})
     erstmals = neu not in je_art
     werte.update(copy.deepcopy(je_art.pop(neu, {})))
+    if erstmals and werte.get("hintergrund") == "pergament":      # anderes Bild: Größe und Lage nicht erben
+        werte.update({k: STANDARD[k] for k in BILDLAGE})
     if erstmals and neu == "kirsche":        # zum japanischen Baum ein japanisches Banner
         werte["banner_form"] = "jp_querrolle"
     werte["baumart"] = neu
@@ -164,6 +170,8 @@ def lade_einstellungen():
         werte.update(gelesen)
         if "schild_groesse" not in gelesen:      # von einer früheren Fassung
             del werte["schild_groesse"]
+        if not gelesen.get("bildfassung"):
+            _bildlage_umstellen(werte)
     except (OSError, ValueError):
         pass
     _baumart_umstellen(werte)
@@ -180,6 +188,17 @@ def _baumart_umstellen(werte):
     if (werte.get("baumart") or "eiche") not in arten:
         wechsle_baumart(werte, "eiche")
     werte["je_art"] = {a: w for a, w in (werte.get("je_art") or {}).items() if a in arten}
+
+
+def _bildlage_umstellen(werte):
+    """Seit 0.2.9 haben diese Baumarten neue Hintergrundbilder; Größe und Lage
+    waren auf das alte Bild oder das einer anderen Baumart eingestellt."""
+    saetze = dict(werte.get("je_art") or {})
+    saetze[werte.get("baumart") or "eiche"] = werte
+    for art in ("kiefer", "bambus", "tusche", "kupferstich"):
+        if saetze.get(art, {}).get("hintergrund") == "pergament":
+            saetze[art].update({k: STANDARD[k] for k in BILDLAGE})
+    werte["bildfassung"] = STANDARD["bildfassung"]
 
 
 WAPPEN_WAHL = ("wappen_farbe", "wappen_muster", "wappen_umriss")
@@ -454,6 +473,7 @@ class EichenbaumView(NavigationView):
         leiste.pack_start(Gtk.Label(label=_("Baumart:")), False, False, 0)
         arten = Gtk.ComboBoxText()
         for key, name in (("eiche", _("Eiche, naturgetreu")),
+                          ("eiche_gemalt", _("Gemalte Eiche")),
                           ("kirsche", _("Japanische Kirsche")),
                           ("kiefer", _("Kiefer auf dem Fels")),
                           ("bambus", _("Bambus")),
@@ -535,6 +555,11 @@ class EichenbaumView(NavigationView):
         self.flaeche.connect("motion-notify-event", self._bewegung)
         self.flaeche.connect("scroll-event", self._rad)
         self.scroll.add(self.flaeche)
+        # Ein Klick ins Bild holt den Tastaturfokus zurück (etwa aus der
+        # Gestaltung). GTK rollt dabei sonst von selbst nach ganz oben links.
+        sichtfenster = self.scroll.get_child()
+        sichtfenster.set_focus_hadjustment(Gtk.Adjustment())
+        sichtfenster.set_focus_vadjustment(Gtk.Adjustment())
         box.pack_start(self.scroll, True, True, 0)
         self.scroll.connect("size-allocate", self._groesse)
         return box
@@ -644,6 +669,33 @@ class EichenbaumView(NavigationView):
         haken(_("Geschwister gleichmäßig links und rechts verteilen"), "ausgeglichen",
               _("Ohne Haken stehen ältere Geschwister links, jüngere rechts"))
 
+        # Reihenfolge wie am Baum von oben nach unten (Wunsch des Nutzers),
+        # danach alles, was um ihn herum liegt
+        # --- Krone, Laub und Eicheln -------------------------------------
+        ueberschrift(_("Krone, Laub und Eicheln"))
+        auswahl(_("Spitze des Baums:"), "krone_form",
+                (("rund", _("rund gewölbt")), ("hoch", _("hoch und schlank")),
+                 ("breit", _("breit ausladend")), ("licht", _("licht, wenige Triebe"))),
+                _("Form der Triebe an der Spitze des Baums"))
+        schieber(_("Höhe der Spitze:"), "krone_hoehe", 0.5, 2.0, 0.05,
+                 ((0.5, _("niedrig")), (1, ""), (2.0, _("hoch"))),
+                 _("Wie weit die Triebe an der Spitze nach oben reichen"), 2)
+        auswahl(_("Laub:"), "laub", ((0, _("kein Laub")), (1, _("wenig")),
+                                      (2, _("mittel")), (3, _("dicht"))),
+                _("Wie dicht die Eichenblätter wachsen"))
+        auswahl(_("Jahreszeit:"), "jahreszeit", (("sommer", _("Sommer")),
+                                                  ("herbst", _("Herbst"))),
+                _("Sommer: grünes Laub, Herbst: buntes Laub"))
+        schieber(_("Größe der Blätter:"), "blatt_groesse", 0.5, 1.8, 0.05,
+                 ((0.5, _("klein")), (1, ""), (1.8, _("groß"))),
+                 _("Wie groß die Eichenblätter gezeichnet werden"), 2)
+        schieber(_("Eicheln:"), "eicheln", 0, 3, 0.1,
+                 ((0, _("keine")), (3, _("sehr viele"))),
+                 _("Wie viele Eicheln am Baum hängen, einzeln und in Gruppen"), 1)
+        schieber(_("Größe der Eicheln:"), "eichel_groesse", 0.5, 2.5, 0.05,
+                 ((0.5, _("klein")), (1, ""), (2.5, _("groß"))),
+                 _("Wie groß die Eicheln gezeichnet werden"), 2)
+
         # --- Schilder mit den Namen --------------------------------------
         ueberschrift(_("Schilder"))
         form = auswahl(_("Schildform:"), "form", (("schild", _("Wappenschild")),
@@ -731,31 +783,6 @@ class EichenbaumView(NavigationView):
                  ((0.6, _("klein")), (1, ""), (2.5, _("groß"))),
                  _("Wie groß das Band mit dem Hochzeitsdatum am Stamm ist"), 2)
 
-        # --- Krone, Laub und Eicheln -------------------------------------
-        ueberschrift(_("Krone, Laub und Eicheln"))
-        auswahl(_("Spitze des Baums:"), "krone_form",
-                (("rund", _("rund gewölbt")), ("hoch", _("hoch und schlank")),
-                 ("breit", _("breit ausladend")), ("licht", _("licht, wenige Triebe"))),
-                _("Form der Triebe an der Spitze des Baums"))
-        schieber(_("Höhe der Spitze:"), "krone_hoehe", 0.5, 2.0, 0.05,
-                 ((0.5, _("niedrig")), (1, ""), (2.0, _("hoch"))),
-                 _("Wie weit die Triebe an der Spitze nach oben reichen"), 2)
-        auswahl(_("Laub:"), "laub", ((0, _("kein Laub")), (1, _("wenig")),
-                                      (2, _("mittel")), (3, _("dicht"))),
-                _("Wie dicht die Eichenblätter wachsen"))
-        auswahl(_("Jahreszeit:"), "jahreszeit", (("sommer", _("Sommer")),
-                                                  ("herbst", _("Herbst"))),
-                _("Sommer: grünes Laub, Herbst: buntes Laub"))
-        schieber(_("Größe der Blätter:"), "blatt_groesse", 0.5, 1.8, 0.05,
-                 ((0.5, _("klein")), (1, ""), (1.8, _("groß"))),
-                 _("Wie groß die Eichenblätter gezeichnet werden"), 2)
-        schieber(_("Eicheln:"), "eicheln", 0, 3, 0.1,
-                 ((0, _("keine")), (3, _("sehr viele"))),
-                 _("Wie viele Eicheln am Baum hängen, einzeln und in Gruppen"), 1)
-        schieber(_("Größe der Eicheln:"), "eichel_groesse", 0.5, 2.5, 0.05,
-                 ((0.5, _("klein")), (1, ""), (2.5, _("groß"))),
-                 _("Wie groß die Eicheln gezeichnet werden"), 2)
-
         # --- Wurzeln und Boden -------------------------------------------
         ueberschrift(_("Wurzeln und Boden"))
         auswahl(_("Wurzeln:"), "wurzel_form",
@@ -834,7 +861,7 @@ class EichenbaumView(NavigationView):
 
         # --- Hintergrund -------------------------------------------------
         ueberschrift(_("Hintergrund und Rahmen"))
-        auswahl(_("Hintergrund:"), "hintergrund", self._hintergruende(),
+        grund = auswahl(_("Hintergrund:"), "hintergrund", self._hintergruende(),
                 _("Fläche hinter dem Baum. Bei „kein Hintergrund“ bleibt sie leer; als Bild (PNG) "
                   "gespeichert ist sie durchsichtig."))
         wechseln = Gtk.Button(label=_("Hintergrundbild …"))
@@ -849,6 +876,13 @@ class EichenbaumView(NavigationView):
                  ((0.2, _("klein")), (1, _("füllt das Blatt")), (3, _("groß"))),
                  _("Größe des Hintergrundbildes, unabhängig vom Baum. Ist es kleiner als das Blatt, "
                    "läuft es am Rand weich aus. Wirkt bei Fotos und eigenen Bildern."), 2)
+        angleichen = schieber(_("Farben an Hintergrund anpassen:"), "angleichen", 0, 1, 0.05,
+                 ((0, _("gar nicht")), (1, _("stark"))),
+                 _("Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. "
+                   "Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und "
+                   "nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen."), 2)
+        farbig = (self.werte.get("baumart") or "eiche") in zeichnen.eichenbaum_kunst.ANGLEICHBAR
+        nur_wenn(grund, lambda: farbig and grund.get_active_id() not in ("weiss", "keiner"), [angleichen])
         haken(_("Rahmen"), "rahmen", _("Zierrahmen um das ganze Bild"))
         # Mausrad über Reglern und Auswahllisten: nur blättern, nichts verstellen
         def rad(_w, ev):
@@ -1018,7 +1052,7 @@ class EichenbaumView(NavigationView):
         fotos = eichenbaum_foto.nachweis(self.werte.get("baumart") or "eiche", self.werte.get("hintergrund"))
         if fotos:
             self.nachweis.set_markup("<small>%s</small>" % GLib.markup_escape_text(
-                "\n".join([_("Foto: %s") % fotos[0]] + list(fotos[1:]))))
+                "\n".join([_("Bild: %s") % fotos[0]] + list(fotos[1:]))))
             self.nachweis.set_tooltip_text(_("Urheber der verwendeten Fotos. Mehr dazu steht in der "
                                              "Anleitung (Knopf „Info …“)."))
         self.nachweis.set_visible(bool(fotos))
@@ -1388,6 +1422,7 @@ class EichenbaumView(NavigationView):
             hintergrund=w["hintergrund"], hintergrund_bild=w["hintergrund_bild"],
             hintergrund_hell=float(w["hintergrund_hell"]), hintergrund_lage=float(w["hintergrund_lage"]),
             hintergrund_hoch=w["hintergrund_hoch"], hintergrund_groesse=float(w["hintergrund_groesse"]),
+            angleichen=float(w["angleichen"]),
             blatt_x=float(w["blatt_x"]), blatt_y=float(w["blatt_y"]), blatt_rand=float(w["blatt_rand"]),
             rahmen=bool(w["rahmen"]), geburtsort=bool(w.get("geburtsort", True)),
             banner_pos=w["banner_pos"], banner_form=w["banner_form"],
@@ -2120,12 +2155,21 @@ class EichenbaumView(NavigationView):
 
     def _hintergruende(self, mit_bild=False):
         """Auswahl der Hintergründe; das eigene Bild nur, wenn es eines gibt."""
-        eiche = (self.werte.get("baumart") or "eiche") == "eiche"
+        eiche = (self.werte.get("baumart") or "eiche") in ("eiche", "eiche_gemalt")
         paare = [("pergament", _("Pergament") if eiche else _("passend zur Baumart")),
                  ("weiss", _("weiß")), ("keiner", _("kein Hintergrund")),
-                 ("foto_herbstwald.jpg", _("Foto: Herbstwald")),
-                 ("foto_see.jpg", _("Foto: See im Morgennebel")),
-                 ("foto_burg.jpg", _("Foto: Tal mit Burgruine"))]
+                 ("foto_herbstwald.jpg", _("Bild: Herbstwald")),
+                 ("foto_see.jpg", _("Bild: See im Morgennebel")),
+                 ("foto_burg.jpg", _("Bild: Tal mit Burgruine")),
+                 ("foto_bambus.jpg", _("Bild: Bambuswald")),
+                 ("foto_alpen.jpg", _("Bild: Alpensee")),
+                 ("foto_dorf.jpg", _("Bild: Altes Dorf")),
+                 ("foto_buchenwald.jpg", _("Bild: Buchenwald im Frühling")),
+                 ("foto_winter.jpg", _("Bild: Winterlandschaft")),
+                 ("foto_kueste.jpg", _("Bild: Ostseeküste")),
+                 ("foto_rhein.jpg", _("Bild: Burg am Rhein")),
+                 ("foto_sterne.jpg", _("Bild: Sternennacht")),
+                 ("foto_herbst.jpg", _("Bild: Herbsttal"))]
         if mit_bild or self.werte.get("hintergrund_bild"):
             paare.append(("bild", _("eigenes Bild")))
         return paare
@@ -2191,7 +2235,7 @@ class EichenbaumView(NavigationView):
                     hinweis.set_text(_("Dieses Bild lässt sich nicht lesen. Bitte ein anderes wählen."))
             vorschau.set_from_pixbuf(bild)
             for sc in regler:
-                sc.set_sensitive(bild is not None and (wahl != "pergament" or bool(geaendert)))
+                sc.set_sensitive(bild is not None and (wahl != "pergament" or bool(geaendert or eichenbaum_foto.original(vorlage))))
             dlg.set_response_sensitive(Gtk.ResponseType.OK, wahl != "bild" or bild is not None)
 
         def nimm(datei):

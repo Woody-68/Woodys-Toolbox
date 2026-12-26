@@ -125,6 +125,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Spread siblings evenly to the left and right',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Unticked, older siblings are on the '
                                                                       'left, younger ones on the right',
+        'Krone, Laub und Eicheln': 'Crown, leaves and acorns',
+        'Spitze des Baums:': 'Tree top:',
+        'Form der Triebe an der Spitze des Baums': 'Shape of the shoots at the top of the tree',
+        'Höhe der Spitze:': 'Height of the top:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'How far the shoots at the top reach upwards',
+        'Laub:': 'Foliage:',
+        'Wie dicht die Eichenblätter wachsen': 'How densely the oak leaves grow',
+        'Jahreszeit:': 'Season:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Summer: green leaves, autumn: coloured leaves',
+        'Größe der Blätter:': 'Leaf size:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'How large the oak leaves are drawn',
+        'Eicheln:': 'Acorns:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'How many acorns hang on the tree, '
+                                                                    'singly and in clusters',
+        'Größe der Eicheln:': 'Acorn size:',
+        'Wie groß die Eicheln gezeichnet werden': 'How large the acorns are drawn',
         'Schilder': 'Shields',
         'Schildform:': 'Shield shape:',
         'Form und Farbe der Schilder mit den Namen': 'Shape and colour of the name shields',
@@ -195,22 +211,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Wedding ribbon size:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'How large the ribbon with the wedding date '
                                                                  'on the trunk is',
-        'Krone, Laub und Eicheln': 'Crown, leaves and acorns',
-        'Spitze des Baums:': 'Tree top:',
-        'Form der Triebe an der Spitze des Baums': 'Shape of the shoots at the top of the tree',
-        'Höhe der Spitze:': 'Height of the top:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'How far the shoots at the top reach upwards',
-        'Laub:': 'Foliage:',
-        'Wie dicht die Eichenblätter wachsen': 'How densely the oak leaves grow',
-        'Jahreszeit:': 'Season:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Summer: green leaves, autumn: coloured leaves',
-        'Größe der Blätter:': 'Leaf size:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'How large the oak leaves are drawn',
-        'Eicheln:': 'Acorns:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'How many acorns hang on the tree, '
-                                                                    'singly and in clusters',
-        'Größe der Eicheln:': 'Acorn size:',
-        'Wie groß die Eicheln gezeichnet werden': 'How large the acorns are drawn',
         'Wurzeln und Boden': 'Roots and ground',
         'Wurzeln:': 'Roots:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'How '
@@ -435,6 +435,45 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'your '
                                                                                                                                                             'own '
                                                                                                                                                             'pictures.',
+        'Farben an Hintergrund anpassen:': 'Match colours to background:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Leaves '
+                                                                                                                                                                                                                                                 'and '
+                                                                                                                                                                                                                                                 'wood '
+                                                                                                                                                                                                                                                 'move '
+                                                                                                                                                                                                                                                 'towards '
+                                                                                                                                                                                                                                                 'the '
+                                                                                                                                                                                                                                                 'hue '
+                                                                                                                                                                                                                                                 'and '
+                                                                                                                                                                                                                                                 'brightness '
+                                                                                                                                                                                                                                                 'of '
+                                                                                                                                                                                                                                                 'the '
+                                                                                                                                                                                                                                                 'background '
+                                                                                                                                                                                                                                                 'picture. '
+                                                                                                                                                                                                                                                 'Shields '
+                                                                                                                                                                                                                                                 'and '
+                                                                                                                                                                                                                                                 'lettering '
+                                                                                                                                                                                                                                                 'stay '
+                                                                                                                                                                                                                                                 'as '
+                                                                                                                                                                                                                                                 'they '
+                                                                                                                                                                                                                                                 'are. '
+                                                                                                                                                                                                                                                 'Only '
+                                                                                                                                                                                                                                                 'works '
+                                                                                                                                                                                                                                                 'with '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'background '
+                                                                                                                                                                                                                                                 'picture '
+                                                                                                                                                                                                                                                 'and '
+                                                                                                                                                                                                                                                 'not '
+                                                                                                                                                                                                                                                 'for '
+                                                                                                                                                                                                                                                 'tree '
+                                                                                                                                                                                                                                                 'styles '
+                                                                                                                                                                                                                                                 'made '
+                                                                                                                                                                                                                                                 'of '
+                                                                                                                                                                                                                                                 'just '
+                                                                                                                                                                                                                                                 'one '
+                                                                                                                                                                                                                                                 'or '
+                                                                                                                                                                                                                                                 'two '
+                                                                                                                                                                                                                                                 'tones.',
         'Rahmen': 'Frame',
         'Zierrahmen um das ganze Bild': 'Decorative border around the whole picture',
         'Bilder': 'Images',
@@ -522,6 +561,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'original.',
         'Speichern': 'Save',
         'Eiche, naturgetreu': 'Oak, lifelike',
+        'Gemalte Eiche': 'Painted oak',
         'Japanische Kirsche': 'Japanese cherry',
         'Kiefer auf dem Fels': 'Pine on the rock',
         'Bambus': 'Bamboo',
@@ -614,9 +654,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'top',
         'weiß': 'white',
         'kein Hintergrund': 'no background',
-        'Foto: Herbstwald': 'Photo: autumn forest',
-        'Foto: See im Morgennebel': 'Photo: lake in morning mist',
-        'Foto: Tal mit Burgruine': 'Photo: valley with castle ruins',
+        'Bild: Herbstwald': 'Picture: autumn forest',
+        'Bild: See im Morgennebel': 'Picture: lake in morning mist',
+        'Bild: Tal mit Burgruine': 'Picture: valley with castle ruins',
+        'Bild: Bambuswald': 'Picture: bamboo forest',
+        'Bild: Alpensee': 'Picture: alpine lake',
+        'Bild: Altes Dorf': 'Picture: old village',
+        'Bild: Buchenwald im Frühling': 'Picture: beech forest in spring',
+        'Bild: Winterlandschaft': 'Picture: winter landscape',
+        'Bild: Ostseeküste': 'Picture: Baltic Sea coast',
+        'Bild: Burg am Rhein': 'Picture: castle on the Rhine',
+        'Bild: Sternennacht': 'Picture: starry night',
+        'Bild: Herbsttal': 'Picture: autumn valley',
         'Hintergrund einstellen': 'Set background',
         'Bild auswählen …': 'Choose picture …',
         'Bilderordner öffnen': 'Open picture folder',
@@ -646,6 +695,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Branches:',
         'Krone:': 'Crown:',
         'Baumart:': 'Tree style:',
+        'rund gewölbt': 'rounded',
+        'hoch und schlank': 'tall and slender',
+        'breit ausladend': 'wide and spreading',
+        'licht, wenige Triebe': 'sparse, few shoots',
+        'niedrig': 'low',
+        'hoch': 'high',
+        'kein Laub': 'no foliage',
+        'wenig': 'sparse',
+        'mittel': 'medium',
+        'dicht': 'dense',
+        'Sommer': 'summer',
+        'Herbst': 'autumn',
+        'keine': 'none',
+        'sehr viele': 'very many',
         'Wappenschild': 'coat-of-arms shield',
         'Pergament (eingerollt)': 'parchment (rolled)',
         'Alte Schriftrolle': 'Old scroll',
@@ -662,20 +725,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'trunk only',
         'kein Spalt': 'no split',
         'tief gespalten': 'deeply split',
-        'rund gewölbt': 'rounded',
-        'hoch und schlank': 'tall and slender',
-        'breit ausladend': 'wide and spreading',
-        'licht, wenige Triebe': 'sparse, few shoots',
-        'niedrig': 'low',
-        'hoch': 'high',
-        'kein Laub': 'no foliage',
-        'wenig': 'sparse',
-        'mittel': 'medium',
-        'dicht': 'dense',
-        'Sommer': 'summer',
-        'Herbst': 'autumn',
-        'keine': 'none',
-        'sehr viele': 'very many',
         'kräftig und knorrig': 'strong and gnarled',
         'kurz und gedrungen': 'short and stout',
         'weit ausladend': 'wide spreading',
@@ -686,6 +735,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'narrow',
         'breit': 'wide',
         'füllt das Blatt': 'fills the sheet',
+        'gar nicht': 'not at all',
+        'stark': 'strongly',
         'Einstellungen …': 'Settings …',
         'Entfernen': 'Remove',
         'Foto %d': 'Photo %d',
@@ -750,8 +801,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'with oak leaves',
         'Datei nicht gefunden': 'File not found',
         'Einstellungen dieses Bildes': 'Settings for this picture',
-        'gar nicht': 'not at all',
-        'stark': 'strongly',
         'noch kein Bild ausgewählt': 'no picture chosen yet',
         'Der Bilderordner lässt sich nicht anlegen.': 'The picture folder cannot be created.',
         'Speichern fehlgeschlagen': 'Saving failed',
@@ -765,7 +814,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Please choose another one.',
         'Noch etwa %s': 'About %s remaining',
         'Gespeichert: %s': 'Saved: %s',
-        'Foto: %s': 'Photo: %s',
+        'Bild: %s': 'Picture: %s',
         'um %s': 'c. %s',
         'vor %s': 'before %s',
         'nach %s': 'after %s',
@@ -990,6 +1039,23 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                               'droite',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Sans coche, les aînés sont à gauche, '
                                                                       'les cadets à droite',
+        'Krone, Laub und Eicheln': 'Cime, feuillage et glands',
+        'Spitze des Baums:': "Cime de l'arbre :",
+        'Form der Triebe an der Spitze des Baums': "Forme des pousses au sommet de l'arbre",
+        'Höhe der Spitze:': 'Hauteur de la cime :',
+        'Wie weit die Triebe an der Spitze nach oben reichen': "Jusqu'où les pousses de la cime montent",
+        'Laub:': 'Feuillage :',
+        'Wie dicht die Eichenblätter wachsen': 'Densité du feuillage de chêne',
+        'Jahreszeit:': 'Saison :',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Été : feuillage vert, automne : feuillage coloré',
+        'Größe der Blätter:': 'Taille des feuilles :',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Taille à laquelle les feuilles de chêne sont '
+                                                        'dessinées',
+        'Eicheln:': 'Glands :',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': "Nombre de glands sur l'arbre, isolés ou "
+                                                                    'en grappes',
+        'Größe der Eicheln:': 'Taille des glands :',
+        'Wie groß die Eicheln gezeichnet werden': 'Taille à laquelle les glands sont dessinés',
         'Schilder': 'Écussons',
         'Schildform:': 'Forme des écussons :',
         'Form und Farbe der Schilder mit den Namen': 'Forme et couleur des écussons portant les noms',
@@ -1059,23 +1125,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Taille du ruban de mariage :',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Taille du ruban portant la date du mariage '
                                                                  'sur le tronc',
-        'Krone, Laub und Eicheln': 'Cime, feuillage et glands',
-        'Spitze des Baums:': "Cime de l'arbre :",
-        'Form der Triebe an der Spitze des Baums': "Forme des pousses au sommet de l'arbre",
-        'Höhe der Spitze:': 'Hauteur de la cime :',
-        'Wie weit die Triebe an der Spitze nach oben reichen': "Jusqu'où les pousses de la cime montent",
-        'Laub:': 'Feuillage :',
-        'Wie dicht die Eichenblätter wachsen': 'Densité du feuillage de chêne',
-        'Jahreszeit:': 'Saison :',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Été : feuillage vert, automne : feuillage coloré',
-        'Größe der Blätter:': 'Taille des feuilles :',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Taille à laquelle les feuilles de chêne sont '
-                                                        'dessinées',
-        'Eicheln:': 'Glands :',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': "Nombre de glands sur l'arbre, isolés ou "
-                                                                    'en grappes',
-        'Größe der Eicheln:': 'Taille des glands :',
-        'Wie groß die Eicheln gezeichnet werden': 'Taille à laquelle les glands sont dessinés',
         'Wurzeln und Boden': 'Racines et sol',
         'Wurzeln:': 'Racines :',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Comment '
@@ -1304,6 +1353,49 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'vos '
                                                                                                                                                             'propres '
                                                                                                                                                             'images.',
+        'Farben an Hintergrund anpassen:': 'Adapter les couleurs au fond :',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Le '
+                                                                                                                                                                                                                                                 'feuillage '
+                                                                                                                                                                                                                                                 'et '
+                                                                                                                                                                                                                                                 'le '
+                                                                                                                                                                                                                                                 'bois '
+                                                                                                                                                                                                                                                 'se '
+                                                                                                                                                                                                                                                 'rapprochent '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'la '
+                                                                                                                                                                                                                                                 'teinte '
+                                                                                                                                                                                                                                                 'et '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'la '
+                                                                                                                                                                                                                                                 'luminosité '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 "l'image "
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'fond. '
+                                                                                                                                                                                                                                                 'Les '
+                                                                                                                                                                                                                                                 'écussons '
+                                                                                                                                                                                                                                                 'et '
+                                                                                                                                                                                                                                                 'le '
+                                                                                                                                                                                                                                                 'texte '
+                                                                                                                                                                                                                                                 'restent '
+                                                                                                                                                                                                                                                 'inchangés. '
+                                                                                                                                                                                                                                                 "N'agit "
+                                                                                                                                                                                                                                                 "qu'avec "
+                                                                                                                                                                                                                                                 'une '
+                                                                                                                                                                                                                                                 'image '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'fond '
+                                                                                                                                                                                                                                                 'et '
+                                                                                                                                                                                                                                                 'pas '
+                                                                                                                                                                                                                                                 'pour '
+                                                                                                                                                                                                                                                 'les '
+                                                                                                                                                                                                                                                 'styles '
+                                                                                                                                                                                                                                                 "d'arbre "
+                                                                                                                                                                                                                                                 'composés '
+                                                                                                                                                                                                                                                 "d'une "
+                                                                                                                                                                                                                                                 'ou '
+                                                                                                                                                                                                                                                 'deux '
+                                                                                                                                                                                                                                                 'teintes.',
         'Rahmen': 'Cadre',
         'Zierrahmen um das ganze Bild': "Cadre décoratif autour de toute l'image",
         'Bilder': 'Images',
@@ -1389,6 +1481,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     "l'original.",
         'Speichern': 'Enregistrer',
         'Eiche, naturgetreu': 'Chêne, réaliste',
+        'Gemalte Eiche': 'Chêne peint',
         'Japanische Kirsche': 'Cerisier du Japon',
         'Kiefer auf dem Fels': 'Pin sur le rocher',
         'Bambus': 'Bambou',
@@ -1484,9 +1577,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'en haut',
         'weiß': 'blanc',
         'kein Hintergrund': 'aucun fond',
-        'Foto: Herbstwald': "Photo : forêt d'automne",
-        'Foto: See im Morgennebel': 'Photo : lac dans la brume du matin',
-        'Foto: Tal mit Burgruine': 'Photo : vallée et château en ruine',
+        'Bild: Herbstwald': "Image : forêt d'automne",
+        'Bild: See im Morgennebel': 'Image : lac dans la brume du matin',
+        'Bild: Tal mit Burgruine': 'Image : vallée et château en ruine',
+        'Bild: Bambuswald': 'Image : forêt de bambous',
+        'Bild: Alpensee': 'Image : lac alpin',
+        'Bild: Altes Dorf': 'Image : vieux village',
+        'Bild: Buchenwald im Frühling': 'Image : hêtraie au printemps',
+        'Bild: Winterlandschaft': "Image : paysage d'hiver",
+        'Bild: Ostseeküste': 'Image : côte de la mer Baltique',
+        'Bild: Burg am Rhein': 'Image : château sur le Rhin',
+        'Bild: Sternennacht': 'Image : nuit étoilée',
+        'Bild: Herbsttal': "Image : vallée d'automne",
         'Hintergrund einstellen': 'Régler le fond',
         'Bild auswählen …': 'Choisir une image …',
         'Bilderordner öffnen': "Ouvrir le dossier d'images",
@@ -1516,6 +1618,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Branches :',
         'Krone:': 'Couronne :',
         'Baumart:': "Style de l'arbre :",
+        'rund gewölbt': 'arrondie',
+        'hoch und schlank': 'haute et élancée',
+        'breit ausladend': 'large et étalée',
+        'licht, wenige Triebe': 'clairsemée, peu de pousses',
+        'niedrig': 'basse',
+        'hoch': 'haute',
+        'kein Laub': 'sans feuillage',
+        'wenig': 'peu',
+        'mittel': 'moyen',
+        'dicht': 'dense',
+        'Sommer': 'été',
+        'Herbst': 'automne',
+        'keine': 'aucun',
+        'sehr viele': 'très nombreux',
         'Wappenschild': 'écu',
         'Pergament (eingerollt)': 'parchemin (enroulé)',
         'Alte Schriftrolle': 'Vieux rouleau',
@@ -1532,20 +1648,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'tronc seulement',
         'kein Spalt': 'pas de fente',
         'tief gespalten': 'profondément fendu',
-        'rund gewölbt': 'arrondie',
-        'hoch und schlank': 'haute et élancée',
-        'breit ausladend': 'large et étalée',
-        'licht, wenige Triebe': 'clairsemée, peu de pousses',
-        'niedrig': 'basse',
-        'hoch': 'haute',
-        'kein Laub': 'sans feuillage',
-        'wenig': 'peu',
-        'mittel': 'moyen',
-        'dicht': 'dense',
-        'Sommer': 'été',
-        'Herbst': 'automne',
-        'keine': 'aucun',
-        'sehr viele': 'très nombreux',
         'kräftig und knorrig': 'fortes et noueuses',
         'kurz und gedrungen': 'courtes et trapues',
         'weit ausladend': 'très étalées',
@@ -1556,6 +1658,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'étroite',
         'breit': 'large',
         'füllt das Blatt': 'remplit la feuille',
+        'gar nicht': 'pas du tout',
+        'stark': 'fortement',
         'Einstellungen …': 'Réglages …',
         'Entfernen': 'Retirer',
         'Foto %d': 'Photo %d',
@@ -1621,8 +1725,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'avec feuilles de chêne',
         'Datei nicht gefunden': 'Fichier introuvable',
         'Einstellungen dieses Bildes': 'Réglages de cette image',
-        'gar nicht': 'pas du tout',
-        'stark': 'fortement',
         'noch kein Bild ausgewählt': 'aucune image choisie',
         'Der Bilderordner lässt sich nicht anlegen.': "Impossible de créer le dossier d'images.",
         'Speichern fehlgeschlagen': "Échec de l'enregistrement",
@@ -1636,7 +1738,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Veuillez en choisir une autre.',
         'Noch etwa %s': 'Encore environ %s',
         'Gespeichert: %s': 'Enregistré : %s',
-        'Foto: %s': 'Photo : %s',
+        'Bild: %s': 'Image : %s',
         'um %s': 'vers %s',
         'vor %s': 'avant %s',
         'nach %s': 'après %s',
@@ -1864,6 +1966,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                               'verdelen',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Zonder vinkje staan oudere broers en '
                                                                       'zussen links, jongere rechts',
+        'Krone, Laub und Eicheln': 'Kroon, blad en eikels',
+        'Spitze des Baums:': 'Top van de boom:',
+        'Form der Triebe an der Spitze des Baums': 'Vorm van de scheuten in de top van de boom',
+        'Höhe der Spitze:': 'Hoogte van de top:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hoe ver de scheuten in de top omhoog reiken',
+        'Laub:': 'Bladeren:',
+        'Wie dicht die Eichenblätter wachsen': 'Hoe dicht de eikenbladeren groeien',
+        'Jahreszeit:': 'Seizoen:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Zomer: groen blad, herfst: bont blad',
+        'Größe der Blätter:': 'Grootte van de bladeren:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Hoe groot de eikenbladeren worden getekend',
+        'Eicheln:': 'Eikels:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hoeveel eikels aan de boom hangen, los '
+                                                                    'en in groepjes',
+        'Größe der Eicheln:': 'Grootte van de eikels:',
+        'Wie groß die Eicheln gezeichnet werden': 'Hoe groot de eikels worden getekend',
         'Schilder': 'Schilden',
         'Schildform:': 'Vorm van de schilden:',
         'Form und Farbe der Schilder mit den Namen': 'Vorm en kleur van de naamschilden',
@@ -1934,22 +2052,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Grootte van het trouwlint:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Hoe groot het lint met de trouwdatum aan '
                                                                  'de stam is',
-        'Krone, Laub und Eicheln': 'Kroon, blad en eikels',
-        'Spitze des Baums:': 'Top van de boom:',
-        'Form der Triebe an der Spitze des Baums': 'Vorm van de scheuten in de top van de boom',
-        'Höhe der Spitze:': 'Hoogte van de top:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hoe ver de scheuten in de top omhoog reiken',
-        'Laub:': 'Bladeren:',
-        'Wie dicht die Eichenblätter wachsen': 'Hoe dicht de eikenbladeren groeien',
-        'Jahreszeit:': 'Seizoen:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Zomer: groen blad, herfst: bont blad',
-        'Größe der Blätter:': 'Grootte van de bladeren:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Hoe groot de eikenbladeren worden getekend',
-        'Eicheln:': 'Eikels:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hoeveel eikels aan de boom hangen, los '
-                                                                    'en in groepjes',
-        'Größe der Eicheln:': 'Grootte van de eikels:',
-        'Wie groß die Eicheln gezeichnet werden': 'Hoe groot de eikels worden getekend',
         'Wurzeln und Boden': 'Wortels en bodem',
         'Wurzeln:': 'Wortels:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Hoe '
@@ -2176,6 +2278,40 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'en '
                                                                                                                                                             'eigen '
                                                                                                                                                             'afbeeldingen.',
+        'Farben an Hintergrund anpassen:': 'Kleuren aan achtergrond aanpassen:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Blad '
+                                                                                                                                                                                                                                                 'en '
+                                                                                                                                                                                                                                                 'hout '
+                                                                                                                                                                                                                                                 'benaderen '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'kleurtoon '
+                                                                                                                                                                                                                                                 'en '
+                                                                                                                                                                                                                                                 'helderheid '
+                                                                                                                                                                                                                                                 'van '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'achtergrondafbeelding. '
+                                                                                                                                                                                                                                                 'Schilden '
+                                                                                                                                                                                                                                                 'en '
+                                                                                                                                                                                                                                                 'tekst '
+                                                                                                                                                                                                                                                 'blijven '
+                                                                                                                                                                                                                                                 'zoals '
+                                                                                                                                                                                                                                                 'ze '
+                                                                                                                                                                                                                                                 'zijn. '
+                                                                                                                                                                                                                                                 'Werkt '
+                                                                                                                                                                                                                                                 'alleen '
+                                                                                                                                                                                                                                                 'met '
+                                                                                                                                                                                                                                                 'een '
+                                                                                                                                                                                                                                                 'achtergrondafbeelding '
+                                                                                                                                                                                                                                                 'en '
+                                                                                                                                                                                                                                                 'niet '
+                                                                                                                                                                                                                                                 'bij '
+                                                                                                                                                                                                                                                 'boomstijlen '
+                                                                                                                                                                                                                                                 'met '
+                                                                                                                                                                                                                                                 'maar '
+                                                                                                                                                                                                                                                 'één '
+                                                                                                                                                                                                                                                 'of '
+                                                                                                                                                                                                                                                 'twee '
+                                                                                                                                                                                                                                                 'tinten.',
         'Rahmen': 'Kader',
         'Zierrahmen um das ganze Bild': 'Sierrand rond de hele afbeelding',
         'Bilder': 'Afbeeldingen',
@@ -2263,6 +2399,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'origineel.',
         'Speichern': 'Opslaan',
         'Eiche, naturgetreu': 'Eik, natuurgetrouw',
+        'Gemalte Eiche': 'Geschilderde eik',
         'Japanische Kirsche': 'Japanse kers',
         'Kiefer auf dem Fels': 'Den op de rots',
         'Bambus': 'Bamboe',
@@ -2354,9 +2491,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'boven',
         'weiß': 'wit',
         'kein Hintergrund': 'geen achtergrond',
-        'Foto: Herbstwald': 'Foto: herfstbos',
-        'Foto: See im Morgennebel': 'Foto: meer in de ochtendmist',
-        'Foto: Tal mit Burgruine': 'Foto: dal met kasteelruïne',
+        'Bild: Herbstwald': 'Afbeelding: herfstbos',
+        'Bild: See im Morgennebel': 'Afbeelding: meer in de ochtendmist',
+        'Bild: Tal mit Burgruine': 'Afbeelding: dal met kasteelruïne',
+        'Bild: Bambuswald': 'Afbeelding: bamboebos',
+        'Bild: Alpensee': 'Afbeelding: alpenmeer',
+        'Bild: Altes Dorf': 'Afbeelding: oud dorp',
+        'Bild: Buchenwald im Frühling': 'Afbeelding: beukenbos in de lente',
+        'Bild: Winterlandschaft': 'Afbeelding: winterlandschap',
+        'Bild: Ostseeküste': 'Afbeelding: Oostzeekust',
+        'Bild: Burg am Rhein': 'Afbeelding: burcht aan de Rijn',
+        'Bild: Sternennacht': 'Afbeelding: sterrennacht',
+        'Bild: Herbsttal': 'Afbeelding: herfstdal',
         'Hintergrund einstellen': 'Achtergrond instellen',
         'Bild auswählen …': 'Afbeelding kiezen …',
         'Bilderordner öffnen': 'Afbeeldingenmap openen',
@@ -2386,6 +2532,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Takken:',
         'Krone:': 'Kroon:',
         'Baumart:': 'Boomstijl:',
+        'rund gewölbt': 'rond gewelfd',
+        'hoch und schlank': 'hoog en slank',
+        'breit ausladend': 'breed uitwaaierend',
+        'licht, wenige Triebe': 'open, weinig scheuten',
+        'niedrig': 'laag',
+        'hoch': 'hoog',
+        'kein Laub': 'geen bladeren',
+        'wenig': 'weinig',
+        'mittel': 'middel',
+        'dicht': 'dicht',
+        'Sommer': 'zomer',
+        'Herbst': 'herfst',
+        'keine': 'geen',
+        'sehr viele': 'heel veel',
         'Wappenschild': 'wapenschild',
         'Pergament (eingerollt)': 'perkament (opgerold)',
         'Alte Schriftrolle': 'Oude perkamentrol',
@@ -2402,20 +2562,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'alleen de stam',
         'kein Spalt': 'geen spleet',
         'tief gespalten': 'diep gespleten',
-        'rund gewölbt': 'rond gewelfd',
-        'hoch und schlank': 'hoog en slank',
-        'breit ausladend': 'breed uitwaaierend',
-        'licht, wenige Triebe': 'open, weinig scheuten',
-        'niedrig': 'laag',
-        'hoch': 'hoog',
-        'kein Laub': 'geen bladeren',
-        'wenig': 'weinig',
-        'mittel': 'middel',
-        'dicht': 'dicht',
-        'Sommer': 'zomer',
-        'Herbst': 'herfst',
-        'keine': 'geen',
-        'sehr viele': 'heel veel',
         'kräftig und knorrig': 'krachtig en knoestig',
         'kurz und gedrungen': 'kort en gedrongen',
         'weit ausladend': 'wijd uitwaaierend',
@@ -2426,6 +2572,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'smal',
         'breit': 'breed',
         'füllt das Blatt': 'vult het blad',
+        'gar nicht': 'helemaal niet',
+        'stark': 'sterk',
         'Einstellungen …': 'Instellingen …',
         'Entfernen': 'Verwijderen',
         'Foto %d': 'Foto %d',
@@ -2491,8 +2639,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'met eikenloof',
         'Datei nicht gefunden': 'Bestand niet gevonden',
         'Einstellungen dieses Bildes': 'Instellingen van deze afbeelding',
-        'gar nicht': 'helemaal niet',
-        'stark': 'sterk',
         'noch kein Bild ausgewählt': 'nog geen afbeelding gekozen',
         'Der Bilderordner lässt sich nicht anlegen.': 'De afbeeldingenmap kan niet worden aangemaakt.',
         'Speichern fehlgeschlagen': 'Opslaan mislukt',
@@ -2506,7 +2652,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'gelezen. Kies een andere.',
         'Noch etwa %s': 'Nog ongeveer %s',
         'Gespeichert: %s': 'Opgeslagen: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Afbeelding: %s',
         'um %s': 'omstreeks %s',
         'vor %s': 'voor %s',
         'nach %s': 'na %s',
@@ -2715,6 +2861,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Rozmieść rodzeństwo równo po lewej i prawej',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Bez zaznaczenia starsze rodzeństwo '
                                                                       'jest po lewej, młodsze po prawej',
+        'Krone, Laub und Eicheln': 'Korona, liście i żołędzie',
+        'Spitze des Baums:': 'Wierzchołek drzewa:',
+        'Form der Triebe an der Spitze des Baums': 'Kształt pędów na szczycie drzewa',
+        'Höhe der Spitze:': 'Wysokość wierzchołka:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Jak wysoko sięgają pędy na wierzchołku',
+        'Laub:': 'Liście:',
+        'Wie dicht die Eichenblätter wachsen': 'Jak gęsto rosną liście dębu',
+        'Jahreszeit:': 'Pora roku:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Lato: zielone liście, jesień: kolorowe liście',
+        'Größe der Blätter:': 'Wielkość liści:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Jak duże są rysowane liście dębu',
+        'Eicheln:': 'Żołędzie:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Ile żołędzi wisi na drzewie, pojedynczo '
+                                                                    'i w grupach',
+        'Größe der Eicheln:': 'Wielkość żołędzi:',
+        'Wie groß die Eicheln gezeichnet werden': 'Jak duże są rysowane żołędzie',
         'Schilder': 'Tarcze',
         'Schildform:': 'Kształt tarcz:',
         'Form und Farbe der Schilder mit den Namen': 'Kształt i kolor tarcz z imionami',
@@ -2771,22 +2933,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Der untere Stamm ist der Länge nach aufgerissen': 'Dolna część pnia jest rozdarta wzdłuż',
         'Größe des Hochzeitsbands:': 'Wielkość wstęgi ślubnej:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Jak duża jest wstęga z datą ślubu na pniu',
-        'Krone, Laub und Eicheln': 'Korona, liście i żołędzie',
-        'Spitze des Baums:': 'Wierzchołek drzewa:',
-        'Form der Triebe an der Spitze des Baums': 'Kształt pędów na szczycie drzewa',
-        'Höhe der Spitze:': 'Wysokość wierzchołka:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Jak wysoko sięgają pędy na wierzchołku',
-        'Laub:': 'Liście:',
-        'Wie dicht die Eichenblätter wachsen': 'Jak gęsto rosną liście dębu',
-        'Jahreszeit:': 'Pora roku:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Lato: zielone liście, jesień: kolorowe liście',
-        'Größe der Blätter:': 'Wielkość liści:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Jak duże są rysowane liście dębu',
-        'Eicheln:': 'Żołędzie:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Ile żołędzi wisi na drzewie, pojedynczo '
-                                                                    'i w grupach',
-        'Größe der Eicheln:': 'Wielkość żołędzi:',
-        'Wie groß die Eicheln gezeichnet werden': 'Jak duże są rysowane żołędzie',
         'Wurzeln und Boden': 'Korzenie i ziemia',
         'Wurzeln:': 'Korzenie:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Jak '
@@ -2972,6 +3118,40 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'i '
                                                                                                                                                             'własnych '
                                                                                                                                                             'obrazach.',
+        'Farben an Hintergrund anpassen:': 'Dopasuj kolory do tła:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Liście '
+                                                                                                                                                                                                                                                 'i '
+                                                                                                                                                                                                                                                 'drewno '
+                                                                                                                                                                                                                                                 'zbliżają '
+                                                                                                                                                                                                                                                 'się '
+                                                                                                                                                                                                                                                 'do '
+                                                                                                                                                                                                                                                 'odcienia '
+                                                                                                                                                                                                                                                 'i '
+                                                                                                                                                                                                                                                 'jasności '
+                                                                                                                                                                                                                                                 'obrazu '
+                                                                                                                                                                                                                                                 'tła. '
+                                                                                                                                                                                                                                                 'Tarcze '
+                                                                                                                                                                                                                                                 'i '
+                                                                                                                                                                                                                                                 'napisy '
+                                                                                                                                                                                                                                                 'pozostają '
+                                                                                                                                                                                                                                                 'bez '
+                                                                                                                                                                                                                                                 'zmian. '
+                                                                                                                                                                                                                                                 'Działa '
+                                                                                                                                                                                                                                                 'tylko '
+                                                                                                                                                                                                                                                 'z '
+                                                                                                                                                                                                                                                 'obrazem '
+                                                                                                                                                                                                                                                 'tła '
+                                                                                                                                                                                                                                                 'i '
+                                                                                                                                                                                                                                                 'nie '
+                                                                                                                                                                                                                                                 'dotyczy '
+                                                                                                                                                                                                                                                 'stylów '
+                                                                                                                                                                                                                                                 'drzewa '
+                                                                                                                                                                                                                                                 'złożonych '
+                                                                                                                                                                                                                                                 'z '
+                                                                                                                                                                                                                                                 'jednego '
+                                                                                                                                                                                                                                                 'lub '
+                                                                                                                                                                                                                                                 'dwóch '
+                                                                                                                                                                                                                                                 'odcieni.',
         'Rahmen': 'Ramka',
         'Zierrahmen um das ganze Bild': 'Ozdobna ramka wokół całego obrazu',
         'Bilder': 'Obrazy',
@@ -3041,6 +3221,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'oryginału.',
         'Speichern': 'Zapisz',
         'Eiche, naturgetreu': 'Dąb, realistyczny',
+        'Gemalte Eiche': 'Malowany dąb',
         'Japanische Kirsche': 'Wiśnia japońska',
         'Kiefer auf dem Fels': 'Sosna na skale',
         'Bambus': 'Bambus',
@@ -3126,9 +3307,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'na górze',
         'weiß': 'biały',
         'kein Hintergrund': 'bez tła',
-        'Foto: Herbstwald': 'Zdjęcie: jesienny las',
-        'Foto: See im Morgennebel': 'Zdjęcie: jezioro w porannej mgle',
-        'Foto: Tal mit Burgruine': 'Zdjęcie: dolina z ruinami zamku',
+        'Bild: Herbstwald': 'Obraz: jesienny las',
+        'Bild: See im Morgennebel': 'Obraz: jezioro w porannej mgle',
+        'Bild: Tal mit Burgruine': 'Obraz: dolina z ruinami zamku',
+        'Bild: Bambuswald': 'Obraz: las bambusowy',
+        'Bild: Alpensee': 'Obraz: alpejskie jezioro',
+        'Bild: Altes Dorf': 'Obraz: stara wieś',
+        'Bild: Buchenwald im Frühling': 'Obraz: las bukowy wiosną',
+        'Bild: Winterlandschaft': 'Obraz: zimowy krajobraz',
+        'Bild: Ostseeküste': 'Obraz: wybrzeże Bałtyku',
+        'Bild: Burg am Rhein': 'Obraz: zamek nad Renem',
+        'Bild: Sternennacht': 'Obraz: gwiaździsta noc',
+        'Bild: Herbsttal': 'Obraz: jesienna dolina',
         'Hintergrund einstellen': 'Ustaw tło',
         'Bild auswählen …': 'Wybierz obraz …',
         'Bilderordner öffnen': 'Otwórz folder obrazów',
@@ -3157,6 +3347,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Gałęzie:',
         'Krone:': 'Korona:',
         'Baumart:': 'Styl drzewa:',
+        'rund gewölbt': 'zaokrąglony',
+        'hoch und schlank': 'wysoki i smukły',
+        'breit ausladend': 'szeroko rozłożysty',
+        'licht, wenige Triebe': 'rzadki, mało pędów',
+        'niedrig': 'niski',
+        'hoch': 'wysoki',
+        'kein Laub': 'bez liści',
+        'wenig': 'mało',
+        'mittel': 'średnio',
+        'dicht': 'gęsto',
+        'Sommer': 'lato',
+        'Herbst': 'jesień',
+        'keine': 'brak',
+        'sehr viele': 'bardzo dużo',
         'Wappenschild': 'tarcza herbowa',
         'Pergament (eingerollt)': 'pergamin (zwinięty)',
         'Alte Schriftrolle': 'Stary zwój',
@@ -3173,20 +3377,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'tylko pień',
         'kein Spalt': 'bez szczeliny',
         'tief gespalten': 'głęboko rozszczepiony',
-        'rund gewölbt': 'zaokrąglony',
-        'hoch und schlank': 'wysoki i smukły',
-        'breit ausladend': 'szeroko rozłożysty',
-        'licht, wenige Triebe': 'rzadki, mało pędów',
-        'niedrig': 'niski',
-        'hoch': 'wysoki',
-        'kein Laub': 'bez liści',
-        'wenig': 'mało',
-        'mittel': 'średnio',
-        'dicht': 'gęsto',
-        'Sommer': 'lato',
-        'Herbst': 'jesień',
-        'keine': 'brak',
-        'sehr viele': 'bardzo dużo',
         'kräftig und knorrig': 'mocne i sękate',
         'kurz und gedrungen': 'krótkie i krępe',
         'weit ausladend': 'szeroko rozłożyste',
@@ -3197,6 +3387,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'wąski',
         'breit': 'szeroki',
         'füllt das Blatt': 'wypełnia arkusz',
+        'gar nicht': 'wcale',
+        'stark': 'mocno',
         'Einstellungen …': 'Ustawienia …',
         'Entfernen': 'Usuń',
         'Foto %d': 'Zdjęcie %d',
@@ -3261,8 +3453,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'z liśćmi dębu',
         'Datei nicht gefunden': 'Nie znaleziono pliku',
         'Einstellungen dieses Bildes': 'Ustawienia tego obrazu',
-        'gar nicht': 'wcale',
-        'stark': 'mocno',
         'noch kein Bild ausgewählt': 'nie wybrano jeszcze obrazu',
         'Der Bilderordner lässt sich nicht anlegen.': 'Nie można utworzyć folderu obrazów.',
         'Speichern fehlgeschlagen': 'Zapisywanie nie powiodło się',
@@ -3276,7 +3466,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Wybierz inny.',
         'Noch etwa %s': 'Pozostało około %s',
         'Gespeichert: %s': 'Zapisano: %s',
-        'Foto: %s': 'Zdjęcie: %s',
+        'Bild: %s': 'Obraz: %s',
         'um %s': 'ok. %s',
         'vor %s': 'przed %s',
         'nach %s': 'po %s',
@@ -3467,6 +3657,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Rozdělit sourozence rovnoměrně vlevo a vpravo',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Bez zaškrtnutí jsou starší sourozenci '
                                                                       'vlevo, mladší vpravo',
+        'Krone, Laub und Eicheln': 'Koruna, listí a žaludy',
+        'Spitze des Baums:': 'Vrchol stromu:',
+        'Form der Triebe an der Spitze des Baums': 'Tvar výhonů na vrcholu stromu',
+        'Höhe der Spitze:': 'Výška vrcholu:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Jak vysoko sahají výhony na vrcholu',
+        'Laub:': 'Listí:',
+        'Wie dicht die Eichenblätter wachsen': 'Jak hustě rostou dubové listy',
+        'Jahreszeit:': 'Roční období:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Léto: zelené listí, podzim: barevné listí',
+        'Größe der Blätter:': 'Velikost listů:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Jak velké se dubové listy kreslí',
+        'Eicheln:': 'Žaludy:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Kolik žaludů visí na stromě, jednotlivě '
+                                                                    'i ve skupinách',
+        'Größe der Eicheln:': 'Velikost žaludů:',
+        'Wie groß die Eicheln gezeichnet werden': 'Jak velké se žaludy kreslí',
         'Schilder': 'Štíty',
         'Schildform:': 'Tvar štítů:',
         'Form und Farbe der Schilder mit den Namen': 'Tvar a barva štítů se jmény',
@@ -3522,22 +3728,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Der untere Stamm ist der Länge nach aufgerissen': 'Spodní část kmene je podélně roztržená',
         'Größe des Hochzeitsbands:': 'Velikost svatební stuhy:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Jak velká je stuha s datem svatby na kmeni',
-        'Krone, Laub und Eicheln': 'Koruna, listí a žaludy',
-        'Spitze des Baums:': 'Vrchol stromu:',
-        'Form der Triebe an der Spitze des Baums': 'Tvar výhonů na vrcholu stromu',
-        'Höhe der Spitze:': 'Výška vrcholu:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Jak vysoko sahají výhony na vrcholu',
-        'Laub:': 'Listí:',
-        'Wie dicht die Eichenblätter wachsen': 'Jak hustě rostou dubové listy',
-        'Jahreszeit:': 'Roční období:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Léto: zelené listí, podzim: barevné listí',
-        'Größe der Blätter:': 'Velikost listů:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Jak velké se dubové listy kreslí',
-        'Eicheln:': 'Žaludy:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Kolik žaludů visí na stromě, jednotlivě '
-                                                                    'i ve skupinách',
-        'Größe der Eicheln:': 'Velikost žaludů:',
-        'Wie groß die Eicheln gezeichnet werden': 'Jak velké se žaludy kreslí',
         'Wurzeln und Boden': 'Kořeny a půda',
         'Wurzeln:': 'Kořeny:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Jak '
@@ -3720,6 +3910,40 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'a '
                                                                                                                                                             'vlastní '
                                                                                                                                                             'obrázky.',
+        'Farben an Hintergrund anpassen:': 'Přizpůsobit barvy pozadí:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Listí '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'dřevo '
+                                                                                                                                                                                                                                                 'se '
+                                                                                                                                                                                                                                                 'přiblíží '
+                                                                                                                                                                                                                                                 'odstínu '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'jasu '
+                                                                                                                                                                                                                                                 'obrázku '
+                                                                                                                                                                                                                                                 'na '
+                                                                                                                                                                                                                                                 'pozadí. '
+                                                                                                                                                                                                                                                 'Štíty '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'písmo '
+                                                                                                                                                                                                                                                 'zůstanou '
+                                                                                                                                                                                                                                                 'beze '
+                                                                                                                                                                                                                                                 'změny. '
+                                                                                                                                                                                                                                                 'Působí '
+                                                                                                                                                                                                                                                 'jen '
+                                                                                                                                                                                                                                                 's '
+                                                                                                                                                                                                                                                 'obrázkem '
+                                                                                                                                                                                                                                                 'na '
+                                                                                                                                                                                                                                                 'pozadí '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'ne '
+                                                                                                                                                                                                                                                 'u '
+                                                                                                                                                                                                                                                 'stylů '
+                                                                                                                                                                                                                                                 'stromu '
+                                                                                                                                                                                                                                                 'z '
+                                                                                                                                                                                                                                                 'jednoho '
+                                                                                                                                                                                                                                                 'či '
+                                                                                                                                                                                                                                                 'dvou '
+                                                                                                                                                                                                                                                 'odstínů.',
         'Rahmen': 'Rámeček',
         'Zierrahmen um das ganze Bild': 'Ozdobný rámeček kolem celého obrázku',
         'Bilder': 'Obrázky',
@@ -3791,6 +4015,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'originálu.',
         'Speichern': 'Uložit',
         'Eiche, naturgetreu': 'Dub, realistický',
+        'Gemalte Eiche': 'Malovaný dub',
         'Japanische Kirsche': 'Japonská třešeň',
         'Kiefer auf dem Fels': 'Borovice na skále',
         'Bambus': 'Bambus',
@@ -3875,9 +4100,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'nahoře',
         'weiß': 'bílé',
         'kein Hintergrund': 'bez pozadí',
-        'Foto: Herbstwald': 'Foto: podzimní les',
-        'Foto: See im Morgennebel': 'Foto: jezero v ranní mlze',
-        'Foto: Tal mit Burgruine': 'Foto: údolí se zříceninou hradu',
+        'Bild: Herbstwald': 'Obrázek: podzimní les',
+        'Bild: See im Morgennebel': 'Obrázek: jezero v ranní mlze',
+        'Bild: Tal mit Burgruine': 'Obrázek: údolí se zříceninou hradu',
+        'Bild: Bambuswald': 'Obrázek: bambusový les',
+        'Bild: Alpensee': 'Obrázek: alpské jezero',
+        'Bild: Altes Dorf': 'Obrázek: stará vesnice',
+        'Bild: Buchenwald im Frühling': 'Obrázek: bukový les na jaře',
+        'Bild: Winterlandschaft': 'Obrázek: zimní krajina',
+        'Bild: Ostseeküste': 'Obrázek: pobřeží Baltu',
+        'Bild: Burg am Rhein': 'Obrázek: hrad na Rýně',
+        'Bild: Sternennacht': 'Obrázek: hvězdná noc',
+        'Bild: Herbsttal': 'Obrázek: podzimní údolí',
         'Hintergrund einstellen': 'Nastavit pozadí',
         'Bild auswählen …': 'Vybrat obrázek …',
         'Bilderordner öffnen': 'Otevřít složku s obrázky',
@@ -3906,6 +4140,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Větve:',
         'Krone:': 'Koruna:',
         'Baumart:': 'Styl stromu:',
+        'rund gewölbt': 'zaoblený',
+        'hoch und schlank': 'vysoký a štíhlý',
+        'breit ausladend': 'široce rozložitý',
+        'licht, wenige Triebe': 'řídký, málo výhonů',
+        'niedrig': 'nízký',
+        'hoch': 'vysoký',
+        'kein Laub': 'bez listí',
+        'wenig': 'málo',
+        'mittel': 'středně',
+        'dicht': 'hustě',
+        'Sommer': 'léto',
+        'Herbst': 'podzim',
+        'keine': 'žádné',
+        'sehr viele': 'velmi mnoho',
         'Wappenschild': 'erbovní štít',
         'Pergament (eingerollt)': 'pergamen (svinutý)',
         'Alte Schriftrolle': 'Starý svitek',
@@ -3922,20 +4170,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'jen kmen',
         'kein Spalt': 'bez trhliny',
         'tief gespalten': 'hluboce rozštípnutý',
-        'rund gewölbt': 'zaoblený',
-        'hoch und schlank': 'vysoký a štíhlý',
-        'breit ausladend': 'široce rozložitý',
-        'licht, wenige Triebe': 'řídký, málo výhonů',
-        'niedrig': 'nízký',
-        'hoch': 'vysoký',
-        'kein Laub': 'bez listí',
-        'wenig': 'málo',
-        'mittel': 'středně',
-        'dicht': 'hustě',
-        'Sommer': 'léto',
-        'Herbst': 'podzim',
-        'keine': 'žádné',
-        'sehr viele': 'velmi mnoho',
         'kräftig und knorrig': 'silné a sukovité',
         'kurz und gedrungen': 'krátké a zavalité',
         'weit ausladend': 'široce rozložité',
@@ -3946,6 +4180,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'úzký',
         'breit': 'široký',
         'füllt das Blatt': 'vyplní list',
+        'gar nicht': 'vůbec',
+        'stark': 'silně',
         'Einstellungen …': 'Nastavení …',
         'Entfernen': 'Odebrat',
         'Foto %d': 'Fotografie %d',
@@ -4011,8 +4247,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 's dubovým listím',
         'Datei nicht gefunden': 'Soubor nenalezen',
         'Einstellungen dieses Bildes': 'Nastavení tohoto obrázku',
-        'gar nicht': 'vůbec',
-        'stark': 'silně',
         'noch kein Bild ausgewählt': 'zatím není vybrán obrázek',
         'Der Bilderordner lässt sich nicht anlegen.': 'Složku s obrázky nelze vytvořit.',
         'Speichern fehlgeschlagen': 'Uložení se nezdařilo',
@@ -4026,7 +4260,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Zvolte prosím jiný.',
         'Noch etwa %s': 'Zbývá asi %s',
         'Gespeichert: %s': 'Uloženo: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Obrázek: %s',
         'um %s': 'kolem %s',
         'vor %s': 'před %s',
         'nach %s': 'po %s',
@@ -4224,6 +4458,23 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Distribuisci i fratelli a sinistra e a destra',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Senza spunta i fratelli maggiori sono '
                                                                       'a sinistra, i minori a destra',
+        'Krone, Laub und Eicheln': 'Chioma, foglie e ghiande',
+        'Spitze des Baums:': "Cima dell'albero:",
+        'Form der Triebe an der Spitze des Baums': "Forma dei germogli in cima all'albero",
+        'Höhe der Spitze:': 'Altezza della cima:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Quanto in alto arrivano i germogli in cima',
+        'Laub:': 'Fogliame:',
+        'Wie dicht die Eichenblätter wachsen': 'Quanto fitte crescono le foglie di quercia',
+        'Jahreszeit:': 'Stagione:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Estate: foglie verdi, autunno: foglie colorate',
+        'Größe der Blätter:': 'Dimensione delle foglie:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Quanto grandi vengono disegnate le foglie di '
+                                                        'quercia',
+        'Eicheln:': 'Ghiande:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': "Quante ghiande pendono dall'albero, "
+                                                                    'singole e a gruppi',
+        'Größe der Eicheln:': 'Dimensione delle ghiande:',
+        'Wie groß die Eicheln gezeichnet werden': 'Quanto grandi vengono disegnate le ghiande',
         'Schilder': 'Scudi',
         'Schildform:': 'Forma degli scudi:',
         'Form und Farbe der Schilder mit den Namen': 'Forma e colore degli scudi con i nomi',
@@ -4289,23 +4540,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Dimensione del nastro nuziale:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Quanto è grande il nastro con la data '
                                                                  'delle nozze sul tronco',
-        'Krone, Laub und Eicheln': 'Chioma, foglie e ghiande',
-        'Spitze des Baums:': "Cima dell'albero:",
-        'Form der Triebe an der Spitze des Baums': "Forma dei germogli in cima all'albero",
-        'Höhe der Spitze:': 'Altezza della cima:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Quanto in alto arrivano i germogli in cima',
-        'Laub:': 'Fogliame:',
-        'Wie dicht die Eichenblätter wachsen': 'Quanto fitte crescono le foglie di quercia',
-        'Jahreszeit:': 'Stagione:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Estate: foglie verdi, autunno: foglie colorate',
-        'Größe der Blätter:': 'Dimensione delle foglie:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Quanto grandi vengono disegnate le foglie di '
-                                                        'quercia',
-        'Eicheln:': 'Ghiande:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': "Quante ghiande pendono dall'albero, "
-                                                                    'singole e a gruppi',
-        'Größe der Eicheln:': 'Dimensione delle ghiande:',
-        'Wie groß die Eicheln gezeichnet werden': 'Quanto grandi vengono disegnate le ghiande',
         'Wurzeln und Boden': 'Radici e terreno',
         'Wurzeln:': 'Radici:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Come '
@@ -4510,6 +4744,45 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'e '
                                                                                                                                                             'immagini '
                                                                                                                                                             'proprie.',
+        'Farben an Hintergrund anpassen:': 'Adatta i colori allo sfondo:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Foglie '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'legno '
+                                                                                                                                                                                                                                                 'si '
+                                                                                                                                                                                                                                                 'avvicinano '
+                                                                                                                                                                                                                                                 'alla '
+                                                                                                                                                                                                                                                 'tonalità '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'alla '
+                                                                                                                                                                                                                                                 'luminosità '
+                                                                                                                                                                                                                                                 "dell'immagine "
+                                                                                                                                                                                                                                                 'di '
+                                                                                                                                                                                                                                                 'sfondo. '
+                                                                                                                                                                                                                                                 'Scudi '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'scritte '
+                                                                                                                                                                                                                                                 'restano '
+                                                                                                                                                                                                                                                 'come '
+                                                                                                                                                                                                                                                 'sono. '
+                                                                                                                                                                                                                                                 'Funziona '
+                                                                                                                                                                                                                                                 'solo '
+                                                                                                                                                                                                                                                 'con '
+                                                                                                                                                                                                                                                 "un'immagine "
+                                                                                                                                                                                                                                                 'di '
+                                                                                                                                                                                                                                                 'sfondo '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'non '
+                                                                                                                                                                                                                                                 'con '
+                                                                                                                                                                                                                                                 'gli '
+                                                                                                                                                                                                                                                 'stili '
+                                                                                                                                                                                                                                                 'di '
+                                                                                                                                                                                                                                                 'albero '
+                                                                                                                                                                                                                                                 'fatti '
+                                                                                                                                                                                                                                                 'di '
+                                                                                                                                                                                                                                                 'una '
+                                                                                                                                                                                                                                                 'o '
+                                                                                                                                                                                                                                                 'due '
+                                                                                                                                                                                                                                                 'tonalità.',
         'Rahmen': 'Cornice',
         'Zierrahmen um das ganze Bild': "Cornice decorativa attorno all'intera immagine",
         'Bilder': 'Immagini',
@@ -4590,6 +4863,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     "all'originale.",
         'Speichern': 'Salva',
         'Eiche, naturgetreu': 'Quercia, realistica',
+        'Gemalte Eiche': 'Quercia dipinta',
         'Japanische Kirsche': 'Ciliegio giapponese',
         'Kiefer auf dem Fels': 'Pino sulla roccia',
         'Bambus': 'Bambù',
@@ -4681,9 +4955,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'in alto',
         'weiß': 'bianco',
         'kein Hintergrund': 'nessuno sfondo',
-        'Foto: Herbstwald': 'Foto: bosco autunnale',
-        'Foto: See im Morgennebel': 'Foto: lago nella nebbia mattutina',
-        'Foto: Tal mit Burgruine': 'Foto: valle con castello in rovina',
+        'Bild: Herbstwald': 'Immagine: bosco autunnale',
+        'Bild: See im Morgennebel': 'Immagine: lago nella nebbia mattutina',
+        'Bild: Tal mit Burgruine': 'Immagine: valle con castello in rovina',
+        'Bild: Bambuswald': 'Immagine: foresta di bambù',
+        'Bild: Alpensee': 'Immagine: lago alpino',
+        'Bild: Altes Dorf': 'Immagine: antico villaggio',
+        'Bild: Buchenwald im Frühling': 'Immagine: faggeta in primavera',
+        'Bild: Winterlandschaft': 'Immagine: paesaggio invernale',
+        'Bild: Ostseeküste': 'Immagine: costa del Mar Baltico',
+        'Bild: Burg am Rhein': 'Immagine: castello sul Reno',
+        'Bild: Sternennacht': 'Immagine: notte stellata',
+        'Bild: Herbsttal': 'Immagine: valle autunnale',
         'Hintergrund einstellen': 'Imposta sfondo',
         'Bild auswählen …': 'Scegli immagine …',
         'Bilderordner öffnen': 'Apri la cartella immagini',
@@ -4713,6 +4996,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Rami:',
         'Krone:': 'Chioma:',
         'Baumart:': "Stile dell'albero:",
+        'rund gewölbt': 'arrotondata',
+        'hoch und schlank': 'alta e slanciata',
+        'breit ausladend': 'ampia e distesa',
+        'licht, wenige Triebe': 'rada, pochi germogli',
+        'niedrig': 'bassa',
+        'hoch': 'alta',
+        'kein Laub': 'senza fogliame',
+        'wenig': 'poco',
+        'mittel': 'medio',
+        'dicht': 'fitto',
+        'Sommer': 'estate',
+        'Herbst': 'autunno',
+        'keine': 'nessuna',
+        'sehr viele': 'moltissime',
         'Wappenschild': 'scudo araldico',
         'Pergament (eingerollt)': 'pergamena (arrotolata)',
         'Alte Schriftrolle': 'Vecchio rotolo',
@@ -4729,20 +5026,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'solo il tronco',
         'kein Spalt': 'nessuna spaccatura',
         'tief gespalten': 'profondamente spaccato',
-        'rund gewölbt': 'arrotondata',
-        'hoch und schlank': 'alta e slanciata',
-        'breit ausladend': 'ampia e distesa',
-        'licht, wenige Triebe': 'rada, pochi germogli',
-        'niedrig': 'bassa',
-        'hoch': 'alta',
-        'kein Laub': 'senza fogliame',
-        'wenig': 'poco',
-        'mittel': 'medio',
-        'dicht': 'fitto',
-        'Sommer': 'estate',
-        'Herbst': 'autunno',
-        'keine': 'nessuna',
-        'sehr viele': 'moltissime',
         'kräftig und knorrig': 'robuste e nodose',
         'kurz und gedrungen': 'corte e tozze',
         'weit ausladend': 'molto estese',
@@ -4753,6 +5036,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'stretto',
         'breit': 'largo',
         'füllt das Blatt': 'riempie il foglio',
+        'gar nicht': 'per niente',
+        'stark': 'molto',
         'Einstellungen …': 'Impostazioni …',
         'Entfernen': 'Rimuovi',
         'Foto %d': 'Foto %d',
@@ -4817,8 +5102,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'con foglie di quercia',
         'Datei nicht gefunden': 'File non trovato',
         'Einstellungen dieses Bildes': 'Impostazioni di questa immagine',
-        'gar nicht': 'per niente',
-        'stark': 'molto',
         'noch kein Bild ausgewählt': 'nessuna immagine scelta',
         'Der Bilderordner lässt sich nicht anlegen.': 'Impossibile creare la cartella immagini.',
         'Speichern fehlgeschlagen': 'Salvataggio non riuscito',
@@ -4832,7 +5115,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          "immagine. Sceglierne un'altra.",
         'Noch etwa %s': 'Ancora circa %s',
         'Gespeichert: %s': 'Salvato: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Immagine: %s',
         'um %s': 'circa %s',
         'vor %s': 'prima del %s',
         'nach %s': 'dopo il %s',
@@ -5041,6 +5324,23 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Sin marcar, los hermanos mayores van '
                                                                       'a la izquierda y los menores a la '
                                                                       'derecha',
+        'Krone, Laub und Eicheln': 'Copa, hojas y bellotas',
+        'Spitze des Baums:': 'Copa del árbol:',
+        'Form der Triebe an der Spitze des Baums': 'Forma de los brotes en la copa del árbol',
+        'Höhe der Spitze:': 'Altura de la copa:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hasta dónde llegan hacia arriba los brotes '
+                                                               'de la copa',
+        'Laub:': 'Follaje:',
+        'Wie dicht die Eichenblätter wachsen': 'Qué tan densas crecen las hojas de roble',
+        'Jahreszeit:': 'Estación:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Verano: hojas verdes, otoño: hojas de colores',
+        'Größe der Blätter:': 'Tamaño de las hojas:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Qué tamaño tienen las hojas de roble dibujadas',
+        'Eicheln:': 'Bellotas:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Cuántas bellotas cuelgan del árbol, '
+                                                                    'sueltas y en grupos',
+        'Größe der Eicheln:': 'Tamaño de las bellotas:',
+        'Wie groß die Eicheln gezeichnet werden': 'Qué tamaño tienen las bellotas dibujadas',
         'Schilder': 'Escudos',
         'Schildform:': 'Forma de los escudos:',
         'Form und Farbe der Schilder mit den Namen': 'Forma y color de los escudos con los nombres',
@@ -5110,23 +5410,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Tamaño de la cinta de boda:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Qué tamaño tiene la cinta con la fecha de '
                                                                  'boda en el tronco',
-        'Krone, Laub und Eicheln': 'Copa, hojas y bellotas',
-        'Spitze des Baums:': 'Copa del árbol:',
-        'Form der Triebe an der Spitze des Baums': 'Forma de los brotes en la copa del árbol',
-        'Höhe der Spitze:': 'Altura de la copa:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hasta dónde llegan hacia arriba los brotes '
-                                                               'de la copa',
-        'Laub:': 'Follaje:',
-        'Wie dicht die Eichenblätter wachsen': 'Qué tan densas crecen las hojas de roble',
-        'Jahreszeit:': 'Estación:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Verano: hojas verdes, otoño: hojas de colores',
-        'Größe der Blätter:': 'Tamaño de las hojas:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Qué tamaño tienen las hojas de roble dibujadas',
-        'Eicheln:': 'Bellotas:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Cuántas bellotas cuelgan del árbol, '
-                                                                    'sueltas y en grupos',
-        'Größe der Eicheln:': 'Tamaño de las bellotas:',
-        'Wie groß die Eicheln gezeichnet werden': 'Qué tamaño tienen las bellotas dibujadas',
         'Wurzeln und Boden': 'Raíces y suelo',
         'Wurzeln:': 'Raíces:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Cómo '
@@ -5350,6 +5633,50 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'e '
                                                                                                                                                             'imágenes '
                                                                                                                                                             'propias.',
+        'Farben an Hintergrund anpassen:': 'Adaptar los colores al fondo:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'El '
+                                                                                                                                                                                                                                                 'follaje '
+                                                                                                                                                                                                                                                 'y '
+                                                                                                                                                                                                                                                 'la '
+                                                                                                                                                                                                                                                 'madera '
+                                                                                                                                                                                                                                                 'se '
+                                                                                                                                                                                                                                                 'acercan '
+                                                                                                                                                                                                                                                 'al '
+                                                                                                                                                                                                                                                 'tono '
+                                                                                                                                                                                                                                                 'y '
+                                                                                                                                                                                                                                                 'al '
+                                                                                                                                                                                                                                                 'brillo '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'la '
+                                                                                                                                                                                                                                                 'imagen '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'fondo. '
+                                                                                                                                                                                                                                                 'Los '
+                                                                                                                                                                                                                                                 'escudos '
+                                                                                                                                                                                                                                                 'y '
+                                                                                                                                                                                                                                                 'el '
+                                                                                                                                                                                                                                                 'texto '
+                                                                                                                                                                                                                                                 'no '
+                                                                                                                                                                                                                                                 'cambian. '
+                                                                                                                                                                                                                                                 'Solo '
+                                                                                                                                                                                                                                                 'funciona '
+                                                                                                                                                                                                                                                 'con '
+                                                                                                                                                                                                                                                 'una '
+                                                                                                                                                                                                                                                 'imagen '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'fondo '
+                                                                                                                                                                                                                                                 'y '
+                                                                                                                                                                                                                                                 'no '
+                                                                                                                                                                                                                                                 'con '
+                                                                                                                                                                                                                                                 'los '
+                                                                                                                                                                                                                                                 'estilos '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'árbol '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'uno '
+                                                                                                                                                                                                                                                 'o '
+                                                                                                                                                                                                                                                 'dos '
+                                                                                                                                                                                                                                                 'tonos.',
         'Rahmen': 'Marco',
         'Zierrahmen um das ganze Bild': 'Marco decorativo alrededor de toda la imagen',
         'Bilder': 'Imágenes',
@@ -5436,6 +5763,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'original.',
         'Speichern': 'Guardar',
         'Eiche, naturgetreu': 'Roble, realista',
+        'Gemalte Eiche': 'Roble pintado',
         'Japanische Kirsche': 'Cerezo japonés',
         'Kiefer auf dem Fels': 'Pino sobre la roca',
         'Bambus': 'Bambú',
@@ -5528,9 +5856,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'arriba',
         'weiß': 'blanco',
         'kein Hintergrund': 'sin fondo',
-        'Foto: Herbstwald': 'Foto: bosque otoñal',
-        'Foto: See im Morgennebel': 'Foto: lago en la niebla matinal',
-        'Foto: Tal mit Burgruine': 'Foto: valle con castillo en ruinas',
+        'Bild: Herbstwald': 'Imagen: bosque otoñal',
+        'Bild: See im Morgennebel': 'Imagen: lago en la niebla matinal',
+        'Bild: Tal mit Burgruine': 'Imagen: valle con castillo en ruinas',
+        'Bild: Bambuswald': 'Imagen: bosque de bambú',
+        'Bild: Alpensee': 'Imagen: lago alpino',
+        'Bild: Altes Dorf': 'Imagen: pueblo antiguo',
+        'Bild: Buchenwald im Frühling': 'Imagen: hayedo en primavera',
+        'Bild: Winterlandschaft': 'Imagen: paisaje invernal',
+        'Bild: Ostseeküste': 'Imagen: costa del mar Báltico',
+        'Bild: Burg am Rhein': 'Imagen: castillo a orillas del Rin',
+        'Bild: Sternennacht': 'Imagen: noche estrellada',
+        'Bild: Herbsttal': 'Imagen: valle en otoño',
         'Hintergrund einstellen': 'Ajustar el fondo',
         'Bild auswählen …': 'Elegir imagen …',
         'Bilderordner öffnen': 'Abrir la carpeta de imágenes',
@@ -5560,6 +5897,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Ramas:',
         'Krone:': 'Copa:',
         'Baumart:': 'Estilo del árbol:',
+        'rund gewölbt': 'redondeada',
+        'hoch und schlank': 'alta y esbelta',
+        'breit ausladend': 'ancha y extendida',
+        'licht, wenige Triebe': 'rala, pocos brotes',
+        'niedrig': 'baja',
+        'hoch': 'alta',
+        'kein Laub': 'sin follaje',
+        'wenig': 'poco',
+        'mittel': 'medio',
+        'dicht': 'denso',
+        'Sommer': 'verano',
+        'Herbst': 'otoño',
+        'keine': 'ninguna',
+        'sehr viele': 'muchísimas',
         'Wappenschild': 'escudo de armas',
         'Pergament (eingerollt)': 'pergamino (enrollado)',
         'Alte Schriftrolle': 'Pergamino antiguo',
@@ -5576,20 +5927,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'solo el tronco',
         'kein Spalt': 'sin grieta',
         'tief gespalten': 'profundamente partido',
-        'rund gewölbt': 'redondeada',
-        'hoch und schlank': 'alta y esbelta',
-        'breit ausladend': 'ancha y extendida',
-        'licht, wenige Triebe': 'rala, pocos brotes',
-        'niedrig': 'baja',
-        'hoch': 'alta',
-        'kein Laub': 'sin follaje',
-        'wenig': 'poco',
-        'mittel': 'medio',
-        'dicht': 'denso',
-        'Sommer': 'verano',
-        'Herbst': 'otoño',
-        'keine': 'ninguna',
-        'sehr viele': 'muchísimas',
         'kräftig und knorrig': 'fuertes y nudosas',
         'kurz und gedrungen': 'cortas y robustas',
         'weit ausladend': 'muy extendidas',
@@ -5600,6 +5937,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'estrecho',
         'breit': 'ancho',
         'füllt das Blatt': 'llena la hoja',
+        'gar nicht': 'nada',
+        'stark': 'mucho',
         'Einstellungen …': 'Ajustes …',
         'Entfernen': 'Quitar',
         'Foto %d': 'Foto %d',
@@ -5664,8 +6003,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'con hojas de roble',
         'Datei nicht gefunden': 'Archivo no encontrado',
         'Einstellungen dieses Bildes': 'Ajustes de esta imagen',
-        'gar nicht': 'nada',
-        'stark': 'mucho',
         'noch kein Bild ausgewählt': 'aún no se ha elegido imagen',
         'Der Bilderordner lässt sich nicht anlegen.': 'No se puede crear la carpeta de imágenes.',
         'Speichern fehlgeschlagen': 'Error al guardar',
@@ -5679,7 +6016,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Elija otra.',
         'Noch etwa %s': 'Quedan unos %s',
         'Gespeichert: %s': 'Guardado: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Imagen: %s',
         'um %s': 'hacia %s',
         'vor %s': 'antes de %s',
         'nach %s': 'después de %s',
@@ -5889,6 +6226,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Fördela syskonen jämnt till vänster och höger',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Utan bock står äldre syskon till '
                                                                       'vänster, yngre till höger',
+        'Krone, Laub und Eicheln': 'Krona, löv och ekollon',
+        'Spitze des Baums:': 'Trädets topp:',
+        'Form der Triebe an der Spitze des Baums': 'Formen på skotten i trädets topp',
+        'Höhe der Spitze:': 'Toppens höjd:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hur högt skotten i toppen når',
+        'Laub:': 'Lövverk:',
+        'Wie dicht die Eichenblätter wachsen': 'Hur tätt eklöven växer',
+        'Jahreszeit:': 'Årstid:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sommar: gröna löv, höst: färgade löv',
+        'Größe der Blätter:': 'Bladens storlek:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Hur stora eklöven ritas',
+        'Eicheln:': 'Ekollon:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hur många ekollon som hänger i trädet, '
+                                                                    'enstaka och i klasar',
+        'Größe der Eicheln:': 'Ekollonens storlek:',
+        'Wie groß die Eicheln gezeichnet werden': 'Hur stora ekollonen ritas',
         'Schilder': 'Sköldar',
         'Schildform:': 'Sköldform:',
         'Form und Farbe der Schilder mit den Namen': 'Form och färg på namnsköldarna',
@@ -5949,22 +6302,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Bröllopsbandets storlek:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Hur stort bandet med bröllopsdatumet på '
                                                                  'stammen är',
-        'Krone, Laub und Eicheln': 'Krona, löv och ekollon',
-        'Spitze des Baums:': 'Trädets topp:',
-        'Form der Triebe an der Spitze des Baums': 'Formen på skotten i trädets topp',
-        'Höhe der Spitze:': 'Toppens höjd:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hur högt skotten i toppen når',
-        'Laub:': 'Lövverk:',
-        'Wie dicht die Eichenblätter wachsen': 'Hur tätt eklöven växer',
-        'Jahreszeit:': 'Årstid:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sommar: gröna löv, höst: färgade löv',
-        'Größe der Blätter:': 'Bladens storlek:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Hur stora eklöven ritas',
-        'Eicheln:': 'Ekollon:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hur många ekollon som hänger i trädet, '
-                                                                    'enstaka och i klasar',
-        'Größe der Eicheln:': 'Ekollonens storlek:',
-        'Wie groß die Eicheln gezeichnet werden': 'Hur stora ekollonen ritas',
         'Wurzeln und Boden': 'Rötter och mark',
         'Wurzeln:': 'Rötter:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Hur '
@@ -6175,6 +6512,38 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'och '
                                                                                                                                                             'egna '
                                                                                                                                                             'bilder.',
+        'Farben an Hintergrund anpassen:': 'Anpassa färgerna till bakgrunden:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Löv '
+                                                                                                                                                                                                                                                 'och '
+                                                                                                                                                                                                                                                 'trä '
+                                                                                                                                                                                                                                                 'närmar '
+                                                                                                                                                                                                                                                 'sig '
+                                                                                                                                                                                                                                                 'bakgrundsbildens '
+                                                                                                                                                                                                                                                 'färgton '
+                                                                                                                                                                                                                                                 'och '
+                                                                                                                                                                                                                                                 'ljusstyrka. '
+                                                                                                                                                                                                                                                 'Sköldar '
+                                                                                                                                                                                                                                                 'och '
+                                                                                                                                                                                                                                                 'text '
+                                                                                                                                                                                                                                                 'förblir '
+                                                                                                                                                                                                                                                 'som '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'är. '
+                                                                                                                                                                                                                                                 'Fungerar '
+                                                                                                                                                                                                                                                 'bara '
+                                                                                                                                                                                                                                                 'med '
+                                                                                                                                                                                                                                                 'en '
+                                                                                                                                                                                                                                                 'bakgrundsbild '
+                                                                                                                                                                                                                                                 'och '
+                                                                                                                                                                                                                                                 'inte '
+                                                                                                                                                                                                                                                 'för '
+                                                                                                                                                                                                                                                 'trädstilar '
+                                                                                                                                                                                                                                                 'med '
+                                                                                                                                                                                                                                                 'bara '
+                                                                                                                                                                                                                                                 'en '
+                                                                                                                                                                                                                                                 'eller '
+                                                                                                                                                                                                                                                 'två '
+                                                                                                                                                                                                                                                 'toner.',
         'Rahmen': 'Ram',
         'Zierrahmen um das ganze Bild': 'Dekorram runt hela bilden',
         'Bilder': 'Bilder',
@@ -6252,6 +6621,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'originalet.',
         'Speichern': 'Spara',
         'Eiche, naturgetreu': 'Ek, naturtrogen',
+        'Gemalte Eiche': 'Målad ek',
         'Japanische Kirsche': 'Japanskt körsbärsträd',
         'Kiefer auf dem Fels': 'Tall på klippan',
         'Bambus': 'Bambu',
@@ -6336,9 +6706,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'överst',
         'weiß': 'vit',
         'kein Hintergrund': 'ingen bakgrund',
-        'Foto: Herbstwald': 'Foto: höstskog',
-        'Foto: See im Morgennebel': 'Foto: sjö i morgondimma',
-        'Foto: Tal mit Burgruine': 'Foto: dal med borgruin',
+        'Bild: Herbstwald': 'Bild: höstskog',
+        'Bild: See im Morgennebel': 'Bild: sjö i morgondimma',
+        'Bild: Tal mit Burgruine': 'Bild: dal med borgruin',
+        'Bild: Bambuswald': 'Bild: bambuskog',
+        'Bild: Alpensee': 'Bild: alpsjö',
+        'Bild: Altes Dorf': 'Bild: gammal by',
+        'Bild: Buchenwald im Frühling': 'Bild: bokskog på våren',
+        'Bild: Winterlandschaft': 'Bild: vinterlandskap',
+        'Bild: Ostseeküste': 'Bild: Östersjökusten',
+        'Bild: Burg am Rhein': 'Bild: borg vid Rhen',
+        'Bild: Sternennacht': 'Bild: stjärnnatt',
+        'Bild: Herbsttal': 'Bild: höstdal',
         'Hintergrund einstellen': 'Ställ in bakgrund',
         'Bild auswählen …': 'Välj bild …',
         'Bilderordner öffnen': 'Öppna bildmappen',
@@ -6368,6 +6747,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Grenar:',
         'Krone:': 'Krona:',
         'Baumart:': 'Trädstil:',
+        'rund gewölbt': 'rundad',
+        'hoch und schlank': 'hög och smal',
+        'breit ausladend': 'bred och utbredd',
+        'licht, wenige Triebe': 'gles, få skott',
+        'niedrig': 'låg',
+        'hoch': 'hög',
+        'kein Laub': 'inget lövverk',
+        'wenig': 'lite',
+        'mittel': 'mellan',
+        'dicht': 'tätt',
+        'Sommer': 'sommar',
+        'Herbst': 'höst',
+        'keine': 'inga',
+        'sehr viele': 'väldigt många',
         'Wappenschild': 'vapensköld',
         'Pergament (eingerollt)': 'pergament (ihoprullat)',
         'Alte Schriftrolle': 'Gammal skriftrulle',
@@ -6384,20 +6777,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'bara stammen',
         'kein Spalt': 'ingen spricka',
         'tief gespalten': 'djupt kluven',
-        'rund gewölbt': 'rundad',
-        'hoch und schlank': 'hög och smal',
-        'breit ausladend': 'bred och utbredd',
-        'licht, wenige Triebe': 'gles, få skott',
-        'niedrig': 'låg',
-        'hoch': 'hög',
-        'kein Laub': 'inget lövverk',
-        'wenig': 'lite',
-        'mittel': 'mellan',
-        'dicht': 'tätt',
-        'Sommer': 'sommar',
-        'Herbst': 'höst',
-        'keine': 'inga',
-        'sehr viele': 'väldigt många',
         'kräftig und knorrig': 'kraftiga och knotiga',
         'kurz und gedrungen': 'korta och satta',
         'weit ausladend': 'vitt utbredda',
@@ -6408,6 +6787,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'smal',
         'breit': 'bred',
         'füllt das Blatt': 'fyller bladet',
+        'gar nicht': 'inte alls',
+        'stark': 'mycket',
         'Einstellungen …': 'Inställningar …',
         'Entfernen': 'Ta bort',
         'Foto %d': 'Foto %d',
@@ -6471,8 +6852,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'med eklöv',
         'Datei nicht gefunden': 'Filen hittades inte',
         'Einstellungen dieses Bildes': 'Inställningar för den här bilden',
-        'gar nicht': 'inte alls',
-        'stark': 'mycket',
         'noch kein Bild ausgewählt': 'ingen bild vald ännu',
         'Der Bilderordner lässt sich nicht anlegen.': 'Bildmappen kan inte skapas.',
         'Speichern fehlgeschlagen': 'Det gick inte att spara',
@@ -6486,7 +6865,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'annan.',
         'Noch etwa %s': 'Ungefär %s kvar',
         'Gespeichert: %s': 'Sparat: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Bild: %s',
         'um %s': 'omkr. %s',
         'vor %s': 'före %s',
         'nach %s': 'efter %s',
@@ -6686,6 +7065,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Fordel søskende jævnt til venstre og højre',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Uden flueben står ældre søskende til '
                                                                       'venstre, yngre til højre',
+        'Krone, Laub und Eicheln': 'Krone, løv og agern',
+        'Spitze des Baums:': 'Træets top:',
+        'Form der Triebe an der Spitze des Baums': 'Formen på skuddene i træets top',
+        'Höhe der Spitze:': 'Toppens højde:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hvor højt skuddene i toppen når',
+        'Laub:': 'Løv:',
+        'Wie dicht die Eichenblätter wachsen': 'Hvor tæt egebladene vokser',
+        'Jahreszeit:': 'Årstid:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sommer: grønt løv, efterår: farvet løv',
+        'Größe der Blätter:': 'Bladenes størrelse:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Hvor store egebladene tegnes',
+        'Eicheln:': 'Agern:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hvor mange agern der hænger på træet, '
+                                                                    'enkeltvis og i klynger',
+        'Größe der Eicheln:': 'Agernes størrelse:',
+        'Wie groß die Eicheln gezeichnet werden': 'Hvor store agernene tegnes',
         'Schilder': 'Skjolde',
         'Schildform:': 'Skjoldform:',
         'Form und Farbe der Schilder mit den Namen': 'Form og farve på navneskjoldene',
@@ -6746,22 +7141,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Bryllupsbåndets størrelse:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Hvor stort båndet med bryllupsdatoen på '
                                                                  'stammen er',
-        'Krone, Laub und Eicheln': 'Krone, løv og agern',
-        'Spitze des Baums:': 'Træets top:',
-        'Form der Triebe an der Spitze des Baums': 'Formen på skuddene i træets top',
-        'Höhe der Spitze:': 'Toppens højde:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hvor højt skuddene i toppen når',
-        'Laub:': 'Løv:',
-        'Wie dicht die Eichenblätter wachsen': 'Hvor tæt egebladene vokser',
-        'Jahreszeit:': 'Årstid:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sommer: grønt løv, efterår: farvet løv',
-        'Größe der Blätter:': 'Bladenes størrelse:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Hvor store egebladene tegnes',
-        'Eicheln:': 'Agern:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hvor mange agern der hænger på træet, '
-                                                                    'enkeltvis og i klynger',
-        'Größe der Eicheln:': 'Agernes størrelse:',
-        'Wie groß die Eicheln gezeichnet werden': 'Hvor store agernene tegnes',
         'Wurzeln und Boden': 'Rødder og jord',
         'Wurzeln:': 'Rødder:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Hvordan '
@@ -6968,6 +7347,38 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'og '
                                                                                                                                                             'egne '
                                                                                                                                                             'billeder.',
+        'Farben an Hintergrund anpassen:': 'Tilpas farverne til baggrunden:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Løv '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'træ '
+                                                                                                                                                                                                                                                 'nærmer '
+                                                                                                                                                                                                                                                 'sig '
+                                                                                                                                                                                                                                                 'baggrundsbilledets '
+                                                                                                                                                                                                                                                 'farvetone '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'lysstyrke. '
+                                                                                                                                                                                                                                                 'Skjolde '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'tekst '
+                                                                                                                                                                                                                                                 'forbliver, '
+                                                                                                                                                                                                                                                 'som '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'er. '
+                                                                                                                                                                                                                                                 'Virker '
+                                                                                                                                                                                                                                                 'kun '
+                                                                                                                                                                                                                                                 'med '
+                                                                                                                                                                                                                                                 'et '
+                                                                                                                                                                                                                                                 'baggrundsbillede '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'ikke '
+                                                                                                                                                                                                                                                 'for '
+                                                                                                                                                                                                                                                 'træstile '
+                                                                                                                                                                                                                                                 'med '
+                                                                                                                                                                                                                                                 'kun '
+                                                                                                                                                                                                                                                 'en '
+                                                                                                                                                                                                                                                 'eller '
+                                                                                                                                                                                                                                                 'to '
+                                                                                                                                                                                                                                                 'toner.',
         'Rahmen': 'Ramme',
         'Zierrahmen um das ganze Bild': 'Pynteramme om hele billedet',
         'Bilder': 'Billeder',
@@ -7047,6 +7458,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'igen.',
         'Speichern': 'Gem',
         'Eiche, naturgetreu': 'Eg, naturtro',
+        'Gemalte Eiche': 'Malet eg',
         'Japanische Kirsche': 'Japansk kirsebærtræ',
         'Kiefer auf dem Fels': 'Fyr på klippen',
         'Bambus': 'Bambus',
@@ -7131,9 +7543,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'øverst',
         'weiß': 'hvid',
         'kein Hintergrund': 'ingen baggrund',
-        'Foto: Herbstwald': 'Foto: efterårsskov',
-        'Foto: See im Morgennebel': 'Foto: sø i morgentåge',
-        'Foto: Tal mit Burgruine': 'Foto: dal med borgruin',
+        'Bild: Herbstwald': 'Billede: efterårsskov',
+        'Bild: See im Morgennebel': 'Billede: sø i morgentåge',
+        'Bild: Tal mit Burgruine': 'Billede: dal med borgruin',
+        'Bild: Bambuswald': 'Billede: bambusskov',
+        'Bild: Alpensee': 'Billede: alpesø',
+        'Bild: Altes Dorf': 'Billede: gammel landsby',
+        'Bild: Buchenwald im Frühling': 'Billede: bøgeskov om foråret',
+        'Bild: Winterlandschaft': 'Billede: vinterlandskab',
+        'Bild: Ostseeküste': 'Billede: Østersøkysten',
+        'Bild: Burg am Rhein': 'Billede: borg ved Rhinen',
+        'Bild: Sternennacht': 'Billede: stjernenat',
+        'Bild: Herbsttal': 'Billede: efterårsdal',
         'Hintergrund einstellen': 'Indstil baggrund',
         'Bild auswählen …': 'Vælg billede …',
         'Bilderordner öffnen': 'Åbn billedmappen',
@@ -7162,6 +7583,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Grene:',
         'Krone:': 'Krone:',
         'Baumart:': 'Træstil:',
+        'rund gewölbt': 'afrundet',
+        'hoch und schlank': 'høj og slank',
+        'breit ausladend': 'bred og udbredt',
+        'licht, wenige Triebe': 'åben, få skud',
+        'niedrig': 'lav',
+        'hoch': 'høj',
+        'kein Laub': 'intet løv',
+        'wenig': 'lidt',
+        'mittel': 'middel',
+        'dicht': 'tæt',
+        'Sommer': 'sommer',
+        'Herbst': 'efterår',
+        'keine': 'ingen',
+        'sehr viele': 'rigtig mange',
         'Wappenschild': 'våbenskjold',
         'Pergament (eingerollt)': 'pergament (rullet)',
         'Alte Schriftrolle': 'Gammel skriftrulle',
@@ -7178,20 +7613,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'kun stammen',
         'kein Spalt': 'ingen sprække',
         'tief gespalten': 'dybt kløvet',
-        'rund gewölbt': 'afrundet',
-        'hoch und schlank': 'høj og slank',
-        'breit ausladend': 'bred og udbredt',
-        'licht, wenige Triebe': 'åben, få skud',
-        'niedrig': 'lav',
-        'hoch': 'høj',
-        'kein Laub': 'intet løv',
-        'wenig': 'lidt',
-        'mittel': 'middel',
-        'dicht': 'tæt',
-        'Sommer': 'sommer',
-        'Herbst': 'efterår',
-        'keine': 'ingen',
-        'sehr viele': 'rigtig mange',
         'kräftig und knorrig': 'kraftige og knudrede',
         'kurz und gedrungen': 'korte og kompakte',
         'weit ausladend': 'vidt udbredte',
@@ -7202,6 +7623,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'smal',
         'breit': 'bred',
         'füllt das Blatt': 'fylder arket',
+        'gar nicht': 'slet ikke',
+        'stark': 'meget',
         'Einstellungen …': 'Indstillinger …',
         'Entfernen': 'Fjern',
         'Foto %d': 'Foto %d',
@@ -7266,8 +7689,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'med egeløv',
         'Datei nicht gefunden': 'Filen blev ikke fundet',
         'Einstellungen dieses Bildes': 'Indstillinger for dette billede',
-        'gar nicht': 'slet ikke',
-        'stark': 'meget',
         'noch kein Bild ausgewählt': 'intet billede valgt endnu',
         'Der Bilderordner lässt sich nicht anlegen.': 'Billedmappen kan ikke oprettes.',
         'Speichern fehlgeschlagen': 'Gemning mislykkedes',
@@ -7281,7 +7702,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'andet.',
         'Noch etwa %s': 'Ca. %s tilbage',
         'Gespeichert: %s': 'Gemt: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Billede: %s',
         'um %s': 'ca. %s',
         'vor %s': 'før %s',
         'nach %s': 'efter %s',
@@ -7486,6 +7907,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Fordel søsken jevnt til venstre og høyre',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Uten hake står eldre søsken til '
                                                                       'venstre, yngre til høyre',
+        'Krone, Laub und Eicheln': 'Krone, løv og eikenøtter',
+        'Spitze des Baums:': 'Toppen av treet:',
+        'Form der Triebe an der Spitze des Baums': 'Formen på skuddene i toppen av treet',
+        'Höhe der Spitze:': 'Toppens høyde:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hvor høyt skuddene i toppen når',
+        'Laub:': 'Løv:',
+        'Wie dicht die Eichenblätter wachsen': 'Hvor tett eikebladene vokser',
+        'Jahreszeit:': 'Årstid:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sommer: grønt løv, høst: fargerikt løv',
+        'Größe der Blätter:': 'Størrelse på bladene:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Hvor store eikebladene tegnes',
+        'Eicheln:': 'Eikenøtter:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hvor mange eikenøtter som henger på '
+                                                                    'treet, enkeltvis og i klaser',
+        'Größe der Eicheln:': 'Størrelse på eikenøttene:',
+        'Wie groß die Eicheln gezeichnet werden': 'Hvor store eikenøttene tegnes',
         'Schilder': 'Skjold',
         'Schildform:': 'Skjoldform:',
         'Form und Farbe der Schilder mit den Namen': 'Form og farge på navneskjoldene',
@@ -7546,22 +7983,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Størrelse på bryllupsbåndet:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Hvor stort båndet med bryllupsdatoen på '
                                                                  'stammen er',
-        'Krone, Laub und Eicheln': 'Krone, løv og eikenøtter',
-        'Spitze des Baums:': 'Toppen av treet:',
-        'Form der Triebe an der Spitze des Baums': 'Formen på skuddene i toppen av treet',
-        'Höhe der Spitze:': 'Toppens høyde:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hvor høyt skuddene i toppen når',
-        'Laub:': 'Løv:',
-        'Wie dicht die Eichenblätter wachsen': 'Hvor tett eikebladene vokser',
-        'Jahreszeit:': 'Årstid:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sommer: grønt løv, høst: fargerikt løv',
-        'Größe der Blätter:': 'Størrelse på bladene:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Hvor store eikebladene tegnes',
-        'Eicheln:': 'Eikenøtter:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hvor mange eikenøtter som henger på '
-                                                                    'treet, enkeltvis og i klaser',
-        'Größe der Eicheln:': 'Størrelse på eikenøttene:',
-        'Wie groß die Eicheln gezeichnet werden': 'Hvor store eikenøttene tegnes',
         'Wurzeln und Boden': 'Røtter og bakke',
         'Wurzeln:': 'Røtter:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Hvordan '
@@ -7772,6 +8193,39 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'og '
                                                                                                                                                             'egne '
                                                                                                                                                             'bilder.',
+        'Farben an Hintergrund anpassen:': 'Tilpass fargene til bakgrunnen:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Løv '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'tre '
+                                                                                                                                                                                                                                                 'nærmer '
+                                                                                                                                                                                                                                                 'seg '
+                                                                                                                                                                                                                                                 'fargetonen '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'lysstyrken '
+                                                                                                                                                                                                                                                 'i '
+                                                                                                                                                                                                                                                 'bakgrunnsbildet. '
+                                                                                                                                                                                                                                                 'Skjold '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'tekst '
+                                                                                                                                                                                                                                                 'forblir '
+                                                                                                                                                                                                                                                 'som '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'er. '
+                                                                                                                                                                                                                                                 'Virker '
+                                                                                                                                                                                                                                                 'bare '
+                                                                                                                                                                                                                                                 'med '
+                                                                                                                                                                                                                                                 'et '
+                                                                                                                                                                                                                                                 'bakgrunnsbilde '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'ikke '
+                                                                                                                                                                                                                                                 'for '
+                                                                                                                                                                                                                                                 'trestiler '
+                                                                                                                                                                                                                                                 'med '
+                                                                                                                                                                                                                                                 'bare '
+                                                                                                                                                                                                                                                 'én '
+                                                                                                                                                                                                                                                 'eller '
+                                                                                                                                                                                                                                                 'to '
+                                                                                                                                                                                                                                                 'toner.',
         'Rahmen': 'Ramme',
         'Zierrahmen um das ganze Bild': 'Pynteramme rundt hele bildet',
         'Bilder': 'Bilder',
@@ -7849,6 +8303,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'igjen.',
         'Speichern': 'Lagre',
         'Eiche, naturgetreu': 'Eik, naturtro',
+        'Gemalte Eiche': 'Malt eik',
         'Japanische Kirsche': 'Japansk kirsebærtre',
         'Kiefer auf dem Fels': 'Furu på berget',
         'Bambus': 'Bambus',
@@ -7933,9 +8388,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'øverst',
         'weiß': 'hvit',
         'kein Hintergrund': 'ingen bakgrunn',
-        'Foto: Herbstwald': 'Foto: høstskog',
-        'Foto: See im Morgennebel': 'Foto: innsjø i morgentåke',
-        'Foto: Tal mit Burgruine': 'Foto: dal med borgruin',
+        'Bild: Herbstwald': 'Bilde: høstskog',
+        'Bild: See im Morgennebel': 'Bilde: innsjø i morgentåke',
+        'Bild: Tal mit Burgruine': 'Bilde: dal med borgruin',
+        'Bild: Bambuswald': 'Bilde: bambusskog',
+        'Bild: Alpensee': 'Bilde: alpesjø',
+        'Bild: Altes Dorf': 'Bilde: gammel landsby',
+        'Bild: Buchenwald im Frühling': 'Bilde: bøkeskog om våren',
+        'Bild: Winterlandschaft': 'Bilde: vinterlandskap',
+        'Bild: Ostseeküste': 'Bilde: Østersjøkysten',
+        'Bild: Burg am Rhein': 'Bilde: borg ved Rhinen',
+        'Bild: Sternennacht': 'Bilde: stjernenatt',
+        'Bild: Herbsttal': 'Bilde: høstdal',
         'Hintergrund einstellen': 'Still inn bakgrunn',
         'Bild auswählen …': 'Velg bilde …',
         'Bilderordner öffnen': 'Åpne bildemappen',
@@ -7964,6 +8428,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Greiner:',
         'Krone:': 'Krone:',
         'Baumart:': 'Trestil:',
+        'rund gewölbt': 'avrundet',
+        'hoch und schlank': 'høy og slank',
+        'breit ausladend': 'bred og utbredt',
+        'licht, wenige Triebe': 'glissen, få skudd',
+        'niedrig': 'lav',
+        'hoch': 'høy',
+        'kein Laub': 'ikke løv',
+        'wenig': 'lite',
+        'mittel': 'middels',
+        'dicht': 'tett',
+        'Sommer': 'sommer',
+        'Herbst': 'høst',
+        'keine': 'ingen',
+        'sehr viele': 'svært mange',
         'Wappenschild': 'våpenskjold',
         'Pergament (eingerollt)': 'pergament (rullet)',
         'Alte Schriftrolle': 'Gammel skriftrull',
@@ -7980,20 +8458,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'bare stammen',
         'kein Spalt': 'ingen sprekk',
         'tief gespalten': 'dypt kløyvd',
-        'rund gewölbt': 'avrundet',
-        'hoch und schlank': 'høy og slank',
-        'breit ausladend': 'bred og utbredt',
-        'licht, wenige Triebe': 'glissen, få skudd',
-        'niedrig': 'lav',
-        'hoch': 'høy',
-        'kein Laub': 'ikke løv',
-        'wenig': 'lite',
-        'mittel': 'middels',
-        'dicht': 'tett',
-        'Sommer': 'sommer',
-        'Herbst': 'høst',
-        'keine': 'ingen',
-        'sehr viele': 'svært mange',
         'kräftig und knorrig': 'kraftige og knortete',
         'kurz und gedrungen': 'korte og kraftige',
         'weit ausladend': 'vidt utbredte',
@@ -8004,6 +8468,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'smal',
         'breit': 'bred',
         'füllt das Blatt': 'fyller arket',
+        'gar nicht': 'ikke i det hele tatt',
+        'stark': 'mye',
         'Einstellungen …': 'Innstillinger …',
         'Entfernen': 'Fjern',
         'Foto %d': 'Bilde %d',
@@ -8068,8 +8534,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'med eikeløv',
         'Datei nicht gefunden': 'Filen ble ikke funnet',
         'Einstellungen dieses Bildes': 'Innstillinger for dette bildet',
-        'gar nicht': 'ikke i det hele tatt',
-        'stark': 'mye',
         'noch kein Bild ausgewählt': 'ingen bilde valgt ennå',
         'Der Bilderordner lässt sich nicht anlegen.': 'Bildemappen kan ikke opprettes.',
         'Speichern fehlgeschlagen': 'Lagring mislyktes',
@@ -8083,7 +8547,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'annet.',
         'Noch etwa %s': 'Omtrent %s igjen',
         'Gespeichert: %s': 'Lagret: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Bilde: %s',
         'um %s': 'ca. %s',
         'vor %s': 'før %s',
         'nach %s': 'etter %s',
@@ -8287,6 +8751,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                               'oikealle',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Ilman valintaa vanhemmat sisarukset '
                                                                       'ovat vasemmalla, nuoremmat oikealla',
+        'Krone, Laub und Eicheln': 'Latvus, lehdet ja tammenterhot',
+        'Spitze des Baums:': 'Puun latva:',
+        'Form der Triebe an der Spitze des Baums': 'Versojen muoto puun latvassa',
+        'Höhe der Spitze:': 'Latvan korkeus:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Kuinka korkealle latvan versot ulottuvat',
+        'Laub:': 'Lehvistö:',
+        'Wie dicht die Eichenblätter wachsen': 'Kuinka tiheästi tammenlehdet kasvavat',
+        'Jahreszeit:': 'Vuodenaika:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Kesä: vihreät lehdet, syksy: värikkäät lehdet',
+        'Größe der Blätter:': 'Lehtien koko:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Kuinka suuriksi tammenlehdet piirretään',
+        'Eicheln:': 'Tammenterhot:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Kuinka monta tammenterhoa puussa '
+                                                                    'roikkuu, yksittäin ja ryhmissä',
+        'Größe der Eicheln:': 'Tammenterhojen koko:',
+        'Wie groß die Eicheln gezeichnet werden': 'Kuinka suuriksi tammenterhot piirretään',
         'Schilder': 'Kilvet',
         'Schildform:': 'Kilven muoto:',
         'Form und Farbe der Schilder mit den Namen': 'Nimikilpien muoto ja väri',
@@ -8338,22 +8818,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Der untere Stamm ist der Länge nach aufgerissen': 'Rungon alaosa on haljennut pitkittäin',
         'Größe des Hochzeitsbands:': 'Hääkoristenauhan koko:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Kuinka suuri hääpäivän nauha rungossa on',
-        'Krone, Laub und Eicheln': 'Latvus, lehdet ja tammenterhot',
-        'Spitze des Baums:': 'Puun latva:',
-        'Form der Triebe an der Spitze des Baums': 'Versojen muoto puun latvassa',
-        'Höhe der Spitze:': 'Latvan korkeus:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Kuinka korkealle latvan versot ulottuvat',
-        'Laub:': 'Lehvistö:',
-        'Wie dicht die Eichenblätter wachsen': 'Kuinka tiheästi tammenlehdet kasvavat',
-        'Jahreszeit:': 'Vuodenaika:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Kesä: vihreät lehdet, syksy: värikkäät lehdet',
-        'Größe der Blätter:': 'Lehtien koko:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Kuinka suuriksi tammenlehdet piirretään',
-        'Eicheln:': 'Tammenterhot:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Kuinka monta tammenterhoa puussa '
-                                                                    'roikkuu, yksittäin ja ryhmissä',
-        'Größe der Eicheln:': 'Tammenterhojen koko:',
-        'Wie groß die Eicheln gezeichnet werden': 'Kuinka suuriksi tammenterhot piirretään',
         'Wurzeln und Boden': 'Juuret ja maa',
         'Wurzeln:': 'Juuret:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Miten '
@@ -8526,6 +8990,33 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'ja '
                                                                                                                                                             'omiin '
                                                                                                                                                             'kuviin.',
+        'Farben an Hintergrund anpassen:': 'Sovita värit taustaan:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Lehdet '
+                                                                                                                                                                                                                                                 'ja '
+                                                                                                                                                                                                                                                 'puu '
+                                                                                                                                                                                                                                                 'lähestyvät '
+                                                                                                                                                                                                                                                 'taustakuvan '
+                                                                                                                                                                                                                                                 'sävyä '
+                                                                                                                                                                                                                                                 'ja '
+                                                                                                                                                                                                                                                 'kirkkautta. '
+                                                                                                                                                                                                                                                 'Kilvet '
+                                                                                                                                                                                                                                                 'ja '
+                                                                                                                                                                                                                                                 'teksti '
+                                                                                                                                                                                                                                                 'pysyvät '
+                                                                                                                                                                                                                                                 'ennallaan. '
+                                                                                                                                                                                                                                                 'Toimii '
+                                                                                                                                                                                                                                                 'vain '
+                                                                                                                                                                                                                                                 'taustakuvan '
+                                                                                                                                                                                                                                                 'kanssa '
+                                                                                                                                                                                                                                                 'eikä '
+                                                                                                                                                                                                                                                 'puutyyleissä, '
+                                                                                                                                                                                                                                                 'joissa '
+                                                                                                                                                                                                                                                 'on '
+                                                                                                                                                                                                                                                 'vain '
+                                                                                                                                                                                                                                                 'yksi '
+                                                                                                                                                                                                                                                 'tai '
+                                                                                                                                                                                                                                                 'kaksi '
+                                                                                                                                                                                                                                                 'sävyä.',
         'Rahmen': 'Kehys',
         'Zierrahmen um das ganze Bild': 'Koristekehys koko kuvan ympärillä',
         'Bilder': 'Kuvat',
@@ -8588,6 +9079,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'alkuperäiseksi.',
         'Speichern': 'Tallenna',
         'Eiche, naturgetreu': 'Tammi, luonnonmukainen',
+        'Gemalte Eiche': 'Maalattu tammi',
         'Japanische Kirsche': 'Japaninkirsikka',
         'Kiefer auf dem Fels': 'Mänty kalliolla',
         'Bambus': 'Bambu',
@@ -8671,9 +9163,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'ylhäällä',
         'weiß': 'valkoinen',
         'kein Hintergrund': 'ei taustaa',
-        'Foto: Herbstwald': 'Kuva: syysmetsä',
-        'Foto: See im Morgennebel': 'Kuva: järvi aamusumussa',
-        'Foto: Tal mit Burgruine': 'Kuva: laakso ja linnanrauniot',
+        'Bild: Herbstwald': 'Kuva: syysmetsä',
+        'Bild: See im Morgennebel': 'Kuva: järvi aamusumussa',
+        'Bild: Tal mit Burgruine': 'Kuva: laakso ja linnanrauniot',
+        'Bild: Bambuswald': 'Kuva: bambumetsä',
+        'Bild: Alpensee': 'Kuva: alppijärvi',
+        'Bild: Altes Dorf': 'Kuva: vanha kylä',
+        'Bild: Buchenwald im Frühling': 'Kuva: pyökkimetsä keväällä',
+        'Bild: Winterlandschaft': 'Kuva: talvimaisema',
+        'Bild: Ostseeküste': 'Kuva: Itämeren rannikko',
+        'Bild: Burg am Rhein': 'Kuva: linna Reinin varrella',
+        'Bild: Sternennacht': 'Kuva: tähtiyö',
+        'Bild: Herbsttal': 'Kuva: syksyinen laakso',
         'Hintergrund einstellen': 'Säädä taustaa',
         'Bild auswählen …': 'Valitse kuva …',
         'Bilderordner öffnen': 'Avaa kuvakansio',
@@ -8703,6 +9204,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Oksat:',
         'Krone:': 'Latvus:',
         'Baumart:': 'Puun tyyli:',
+        'rund gewölbt': 'pyöreä',
+        'hoch und schlank': 'korkea ja hoikka',
+        'breit ausladend': 'leveä ja levittäytyvä',
+        'licht, wenige Triebe': 'harva, vähän versoja',
+        'niedrig': 'matala',
+        'hoch': 'korkea',
+        'kein Laub': 'ei lehviä',
+        'wenig': 'vähän',
+        'mittel': 'keskitaso',
+        'dicht': 'tiheä',
+        'Sommer': 'kesä',
+        'Herbst': 'syksy',
+        'keine': 'ei yhtään',
+        'sehr viele': 'hyvin paljon',
         'Wappenschild': 'vaakunakilpi',
         'Pergament (eingerollt)': 'pergamentti (käärö)',
         'Alte Schriftrolle': 'Vanha kirjakäärö',
@@ -8719,20 +9234,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'vain runko',
         'kein Spalt': 'ei halkeamaa',
         'tief gespalten': 'syvälle haljennut',
-        'rund gewölbt': 'pyöreä',
-        'hoch und schlank': 'korkea ja hoikka',
-        'breit ausladend': 'leveä ja levittäytyvä',
-        'licht, wenige Triebe': 'harva, vähän versoja',
-        'niedrig': 'matala',
-        'hoch': 'korkea',
-        'kein Laub': 'ei lehviä',
-        'wenig': 'vähän',
-        'mittel': 'keskitaso',
-        'dicht': 'tiheä',
-        'Sommer': 'kesä',
-        'Herbst': 'syksy',
-        'keine': 'ei yhtään',
-        'sehr viele': 'hyvin paljon',
         'kräftig und knorrig': 'vahvat ja kyhmyiset',
         'kurz und gedrungen': 'lyhyet ja tanakat',
         'weit ausladend': 'laajalle levittäytyvät',
@@ -8743,6 +9244,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'kapea',
         'breit': 'leveä',
         'füllt das Blatt': 'täyttää arkin',
+        'gar nicht': 'ei lainkaan',
+        'stark': 'paljon',
         'Einstellungen …': 'Asetukset …',
         'Entfernen': 'Poista',
         'Foto %d': 'Kuva %d',
@@ -8806,8 +9309,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'tammenlehvin',
         'Datei nicht gefunden': 'Tiedostoa ei löydy',
         'Einstellungen dieses Bildes': 'Tämän kuvan asetukset',
-        'gar nicht': 'ei lainkaan',
-        'stark': 'paljon',
         'noch kein Bild ausgewählt': 'kuvaa ei ole vielä valittu',
         'Der Bilderordner lässt sich nicht anlegen.': 'Kuvakansiota ei voi luoda.',
         'Speichern fehlgeschlagen': 'Tallennus epäonnistui',
@@ -8821,7 +9322,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'toinen.',
         'Noch etwa %s': 'Noin %s jäljellä',
         'Gespeichert: %s': 'Tallennettu: %s',
-        'Foto: %s': 'Kuva: %s',
+        'Bild: %s': 'Kuva: %s',
         'um %s': 'n. %s',
         'vor %s': 'ennen %s',
         'nach %s': 'jälkeen %s',
@@ -9008,6 +9509,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Geschwister gleichmäßig links und rechts verteilen': 'Dreifa systkinum jafnt til vinstri og hægri',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Án haks eru eldri systkini til '
                                                                       'vinstri, yngri til hægri',
+        'Krone, Laub und Eicheln': 'Króna, lauf og akörn',
+        'Spitze des Baums:': 'Toppur trésins:',
+        'Form der Triebe an der Spitze des Baums': 'Lögun sprotanna efst á trénu',
+        'Höhe der Spitze:': 'Hæð toppsins:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hve hátt sprotarnir í toppnum ná',
+        'Laub:': 'Lauf:',
+        'Wie dicht die Eichenblätter wachsen': 'Hve þétt eikarlaufin vaxa',
+        'Jahreszeit:': 'Árstíð:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sumar: grænt lauf, haust: litríkt lauf',
+        'Größe der Blätter:': 'Stærð laufblaða:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Hve stór eikarlaufin eru teiknuð',
+        'Eicheln:': 'Akörn:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hve mörg akörn hanga á trénu, stök og í '
+                                                                    'klösum',
+        'Größe der Eicheln:': 'Stærð akarna:',
+        'Wie groß die Eicheln gezeichnet werden': 'Hve stór akörnin eru teiknuð',
         'Schilder': 'Skildir',
         'Schildform:': 'Lögun skjalda:',
         'Form und Farbe der Schilder mit den Namen': 'Lögun og litur nafnaskjaldanna',
@@ -9068,22 +9585,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Stærð brúðkaupsborðans:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Hve stór borðinn með brúðkaupsdeginum á '
                                                                  'stofninum er',
-        'Krone, Laub und Eicheln': 'Króna, lauf og akörn',
-        'Spitze des Baums:': 'Toppur trésins:',
-        'Form der Triebe an der Spitze des Baums': 'Lögun sprotanna efst á trénu',
-        'Höhe der Spitze:': 'Hæð toppsins:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Hve hátt sprotarnir í toppnum ná',
-        'Laub:': 'Lauf:',
-        'Wie dicht die Eichenblätter wachsen': 'Hve þétt eikarlaufin vaxa',
-        'Jahreszeit:': 'Árstíð:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Sumar: grænt lauf, haust: litríkt lauf',
-        'Größe der Blätter:': 'Stærð laufblaða:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Hve stór eikarlaufin eru teiknuð',
-        'Eicheln:': 'Akörn:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hve mörg akörn hanga á trénu, stök og í '
-                                                                    'klösum',
-        'Größe der Eicheln:': 'Stærð akarna:',
-        'Wie groß die Eicheln gezeichnet werden': 'Hve stór akörnin eru teiknuð',
         'Wurzeln und Boden': 'Rætur og jörð',
         'Wurzeln:': 'Rætur:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Hvernig '
@@ -9281,6 +9782,34 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'og '
                                                                                                                                                             'eigin '
                                                                                                                                                             'myndum.',
+        'Farben an Hintergrund anpassen:': 'Laga liti að bakgrunni:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Lauf '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'viður '
+                                                                                                                                                                                                                                                 'nálgast '
+                                                                                                                                                                                                                                                 'litblæ '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'birtu '
+                                                                                                                                                                                                                                                 'bakgrunnsmyndarinnar. '
+                                                                                                                                                                                                                                                 'Skildir '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'letur '
+                                                                                                                                                                                                                                                 'haldast '
+                                                                                                                                                                                                                                                 'óbreytt. '
+                                                                                                                                                                                                                                                 'Virkar '
+                                                                                                                                                                                                                                                 'aðeins '
+                                                                                                                                                                                                                                                 'með '
+                                                                                                                                                                                                                                                 'bakgrunnsmynd '
+                                                                                                                                                                                                                                                 'og '
+                                                                                                                                                                                                                                                 'ekki '
+                                                                                                                                                                                                                                                 'fyrir '
+                                                                                                                                                                                                                                                 'trjástíla '
+                                                                                                                                                                                                                                                 'með '
+                                                                                                                                                                                                                                                 'aðeins '
+                                                                                                                                                                                                                                                 'einum '
+                                                                                                                                                                                                                                                 'eða '
+                                                                                                                                                                                                                                                 'tveimur '
+                                                                                                                                                                                                                                                 'tónum.',
         'Rahmen': 'Rammi',
         'Zierrahmen um das ganze Bild': 'Skrautrammi um alla myndina',
         'Bilder': 'Myndir',
@@ -9360,6 +9889,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'upprunaleg.',
         'Speichern': 'Vista',
         'Eiche, naturgetreu': 'Eik, raunsæ',
+        'Gemalte Eiche': 'Máluð eik',
         'Japanische Kirsche': 'Japanskt kirsuberjatré',
         'Kiefer auf dem Fels': 'Fura á klettinum',
         'Bambus': 'Bambus',
@@ -9445,9 +9975,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'efst',
         'weiß': 'hvítt',
         'kein Hintergrund': 'enginn bakgrunnur',
-        'Foto: Herbstwald': 'Ljósmynd: haustskógur',
-        'Foto: See im Morgennebel': 'Ljósmynd: vatn í morgunþoku',
-        'Foto: Tal mit Burgruine': 'Ljósmynd: dalur með kastalarúst',
+        'Bild: Herbstwald': 'Mynd: haustskógur',
+        'Bild: See im Morgennebel': 'Mynd: vatn í morgunþoku',
+        'Bild: Tal mit Burgruine': 'Mynd: dalur með kastalarúst',
+        'Bild: Bambuswald': 'Mynd: bambusskógur',
+        'Bild: Alpensee': 'Mynd: alpavatn',
+        'Bild: Altes Dorf': 'Mynd: gamalt þorp',
+        'Bild: Buchenwald im Frühling': 'Mynd: beykiskógur að vori',
+        'Bild: Winterlandschaft': 'Mynd: vetrarlandslag',
+        'Bild: Ostseeküste': 'Mynd: Eystrasaltsströnd',
+        'Bild: Burg am Rhein': 'Mynd: kastali við Rín',
+        'Bild: Sternennacht': 'Mynd: stjörnunótt',
+        'Bild: Herbsttal': 'Mynd: haustdalur',
         'Hintergrund einstellen': 'Stilla bakgrunn',
         'Bild auswählen …': 'Velja mynd …',
         'Bilderordner öffnen': 'Opna myndamöppu',
@@ -9476,6 +10015,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Greinar:',
         'Krone:': 'Króna:',
         'Baumart:': 'Stíll trésins:',
+        'rund gewölbt': 'ávöl',
+        'hoch und schlank': 'hár og grannur',
+        'breit ausladend': 'breiður og útbreiddur',
+        'licht, wenige Triebe': 'gisinn, fáir sprotar',
+        'niedrig': 'lágur',
+        'hoch': 'hár',
+        'kein Laub': 'ekkert lauf',
+        'wenig': 'lítið',
+        'mittel': 'miðlungs',
+        'dicht': 'þétt',
+        'Sommer': 'sumar',
+        'Herbst': 'haust',
+        'keine': 'engin',
+        'sehr viele': 'mjög mörg',
         'Wappenschild': 'skjaldarmerki',
         'Pergament (eingerollt)': 'bókfell (upprúllað)',
         'Alte Schriftrolle': 'Gamalt skjal',
@@ -9492,20 +10045,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'aðeins stofninn',
         'kein Spalt': 'engin sprunga',
         'tief gespalten': 'djúpt klofinn',
-        'rund gewölbt': 'ávöl',
-        'hoch und schlank': 'hár og grannur',
-        'breit ausladend': 'breiður og útbreiddur',
-        'licht, wenige Triebe': 'gisinn, fáir sprotar',
-        'niedrig': 'lágur',
-        'hoch': 'hár',
-        'kein Laub': 'ekkert lauf',
-        'wenig': 'lítið',
-        'mittel': 'miðlungs',
-        'dicht': 'þétt',
-        'Sommer': 'sumar',
-        'Herbst': 'haust',
-        'keine': 'engin',
-        'sehr viele': 'mjög mörg',
         'kräftig und knorrig': 'sterkar og hnúðóttar',
         'kurz und gedrungen': 'stuttar og þéttar',
         'weit ausladend': 'víðfeðmar',
@@ -9516,6 +10055,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'mjó',
         'breit': 'breið',
         'füllt das Blatt': 'fyllir blaðið',
+        'gar nicht': 'alls ekki',
+        'stark': 'mikið',
         'Einstellungen …': 'Stillingar …',
         'Entfernen': 'Fjarlægja',
         'Foto %d': 'Mynd %d',
@@ -9579,8 +10120,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'með eikarlaufi',
         'Datei nicht gefunden': 'Skrá fannst ekki',
         'Einstellungen dieses Bildes': 'Stillingar þessarar myndar',
-        'gar nicht': 'alls ekki',
-        'stark': 'mikið',
         'noch kein Bild ausgewählt': 'engin mynd valin enn',
         'Der Bilderordner lässt sich nicht anlegen.': 'Ekki er hægt að búa til myndamöppuna.',
         'Speichern fehlgeschlagen': 'Vistun mistókst',
@@ -9594,7 +10133,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Veldu aðra.',
         'Noch etwa %s': 'Um %s eftir',
         'Gespeichert: %s': 'Vistað: %s',
-        'Foto: %s': 'Ljósmynd: %s',
+        'Bild: %s': 'Mynd: %s',
         'um %s': 'um %s',
         'vor %s': 'fyrir %s',
         'nach %s': 'eftir %s',
@@ -9796,6 +10335,24 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Sem visto, os irmãos mais velhos '
                                                                       'ficam à esquerda, os mais novos à '
                                                                       'direita',
+        'Krone, Laub und Eicheln': 'Copa, folhas e bolotas',
+        'Spitze des Baums:': 'Copa da árvore:',
+        'Form der Triebe an der Spitze des Baums': 'Forma dos rebentos no topo da árvore',
+        'Höhe der Spitze:': 'Altura da copa:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Até onde os rebentos da copa chegam para '
+                                                               'cima',
+        'Laub:': 'Folhagem:',
+        'Wie dicht die Eichenblätter wachsen': 'Quão densas crescem as folhas de carvalho',
+        'Jahreszeit:': 'Estação:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Verão: folhas verdes, outono: folhas coloridas',
+        'Größe der Blätter:': 'Tamanho das folhas:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Tamanho com que as folhas de carvalho são '
+                                                        'desenhadas',
+        'Eicheln:': 'Bolotas:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Quantas bolotas pendem da árvore, '
+                                                                    'isoladas e em grupos',
+        'Größe der Eicheln:': 'Tamanho das bolotas:',
+        'Wie groß die Eicheln gezeichnet werden': 'Tamanho com que as bolotas são desenhadas',
         'Schilder': 'Escudos',
         'Schildform:': 'Forma dos escudos:',
         'Form und Farbe der Schilder mit den Namen': 'Forma e cor dos escudos com os nomes',
@@ -9862,24 +10419,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Tamanho da fita de casamento:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Tamanho da fita com a data do casamento no '
                                                                  'tronco',
-        'Krone, Laub und Eicheln': 'Copa, folhas e bolotas',
-        'Spitze des Baums:': 'Copa da árvore:',
-        'Form der Triebe an der Spitze des Baums': 'Forma dos rebentos no topo da árvore',
-        'Höhe der Spitze:': 'Altura da copa:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Até onde os rebentos da copa chegam para '
-                                                               'cima',
-        'Laub:': 'Folhagem:',
-        'Wie dicht die Eichenblätter wachsen': 'Quão densas crescem as folhas de carvalho',
-        'Jahreszeit:': 'Estação:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Verão: folhas verdes, outono: folhas coloridas',
-        'Größe der Blätter:': 'Tamanho das folhas:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Tamanho com que as folhas de carvalho são '
-                                                        'desenhadas',
-        'Eicheln:': 'Bolotas:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Quantas bolotas pendem da árvore, '
-                                                                    'isoladas e em grupos',
-        'Größe der Eicheln:': 'Tamanho das bolotas:',
-        'Wie groß die Eicheln gezeichnet werden': 'Tamanho com que as bolotas são desenhadas',
         'Wurzeln und Boden': 'Raízes e solo',
         'Wurzeln:': 'Raízes:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Como '
@@ -10092,6 +10631,48 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'e '
                                                                                                                                                             'imagens '
                                                                                                                                                             'próprias.',
+        'Farben an Hintergrund anpassen:': 'Adaptar as cores ao fundo:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'A '
+                                                                                                                                                                                                                                                 'folhagem '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'madeira '
+                                                                                                                                                                                                                                                 'aproximam-se '
+                                                                                                                                                                                                                                                 'do '
+                                                                                                                                                                                                                                                 'tom '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'do '
+                                                                                                                                                                                                                                                 'brilho '
+                                                                                                                                                                                                                                                 'da '
+                                                                                                                                                                                                                                                 'imagem '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'fundo. '
+                                                                                                                                                                                                                                                 'Os '
+                                                                                                                                                                                                                                                 'escudos '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'o '
+                                                                                                                                                                                                                                                 'texto '
+                                                                                                                                                                                                                                                 'ficam '
+                                                                                                                                                                                                                                                 'como '
+                                                                                                                                                                                                                                                 'estão. '
+                                                                                                                                                                                                                                                 'Só '
+                                                                                                                                                                                                                                                 'funciona '
+                                                                                                                                                                                                                                                 'com '
+                                                                                                                                                                                                                                                 'uma '
+                                                                                                                                                                                                                                                 'imagem '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'fundo '
+                                                                                                                                                                                                                                                 'e '
+                                                                                                                                                                                                                                                 'não '
+                                                                                                                                                                                                                                                 'com '
+                                                                                                                                                                                                                                                 'estilos '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'árvore '
+                                                                                                                                                                                                                                                 'de '
+                                                                                                                                                                                                                                                 'um '
+                                                                                                                                                                                                                                                 'ou '
+                                                                                                                                                                                                                                                 'dois '
+                                                                                                                                                                                                                                                 'tons.',
         'Rahmen': 'Moldura',
         'Zierrahmen um das ganze Bild': 'Moldura decorativa à volta de toda a imagem',
         'Bilder': 'Imagens',
@@ -10174,6 +10755,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'original.',
         'Speichern': 'Guardar',
         'Eiche, naturgetreu': 'Carvalho, realista',
+        'Gemalte Eiche': 'Carvalho pintado',
         'Japanische Kirsche': 'Cerejeira japonesa',
         'Kiefer auf dem Fels': 'Pinheiro no rochedo',
         'Bambus': 'Bambu',
@@ -10265,9 +10847,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'em cima',
         'weiß': 'branco',
         'kein Hintergrund': 'sem fundo',
-        'Foto: Herbstwald': 'Foto: floresta de outono',
-        'Foto: See im Morgennebel': 'Foto: lago na névoa da manhã',
-        'Foto: Tal mit Burgruine': 'Foto: vale com castelo em ruínas',
+        'Bild: Herbstwald': 'Imagem: floresta de outono',
+        'Bild: See im Morgennebel': 'Imagem: lago na névoa da manhã',
+        'Bild: Tal mit Burgruine': 'Imagem: vale com castelo em ruínas',
+        'Bild: Bambuswald': 'Imagem: floresta de bambu',
+        'Bild: Alpensee': 'Imagem: lago alpino',
+        'Bild: Altes Dorf': 'Imagem: aldeia antiga',
+        'Bild: Buchenwald im Frühling': 'Imagem: faial na primavera',
+        'Bild: Winterlandschaft': 'Imagem: paisagem de inverno',
+        'Bild: Ostseeküste': 'Imagem: costa do mar Báltico',
+        'Bild: Burg am Rhein': 'Imagem: castelo no Reno',
+        'Bild: Sternennacht': 'Imagem: noite estrelada',
+        'Bild: Herbsttal': 'Imagem: vale no outono',
         'Hintergrund einstellen': 'Definir o fundo',
         'Bild auswählen …': 'Escolher imagem …',
         'Bilderordner öffnen': 'Abrir a pasta de imagens',
@@ -10297,6 +10888,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Ramos:',
         'Krone:': 'Copa:',
         'Baumart:': 'Estilo da árvore:',
+        'rund gewölbt': 'arredondada',
+        'hoch und schlank': 'alta e esguia',
+        'breit ausladend': 'larga e espalhada',
+        'licht, wenige Triebe': 'rala, poucos rebentos',
+        'niedrig': 'baixa',
+        'hoch': 'alta',
+        'kein Laub': 'sem folhagem',
+        'wenig': 'pouco',
+        'mittel': 'médio',
+        'dicht': 'denso',
+        'Sommer': 'verão',
+        'Herbst': 'outono',
+        'keine': 'nenhuma',
+        'sehr viele': 'muitíssimas',
         'Wappenschild': 'escudo de armas',
         'Pergament (eingerollt)': 'pergaminho (enrolado)',
         'Alte Schriftrolle': 'Pergaminho antigo',
@@ -10313,20 +10918,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'apenas o tronco',
         'kein Spalt': 'sem fenda',
         'tief gespalten': 'profundamente rachado',
-        'rund gewölbt': 'arredondada',
-        'hoch und schlank': 'alta e esguia',
-        'breit ausladend': 'larga e espalhada',
-        'licht, wenige Triebe': 'rala, poucos rebentos',
-        'niedrig': 'baixa',
-        'hoch': 'alta',
-        'kein Laub': 'sem folhagem',
-        'wenig': 'pouco',
-        'mittel': 'médio',
-        'dicht': 'denso',
-        'Sommer': 'verão',
-        'Herbst': 'outono',
-        'keine': 'nenhuma',
-        'sehr viele': 'muitíssimas',
         'kräftig und knorrig': 'fortes e nodosas',
         'kurz und gedrungen': 'curtas e atarracadas',
         'weit ausladend': 'muito estendidas',
@@ -10337,6 +10928,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'estreita',
         'breit': 'larga',
         'füllt das Blatt': 'preenche a folha',
+        'gar nicht': 'nada',
+        'stark': 'muito',
         'Einstellungen …': 'Definições …',
         'Entfernen': 'Remover',
         'Foto %d': 'Foto %d',
@@ -10401,8 +10994,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'com folhas de carvalho',
         'Datei nicht gefunden': 'Ficheiro não encontrado',
         'Einstellungen dieses Bildes': 'Definições desta imagem',
-        'gar nicht': 'nada',
-        'stark': 'muito',
         'noch kein Bild ausgewählt': 'ainda sem imagem escolhida',
         'Der Bilderordner lässt sich nicht anlegen.': 'Não é possível criar a pasta de imagens.',
         'Speichern fehlgeschlagen': 'Falha ao guardar',
@@ -10416,7 +11007,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Escolha outra.',
         'Noch etwa %s': 'Faltam cerca de %s',
         'Gespeichert: %s': 'Guardado: %s',
-        'Foto: %s': 'Foto: %s',
+        'Bild: %s': 'Imagem: %s',
         'um %s': 'c. %s',
         'vor %s': 'antes de %s',
         'nach %s': 'depois de %s',
@@ -10623,6 +11214,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                               'jobbra',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Pipa nélkül az idősebb testvérek '
                                                                       'balra, a fiatalabbak jobbra állnak',
+        'Krone, Laub und Eicheln': 'Korona, lomb és makk',
+        'Spitze des Baums:': 'A fa csúcsa:',
+        'Form der Triebe an der Spitze des Baums': 'A hajtások formája a fa csúcsán',
+        'Höhe der Spitze:': 'A csúcs magassága:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Milyen magasra érnek a csúcs hajtásai',
+        'Laub:': 'Lombozat:',
+        'Wie dicht die Eichenblätter wachsen': 'Milyen sűrűn nőnek a tölgylevelek',
+        'Jahreszeit:': 'Évszak:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Nyár: zöld lomb, ősz: színes lomb',
+        'Größe der Blätter:': 'A levelek mérete:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Mekkorára rajzolja a tölgyleveleket',
+        'Eicheln:': 'Makk:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hány makk lóg a fán, egyesével és '
+                                                                    'csoportosan',
+        'Größe der Eicheln:': 'A makkok mérete:',
+        'Wie groß die Eicheln gezeichnet werden': 'Mekkorára rajzolja a makkokat',
         'Schilder': 'Pajzsok',
         'Schildform:': 'Pajzsforma:',
         'Form und Farbe der Schilder mit den Namen': 'A névpajzsok formája és színe',
@@ -10682,22 +11289,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Az esküvői szalag mérete:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Mekkora a törzsön lévő, esküvő dátumát '
                                                                  'mutató szalag',
-        'Krone, Laub und Eicheln': 'Korona, lomb és makk',
-        'Spitze des Baums:': 'A fa csúcsa:',
-        'Form der Triebe an der Spitze des Baums': 'A hajtások formája a fa csúcsán',
-        'Höhe der Spitze:': 'A csúcs magassága:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Milyen magasra érnek a csúcs hajtásai',
-        'Laub:': 'Lombozat:',
-        'Wie dicht die Eichenblätter wachsen': 'Milyen sűrűn nőnek a tölgylevelek',
-        'Jahreszeit:': 'Évszak:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Nyár: zöld lomb, ősz: színes lomb',
-        'Größe der Blätter:': 'A levelek mérete:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Mekkorára rajzolja a tölgyleveleket',
-        'Eicheln:': 'Makk:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Hány makk lóg a fán, egyesével és '
-                                                                    'csoportosan',
-        'Größe der Eicheln:': 'A makkok mérete:',
-        'Wie groß die Eicheln gezeichnet werden': 'Mekkorára rajzolja a makkokat',
         'Wurzeln und Boden': 'Gyökerek és talaj',
         'Wurzeln:': 'Gyökerek:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Hogyan '
@@ -10886,6 +11477,35 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'saját '
                                                                                                                                                             'képeknél '
                                                                                                                                                             'hat.',
+        'Farben an Hintergrund anpassen:': 'Színek igazítása a háttérhez:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'A '
+                                                                                                                                                                                                                                                 'lomb '
+                                                                                                                                                                                                                                                 'és '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'fa '
+                                                                                                                                                                                                                                                 'közelít '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'háttérkép '
+                                                                                                                                                                                                                                                 'színárnyalatához '
+                                                                                                                                                                                                                                                 'és '
+                                                                                                                                                                                                                                                 'fényerejéhez. '
+                                                                                                                                                                                                                                                 'A '
+                                                                                                                                                                                                                                                 'pajzsok '
+                                                                                                                                                                                                                                                 'és '
+                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                 'feliratok '
+                                                                                                                                                                                                                                                 'változatlanok '
+                                                                                                                                                                                                                                                 'maradnak. '
+                                                                                                                                                                                                                                                 'Csak '
+                                                                                                                                                                                                                                                 'háttérképpel '
+                                                                                                                                                                                                                                                 'működik, '
+                                                                                                                                                                                                                                                 'és '
+                                                                                                                                                                                                                                                 'nem '
+                                                                                                                                                                                                                                                 'az '
+                                                                                                                                                                                                                                                 'egy-két '
+                                                                                                                                                                                                                                                 'árnyalatból '
+                                                                                                                                                                                                                                                 'álló '
+                                                                                                                                                                                                                                                 'fastílusoknál.',
         'Rahmen': 'Keret',
         'Zierrahmen um das ganze Bild': 'Díszkeret az egész kép körül',
         'Bilder': 'Képek',
@@ -10953,6 +11573,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'vissza.',
         'Speichern': 'Mentés',
         'Eiche, naturgetreu': 'Tölgy, élethű',
+        'Gemalte Eiche': 'Festett tölgy',
         'Japanische Kirsche': 'Japán cseresznyefa',
         'Kiefer auf dem Fels': 'Fenyő a sziklán',
         'Bambus': 'Bambusz',
@@ -11038,9 +11659,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'fent',
         'weiß': 'fehér',
         'kein Hintergrund': 'nincs háttér',
-        'Foto: Herbstwald': 'Fotó: őszi erdő',
-        'Foto: See im Morgennebel': 'Fotó: tó reggeli ködben',
-        'Foto: Tal mit Burgruine': 'Fotó: völgy várrommal',
+        'Bild: Herbstwald': 'Kép: őszi erdő',
+        'Bild: See im Morgennebel': 'Kép: tó reggeli ködben',
+        'Bild: Tal mit Burgruine': 'Kép: völgy várrommal',
+        'Bild: Bambuswald': 'Kép: bambuszerdő',
+        'Bild: Alpensee': 'Kép: alpesi tó',
+        'Bild: Altes Dorf': 'Kép: régi falu',
+        'Bild: Buchenwald im Frühling': 'Kép: bükkerdő tavasszal',
+        'Bild: Winterlandschaft': 'Kép: téli táj',
+        'Bild: Ostseeküste': 'Kép: balti tengerpart',
+        'Bild: Burg am Rhein': 'Kép: vár a Rajnánál',
+        'Bild: Sternennacht': 'Kép: csillagos éj',
+        'Bild: Herbsttal': 'Kép: őszi völgy',
         'Hintergrund einstellen': 'Háttér beállítása',
         'Bild auswählen …': 'Kép kiválasztása …',
         'Bilderordner öffnen': 'Képmappa megnyitása',
@@ -11071,6 +11701,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Ágak:',
         'Krone:': 'Korona:',
         'Baumart:': 'A fa stílusa:',
+        'rund gewölbt': 'kerekded',
+        'hoch und schlank': 'magas és karcsú',
+        'breit ausladend': 'széles, terebélyes',
+        'licht, wenige Triebe': 'ritkás, kevés hajtás',
+        'niedrig': 'alacsony',
+        'hoch': 'magas',
+        'kein Laub': 'lombozat nélkül',
+        'wenig': 'kevés',
+        'mittel': 'közepes',
+        'dicht': 'sűrű',
+        'Sommer': 'nyár',
+        'Herbst': 'ősz',
+        'keine': 'nincs',
+        'sehr viele': 'nagyon sok',
         'Wappenschild': 'címerpajzs',
         'Pergament (eingerollt)': 'pergamen (feltekert)',
         'Alte Schriftrolle': 'Régi tekercs',
@@ -11087,20 +11731,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'csak a törzs',
         'kein Spalt': 'nincs hasadék',
         'tief gespalten': 'mélyen hasadt',
-        'rund gewölbt': 'kerekded',
-        'hoch und schlank': 'magas és karcsú',
-        'breit ausladend': 'széles, terebélyes',
-        'licht, wenige Triebe': 'ritkás, kevés hajtás',
-        'niedrig': 'alacsony',
-        'hoch': 'magas',
-        'kein Laub': 'lombozat nélkül',
-        'wenig': 'kevés',
-        'mittel': 'közepes',
-        'dicht': 'sűrű',
-        'Sommer': 'nyár',
-        'Herbst': 'ősz',
-        'keine': 'nincs',
-        'sehr viele': 'nagyon sok',
         'kräftig und knorrig': 'erős és göcsörtös',
         'kurz und gedrungen': 'rövid és zömök',
         'weit ausladend': 'szélesen terülő',
@@ -11111,6 +11741,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'keskeny',
         'breit': 'széles',
         'füllt das Blatt': 'kitölti a lapot',
+        'gar nicht': 'egyáltalán nem',
+        'stark': 'erősen',
         'Einstellungen …': 'Beállítások …',
         'Entfernen': 'Eltávolítás',
         'Foto %d': '%d. fotó',
@@ -11175,8 +11807,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 'tölgylombbal',
         'Datei nicht gefunden': 'A fájl nem található',
         'Einstellungen dieses Bildes': 'A kép beállításai',
-        'gar nicht': 'egyáltalán nem',
-        'stark': 'erősen',
         'noch kein Bild ausgewählt': 'még nincs kép kiválasztva',
         'Der Bilderordner lässt sich nicht anlegen.': 'A képmappa nem hozható létre.',
         'Speichern fehlgeschlagen': 'A mentés nem sikerült',
@@ -11190,7 +11820,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'másikat.',
         'Noch etwa %s': 'Még kb. %s',
         'Gespeichert: %s': 'Mentve: %s',
-        'Foto: %s': 'Fotó: %s',
+        'Bild: %s': 'Kép: %s',
         'um %s': 'kb. %s',
         'vor %s': '%s előtt',
         'nach %s': '%s után',
@@ -11387,6 +12017,22 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                               'desno',
         'Ohne Haken stehen ältere Geschwister links, jüngere rechts': 'Brez kljukice so starejši bratje in '
                                                                       'sestre levo, mlajši desno',
+        'Krone, Laub und Eicheln': 'Krošnja, listje in želod',
+        'Spitze des Baums:': 'Vrh drevesa:',
+        'Form der Triebe an der Spitze des Baums': 'Oblika poganjkov na vrhu drevesa',
+        'Höhe der Spitze:': 'Višina vrha:',
+        'Wie weit die Triebe an der Spitze nach oben reichen': 'Kako visoko segajo poganjki na vrhu',
+        'Laub:': 'Listje:',
+        'Wie dicht die Eichenblätter wachsen': 'Kako gosto raste hrastovo listje',
+        'Jahreszeit:': 'Letni čas:',
+        'Sommer: grünes Laub, Herbst: buntes Laub': 'Poletje: zeleno listje, jesen: pisano listje',
+        'Größe der Blätter:': 'Velikost listov:',
+        'Wie groß die Eichenblätter gezeichnet werden': 'Kako veliki so narisani hrastovi listi',
+        'Eicheln:': 'Želod:',
+        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Koliko želodov visi na drevesu, posamič '
+                                                                    'in v skupinah',
+        'Größe der Eicheln:': 'Velikost želodov:',
+        'Wie groß die Eicheln gezeichnet werden': 'Kako velike so narisani želodi',
         'Schilder': 'Ščiti',
         'Schildform:': 'Oblika ščitov:',
         'Form und Farbe der Schilder mit den Namen': 'Oblika in barva ščitov z imeni',
@@ -11446,22 +12092,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Größe des Hochzeitsbands:': 'Velikost poročnega traku:',
         'Wie groß das Band mit dem Hochzeitsdatum am Stamm ist': 'Kako velik je trak z datumom poroke na '
                                                                  'deblu',
-        'Krone, Laub und Eicheln': 'Krošnja, listje in želod',
-        'Spitze des Baums:': 'Vrh drevesa:',
-        'Form der Triebe an der Spitze des Baums': 'Oblika poganjkov na vrhu drevesa',
-        'Höhe der Spitze:': 'Višina vrha:',
-        'Wie weit die Triebe an der Spitze nach oben reichen': 'Kako visoko segajo poganjki na vrhu',
-        'Laub:': 'Listje:',
-        'Wie dicht die Eichenblätter wachsen': 'Kako gosto raste hrastovo listje',
-        'Jahreszeit:': 'Letni čas:',
-        'Sommer: grünes Laub, Herbst: buntes Laub': 'Poletje: zeleno listje, jesen: pisano listje',
-        'Größe der Blätter:': 'Velikost listov:',
-        'Wie groß die Eichenblätter gezeichnet werden': 'Kako veliki so narisani hrastovi listi',
-        'Eicheln:': 'Želod:',
-        'Wie viele Eicheln am Baum hängen, einzeln und in Gruppen': 'Koliko želodov visi na drevesu, posamič '
-                                                                    'in v skupinah',
-        'Größe der Eicheln:': 'Velikost želodov:',
-        'Wie groß die Eicheln gezeichnet werden': 'Kako velike so narisani želodi',
         'Wurzeln und Boden': 'Korenine in tla',
         'Wurzeln:': 'Korenine:',
         'Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt selbst bearbeitete Wurzeln.': 'Kako '
@@ -11653,6 +12283,37 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                             'in '
                                                                                                                                                             'lastnih '
                                                                                                                                                             'slikah.',
+        'Farben an Hintergrund anpassen:': 'Prilagodi barve ozadju:',
+        'Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen.': 'Listje '
+                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                 'les '
+                                                                                                                                                                                                                                                 'se '
+                                                                                                                                                                                                                                                 'približata '
+                                                                                                                                                                                                                                                 'odtenku '
+                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                 'svetlosti '
+                                                                                                                                                                                                                                                 'slike '
+                                                                                                                                                                                                                                                 'ozadja. '
+                                                                                                                                                                                                                                                 'Ščiti '
+                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                 'napisi '
+                                                                                                                                                                                                                                                 'ostanejo '
+                                                                                                                                                                                                                                                 'nespremenjeni. '
+                                                                                                                                                                                                                                                 'Deluje '
+                                                                                                                                                                                                                                                 'samo '
+                                                                                                                                                                                                                                                 's '
+                                                                                                                                                                                                                                                 'sliko '
+                                                                                                                                                                                                                                                 'ozadja '
+                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                 'ne '
+                                                                                                                                                                                                                                                 'pri '
+                                                                                                                                                                                                                                                 'slogih '
+                                                                                                                                                                                                                                                 'drevesa '
+                                                                                                                                                                                                                                                 'z '
+                                                                                                                                                                                                                                                 'enim '
+                                                                                                                                                                                                                                                 'ali '
+                                                                                                                                                                                                                                                 'dvema '
+                                                                                                                                                                                                                                                 'odtenkoma.',
         'Rahmen': 'Okvir',
         'Zierrahmen um das ganze Bild': 'Okrasni okvir okoli celotne slike',
         'Bilder': 'Slike',
@@ -11725,6 +12386,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                                                                                                                                                     'izvirnik.',
         'Speichern': 'Shrani',
         'Eiche, naturgetreu': 'Hrast, realističen',
+        'Gemalte Eiche': 'Naslikan hrast',
         'Japanische Kirsche': 'Japonska češnja',
         'Kiefer auf dem Fels': 'Bor na skali',
         'Bambus': 'Bambus',
@@ -11811,9 +12473,18 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'oben': 'zgoraj',
         'weiß': 'belo',
         'kein Hintergrund': 'brez ozadja',
-        'Foto: Herbstwald': 'Fotografija: jesenski gozd',
-        'Foto: See im Morgennebel': 'Fotografija: jezero v jutranji megli',
-        'Foto: Tal mit Burgruine': 'Fotografija: dolina z grajsko razvalino',
+        'Bild: Herbstwald': 'Slika: jesenski gozd',
+        'Bild: See im Morgennebel': 'Slika: jezero v jutranji megli',
+        'Bild: Tal mit Burgruine': 'Slika: dolina z grajsko razvalino',
+        'Bild: Bambuswald': 'Slika: bambusov gozd',
+        'Bild: Alpensee': 'Slika: alpsko jezero',
+        'Bild: Altes Dorf': 'Slika: stara vas',
+        'Bild: Buchenwald im Frühling': 'Slika: bukov gozd spomladi',
+        'Bild: Winterlandschaft': 'Slika: zimska pokrajina',
+        'Bild: Ostseeküste': 'Slika: obala Baltskega morja',
+        'Bild: Burg am Rhein': 'Slika: grad ob Renu',
+        'Bild: Sternennacht': 'Slika: zvezdna noč',
+        'Bild: Herbsttal': 'Slika: jesenska dolina',
         'Hintergrund einstellen': 'Nastavi ozadje',
         'Bild auswählen …': 'Izberi sliko …',
         'Bilderordner öffnen': 'Odpri mapo s slikami',
@@ -11842,6 +12513,20 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'Äste:': 'Veje:',
         'Krone:': 'Krošnja:',
         'Baumart:': 'Slog drevesa:',
+        'rund gewölbt': 'zaobljen',
+        'hoch und schlank': 'visok in vitek',
+        'breit ausladend': 'širok in razprostrt',
+        'licht, wenige Triebe': 'redek, malo poganjkov',
+        'niedrig': 'nizek',
+        'hoch': 'visok',
+        'kein Laub': 'brez listja',
+        'wenig': 'malo',
+        'mittel': 'srednje',
+        'dicht': 'gosto',
+        'Sommer': 'poletje',
+        'Herbst': 'jesen',
+        'keine': 'brez',
+        'sehr viele': 'zelo veliko',
         'Wappenschild': 'grbovni ščit',
         'Pergament (eingerollt)': 'pergament (zvit)',
         'Alte Schriftrolle': 'Star zvitek',
@@ -11858,20 +12543,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'nur der Stamm': 'samo deblo',
         'kein Spalt': 'brez razpoke',
         'tief gespalten': 'globoko razklano',
-        'rund gewölbt': 'zaobljen',
-        'hoch und schlank': 'visok in vitek',
-        'breit ausladend': 'širok in razprostrt',
-        'licht, wenige Triebe': 'redek, malo poganjkov',
-        'niedrig': 'nizek',
-        'hoch': 'visok',
-        'kein Laub': 'brez listja',
-        'wenig': 'malo',
-        'mittel': 'srednje',
-        'dicht': 'gosto',
-        'Sommer': 'poletje',
-        'Herbst': 'jesen',
-        'keine': 'brez',
-        'sehr viele': 'zelo veliko',
         'kräftig und knorrig': 'močne in grčave',
         'kurz und gedrungen': 'kratke in čokate',
         'weit ausladend': 'široko razprostrte',
@@ -11882,6 +12553,8 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'schmal': 'ozek',
         'breit': 'širok',
         'füllt das Blatt': 'zapolni list',
+        'gar nicht': 'sploh ne',
+        'stark': 'močno',
         'Einstellungen …': 'Nastavitve …',
         'Entfernen': 'Odstrani',
         'Foto %d': 'Fotografija %d',
@@ -11947,8 +12620,6 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
         'mit Eichenlaub': 's hrastovim listjem',
         'Datei nicht gefunden': 'Datoteke ni mogoče najti',
         'Einstellungen dieses Bildes': 'Nastavitve te slike',
-        'gar nicht': 'sploh ne',
-        'stark': 'močno',
         'noch kein Bild ausgewählt': 'slika še ni izbrana',
         'Der Bilderordner lässt sich nicht anlegen.': 'Mape s slikami ni mogoče ustvariti.',
         'Speichern fehlgeschlagen': 'Shranjevanje ni uspelo',
@@ -11962,7 +12633,7 @@ TABELLE = {'en': {'Eichen-Stammbaum': 'Oak family tree',
                                                                          'Izberite drugo.',
         'Noch etwa %s': 'Še približno %s',
         'Gespeichert: %s': 'Shranjeno: %s',
-        'Foto: %s': 'Fotografija: %s',
+        'Bild: %s': 'Slika: %s',
         'um %s': 'okoli %s',
         'vor %s': 'pred %s',
         'nach %s': 'po %s',

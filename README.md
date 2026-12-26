@@ -46,7 +46,7 @@ GNU General Public License, Version 2 oder später, siehe [LICENSE](LICENSE).
 Copyright © 2026 Stefan Fleischmann, mitentwickelt mit Claude (Anthropic).
 
 Enthaltene fremde Daten und Bilder:
-- Fotos im Eichenstammbaum: CC0, Nachweis in [LIESMICH.txt](plugins/Diagramm_Eichenstammbaum/LIESMICH.txt)
+- Hintergründe im Eichenstammbaum: mit KI gemalt (Stable Diffusion XL), Nachweis in [LIESMICH.txt](plugins/Diagramm_Eichenstammbaum/LIESMICH.txt)
 - Geschichtskarte in der Ortshierarchie: Cliopatria 0.2.2, Seshat Global History Databank,
   J. S. Bennett u. a. (2025), <https://doi.org/10.1038/s41597-025-04516-9>,
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), verändert, siehe

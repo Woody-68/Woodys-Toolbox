@@ -36,7 +36,7 @@ from gi.repository import GLib, Gtk, Pango
 import eichenbaum_wurzel as wurzel
 from eichenbaum_sprache import _
 
-OHNE_WURZELN = ("linien", "bambus")      # diese Baumarten haben keine
+OHNE_WURZELN = ("linien", "bambus", "eiche_gemalt")      # diese Baumarten haben keine
 
 
 def _hilfe():

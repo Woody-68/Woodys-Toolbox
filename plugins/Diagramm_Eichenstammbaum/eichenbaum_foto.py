@@ -21,10 +21,9 @@
 # Eichen-Stammbaum – echte Fotos als Hintergrund (cairo)
 #
 
-"""Eichen-Stammbaum: Fotos hinter den Bäumen und ihr Bildnachweis.
+"""Eichen-Stammbaum: Bilder hinter den Bäumen und ihr Bildnachweis.
 
-Alle Fotos sind als CC0 (gemeinfrei) veröffentlicht; die Urheber werden
-trotzdem genannt, siehe URHEBER und LIESMICH.txt."""
+Alle Bilder sind mit Stable Diffusion XL gemalt, siehe URHEBER und LIESMICH.txt."""
 
 import hashlib
 import json
@@ -37,39 +36,80 @@ _ORDNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturen")
 _BILDER = {}
 
 # Fotos des Plugins: Urheber und Fundort
+KI = "Stable Diffusion XL (KI)"
 URHEBER = {
-    "foto_herbstwald.jpg": "Johannes Plenio, stocksnap.io (CC0)",
-    "foto_see.jpg": "Sergeant Matt Hecht, rawpixel.com (CC0)",
-    "foto_burg.jpg": "Sergei Gussev, stocksnap.io (CC0)",
-    "foto_fels.jpg": "rawpixel.com, Nr. 5956702 (CC0)",
-}
-# Baumart → (Foto im Hintergrund, Fotos im gezeichneten Vordergrund)
-FOTOS_JE_ART = {
-    "kiefer": ("foto_burg.jpg", ("foto_fels.jpg",)),
+    "foto_herbstwald.jpg": KI,
+    "foto_see.jpg": KI,
+    "foto_burg.jpg": KI,
+    "foto_bambus.jpg": KI,
+    "foto_alpen.jpg": KI,
+    "foto_dorf.jpg": KI,
+    "foto_buchenwald.jpg": KI,
+    "foto_winter.jpg": KI,
+    "foto_kueste.jpg": KI,
+    "foto_rhein.jpg": KI,
+    "foto_sterne.jpg": KI,
+    "foto_herbst.jpg": KI,
 }
 # Foto → wie es das Bild füllt: (Himmel am Fotorand, Himmel ganz oben), Übergang
 LANDSCHAFTEN = {
     "foto_herbstwald.jpg": (None, 0.25),
-    "foto_see.jpg": (((0.905, 0.805, 0.69), (0.42, 0.53, 0.68)), 0.03),
-    "foto_burg.jpg": (((0.475, 0.605, 0.745), (0.30, 0.44, 0.62)), 0.38),
+    "foto_see.jpg": (None, 0.25),
+    "foto_burg.jpg": (((0.426, 0.521, 0.599), (0.341, 0.485, 0.647)), 0.38),
+    "foto_bambus.jpg": (None, 0.25),
+    "foto_alpen.jpg": (None, 0.25),
+    "foto_dorf.jpg": (None, 0.25),
+    "foto_buchenwald.jpg": (None, 0.25),
+    "foto_winter.jpg": (None, 0.25),
+    "foto_kueste.jpg": (None, 0.25),
+    "foto_rhein.jpg": (None, 0.25),
+    "foto_sterne.jpg": (None, 0.25),
+    "foto_herbst.jpg": (None, 0.25),
 }
 
 
 # Hintergrundbilder zum Bearbeiten: Kennung → (Dateiname im Bilderordner,
 # Original im Plugin). Kennung ist die Baumart oder der Name des Fotos.
 VORLAGEN = {
-    "eiche": ("Eiche, naturgetreu - Pergament.jpg", "hintergruende/eiche.jpg"),
-    "kirsche": ("Japanische Kirsche - Fuji.jpg", "hintergruende/kirsche.jpg"),
-    "bambus": ("Bambus - Hain.jpg", "hintergruende/bambus.jpg"),
-    "tusche": ("Japanische Tusche - Papier.jpg", "hintergruende/tusche.jpg"),
-    "kupferstich": ("Kupferstich - Papier.jpg", "hintergruende/kupferstich.jpg"),
-    "aquarell": ("Aquarell - Papier.jpg", "hintergruende/aquarell.jpg"),
-    "scherenschnitt": ("Scherenschnitt - Papier.jpg", "hintergruende/scherenschnitt.jpg"),
-    "sepia": ("Alte Fotografie - Papier.jpg", "hintergruende/sepia.jpg"),
-    "foto_herbstwald.jpg": ("Eiche im Herbstwald - Wald.jpg", "texturen/foto_herbstwald.jpg"),
-    "foto_see.jpg": ("Moos-Eiche - See im Morgennebel.jpg", "texturen/foto_see.jpg"),
-    "foto_burg.jpg": ("Kiefer - Tal mit Burgruine.jpg", "texturen/foto_burg.jpg"),
-    "foto_fels.jpg": ("Kiefer und Herbstwald - Felsgestein.jpg", "texturen/foto_fels.jpg"),
+    "eiche": ("Pergament.jpg", "hintergruende/eiche.jpg"),
+    "kirsche": ("Kirsche - Fuji im Frühling.jpg", "hintergruende/kirsche.jpg"),
+    "bambus": ("Bambus - Wald mit Lichtung.jpg", "hintergruende/bambus.jpg"),
+    "kiefer": ("Kiefer - Weites Land.jpg", "hintergruende/kiefer.jpg"),
+    "tusche": ("Tusche - Fuji am See.jpg", "hintergruende/tusche.jpg"),
+    "kupferstich": ("Kupferstich - Weites Tal.jpg", "hintergruende/kupferstich.jpg"),
+    "aquarell": ("Aquarell - Wiesenlandschaft.jpg", "hintergruende/aquarell.jpg"),
+    "scherenschnitt": ("Scherenschnitt - Hügel.jpg", "hintergruende/scherenschnitt.jpg"),
+    "sepia": ("Alte Fotografie - Tal.jpg", "hintergruende/sepia.jpg"),
+    "foto_herbstwald.jpg": ("Herbstwald.jpg", "texturen/foto_herbstwald.jpg"),
+    "foto_see.jpg": ("See im Morgennebel.jpg", "texturen/foto_see.jpg"),
+    "foto_burg.jpg": ("Tal mit Burgruine.jpg", "texturen/foto_burg.jpg"),
+    "foto_bambus.jpg": ("Bambuswald mit Lichtung.jpg", "texturen/foto_bambus.jpg"),
+    "foto_alpen.jpg": ("Alpensee.jpg", "texturen/foto_alpen.jpg"),
+    "foto_dorf.jpg": ("Altes Dorf.jpg", "texturen/foto_dorf.jpg"),
+    "foto_buchenwald.jpg": ("Buchenwald im Frühling.jpg", "texturen/foto_buchenwald.jpg"),
+    "foto_winter.jpg": ("Winterlandschaft.jpg", "texturen/foto_winter.jpg"),
+    "foto_kueste.jpg": ("Ostseeküste.jpg", "texturen/foto_kueste.jpg"),
+    "foto_rhein.jpg": ("Burg am Rhein.jpg", "texturen/foto_rhein.jpg"),
+    "foto_sterne.jpg": ("Sternennacht.jpg", "texturen/foto_sterne.jpg"),
+    "foto_herbst.jpg": ("Herbsttal.jpg", "texturen/foto_herbst.jpg"),
+}
+# Bilder bis 0.2.8 und bis 0.2.5 (Dateiname, Prüfsumme des Originals): Sie bleiben im Ordner
+# liegen; gelten nur, wenn der Nutzer sie geändert hat.
+FRUEHER = {
+    "eiche": (("Eiche, naturgetreu - Pergament.jpg", "53434fc18161692e67fba43c482069a311d06cf9"),),
+    "kirsche": (("Japanische Kirsche - Fuji.jpg", "a8f23b91176e7945a611d02dfa49041a92f972af"),),
+    "bambus": (("Bambus - Hain im Nebel.jpg", "5eedd43962718a98be705ddd06a22f0eebb6dcf1"),
+               ("Bambus - Hain.jpg", "68cae682116d594c3c7ddbcfeb012850bf63b8ac")),
+    "tusche": (("Tusche - Berge im Nebel.jpg", "7c0d9a1f5797cc9afdd868e4bd83eea2d1ab81a0"),
+               ("Japanische Tusche - Papier.jpg", "f75332bdb88e176c46cc9872353b58302d9186db")),
+    "kupferstich": (("Kupferstich - Flusstal.jpg", "72a15c7eaa611de79ff1f5c4c77b71ae98389851"),
+               ("Kupferstich - Papier.jpg", "a6dd2d98afdd76962fb3443a9057db62b2cc586e")),
+    "aquarell": (("Aquarell - Papier.jpg", "feb346c212faaf7663eb18b5695c7b4abf066f2b"),),
+    "scherenschnitt": (("Scherenschnitt - Papier.jpg", "0cc043dc6abb7dfe51476fb6b8b2b32d0f5a3110"),),
+    "sepia": (("Alte Fotografie - Papier.jpg", "9873b24ab9622ddec795e2456d02cc0eb3f6692b"),),
+    "foto_herbstwald.jpg": (("Eiche im Herbstwald - Wald.jpg", "305fb226f1f9dd3bca3f37097cfefe4026604193"),),
+    "foto_see.jpg": (("Moos-Eiche - See im Morgennebel.jpg", "c3cf8a7e475aeaa939a791c558e0f893bd97f253"),),
+    "foto_burg.jpg": (("Kiefer - Tal mit Burgruine.jpg", "a345acfd5d25ec038545ecdcf820b6efd3ed5813"),),
 }
 _HIER = os.path.dirname(os.path.abspath(__file__))
 _MERKZETTEL = ".originale.json"       # Prüfsummen der unveränderten Bilder
@@ -166,9 +206,9 @@ def _merkzettel():
         return {}
 
 
-def _im_ordner(kennung):
+def _im_ordner(kennung, name=None):
     """Vorhandene Dateien zu diesem Bild, .png vor .jpg."""
-    stamm = os.path.join(bilderordner(), os.path.splitext(VORLAGEN[kennung][0])[0])
+    stamm = os.path.join(bilderordner(), os.path.splitext(name or VORLAGEN[kennung][0])[0])
     return [stamm + e for e in (".png", ".jpg", ".jpeg") if os.path.isfile(stamm + e)]
 
 
@@ -180,6 +220,12 @@ def ersatz(kennung):
         summe = _pruefsumme(pfad)
         if summe and summe != _pruefsumme(original(kennung)) and summe != _merkzettel().get(kennung):
             return pfad
+    # vom Nutzer geänderte Fassung eines früheren Bildes
+    for name, alt in FRUEHER.get(kennung, ()):
+        for pfad in _im_ordner(kennung, name):
+            summe = _pruefsumme(pfad)
+            if summe and summe != alt and summe not in (_merkzettel().get("frueher:" + kennung), _merkzettel().get(kennung)):
+                return pfad
     return None
 
 
@@ -198,6 +244,8 @@ def bilder_anlegen():
         quelle = original(kennung)
         if quelle and not _im_ordner(kennung):
             shutil.copyfile(quelle, os.path.join(ordner, name))
+            if kennung in FRUEHER and kennung in zettel:    # gehört zum früheren Bild
+                zettel.setdefault("frueher:" + kennung, zettel[kennung])
             zettel[kennung] = _pruefsumme(quelle)
     with open(os.path.join(ordner, _MERKZETTEL), "w", encoding="utf-8") as f:
         json.dump(zettel, f, indent=1)
@@ -209,15 +257,9 @@ def bilder_anlegen():
 
 
 def nachweis(art, hintergrund):
-    """Urheber aller Fotos, die bei dieser Baumart und diesem Hintergrund
-    im Bild zu sehen sind."""
-    hinten, vorn = FOTOS_JE_ART.get(art, (None, ()))
-    if hintergrund in LANDSCHAFTEN:
-        hinten = hintergrund
-    elif hintergrund in ("weiss", "keiner", "bild"):
-        hinten = None
+    """Urheber des Fotos, das bei diesem Hintergrund im Bild zu sehen ist."""
     # ein vom Nutzer ausgetauschtes Foto ist nicht mehr das des Urhebers
-    return [URHEBER[f] for f in ((hinten,) if hinten else ()) + tuple(vorn) if not ersatz(f)]
+    return [URHEBER[hintergrund]] if hintergrund in LANDSCHAFTEN and not ersatz(hintergrund) else []
 
 
 _EIGENE = {}
@@ -270,13 +312,14 @@ def lade_eigenes(pfad):
 
 
 def vorlage(stil):
-    """Das geänderte Bild aus dem Bilderordner, wenn der übliche Hintergrund
-    dieser Baumart eingestellt ist; sonst None. (Das Foto der
-    Kiefer tauscht schon laden() aus.)"""
+    """Das Bild dieser Baumart (vom Nutzer geändert oder mitgeliefert), wenn
+    ihr üblicher Hintergrund eingestellt ist; sonst None."""
     art = getattr(stil, "art", "eiche") or "eiche"
+    if art == "eiche_gemalt":                 # dasselbe Pergament wie die Eiche
+        art = "eiche"
     if getattr(stil, "hintergrund", "") != "pergament" or art not in VORLAGEN:
         return None
-    pfad = ersatz(art)
+    pfad = ersatz(art) or original(art)
     return pfad if pfad and lade_eigenes(pfad) is not None else None
 
 
@@ -365,25 +408,15 @@ def _male_bild(ctx, blatt, bild, f, lage, hoch):
     ctx.restore()
 
 
-# Baumarten, die von sich aus vor einem Foto stehen: Foto, Stelle am Stamm
-ART_FOTO = {"kiefer": ("foto_burg.jpg", 0.42)}
-
-
 def bild_stand(plan, stil):
     """Welches Bild steht wie hinter dem Baum? (Hintergrund, Bild, Maßstab,
     in dem es das Blatt füllt, Größe, seitliche Lage, Höhe); None ohne Bild."""
     art = getattr(stil, "art", "eiche") or "eiche"
     name = stil.hintergrund
     lage = max(0.0, min(1.0, float(getattr(stil, "hintergrund_lage", 0.5))))
-    mitte = lage
-    if name == "pergament" and art in ART_FOTO:
-        name, mitte = ART_FOTO[art]
-        bild, frei = laden(name), False
-    elif gewechselt(stil):
-        bild = laden(name) if name in LANDSCHAFTEN else lade_eigenes(vorlage(stil) or stil.hintergrund_bild)
-        frei = True
-    else:
+    if not gewechselt(stil):
         return None
+    bild = laden(name) if name in LANDSCHAFTEN else lade_eigenes(vorlage(stil) or stil.hintergrund_bild)
     if bild is None:
         return None
     x0, y0, x1, y1 = plan.bbox
@@ -392,7 +425,7 @@ def bild_stand(plan, stil):
     grund = max(b / bw, h / bh) * 1.001
     groesse = max(0.1, min(5.0, float(getattr(stil, "hintergrund_groesse", 1.0) or 1.0)))
     hoch = getattr(stil, "hintergrund_hoch", None)
-    if frei and (groesse != 1.0 or hoch is not None or name not in LANDSCHAFTEN):
+    if groesse != 1.0 or hoch is not None or name not in LANDSCHAFTEN:
         if hoch is None:
             hoch = lage if name == "bild" else 1.0
         return name, bild, grund, groesse, lage, max(0.0, min(1.0, float(hoch)))
@@ -403,7 +436,7 @@ def bild_stand(plan, stil):
     f = b / bw * 1.02
     if himmel is None:
         f = max(f, h / bh * 1.01)
-    fx = min(x0, max(x1 - bw * f, plan.stamm_mitte(plan.y_boden) - bw * f * mitte))
+    fx = min(x0, max(x1 - bw * f, plan.stamm_mitte(plan.y_boden) - bw * f * lage))
     unten = min(y1, getattr(plan, "blatt_unten", y1)) if himmel is not None and art == "kiefer" else y1
     seite = (fx - x0) / (b - bw * f) if abs(b - bw * f) > 1 else 0.5
     hoch = (unten - bh * f - y0) / (h - bh * f) if abs(h - bh * f) > 1 else 1.0
@@ -481,31 +514,6 @@ def _himmel_aus(bild):
             n += 1
     farbe = tuple(w / n / 255.0 for w in summe)
     return farbe, tuple(w * 0.72 for w in farbe)
-
-
-def fels(ctx, y_oben, y_unten, groesse=1.15, dunkel=0.55):
-    """Füllt den aktuellen Pfad mit echtem Fels, nach unten im Schatten."""
-    bild = laden("foto_fels.jpg")
-    ctx.save()
-    ctx.clip()
-    if bild is None:
-        ctx.set_source_rgb(0.52, 0.49, 0.44)
-        ctx.paint()
-    else:
-        ctx.save()
-        ctx.scale(groesse, groesse)
-        m = cairo.SurfacePattern(bild)
-        m.set_extend(cairo.EXTEND_REFLECT)
-        ctx.set_source(m)
-        ctx.paint()
-        ctx.restore()
-    g = cairo.LinearGradient(0, y_oben, 0, y_unten)
-    g.add_color_stop_rgba(0.0, 1.0, 0.86, 0.62, 0.22)
-    g.add_color_stop_rgba(0.18, 0.30, 0.24, 0.18, 0.10)
-    g.add_color_stop_rgba(1.0, 0.05, 0.05, 0.06, dunkel)
-    ctx.set_source(g)
-    ctx.paint()
-    ctx.restore()
 
 
 def hintergrund(ctx, plan, name, mitte=0.5, himmel=None, boden=1.0, blende=0.25, vorn=False):

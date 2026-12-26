@@ -73,6 +73,7 @@ class Stil:
         self.hintergrund_lage = 0.5     # Ausschnitt: 0 = links/oben, 1 = rechts/unten
         self.hintergrund_hoch = None    # Höhe: 0 = oben … 1 = unten; None = wie hintergrund_lage
         self.hintergrund_groesse = 1.0  # 1 = das Bild füllt das ganze Blatt
+        self.angleichen = 0.0           # 0 = eigene Farben … 1 = ganz im Licht des Hintergrundbildes
         self.rahmen = True
         self.geburtsort = True          # Geburtsort unter dem Geburtsdatum
         self.banner_pos = "unten"       # "unten" oder "oben"
@@ -189,7 +190,8 @@ def anordnen(stamm, stil=None):
         k.reihe = i
         k.rel = 0.0
     top = stamm[-1]
-    striche = getattr(stil, "art", "") == "linien"   # schlichtes Strichdiagramm
+    gemalt = getattr(stil, "art", "") == "eiche_gemalt"    # ein Bild als Baum, Linien davor
+    striche = gemalt or getattr(stil, "art", "") == "linien"   # schlichtes Strichdiagramm
     # Die Schilder ordnen sich selbst: jede Familie sucht den nächsten freien
     # Platz, dicht stehende Schilder stoßen sich ab (siehe eichenbaum_ordnen)
     # Viele Generationen übereinander brauchen mehr Luft, damit man sieht,
@@ -242,6 +244,20 @@ def anordnen(stamm, stil=None):
         unruhe = fam_dy[key] + rnd.uniform(-1, 1) * 4 * ruhe
         k.dy = hoehe_von[id(k)] - yb(k.reihe) + (unruhe if eltern.stamm else -abs(unruhe))
         k.neigung = rnd.uniform(-1, 1) * 0.045 * kn
+
+    if gemalt:
+        # die Schilder verteilen sich in der Krone des Bildes
+        lagen, etage = [], {}
+        for k, eltern in alle:
+            etage[id(k)] = k.reihe if k.stamm else eltern.reihe + 1 if eltern.stamm else etage[id(eltern)]
+            lagen.append((k, yb(k.reihe) + k.dy))
+        fx, fy, heben = eichenbaum_kunst.anderer_baum("eiche_gemalt").verteilen(
+            plan, [(k.x - block_breite(k) / 2, k.x + block_breite(k) / 2, u, etage[id(k)]) for k, u in lagen], SH)
+        _REIHEN_Y[:] = [y * fy - (heben if i else 0.0) for i, y in enumerate(_REIHEN_Y)]
+        for k, u in lagen:
+            k.x *= fx.get(etage[id(k)], 1.0)
+            k.dy = u * fy - (heben if k.reihe else 0.0) - yb(k.reihe)
+        NAH *= fy
 
     def ky(k):
         return yb(k.reihe) + getattr(k, "dy", 0.0)
@@ -580,7 +596,7 @@ def anordnen(stamm, stil=None):
 
     # Kronenspitze: der Stamm teilt sich in mehrere Leittriebe
     # (vor den Seitentrieben, damit diese ihnen ausweichen)
-    if not stamm[n].kinder:
+    if not stamm[n].kinder and not striche:
         _krone(plan, stil, rnd, kn, y_spitze, stammbreite)
 
     # Seitentriebe: kantige, belaubte Zweige wie bei alten Eichen
@@ -619,6 +635,9 @@ def anordnen(stamm, stil=None):
         w_unten = 0.0
         plan.stamm_poly = [(0.0, yb(0)), (0.0, yb(n) - SH)]
         y_boden = yb(0) + 20
+        if gemalt:
+            plan.stamm_poly = eichenbaum_kunst.anderer_baum("eiche_gemalt").stamm(plan)
+            y_boden = eichenbaum_kunst.anderer_baum("eiche_gemalt").umfang(plan)[3] - 40
 
     if not striche:
         _laub(plan, stil, rnd)
@@ -654,6 +673,11 @@ def anordnen(stamm, stil=None):
     for x, y in plan.stamm_poly:
         xs.append(x - 20)
         xe.append(x + 20)
+    if gemalt:
+        b_l, b_o, b_r, _u = eichenbaum_kunst.anderer_baum("eiche_gemalt").umfang(plan)
+        xs.append(b_l)
+        xe.append(b_r)
+        oben = min(oben, b_o + 30)
     x0, x1 = min(xs) - 60, max(xe) + 60
     links, rechts = x0, x1
     # tiefster Punkt der nach vorn laufenden Wurzeln: Banner darunter
@@ -1659,7 +1683,7 @@ def zeichne(ctx, plan, stil=None, fotos=True):
             eichenbaum_kunst.zeichne(ctx, plan, stil, fotos)
             return
     _hintergrund(ctx, plan, stil)
-    _zeichne_baum(ctx, plan, stil)
+    eichenbaum_kunst.angeglichen(ctx, plan, stil, lambda: _zeichne_baum(ctx, plan, stil))
     _zeichne_tafeln(ctx, plan, stil)
     # Fotos obenauf (lassen sich mit der Maus auch über den Baum schieben)
     if fotos:
@@ -1672,6 +1696,13 @@ def nur_baum(stil):
     """„kein Hintergrund“: auch Fels, Moosboden und Farne bleiben weg.
     Vor einem gewählten Hintergrundbild steht der Baum weiter auf seinem Boden."""
     return stil.hintergrund == "keiner" and getattr(stil, "durchblick", None) is None
+
+
+def _angleichen(stil):
+    """Wie stark sich der Baum an die Farben des Hintergrundbildes angleicht."""
+    if (getattr(stil, "art", "eiche") or "eiche") not in eichenbaum_kunst.ANGLEICHBAR:
+        return 0.0
+    return max(0.0, min(1.0, float(getattr(stil, "angleichen", 0.0) or 0.0)))
 
 
 def _zeichne_vor_bild(ctx, plan, stil, fotos):
@@ -1687,6 +1718,15 @@ def _zeichne_vor_bild(ctx, plan, stil, fotos):
     innen = copy.copy(stil)
     innen.hintergrund = "keiner"
     innen.durchblick = bild                  # was man durch den Stammspalt sieht
+    stark = _angleichen(stil)
+    if stark:
+        kennung = [stark] + [getattr(stil, k, None) for k in (
+            "art", "jahreszeit", "hintergrund", "hintergrund_bild", "hintergrund_hell", "hintergrund_lage",
+            "hintergrund_hoch", "hintergrund_groesse")] + [plan.bbox, eichenbaum_foto.stand()]
+        alt = getattr(plan, "_umgebung", None)
+        if alt is None or alt[0] != kennung:
+            alt = plan._umgebung = (kennung, (eichenbaum_kunst.bildfarbe(plan, bild), stark))
+        innen.umgebung = alt[1]
     zeichne(ctx, plan, innen, fotos)
     if stil.rahmen:
         eichenbaum_kunst.rahmen(ctx, plan, getattr(stil, "art", "eiche"))
@@ -3596,7 +3636,7 @@ def speichern(plan, stil, pfad, art=None, png_faktor=2.0, dpi=200.0, fortschritt
     if art == "pdf":
         _pdf_kacheln(plan, stil, pfad, dpi=dpi, fortschritt=fortschritt)
         return
-    if art == "svg" and getattr(stil, "art", "eiche") != "eiche":
+    if art == "svg" and (getattr(stil, "art", "eiche") != "eiche" or _angleichen(stil)):
         # umgefärbte und gemalte Arten wären als Vektorgrafik mehrere
         # hundert MB groß; darum wie in der PDF als Bildkacheln
         _pdf_kacheln(plan, stil, pfad, dpi=dpi, fortschritt=fortschritt, flaeche=cairo.SVGSurface)
@@ -3969,12 +4009,16 @@ def _spalt(ctx, plan, stil):
         ctx.save()
         umriss()
         ctx.clip()
-        ctx.push_group()
-        if durchblick:
-            durchblick(ctx)
+        if getattr(stil, "umgebung", None):  # Loch: darunter liegt das Bild in seinen Farben
+            ctx.set_source_rgb(0, 0, 0)
+            ctx.set_operator(cairo.OPERATOR_DEST_OUT)
         else:
-            _hintergrund(ctx, plan, stil)
-        ctx.pop_group_to_source()
+            ctx.push_group()
+            if durchblick:
+                durchblick(ctx)
+            else:
+                _hintergrund(ctx, plan, stil)
+            ctx.pop_group_to_source()
         m = cairo.LinearGradient(0, sp["y_top"], 0, sp["offen"])
         m.add_color_stop_rgba(0.0, 0, 0, 0, 1.0)
         m.add_color_stop_rgba(0.7, 0, 0, 0, 0.6)

@@ -36,8 +36,8 @@ import cairo
 import eichenbaum_zeichnen as Z
 
 FOTO_ARTEN = ("sepia",)
-ARTEN = ("eiche", "kirsche", "bambus", "kiefer", "schwarzweiss", "linien", "tusche", "kupferstich", "aquarell",
-         "scherenschnitt", "sepia")
+ARTEN = ("eiche", "eiche_gemalt", "kirsche", "bambus", "kiefer", "schwarzweiss", "linien", "tusche", "kupferstich",
+         "aquarell", "scherenschnitt", "sepia")
 
 # Papier, Tinte und Tafelfarben der gezeichneten Arten
 PALETTE = {
@@ -109,6 +109,82 @@ def getoent(ctx, malen, saettigung=1.0, farbe=None, staerke=1.0, mal=None, kontr
     ctx.restore()
 
 
+# Baumarten, die sich an die Farben des Hintergrundbildes angleichen lassen
+# (die anderen haben mit Absicht nur ihre eigenen ein, zwei Töne)
+ANGLEICHBAR = ("eiche", "eiche_gemalt", "kirsche", "bambus", "kiefer", "aquarell")
+
+
+def bildfarbe(plan, malen):
+    """Mittlere Farbe des Hintergrunds, den malen(ctx) zeichnet. Der untere Teil
+    zählt mehr als der Himmel. Hängt nie vom sichtbaren Ausschnitt ab."""
+    x0, y0, x1, y1 = plan.bbox
+    b, h = 60, 60
+    f = cairo.ImageSurface(cairo.FORMAT_RGB24, b, h)
+    c = cairo.Context(f)
+    c.scale(b / (x1 - x0), h / (y1 - y0))
+    c.translate(-x0, -y0)
+    malen(c)
+    f.flush()
+    d, breit = bytes(f.get_data()), f.get_stride()
+    summe, n = [0.0, 0.0, 0.0], 0.0
+    for y in range(h):
+        g = 0.4 + 0.6 * y / (h - 1.0)
+        zeile = d[y * breit:y * breit + 4 * b]
+        for k in range(3):
+            summe[k] += g * sum(zeile[2 - k::4])
+        n += g * b
+    return tuple(w / n / 255.0 for w in summe)
+
+
+def angeglichen(ctx, plan, stil, malen):
+    """Führt malen() aus und stimmt das Gemalte auf stil.umgebung ab, das ist
+    (Farbe des Hintergrunds, Stärke 0 … 1). Ohne umgebung bleibt alles, wie es ist."""
+    umgebung = getattr(stil, "umgebung", None)
+    if not umgebung:
+        malen()
+        return
+    farbe, stark = umgebung
+    hell = 0.30 * farbe[0] + 0.59 * farbe[1] + 0.11 * farbe[2]
+    x0, y0, x1, y1 = plan.bbox
+    ctx.save()
+    ctx.rectangle(x0, y0, x1 - x0, y1 - y0)
+    ctx.clip()
+    ctx.push_group()
+    ctx.save()
+    malen()
+    ctx.restore()
+    if hell > 0.45:                          # helles Bild: Dunst liegt auch vor dem Baum
+        ctx.set_operator(cairo.OPERATOR_ATOP)
+        ctx.set_source_rgba(*farbe, min(0.26, (hell - 0.45) * 0.9) * stark)
+        ctx.paint()
+    bild = ctx.pop_group()
+    # Umfärben auf schwarzem, deckendem Grund und danach zum ausgesparten
+    # Hintergrund addieren: so bekommen weiche Ränder keinen hellen Saum.
+    # Das geht nur, weil darunter immer ein deckendes Bild liegt.
+    ctx.push_group()
+    ctx.set_source_rgb(0, 0, 0)
+    ctx.paint()
+    ctx.set_source(bild)
+    ctx.paint()
+    ctx.set_operator(cairo.OPERATOR_HSL_COLOR)   # Laub und Holz bleiben unterscheidbar
+    ctx.set_source_rgba(*farbe, 0.55 * stark)
+    ctx.paint()
+    if hell < 0.45:                          # dunkles Bild: der Baum steht im selben Dämmerlicht
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY)
+        ab = min(0.45, (0.45 - hell) * 1.4) * stark
+        spitze = max(max(farbe), 0.01)
+        ctx.set_source_rgb(*[1.0 - ab * (1.25 - 0.5 * k / spitze) for k in farbe])
+        ctx.paint()
+    neu = ctx.pop_group()
+    ctx.set_source_rgb(0, 0, 0)
+    ctx.set_operator(cairo.OPERATOR_DEST_OUT)
+    ctx.mask(bild)
+    ctx.set_operator(cairo.OPERATOR_ADD)
+    ctx.set_source(neu)
+    ctx.paint()
+    ctx.restore()
+
+
 def silhouette(ctx, malen, farbe):
     """Alles, was malen() zeichnet, einfarbig."""
     ctx.save()
@@ -141,7 +217,7 @@ def bild_getoent(ctx, stil, malen):
 # ---------------------------------------------------------------------------
 
 # eigene Baumarten in eigenen Dateien
-ANDERE_BAEUME = ("kirsche", "bambus", "kiefer")
+ANDERE_BAEUME = ("kirsche", "bambus", "kiefer", "eiche_gemalt")
 
 
 def anderer_baum(art):
@@ -152,7 +228,10 @@ def anderer_baum(art):
 def zeichne(ctx, plan, stil, fotos=True):
     art = stil.art
     if art in ANDERE_BAEUME:
-        anderer_baum(art).zeichne(ctx, plan, stil)
+        if art == "eiche_gemalt":            # gleicht nur das Bild an, nicht die Linien
+            anderer_baum(art).zeichne(ctx, plan, stil)
+        else:
+            angeglichen(ctx, plan, stil, lambda: anderer_baum(art).zeichne(ctx, plan, stil))
         Z._zeichne_tafeln(ctx, plan, stil)
     elif art in FOTO_ARTEN:
         _foto_art(ctx, plan, stil, art)
@@ -169,6 +248,7 @@ def rahmen(ctx, plan, art):
     x0, y0, x1, y1 = plan.bbox
     farbe, linien = {
         "eiche": ((0.42, 0.28, 0.14), ((14, 3.0), (20, 1.0))),
+        "eiche_gemalt": ((0.42, 0.28, 0.14), ((14, 3.0), (20, 1.0))),
         "kirsche": ((0.99, 0.96, 0.95), ((14, 3.0), (20, 1.0))),
         "kiefer": ((0.97, 0.94, 0.85), ((14, 3.0), (20, 1.0))),
         "bambus": ((0.55, 0.42, 0.20), ((14, 3.0), (20, 1.0))),
@@ -619,8 +699,9 @@ def _gezeichnet(ctx, plan, stil, art):
     if _papier_grund(ctx, plan, stil, pal["papier"]):
         {"tusche": _washi, "kupferstich": _buetten, "aquarell": _aquarellpapier,
          "scherenschnitt": lambda *_a: None, "schwarzweiss": lambda *_a: None}[art](ctx, plan, stil)
-    {"tusche": _tusche, "kupferstich": _stich, "aquarell": _aquarell,
-     "scherenschnitt": _schnitt, "schwarzweiss": _umrisse}[art](ctx, plan, stil, s, pal)
+    malen = {"tusche": _tusche, "kupferstich": _stich, "aquarell": _aquarell,
+             "scherenschnitt": _schnitt, "schwarzweiss": _umrisse}[art]
+    angeglichen(ctx, plan, stil, lambda: malen(ctx, plan, stil, s, pal))
     _tafeln(ctx, text, plan, stil, s, art, pal)
     if art == "tusche":
         _siegel(ctx, text, plan, stil)
@@ -1635,6 +1716,7 @@ def _schild(ctx, text, x, y, w, h, m, a, heirat, stil, art, pal):
 # schon beim Laden, weil Gramps den Plugin-Ordner später nicht mehr kennt.
 import eichenbaum_kartusche as F  # noqa: E402
 import eichenbaum_bambus  # noqa: E402
+import eichenbaum_eiche_gemalt  # noqa: E402
 import eichenbaum_kiefer  # noqa: E402
 import eichenbaum_kirsche  # noqa: E402
 
@@ -1642,4 +1724,5 @@ _BAUM_MODULE = {
     "kirsche": eichenbaum_kirsche,
     "bambus": eichenbaum_bambus,
     "kiefer": eichenbaum_kiefer,
+    "eiche_gemalt": eichenbaum_eiche_gemalt,
 }
