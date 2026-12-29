@@ -1,0 +1,90 @@
+[
+ {
+  "n": "Slektstre",
+  "i": "eichenbaum_view",
+  "t": 8,
+  "d": "Klassisk slektstre som en gammel eik: mannslinjen fra stamfaren til en valgt etterkommer, søsken med partnere og etterkommere på grenene, banner med slektsnavnet.",
+  "v": "0.3.4",
+  "g": "6.1",
+  "s": 3,
+  "z": "Diagramm_Eichenstammbaum.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Hendelseskart",
+  "i": "grampsmodern_eventmap",
+  "t": 10,
+  "d": "Kart med alle hendelser for den aktive personen (eventuelt med familien), forbundet som en livsvei.",
+  "v": "0.30.0",
+  "g": "6.1",
+  "s": 3,
+  "z": "Gramplet_Ereigniskarte.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Modern view",
+  "i": "grampsmodern_relview",
+  "t": 8,
+  "d": "Relasjonsvisning i tre former: kort (besteforeldre, foreldre, familie, barn), nettverk og en roterbar kule med alle forbindelser. Til høyre hendelser, faddere, kilder.",
+  "v": "0.30.0",
+  "g": "6.1",
+  "s": 3,
+  "z": "Beziehungsansicht_Modern.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Finn doble personer",
+  "i": "kirchenbuchdoppelte",
+  "t": 2,
+  "d": "Søker i den åpnede Gramps-databasen etter doble personer, stiller begge personenes fakta opp mot hverandre og slår dem sammen via Gramps' dialog",
+  "v": "0.46.1",
+  "g": "6.1",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Kirkebokassistent",
+  "i": "kirchenbucherfassung",
+  "t": 2,
+  "d": "Registrerer kirkebok-tabeller (CSV/Excel) med boksiden som bilde: dåp, vielser og dødsfall, med person- og familiesammenligning",
+  "v": "0.46.1",
+  "g": "6.1",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Ortshierarchie",
+  "i": "ortshierarchie",
+  "t": 2,
+  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
+  "v": "1.34.0",
+  "g": "6.1",
+  "s": 3,
+  "z": "Ortshierarchie.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Temaverksted",
+  "i": "themenwerkstatt_tool",
+  "t": 2,
+  "d": "Velg temaer med forhåndsvisning, lag ditt eget tema, lys/mørk automatisk, tilpass etikettfarger, ikoner som passer til temaet.",
+  "v": "1.7.1",
+  "g": "6.1",
+  "s": 3,
+  "z": "Themen_Werkstatt.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Fadderforbindelser",
+  "i": "werkzeug_patenverbindungen",
+  "t": 2,
+  "d": "Finner familier med samme fadder eller vitne og søker forbindelser via aner, etterkommere og ekteskap – med spor og slektstre.",
+  "v": "1.2.2",
+  "g": "6.1",
+  "s": 3,
+  "z": "Werkzeug_Patenverbindungen.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ }
+]

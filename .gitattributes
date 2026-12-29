@@ -1,2 +1,5 @@
 # Dateien unverändert speichern (Zeilenenden von .bat und .sh nicht umwandeln)
 * -text
+/gramps52 export-ignore
+/gramps60 export-ignore
+/gramps61 export-ignore

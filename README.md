@@ -32,6 +32,24 @@ Die Erweiterungen werden so bereitgestellt, wie sie sind, ohne jede Gewähr.
 
 ## Installieren
 
+### In Gramps, über die Erweiterungsverwaltung
+
+1. Bearbeiten › Erweiterungsverwaltung … › **Projekte** öffnen und auf das Plus klicken.
+2. Projektname `Woodys Toolbox`, dazu die URL für deine Gramps-Version eintragen:
+
+   - Gramps 6.1: `https://raw.githubusercontent.com/Woody-68/Woodys-Toolbox/main/gramps61`
+   - Gramps 6.0: `https://raw.githubusercontent.com/Woody-68/Woodys-Toolbox/main/gramps60`
+   - Gramps 5.2: `https://raw.githubusercontent.com/Woody-68/Woodys-Toolbox/main/gramps52`
+
+3. Im Reiter **Erweiterungen** das Projekt wählen, auf **Installieren** klicken und Gramps neu starten.
+
+*In Gramps: Edit › Addon Manager… › Projects › plus button, enter the URL for your version, then install from the Addons tab.*
+
+Die 24 Farbthemen kommen auf diesem Weg nicht mit, dafür gibt es das ZIP. Der Link ist nur für Gramps gedacht,
+im Browser zeigt er eine Fehlerseite.
+
+### Alles zusammen als ZIP, mit den Themen
+
 1. Oben auf **Code › Download ZIP** klicken und die Datei entpacken.
 2. Gramps schließen.
 3. Windows: Doppelklick auf `Installieren.bat`. Linux und macOS: im Terminal `sh installieren.sh`.

@@ -1,0 +1,90 @@
+[
+ {
+  "n": "Árvore genealógica",
+  "i": "eichenbaum_view",
+  "t": 8,
+  "d": "Árvore genealógica clássica como um velho carvalho: linha masculina do patriarca até ao descendente escolhido, irmãos com cônjuges e descendentes nos ramos, faixa com o apelido.",
+  "v": "0.3.4",
+  "g": "6.0",
+  "s": 3,
+  "z": "Diagramm_Eichenstammbaum.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Mapa de eventos",
+  "i": "grampsmodern_eventmap",
+  "t": 10,
+  "d": "Mapa com todos os eventos da pessoa ativa (opcionalmente com a família), ligados como percurso de vida.",
+  "v": "0.30.0",
+  "g": "6.0",
+  "s": 3,
+  "z": "Gramplet_Ereigniskarte.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Modern view",
+  "i": "grampsmodern_relview",
+  "t": 8,
+  "d": "Vista de relações em três formas: cartões (avós, pais, família, filhos), rede e esfera giratória com todas as ligações. À direita eventos, padrinhos, fontes.",
+  "v": "0.30.0",
+  "g": "6.0",
+  "s": 3,
+  "z": "Beziehungsansicht_Modern.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Procurar pessoas duplicadas",
+  "i": "kirchenbuchdoppelte",
+  "t": 2,
+  "d": "Procura pessoas duplicadas na base de dados do Gramps aberta, confronta os factos de ambas as pessoas e une-as através do diálogo do Gramps",
+  "v": "0.46.1",
+  "g": "6.0",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Assistente de registo paroquial",
+  "i": "kirchenbucherfassung",
+  "t": 2,
+  "d": "Regista tabelas de registos paroquiais (CSV/Excel) com a página do livro como imagem: batismos, casamentos e óbitos, com comparação de pessoas e de famílias",
+  "v": "0.46.1",
+  "g": "6.0",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Ortshierarchie",
+  "i": "ortshierarchie",
+  "t": 2,
+  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
+  "v": "1.34.0",
+  "g": "6.0",
+  "s": 3,
+  "z": "Ortshierarchie.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Oficina de temas",
+  "i": "themenwerkstatt_tool",
+  "t": 2,
+  "d": "Escolher temas com pré-visualização, criar um tema próprio, claro/escuro automático, adaptar as cores das etiquetas, ícones a condizer com o tema.",
+  "v": "1.7.1",
+  "g": "6.0",
+  "s": 3,
+  "z": "Themen_Werkstatt.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Ligações por padrinhos",
+  "i": "werkzeug_patenverbindungen",
+  "t": 2,
+  "d": "Encontra famílias com o mesmo padrinho ou testemunha e procura ligações entre elas por antepassados, descendentes e casamentos – com pistas e árvore.",
+  "v": "1.2.2",
+  "g": "6.0",
+  "s": 3,
+  "z": "Werkzeug_Patenverbindungen.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ }
+]

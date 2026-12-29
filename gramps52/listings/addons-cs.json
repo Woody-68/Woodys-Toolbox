@@ -1,0 +1,90 @@
+[
+ {
+  "n": "Malovaný rodokmen",
+  "i": "eichenbaum_view",
+  "t": 8,
+  "d": "Klasický rodokmen jako starý dub: mužská linie od praotce po zvoleného potomka, sourozenci s partnery a potomky na větvích, stuha s příjmením.",
+  "v": "0.3.4",
+  "g": "5.2",
+  "s": 3,
+  "z": "Diagramm_Eichenstammbaum.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Mapa událostí",
+  "i": "grampsmodern_eventmap",
+  "t": 10,
+  "d": "Mapa se všemi událostmi aktivní osoby (volitelně s rodinou), propojenými jako životní cesta.",
+  "v": "0.30.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Gramplet_Ereigniskarte.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Modern view",
+  "i": "grampsmodern_relview",
+  "t": 8,
+  "d": "Pohled na vztahy ve třech podobách: karty (prarodiče, rodiče, rodina, děti), síť a otočná koule se všemi vazbami. Vpravo události, kmotři, prameny.",
+  "v": "0.30.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Beziehungsansicht_Modern.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Hledat zdvojené osoby",
+  "i": "kirchenbuchdoppelte",
+  "t": 2,
+  "d": "Hledá v otevřené databázi Gramps zdvojené osoby, postaví vedle sebe fakta obou osob a sloučí je přes dialog Gramps",
+  "v": "0.46.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Asistent farních matrik",
+  "i": "kirchenbucherfassung",
+  "t": 2,
+  "d": "Zaznamenává tabulky farních matrik (CSV/Excel) se stranou knihy jako obrázkem: křty, sňatky a úmrtí, s porovnáním osob a rodin",
+  "v": "0.46.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Ortshierarchie",
+  "i": "ortshierarchie",
+  "t": 2,
+  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
+  "v": "1.34.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Ortshierarchie.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Dílna motivů",
+  "i": "themenwerkstatt_tool",
+  "t": 2,
+  "d": "Výběr motivů s náhledem, vlastní motiv, automatika světlý/tmavý, úprava barev štítků, ikony podle motivu.",
+  "v": "1.7.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Themen_Werkstatt.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Spojení přes kmotry",
+  "i": "werkzeug_patenverbindungen",
+  "t": 2,
+  "d": "Najde rodiny se stejným kmotrem nebo svědkem a hledá mezi nimi spojení přes předky, potomky a sňatky – s vodítky a rodokmenem.",
+  "v": "1.2.2",
+  "g": "5.2",
+  "s": 3,
+  "z": "Werkzeug_Patenverbindungen.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ }
+]

@@ -1,0 +1,90 @@
+[
+ {
+  "n": "Stammbaum",
+  "i": "eichenbaum_view",
+  "t": 8,
+  "d": "Klassischer Stammbaum als alte Eiche: Mannesstamm vom Stammvater bis zur Endperson, Geschwister mit Partnern und Nachkommen auf den Ästen, Banner mit dem Familiennamen.",
+  "v": "0.3.4",
+  "g": "5.2",
+  "s": 3,
+  "z": "Diagramm_Eichenstammbaum.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Ereigniskarte",
+  "i": "grampsmodern_eventmap",
+  "t": 10,
+  "d": "Landkarte mit allen Ereignissen der aktiven Person (auf Wunsch mit Familie), verbunden als Lebensweg.",
+  "v": "0.30.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Gramplet_Ereigniskarte.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Modern view",
+  "i": "grampsmodern_relview",
+  "t": 8,
+  "d": "Beziehungsansicht in drei Darstellungen: Karten (Großeltern, Eltern, Familie, Kinder), Netz und drehbare Kugel mit allen Verbindungen. Rechts Ereignisse, Paten, Quellen.",
+  "v": "0.30.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Beziehungsansicht_Modern.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Doppelte Personen suchen",
+  "i": "kirchenbuchdoppelte",
+  "t": 2,
+  "d": "Sucht in der geöffneten Gramps-Datenbank nach doppelten Personen, stellt die Fakten beider Personen gegenüber und verschmilzt sie über den Gramps-Dialog",
+  "v": "0.46.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Kirchenbuch Assistent",
+  "i": "kirchenbucherfassung",
+  "t": 2,
+  "d": "Erfasst Kirchenbuch-Tabellen (CSV/Excel) mit der Buchseite als Bild: Taufen, Heiraten und Sterbefälle, mit Personen- und Familienabgleich",
+  "v": "0.46.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Ortshierarchie",
+  "i": "ortshierarchie",
+  "t": 2,
+  "d": "Baut zu einem Ort die zeitlich richtige Hierarchie aus GOV, Wikipedia und Ariadne auf, prüft vorhandene Hierarchien und findet doppelte Orte. Vorhandene Daten werden nicht überschrieben.",
+  "v": "1.34.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Ortshierarchie.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Themen-Werkstatt",
+  "i": "themenwerkstatt_tool",
+  "t": 2,
+  "d": "Themen mit Vorschau wählen, eigenes Thema zusammenstellen, Hell/Dunkel-Automatik, Etikettfarben anpassen, Symbole passend zum Thema.",
+  "v": "1.7.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Themen_Werkstatt.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Patenverbindungen",
+  "i": "werkzeug_patenverbindungen",
+  "t": 2,
+  "d": "Findet Familien mit demselben Paten oder Trauzeugen und sucht Verbindungen zwischen ihnen über Vorfahren, Nachkommen und Ehen – mit Hinweisen und Stammbaum.",
+  "v": "1.2.2",
+  "g": "5.2",
+  "s": 3,
+  "z": "Werkzeug_Patenverbindungen.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ }
+]

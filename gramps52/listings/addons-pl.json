@@ -1,0 +1,90 @@
+[
+ {
+  "n": "Drzewo genealogiczne",
+  "i": "eichenbaum_view",
+  "t": 8,
+  "d": "Klasyczne drzewo genealogiczne jako stary dąb: linia męska od protoplasty do wybranego potomka, rodzeństwo z małżonkami i potomkami na gałęziach, wstęga z nazwiskiem.",
+  "v": "0.3.4",
+  "g": "5.2",
+  "s": 3,
+  "z": "Diagramm_Eichenstammbaum.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Mapa wydarzeń",
+  "i": "grampsmodern_eventmap",
+  "t": 10,
+  "d": "Mapa ze wszystkimi wydarzeniami aktywnej osoby (opcjonalnie z rodziną), połączonymi jako droga życia.",
+  "v": "0.30.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Gramplet_Ereigniskarte.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Modern view",
+  "i": "grampsmodern_relview",
+  "t": 8,
+  "d": "Widok relacji w trzech formach: karty (dziadkowie, rodzice, rodzina, dzieci), sieć i obracana kula ze wszystkimi powiązaniami. Po prawej wydarzenia, chrzestni, źródła.",
+  "v": "0.30.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Beziehungsansicht_Modern.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Szukaj zduplikowanych osób",
+  "i": "kirchenbuchdoppelte",
+  "t": 2,
+  "d": "Szuka w otwartej bazie danych Gramps zduplikowanych osób, zestawia fakty obu osób i scala je przez okno Gramps",
+  "v": "0.46.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Asystent ksiąg parafialnych",
+  "i": "kirchenbucherfassung",
+  "t": 2,
+  "d": "Wprowadza tabele ksiąg parafialnych (CSV/Excel) ze stroną księgi jako obrazem: chrzty, śluby i zgony, z porównaniem osób i rodzin",
+  "v": "0.46.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Kirchenbuch_Assistent.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Ortshierarchie",
+  "i": "ortshierarchie",
+  "t": 2,
+  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
+  "v": "1.34.0",
+  "g": "5.2",
+  "s": 3,
+  "z": "Ortshierarchie.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Warsztat motywów",
+  "i": "themenwerkstatt_tool",
+  "t": 2,
+  "d": "Wybór motywów z podglądem, własny motyw, automatyka jasny/ciemny, dopasowanie kolorów etykiet, ikony dopasowane do motywu.",
+  "v": "1.7.1",
+  "g": "5.2",
+  "s": 3,
+  "z": "Themen_Werkstatt.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ },
+ {
+  "n": "Powiązania przez chrzestnych",
+  "i": "werkzeug_patenverbindungen",
+  "t": 2,
+  "d": "Znajduje rodziny z tym samym chrzestnym lub świadkiem i szuka powiązań przez przodków, potomków i małżeństwa – ze wskazówkami i drzewem.",
+  "v": "1.2.2",
+  "g": "5.2",
+  "s": 3,
+  "z": "Werkzeug_Patenverbindungen.addon.tgz",
+  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+ }
+]
