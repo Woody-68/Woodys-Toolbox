@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Japanische Kirsche in voller Blüte (cairo)
+# Stammbaum – Japanische Kirsche in voller Blüte (cairo)
 #
 
-"""Eichen-Stammbaum: die Baumart „Japanische Kirsche“ (Sakura).
+"""Stammbaum: die Baumart „Japanische Kirsche“ (Sakura).
 
 Die Anordnung kommt von der Eiche, der Baum nicht: ein aus mehreren Strängen
 gewundener Stamm mit dunkler, seidiger Rinde und Querstreifen, geschwungene

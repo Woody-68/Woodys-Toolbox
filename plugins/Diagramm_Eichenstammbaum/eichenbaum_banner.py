@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – gemalte Banner (cairo)
+# Stammbaum – gemalte Banner (cairo)
 #
 
-"""Eichen-Stammbaum: das Banner als weich fließendes Band, wie mit
+"""Stammbaum: das Banner als weich fließendes Band, wie mit
 Aquarellfarben gemalt.
 
 Das Band ist eine Oberkante (Kurve), die senkrecht nach unten gezogen wird.

@@ -18,7 +18,7 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Anordnen und Zeichnen (cairo)
+# Stammbaum – Anordnen und Zeichnen (cairo)
 #
 # Jede Generation ist eine waagrechte Reihe. Der Stamm steht in der Mitte,
 # die Geschwister wachsen als Äste nach links und rechts. Die Personen

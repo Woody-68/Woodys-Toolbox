@@ -18,9 +18,9 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Zierschilde für Banner und Personen (cairo)
+# Stammbaum – Zierschilde für Banner und Personen (cairo)
 #
-"""Eichen-Stammbaum: dreizehn alte Schildformen, vom schlichten Oval bis zum
+"""Stammbaum: dreizehn alte Schildformen, vom schlichten Oval bis zum
 Rollwerk der Renaissance. Alle sind hier als Kurven gezeichnet, es gehört
 kein Bild dazu.
 

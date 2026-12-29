@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Kiefer auf dem Fels (cairo)
+# Stammbaum – Kiefer auf dem Fels (cairo)
 #
 
-"""Eichen-Stammbaum: die Baumart „Kiefer auf dem Fels“.
+"""Stammbaum: die Baumart „Kiefer auf dem Fels“.
 
 Geschwungener Stamm mit graubrauner, oben rötlicher Plattenborke und
 trockenen Aststummeln, knickige, fast waagrechte Äste mit breiten, flachen

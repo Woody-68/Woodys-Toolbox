@@ -18,7 +18,7 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Daten: Wer steht im Baum?
+# Stammbaum – Daten: Wer steht im Baum?
 #
 # Der Stamm ist die Mannesstammlinie vom Stammvater (unten) bis zur
 # Endperson (oben). An jeder Stufe wachsen die Geschwister als Äste

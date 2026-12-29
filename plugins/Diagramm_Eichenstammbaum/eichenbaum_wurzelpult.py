@@ -18,9 +18,9 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Wurzeln mit der Maus bearbeiten (GTK)
+# Stammbaum – Wurzeln mit der Maus bearbeiten (GTK)
 #
-"""Eichen-Stammbaum: Wurzeln mit der Maus bearbeiten.
+"""Stammbaum: Wurzeln mit der Maus bearbeiten.
 
 Solange das Pult offen ist, gehören Mausklicks im Bild den Wurzeln: anfassen
 und biegen, an der Spitze länger ziehen, an den Rauten breiter ziehen, am

@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – echte Fotos als Hintergrund (cairo)
+# Stammbaum – echte Fotos als Hintergrund (cairo)
 #
 
-"""Eichen-Stammbaum: Bilder hinter den Bäumen und ihr Bildnachweis.
+"""Stammbaum: Bilder hinter den Bäumen und ihr Bildnachweis.
 
 Alle Bilder sind mit Stable Diffusion XL gemalt, siehe URHEBER und LIESMICH.txt."""
 
@@ -140,7 +140,7 @@ _ORDNER_BILDER = None
 ORDNERNAME = "Stammbaum Hintergrundbilder"
 ORDNERNAME_ALT = "Eichen-Stammbaum Hintergrundbilder"      # bis 0.2.3
 
-ANLEITUNG = """Hintergrundbilder des Eichen-Stammbaums
+ANLEITUNG = """Hintergrundbilder des Stammbaums
 
 Jedes Bild gehört zu der Baumart, die in seinem Namen steht.
 

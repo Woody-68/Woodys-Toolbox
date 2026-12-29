@@ -18,7 +18,7 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Ansicht unter "Diagramme"
+# Stammbaum – Ansicht unter "Diagramme"
 #
 # Ein klassischer Stammbaum als alte Eiche: unten der Stammvater mit
 # seiner Frau, am Stamm hinauf die Mannesstammlinie bis zur Endperson,
@@ -292,14 +292,14 @@ def _sofort_grau(kasten):
 
 
 class EichenbaumView(NavigationView):
-    """Ansicht Eichen-Stammbaum (Kategorie Diagramme)."""
+    """Ansicht Stammbaum (Kategorie Diagramme)."""
 
     pult = None                    # Bedienleiste „Wurzeln bearbeiten“
     bildpult = None                # Bedienleiste „Hintergrundbild anpassen“
 
     def __init__(self, pdata, dbstate, uistate, nav_group=0):
-        titel = _("Eichen-Stammbaum")
-        if titel == "Eichen-Stammbaum":      # deutsch: gleicher Name wie unter Diagramme
+        titel = _("Stammbaum (Ansicht)")     # gleicher Name wie in der .gpr.py
+        if titel == "Stammbaum (Ansicht)":
             titel = "Stammbaum"
         NavigationView.__init__(self, titel, pdata, dbstate,
                                 uistate, PersonBookmarks, nav_group)
@@ -1311,7 +1311,7 @@ class EichenbaumView(NavigationView):
         try:
             self._aufbauen()
         except Exception:
-            LOG.error("Eichen-Stammbaum", exc_info=True)
+            LOG.error("Stammbaum", exc_info=True)
             self.plan = None
             self.meldung = _("Beim Zeichnen ist ein Fehler aufgetreten (Einzelheiten in der Konsole).")
         finally:
@@ -1622,7 +1622,7 @@ class EichenbaumView(NavigationView):
     def _arbeit_fertig(self, a):
         self._arbeiter = None
         if a.get("fehler"):
-            LOG.warning("Eichen-Stammbaum: Zeichnen\n%s", a["fehler"])
+            LOG.warning("Stammbaum: Zeichnen\n%s", a["fehler"])
         aktuell = getattr(self, "_auftrag", None)
         if a is aktuell and a["surf"] is not None and a["plan"] is self.plan \
                 and a["z"] == self.zoom:
@@ -1827,7 +1827,7 @@ class EichenbaumView(NavigationView):
         try:
             return self._zeichne_ansicht(widget, cr)
         except Exception:
-            LOG.warning("Eichen-Stammbaum: Anzeige", exc_info=True)
+            LOG.warning("Stammbaum: Anzeige", exc_info=True)
             self._zeichenfehler()
             return True
 
@@ -2596,7 +2596,7 @@ class EichenbaumView(NavigationView):
     def _speichern(self, _knopf):
         if self.plan is None:
             return
-        dlg = Gtk.FileChooserDialog(title=_("Eichen-Stammbaum speichern"),
+        dlg = Gtk.FileChooserDialog(title=_("Stammbaum speichern"),
                                     parent=self.uistate.window,
                                     action=Gtk.FileChooserAction.SAVE)
         dlg.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL,
@@ -2653,7 +2653,7 @@ class EichenbaumView(NavigationView):
         """Speichert im Hintergrund und zeigt Fortschritt und Restzeit."""
         import threading
         import time
-        fenster = Gtk.Dialog(title=_("Eichen-Stammbaum speichern"),
+        fenster = Gtk.Dialog(title=_("Stammbaum speichern"),
                              transient_for=self.uistate.window, modal=True)
         fenster.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
         box = fenster.get_content_area()

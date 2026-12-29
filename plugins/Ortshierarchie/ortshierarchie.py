@@ -47,6 +47,7 @@ import oh_einstellungen as einstellungen
 import oh_kartenfenster as kartenfenster
 import oh_kern as kern
 import oh_luecke as lueckensuche
+import oh_fremdnamen as fremdnamen
 import oh_frueh as frueh
 import oh_fruehfenster as fruehfenster
 import oh_gleiche as gleiche
@@ -1211,10 +1212,11 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 )
             )
 
-    def _kuerze_namen(self):
+    def _kuerze_namen(self, fenster=namenfenster):
+        """Fenster „Namen kürzen“ oder „Fremde Sprachen“, danach alles auf den neuen Stand"""
         if not self.dbstate.is_open() or not self.inhalt.get_sensitive():
             return
-        meldung = namenfenster.zeige(self, RUECKGAENGIG)
+        meldung = fenster.zeige(self, RUECKGAENGIG)
         if meldung:
             place = kern.ort(self.dbstate.db, self.place)
             if place:
@@ -3371,6 +3373,15 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 lambda _k: self._kuerze_namen(),
                 "Aus „Königreich Böhmen“ wird „Kgr. Böhmen“, aus „Heiliges Römisches "
                 "Reich“ wird „HRR“. Du wählst vorher aus",
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        zeile.pack_end(
+            self._knopf(
+                "Fremde Sprachen …",
+                lambda _k: self._kuerze_namen(fremdnamen),
+                "Zeigt Ortsnamen in Sprachen, die du abgewählt hast. Entfernt wird nur, was "
+                "du anhakst",
             ),
             False, False, 0,
         )  # fmt: skip

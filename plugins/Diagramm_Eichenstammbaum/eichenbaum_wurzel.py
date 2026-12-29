@@ -18,7 +18,7 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Wurzeln
+# Stammbaum – Wurzeln
 #
 """Wurzeln des Baums: Entwurf und Form.
 

@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – gezeichnete Wappenschilde (cairo)
+# Stammbaum – gezeichnete Wappenschilde (cairo)
 #
 
-"""Eichen-Stammbaum: Wappen- und Ritterschilde wie von Hand gezeichnet:
+"""Stammbaum: Wappen- und Ritterschilde wie von Hand gezeichnet:
 Tuschekontur, Farblasuren, ein paar Schraffurstriche im Schatten.
 
 Ein farbiger Ritterschild heißt "wappen_<Farbe>_<Muster>_<Umriss>"; ältere

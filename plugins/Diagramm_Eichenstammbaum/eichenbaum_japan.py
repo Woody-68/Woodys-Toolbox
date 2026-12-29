@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – japanische Banner (cairo)
+# Stammbaum – japanische Banner (cairo)
 #
 
-"""Eichen-Stammbaum: japanische Formen für das Familienbanner.
+"""Stammbaum: japanische Formen für das Familienbanner.
 
 Hängerolle (Kakemono), Querrolle (Emaki), Vorhang (Noren), Fächer (Ogi) und
 Holztafel (Ema). Alles ist gemalt; die Schrift passt sich dem freien Feld an."""

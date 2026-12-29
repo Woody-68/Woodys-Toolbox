@@ -18,8 +18,8 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Eintrag im Menü Werkzeuge › Woodys Toolbox.
-# Öffnet die Ansicht "Eichen-Stammbaum" unter Diagramme.
+# Stammbaum – Eintrag im Menü Werkzeuge › Woodys Toolbox.
+# Öffnet die Ansicht "Stammbaum" unter Diagramme.
 #
 
 from gramps.gui.plug import tool

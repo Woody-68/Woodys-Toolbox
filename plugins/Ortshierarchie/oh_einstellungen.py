@@ -492,7 +492,8 @@ class Einstellungen:
         seite.pack_start(knoepfe, False, False, 0)
         seite.pack_start(
             _text(
-                "Namen, die schon in Gramps stehen, bleiben. Hauptname eines neuen Ortes "
+                "Namen, die schon in Gramps stehen, bleiben. Entfernen kannst du sie im Reiter "
+                "„Hierarchie prüfen“ mit „Fremde Sprachen …“. Hauptname eines neuen Ortes "
                 "wird der deutsche, wenn Deutsch angehakt ist. Kennt die Quelle einen neuen "
                 "Ort in keiner angehakten Sprache, bekommt er trotzdem einen Namen von "
                 "dort, damit er nicht namenlos ist."

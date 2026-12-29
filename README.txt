@@ -42,7 +42,7 @@ plugins/
                               marriages, weighted hints (★–★★★), family
                               tree as PNG, research note and tag, and a
                               godparent network of a whole place.
-  Diagramm_Eichenstammbaum    Charts › view "Oak family tree": the family
+  Diagramm_Eichenstammbaum    Charts › view "Family tree": the family
                               tree painted as a tree (oak, cherry, pine,
                               bamboo and other styles). Male line in
                               the trunk, siblings with their families on
@@ -51,8 +51,8 @@ plugins/
                               card), banner shapes, tree shape from almost
                               regular to very gnarled. Save as PNG, PDF or
                               SVG. Read-only, never writes to your tree.
-                              Also: Tools › Woodys Toolbox › "Oak family
-                              tree" (jumps to the view under Charts).
+                              Also: Tools › Woodys Toolbox › "Family tree"
+                              (jumps to the view under Charts).
   Kirchenbuch_Assistent       Tools › Woodys Toolbox › "Parish Register
                               Assistant": transcribed parish registers
                               (Excel, CSV, OpenDocument) into Gramps.

@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Bambus (cairo)
+# Stammbaum – Bambus (cairo)
 #
 
-"""Eichen-Stammbaum: die Baumart „Bambus“.
+"""Stammbaum: die Baumart „Bambus“.
 
 Der Stamm ist ein mit Seil gebundenes Bündel aus Bambusrohren, die Äste sind
 einzelne Rohre: gerade von Knoten zu Knoten, an den Gabelungen verschnürt.

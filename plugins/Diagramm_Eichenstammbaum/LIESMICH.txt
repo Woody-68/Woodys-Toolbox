@@ -1,4 +1,4 @@
-Eichen-Stammbaum – für Gramps 5.2, 6.0 und 6.1
+Stammbaum – für Gramps 5.2, 6.0 und 6.1
 (Windows, Linux, macOS)
 
 Der Stammbaum als alter Baum: am Stamm die männliche Linie vom Stammvater

@@ -69,7 +69,7 @@ oder andere Schäden durch ihre Verwendung übernommen.
                             |   PDF oder SVG. Liest nur, schreibt
                             |   nichts in den Stammbaum.
                             | Werkzeuge > Woodys Toolbox >
-                            |   "Eichen-Stammbaum" (springt zur
+                            |   "Stammbaum" (springt zur
                             |   Ansicht unter Diagramme)
                             |
    Kirchenbuch_Assistent    | Werkzeuge > Woodys Toolbox >

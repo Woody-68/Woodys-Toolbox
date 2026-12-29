@@ -13,13 +13,13 @@ Geprüft unter Windows mit Gramps 6.0.8, 6.1 (Beta) und 5.2.4.
 |---|---|---|
 | **Beziehungsansicht Modern** | Familie als Karten, Netz oder drehbare Kugel | Beziehungen › „Modern view“, Diagramme › „Sphere“ |
 | **Ereigniskarte** | Alle Ereignisse einer Person auf der Landkarte | Gramplet in der unteren Leiste |
-| **Eichenstammbaum** | Stammbaum als Eiche, Kirsche, Kiefer und mehr, speicherbar als PNG, PDF oder SVG | Diagramme › „Stammbaum“ |
+| **Stammbaum** | Stammbaum als Eiche, Kirsche, Kiefer und mehr, speicherbar als PNG, PDF oder SVG | Diagramme › „Stammbaum“ |
 | **Patenverbindungen** | Familien mit denselben Paten oder Trauzeugen finden | Werkzeuge › Woodys Toolbox |
 | **Kirchenbuch Assistent** | Abgeschriebene Kirchenbücher übernehmen, doppelte Personen suchen | Werkzeuge › Woodys Toolbox |
 | **Ortshierarchie** | Zeitlich richtige Oberorte aus GOV und Wikipedia, doppelte Orte | Werkzeuge › Woodys Toolbox |
 | **Themen-Werkstatt** | Aussehen von Gramps wählen und selbst gestalten | Werkzeuge › Woodys Toolbox |
 
-![Eichenstammbaum](bilder/9_Oak_family_tree.jpg)
+![Stammbaum](bilder/9_Family_tree.jpg)
 
 Die Bilder zeigen nur erfundene Personen und den Beispielstammbaum von Gramps.
 Mehr steht in [INHALT.txt](INHALT.txt) und in der `LIESMICH.txt` der Plugins.
@@ -45,7 +45,7 @@ GNU General Public License, Version 2 oder später, siehe [LICENSE](LICENSE).
 Copyright © 2026 Stefan Fleischmann, mitentwickelt mit Claude (Anthropic).
 
 Enthaltene fremde Daten und Bilder:
-- Hintergründe im Eichenstammbaum: mit KI gemalt (Stable Diffusion XL), Nachweis in [LIESMICH.txt](plugins/Diagramm_Eichenstammbaum/LIESMICH.txt)
+- Hintergründe im Stammbaum: mit KI gemalt (Stable Diffusion XL), Nachweis in [LIESMICH.txt](plugins/Diagramm_Eichenstammbaum/LIESMICH.txt)
 - Geschichtskarte in der Ortshierarchie: Cliopatria 0.2.2, Seshat Global History Databank,
   J. S. Bennett u. a. (2025), <https://doi.org/10.1038/s41597-025-04516-9>,
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), verändert, siehe

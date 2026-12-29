@@ -18,10 +18,10 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – weitere Zeichenarten (cairo)
+# Stammbaum – weitere Zeichenarten (cairo)
 #
 
-"""Eichen-Stammbaum: andere Zeichenarten des Baumes (Umrisse in
+"""Stammbaum: andere Zeichenarten des Baumes (Umrisse in
 Schwarz-Weiß, nur Linien und Text, japanische Tusche, Kupferstich, Aquarell,
 Scherenschnitt, alte Fotografie).
 

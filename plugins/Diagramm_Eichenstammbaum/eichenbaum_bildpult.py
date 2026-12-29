@@ -18,9 +18,9 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Hintergrundbild mit der Maus anpassen (GTK)
+# Stammbaum – Hintergrundbild mit der Maus anpassen (GTK)
 #
-"""Eichen-Stammbaum: Hintergrundbild anpacken und ziehen.
+"""Stammbaum: Hintergrundbild anpacken und ziehen.
 
 Solange das Pult offen ist, gehören Mausklicks im Bild dem Hintergrund: an
 den Ecken größer oder kleiner ziehen, in der Fläche verschieben. Gespeichert

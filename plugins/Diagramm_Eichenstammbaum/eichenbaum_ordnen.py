@@ -18,9 +18,9 @@
 # Developed with the help of Claude (Anthropic).
 # Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
 #
-# Eichen-Stammbaum – Schilder ordnen sich selbst an
+# Stammbaum – Schilder ordnen sich selbst an
 #
-"""Eichen-Stammbaum: Die Schilder ordnen sich selbst.
+"""Stammbaum: Die Schilder ordnen sich selbst.
 
 1. Packen: Jede Familie sucht den nächsten freien Platz neben ihren
    Geschwistern – in derselben Reihe oder einige Reihen höher, über
