@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Kirchenbuch Assistent 0.46.0\n"
+"Project-Id-Version: Kirchenbuch Assistent 0.46.1\n"
 "Report-Msgid-Bugs-To: \n"
 "Language: da\n"
 "MIME-Version: 1.0\n"

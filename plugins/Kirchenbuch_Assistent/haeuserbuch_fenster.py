@@ -20,7 +20,7 @@
 #
 # Häuserbuch einlesen: Fenster
 #
-# Zu öffnen im Kirchenbuch Assistenten (Knopf „Häuserbuch …“) oder unter Werkzeuge > Woodys Toolbox.
+# Zu öffnen nur im Kirchenbuch Assistenten (Knopf „Häuserbuch …“, Startauswahl, „CSV / Excel öffnen“), kein eigener Menüeintrag.
 #
 import json
 import os

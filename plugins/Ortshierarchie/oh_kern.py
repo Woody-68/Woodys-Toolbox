@@ -577,16 +577,6 @@ class GovQuelle:
             datei.write(daten)
         return ergebnis
 
-    def gemerkt(self, gov_id):
-        """Wie objekt, aber ohne Netz: nur was schon auf dem PC liegt, sonst None"""
-        if gov_id and gov_id not in self._objekte:
-            try:
-                with open(self._pfad(gov_id), "rb") as datei:
-                    return lies_objekt(datei.read(), gov_id)
-            except (OSError, GovFehler):
-                return None
-        return self._objekte.get(gov_id)
-
     def objekt(self, gov_id):
         if gov_id not in self._objekte:
             obj = self._daten(

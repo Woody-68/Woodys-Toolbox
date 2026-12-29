@@ -17,7 +17,7 @@
 #
 # Developed with the help of Claude (Anthropic).
 #
-"""Reiter „Landkarte und Globus“: der gewählte Ort und seine Oberorte in einem Jahr.
+"""Reiter „Landkarte und Globus“: der gewählte Ort in einem Jahr, aus Gramps, Ariadne oder beidem.
 
 `Bild` zeichnet. Tempo: Reiche und Land liegen als fertiges Bild bereit (`_grundbild`), beim
 Ziehen wird es nur verschoben. Der Globus dreht sich in halber Feinheit und wird scharf, sobald
@@ -43,6 +43,7 @@ from oh_jahr import Jahresfenster
 
 BLAU, ROT, ORANGE = (0.10, 0.36, 0.72), (0.76, 0.13, 0.13), (0.80, 0.42, 0.02)
 GEBIET, REICH = 0, 1
+DUENN, DICK = 0.5, 1.3  # Grenzlinien in Bildpunkten: fremde, eigene
 PUNKT = 6
 RAND = 0.25  # so viel Karte liegt je Seite zusätzlich bereit, als Anteil der Bildgröße
 RUHE = 160  # Millisekunden ohne Bewegung, dann wird wieder fein gezeichnet
@@ -57,7 +58,8 @@ class Bild:
         self.ansichten = {a.name: a for a in (rechnen.Flach(), rechnen.Kugel())}
         self.ansicht = self.ansichten["karte"]
         self.jahr, self.stationen = 1850, []
-        self.gebiete = (None, None)
+        self.gebiete = (None, None)  # Kennungen, siehe Stand.eigene
+        self.daten, self.benannt, self._farbig = None, {}, frozenset()
         self.leertext = ""
         self._zug = None
         self._eile, self._wecker = None, 0  # was sich gerade bewegt
@@ -101,10 +103,15 @@ class Bild:
             GLib.source_remove(self._wecker)
             self._wecker = 0
 
-    def setze(self, jahr, stationen, gebiete, leertext=""):
+    def setze(self, jahr, stationen, daten, leertext="", db=None):
         if jahr != self.jahr:
             self._beeile(JAHR)
-        self.jahr, self.stationen, self.gebiete = jahr, stationen, gebiete
+        if daten is not self.daten:
+            self._bilder.clear()
+        self.jahr, self.stationen, self.daten = jahr, stationen, daten
+        self.benannt = daten.benannt(jahr, db, stationen) if daten else {}
+        self.gebiete = daten.eigene(stationen, self.benannt) if daten else (None, None)
+        self._farbig = frozenset((f, kennung) for f, (kennung, _name) in self.benannt.items())
         self.leertext = leertext
         self.flaeche.queue_draw()
 
@@ -129,7 +136,7 @@ class Bild:
         if ereignis.type == Gdk.EventType.DOUBLE_BUTTON_PRESS:
             self._zug = None
             station = self.finde(ereignis.x, ereignis.y)
-            if station:
+            if station and station.handle:
                 self.bei_ort(station.handle)
         elif ereignis.type == Gdk.EventType.BUTTON_PRESS:
             self._zug = ereignis.x, ereignis.y
@@ -172,19 +179,32 @@ class Bild:
             return False
         station = self.finde(x, y)
         if station:
-            text = "%s\n%s\nLage: %s\nDoppelklick: in Gramps bearbeiten" % (
-                station.name, station.typ, station.woher
+            text = "%s\n%s\nQuelle: %s" % (
+                station.name, station.art,
+                "eigener Ort in Gramps" if station.woher == "Gramps" else "Ariadne " + station.kennung,
             )  # fmt: skip
+            if station.lage_woher != station.woher:
+                text += "\nLage aus " + station.lage_woher
+            if station.handle:
+                text += "\nDoppelklick: in Gramps bearbeiten"
         else:
             stelle = self.ansicht.erde(x, y)
             if stelle is None:
                 return False
-            unten, oben = rechnen.gebiete_bei(self.karte, stelle, self.jahr)
-            if unten is None:
+            fund = self.daten.bei(stelle, self.jahr, self.benannt, self.stationen)
+            if fund is None:
                 return False
-            text = "%d laut Geschichtskarte:\n%s" % (self.jahr, unten)
-            if oben:
-                text += "\ngehört zu: " + oben
+            woher, namen = fund
+            if namen:
+                text = "%d laut %s:\n%s" % (self.jahr, woher, namen[0])
+                if len(namen) > 1:
+                    text += "\ngehört zu: " + ", ".join(namen[1:])
+            else:
+                text = {
+                    rechnen.EIGENE: "Dieses Gebiet gehört %d nicht zu den Oberorten.",
+                    rechnen.ARIADNE: "Dieses Gebiet kennt Ariadne für %d nicht.",
+                    rechnen.BEIDES: "Dieses Gebiet ist für %d weder in Ariadne noch Oberort.",
+                }[self.daten.wahl] % self.jahr
         fenster.set_text(text)
         return True
 
@@ -247,8 +267,11 @@ class Bild:
             cr.get_source().set_filter(cairo.FILTER_NEAREST)
         cr.paint()
         cr.restore()
-        da = rechnen.flaechen(self.karte, self.jahr)
-        namen = [(f.name not in self.gebiete, f) for f in da if not f.klammer or f.name in self.gebiete]
+        namen = [
+            (kennung not in self.gebiete, name, f)
+            for f, (kennung, name) in self.benannt.items()
+            if not f.klammer or kennung in self.gebiete
+        ]
         belegt = []
         self._orte(cr, text, grund, belegt)
         self._namen(cr, namen, text, grund, belegt)
@@ -257,7 +280,7 @@ class Bild:
     def _grundbild(self, farben):
         """(Bild, x, y, Vergrößerung): Meer, Land und Reiche, wenn möglich schon fertig"""
         a, fein = self.ansicht, self.flaeche.get_scale_factor()
-        inhalt = (self.jahr, self.gebiete, farben, fein, a.b, a.h)
+        inhalt = (self.jahr, self.gebiete, self._farbig, farben, fein, a.b, a.h)
         fertig = self._bilder.get(a.name)
         if a.name == "globus":
             stand = inhalt + (a.laenge, a.breite, a.mal)
@@ -269,7 +292,7 @@ class Bild:
                 self._male(cr, farben, bool(self._eile))
                 fertig = self._bilder[a.name] = stand, mal, bild
             return fertig[2], 0, 0, fertig[1]
-        if fertig and fertig[0] == inhalt:
+        if fertig and (fertig[0] == inhalt or self._eile and fertig[0] == inhalt + (JAHR,)):
             _inhalt, laenge, breite, mass, rx, ry, bild = fertig
             mal = a.mass / mass
             mx, my, _da = a.punkt(laenge, breite)
@@ -285,10 +308,12 @@ class Bild:
         a.b, a.h = b + 2 * rx, h + 2 * ry
         try:
             bild = self._leeres(a.b, a.h, fein)
-            self._male(cairo.Context(bild), farben, False)
+            self._male(cairo.Context(bild), farben, self._eile == JAHR)
         finally:
             a.b, a.h = b, h
-        self._bilder[a.name] = inhalt, a.laenge, a.breite, a.mass, rx, ry, bild
+        # nach dem Regeln des Jahres noch einmal fein, sobald es ruht
+        merke = inhalt + (JAHR,) if self._eile == JAHR else inhalt
+        self._bilder[a.name] = merke, a.laenge, a.breite, a.mass, rx, ry, bild
         return bild, -rx, -ry, 1
 
     @staticmethod
@@ -330,7 +355,7 @@ class Bild:
     def _male(self, cr, farben, grob):
         """Meer, Land und Reiche dieses Jahres"""
         ansicht, (_grund, meer, land, rand, dunkel) = self.ansicht, farben
-        stufe = ansicht.stufe()
+        stufe = ansicht.stufe(grob)
         cr.set_source_rgb(*meer)
         if ansicht.name == "globus":
             cr.arc(ansicht.b / 2, ansicht.h / 2, ansicht.radius, 0, 2 * math.pi)
@@ -338,39 +363,52 @@ class Bild:
         else:
             cr.paint()
         if grob:
-            stufe = min(stufe + 1, len(rechnen.STUFEN) - 1)
             cr.set_antialias(cairo.ANTIALIAS_FAST)
         cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)  # Löcher frei lassen
         cr.set_source_rgb(*land)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.set_line_width(1)
         for f in rechnen.festland(self.karte):
             if self._umriss(cr, f, stufe):
-                cr.fill()
-        da = rechnen.flaechen(self.karte, self.jahr)
-        einzeln, betont = {f.name for f in da if not f.klammer}, []
-        cr.set_line_width(0.7)
-        for f in da:
-            if f.klammer and f.name in einzeln:
-                continue  # dasselbe Reich, noch einmal als Zusammenfassung
-            if f.name in self.gebiete:
-                betont.append((self.gebiete.index(f.name), f))
-            elif not f.klammer and self._umriss(cr, f, stufe):  # sonst steckt es in seinen Teilen
-                cr.set_source_rgb(
-                    *colorsys.hls_to_rgb(
-                        rechnen.farbton(f.name), 0.30 if dunkel else 0.86, 0.22 if dunkel else 0.36
+                if grob:
+                    cr.fill()
+                    continue
+                cr.fill_preserve()
+                cr.stroke()  # schließt die Ritzen zwischen den gerundeten Staaten
+        betont = {}
+        cr.set_line_width(DUENN)
+        for f in rechnen.flaechen(self.karte, self.jahr):
+            kennung = self.benannt.get(f, (None,))[0]
+            if kennung and kennung in self.gebiete:
+                # „Heiliges Römisches Reich“ gibt es ganz und als Rest ohne seine großen
+                # Staaten: Hier zählt das Ganze
+                alt = betont.setdefault(kennung, [])
+                if f.klammer and not any(a.klammer for a in alt):
+                    betont[kennung] = [f]
+                elif f.klammer or not any(a.klammer for a in alt):
+                    alt.append(f)
+            if not f.klammer and self._umriss(cr, f, stufe):  # sonst steckt es in seinen Teilen
+                if kennung:
+                    cr.set_source_rgb(
+                        *colorsys.hls_to_rgb(
+                            rechnen.farbton(kennung), 0.30 if dunkel else 0.86, 0.22 if dunkel else 0.36
+                        )
                     )
-                )
+                else:
+                    cr.set_source_rgb(*land)
                 cr.fill_preserve()
                 cr.set_source_rgb(*rand)
                 cr.stroke()
         # das Reich darüber zuerst, sein Teil obenauf
-        cr.set_line_width(2.2)
-        for rolle, f in sorted(betont, key=lambda e: -e[0]):
-            if self._umriss(cr, f, stufe):
-                farbe = BLAU if rolle == GEBIET else ORANGE
-                cr.set_source_rgba(*farbe, 0.42 if rolle == GEBIET else 0.16)
-                cr.fill_preserve()
-                cr.set_source_rgb(*(self._heller(farbe) if dunkel else farbe))
-                cr.stroke()
+        cr.set_line_width(DICK)
+        for rolle in (REICH, GEBIET):
+            for f in betont.get(self.gebiete[rolle], ()):
+                if self._umriss(cr, f, stufe):
+                    farbe = BLAU if rolle == GEBIET else ORANGE
+                    cr.set_source_rgba(*farbe, 0.42 if rolle == GEBIET else 0.16)
+                    cr.fill_preserve()
+                    cr.set_source_rgb(*(self._heller(farbe) if dunkel else farbe))
+                    cr.stroke()
         if ansicht.name == "globus":
             cr.new_path()
             cr.arc(ansicht.b / 2, ansicht.h / 2, ansicht.radius, 0, 2 * math.pi)
@@ -440,15 +478,15 @@ class Bild:
     def _namen(self, cr, namen, text, grund, belegt):
         """Namen der Reiche, wo Platz ist; die eigenen zuerst"""
         fertig = set()
-        for fremd, f in sorted(namen, key=lambda e: (e[0], -e[1].groesse)):
-            if not f.mitte or f.name in fertig:
+        for fremd, name, f in sorted(namen, key=lambda e: (e[0], -e[2].groesse)):
+            if not f.mitte or name in fertig:
                 continue
             laenge, breite, weite = f.mitte
             x, y, da = self.ansicht.punkt(laenge, breite)
             if not da:
                 continue
             links = self.ansicht.punkt(laenge - weite / 2, breite)[0]
-            layout = self._schrift(f.name, 9 if fremd else 12, not fremd)
+            layout = self._schrift(name, 9 if fremd else 12, not fremd)
             b, h = layout.get_pixel_size()
             if fremd and b > 2.2 * abs(x - links):
                 continue
@@ -457,7 +495,7 @@ class Bild:
                     break
             else:
                 continue
-            fertig.add(f.name)
+            fertig.add(name)
             belegt.append((x - b / 2, ly, b, h))
             cr.move_to(x - b / 2, ly)
             PangoCairo.layout_path(cr, layout)
@@ -475,7 +513,7 @@ class Kartenreiter:
     def __init__(self, fen, jahr):
         self.fen = fen
         self.veraltet, self._ort = True, None
-        self._lagen = {}  # Handle -> Lage, damit der Regler nicht jedes Mal Dateien liest
+        self._stand = None  # was die Karte weiß, siehe _daten
         self._wechsel = None
         self.karte = None
         regler = Gtk.Adjustment(
@@ -507,22 +545,43 @@ class Kartenreiter:
             umschalter.pack_start(knopf, False, False, 0)
         self.als_globus.connect("toggled", self._umgeschaltet)
 
+        self.quellen, quellwahl, erster = {}, Gtk.Box(), None
+        quellwahl.get_style_context().add_class("linked")
+        quellwahl.set_valign(Gtk.Align.START)
+        for wahl, text, hinweis in (
+            (rechnen.EIGENE, "Meine Orte", "Nur, was in deinem Gramps steht"),
+            (rechnen.ARIADNE, "Ariadne", "Nur, was in der Ariadne Datenbank steht"),
+            (rechnen.BEIDES, "Beides", "Deine Orte; was dort fehlt, ergänzt Ariadne"),
+        ):
+            knopf = Gtk.RadioButton.new_with_label_from_widget(erster, text)
+            erster = erster or knopf
+            knopf.set_mode(False)
+            knopf.set_tooltip_text(hinweis)
+            quellwahl.pack_start(knopf, False, False, 0)
+            self.quellen[wahl] = knopf
+        self.quellen[fen.werte["karte_quelle"]].set_active(True)
+        for wahl, knopf in self.quellen.items():
+            knopf.connect("toggled", self._quelle_gewaehlt, wahl)
+
         seite = self.seite = fen._seite()
         zeile = fen._zeile(umschalter, Gtk.Label(label="Jahr"), self.jahr)
         zeile.pack_start(self.schieber, True, True, 6)
         zeile.pack_start(self.zurueck, False, False, 0)
         zeile.pack_start(self.vor, False, False, 0)
         seite.pack_start(zeile, False, False, 0)
-        self.weg, self.reich, self.ohne = fen._text(), fen._text(), fen._text()
-        for text in (self.weg, self.reich, self.ohne):
+        self.weg, self.ohne = fen._text(), fen._text()
+        for text in (self.weg, self.ohne):
             text.set_selectable(True)
             text.set_can_focus(False)
-            seite.pack_start(text, False, False, 0)
+        zeile = Gtk.Box(spacing=10)
+        zeile.pack_start(quellwahl, False, False, 0)
+        zeile.pack_start(self.weg, True, True, 0)
+        seite.pack_start(zeile, False, False, 0)
+        seite.pack_start(self.ohne, False, False, 0)
         self.platz = Gtk.Box()
         seite.pack_start(self.platz, True, True, 0)
         unten = Gtk.Box(spacing=6)
-        nennung = fen._text()
-        nennung.set_markup("<small>%s</small>" % html.escape(frueh.NENNUNG))
+        nennung = self.nennung = fen._text()
         nennung.set_hexpand(True)
         unten.pack_start(nennung, True, True, 0)
         for text, tun, hinweis in (
@@ -550,13 +609,12 @@ class Kartenreiter:
     # --- vom Hauptfenster gerufen
     def auffrischen(self, sichtbar):
         """Ort oder Datenbank haben sich geändert"""
-        self._lagen = {}
         self.veraltet = True
         if sichtbar:
             self.zeige()
 
     def zeige(self):
-        if self.veraltet and self._bereit():
+        if self._bereit() and (self._daten_neu() or self.veraltet):
             self.veraltet = False
             self._wechsel = None
             if self._ort != self.fen.place:
@@ -569,14 +627,24 @@ class Kartenreiter:
         if self.bild:
             self.bild.waehle("globus" if knopf.get_active() else "karte")
 
+    def _quelle_gewaehlt(self, knopf, wahl):
+        if not knopf.get_active():
+            return  # der andere Knopf meldet sich auch
+        self.fen.merke_kartenquelle(wahl)
+        if self.bild:
+            self._wechsel = None
+            self.bild.zum_ort()
+            self._neu()
+
     def _springe(self, richtung):
         place = kern.ort(self.fen.dbstate.db, self.fen.place)
         if place is None or self.bild is None:
             return
+        daten = self._daten()
+        if daten is None:
+            return
         if self._wechsel is None:
-            self._wechsel = rechnen.wechseljahre(
-                self.fen.dbstate.db, place, self.karte, self._lage(self._folge(place))
-            )
+            self._wechsel = daten.wechseljahre(self.fen.dbstate.db, place)
         jetzt = self.jahr.get_value_as_int()
         ziele = [j for j in self._wechsel if (j - jetzt) * richtung > 0]
         if ziele:
@@ -584,20 +652,33 @@ class Kartenreiter:
         else:
             self.ohne.set_text("Kein weiterer Wechsel in dieser Richtung.")
 
-    def _folge(self, place, jahr=None):
-        return rechnen.folge(
-            self.fen.dbstate.db, place, jahr or self.jahr.get_value_as_int(), self._lage_von
-        )
+    def _daten_neu(self):
+        """Wurde Ariadne seit dem letzten Zeichnen geändert oder neu geladen?"""
+        vorher = self._stand
+        return self._daten() is not vorher
 
-    def _lage_von(self, place):
-        if place.handle not in self._lagen:
-            self._lagen[place.handle] = self.fen.lage_von(place)
-        return self._lagen[place.handle]
-
-    @staticmethod
-    def _lage(stationen):
-        """Die Lage, für die die Geschichtskarte befragt wird: vom kleinsten Ort, der eine hat"""
-        return next((s.lage for s in stationen if s.lage), None)
+    def _daten(self):
+        """Stand zur gewählten Quelle; None, wenn Ariadne fehlt. Lädt nie etwas aus dem Netz"""
+        quelle, wahl = self.fen.ariadne, self.fen.werte["karte_quelle"]
+        if wahl != rechnen.EIGENE and not quelle.vom_pc():
+            if wahl == rechnen.ARIADNE:
+                self._stand = None
+                self.nennung.set_text("")
+                return None
+            wahl = rechnen.EIGENE
+        alt = self._stand
+        if alt and alt.wahl == wahl and (wahl == rechnen.EIGENE or alt.orte is quelle.orte):
+            return alt
+        self._stand = rechnen.Stand(quelle, self.karte, wahl)
+        self._wechsel = None
+        text = "Grenzlinien, zum Zeichnen abgerundet: " + frueh.NENNUNG
+        if wahl != rechnen.EIGENE:
+            tag = ".".join(reversed(quelle.datum.split("-")))
+            text = "Stand der Ariadne Datenbank: %s, %d Orte (CC BY-SA 4.0). %s" % (
+                tag, len(quelle.orte), text
+            )  # fmt: skip
+        self.nennung.set_markup("<small>%s</small>" % html.escape(text))
+        return self._stand
 
     def _neu(self):
         self.zeige_jahr(self.jahr.get_value_as_int())
@@ -605,33 +686,64 @@ class Kartenreiter:
     def zeige_jahr(self, jahr):
         if self.bild is None:
             return
-        place = kern.ort(self.fen.dbstate.db, self.fen.place)
-        if place is None:
-            for text in (self.weg, self.reich, self.ohne):
+        place, daten = kern.ort(self.fen.dbstate.db, self.fen.place), self._daten()
+        if place is None or daten is None:
+            for text in (self.weg, self.ohne):
                 text.set_text("")
-            self.bild.setze(jahr, [], (None, None), "Dafür muss oben ein Ort gewählt sein.")
+            self.bild.setze(
+                jahr, [], None,
+                "Dafür muss oben ein Ort gewählt sein." if daten else
+                "Die Ariadne Datenbank liegt noch nicht auf dem PC. Einmal im Reiter „Aus Ariadne "
+                "aufbauen“ auf „In Ariadne suchen“ klicken, dann wird sie geladen.",
+            )  # fmt: skip
             return
-        stationen = self._folge(place, jahr)
-        lage = self._lage(stationen)
-        unten, oben = rechnen.gebiete_bei(self.karte, lage, jahr) if lage else (None, None)
-        self._zeile(self.weg, "In Gramps %d:" % jahr, " → ".join(s.name for s in stationen))
-        if lage is None:
-            befund = "nicht feststellbar, weil keine Lage bekannt ist"
-        elif unten is None:
-            befund = "nennt hier kein Reich"
-        else:
-            befund = unten + (", gehört zu: " + oben if oben else "")
-            woher = next(s for s in stationen if s.lage)
-            if woher.handle != place.handle:
-                befund += " (an der Stelle von %s)" % woher.name
-        self._zeile(self.reich, "Laut Geschichtskarte:", befund)
-        ohne = [s.name for s in stationen if not s.lage]
-        text = "Ohne Lage, darum nicht als Punkt zu sehen: " + ", ".join(ohne) if ohne else ""
-        if len(stationen) == 1:
-            text = ("In Gramps ist für dieses Jahr kein Oberort eingetragen. " + text).strip()
-        self.ohne.set_text(text)
-        self.bild.setze(jahr, stationen, (unten, oben))
+        db = self.fen.dbstate.db
+        stationen, anfang, sicher = daten.folge(db, place, jahr)
+        self.bild.setze(jahr, stationen, daten, db=db)
+        self.weg.set_markup("<b>%s</b> %s" % (
+            html.escape(
+                "%s %d:" % ("Laut Ariadne" if daten.wahl == rechnen.ARIADNE else "Im Jahr", jahr)
+            ),
+            html.escape(" → ".join(s.name for s in stationen) or "nichts bekannt"),
+        ))  # fmt: skip
+        self.ohne.set_text(" ".join(self._hinweise(place, jahr, stationen, anfang, sicher)))
 
-    @staticmethod
-    def _zeile(feld, kopf, text):
-        feld.set_markup("<b>%s</b> %s" % (html.escape(kopf), html.escape(text)))
+    def _hinweise(self, place, jahr, stationen, anfang, sicher):
+        name, wahl = kern.suchname(place), self._stand.wahl
+        if anfang is None:
+            return [
+                "Ariadne kennt für %d weder „%s“ noch einen Ort, der in Gramps darüber steht."
+                % (jahr, name)
+            ]
+        texte = []
+        if wahl != self.fen.werte["karte_quelle"]:
+            texte.append(
+                "Die Ariadne Datenbank liegt noch nicht auf dem PC, darum nur deine eigenen Orte."
+            )
+        if anfang.handle != place.handle:
+            texte.append(
+                "„%s“ steht für %d nicht in Ariadne. Gezeigt wird darum ab „%s“, das in Gramps "
+                "darüber steht." % (name, jahr, kern.suchname(anfang))
+            )
+        if wahl == rechnen.BEIDES:
+            for text, liste in (
+                ("Aus Ariadne ergänzt", [s.name for s in stationen if s.woher == "Ariadne"]),
+                ("Lage aus Ariadne", [
+                    s.name for s in stationen if s.lage and s.lage_woher == "Ariadne" != s.woher
+                ]),
+            ):  # fmt: skip
+                if liste:
+                    texte.append("%s: %s." % (text, ", ".join(liste)))
+        if not sicher:
+            texte.append("In Ariadne nur am Namen erkannt, bitte prüfen.")
+        if self.bild.gebiete[0] is None:
+            texte.append("Für diese Gebiete gibt es im Jahr %d keine Grenzlinien." % jahr)
+        daneben = self._stand.daneben(stationen, jahr, self.bild.benannt)
+        if daneben:
+            texte.append(
+                "Die Grenzlinien zeigen %s in „%s“, das in dieser Kette nicht vorkommt." % daneben
+            )
+        ohne = [s.name for s in stationen if not s.lage]
+        if ohne:
+            texte.append("Ohne bekannte Lage, darum kein Punkt: " + ", ".join(ohne) + ".")
+        return texte

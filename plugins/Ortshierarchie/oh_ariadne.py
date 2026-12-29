@@ -164,7 +164,8 @@ def _begrenzt(zeit, *bestand):
     )
 
 
-def _bestand(ort):
+def bestand(ort):
+    """(erster, letzter Tag) des Gebietes, None ist offen"""
     angabe = ort.get("besteht") or {}
     return (None, None) if angabe.get("status") == "abgelehnt" else _spanne(angabe)
 
@@ -243,6 +244,7 @@ class AriadneQuelle:
         self.aus = set()  # abgewählte Teile
         self.eigener = ""  # Ordner des Herausgebers, geht der Kopie vor
         self.orte = None
+        self.datum = ""
         self._stand = None  # woraus self.orte gelesen wurde
         self._pause = 0
 
@@ -377,6 +379,8 @@ class AriadneQuelle:
         except (OSError, ValueError, KeyError, TypeError) as err:
             raise kern.GovFehler("Die Kopie der Ariadne Datenbank ist nicht lesbar: %s" % err)
         self.orte, self._stand, self._objekte = orte, stand, {}
+        # Tag der jüngsten Änderung, zum Anzeigen
+        self.datum = max((str(t.get("stand") or "") for t in index["teile"]), default="")
         self.nach_name = collections.defaultdict(dict)  # Name -> {Kennung: Hauptname?}
         gov = collections.defaultdict(set)
         for kennung, ort in orte.items():
@@ -428,7 +432,7 @@ class AriadneQuelle:
         for oben in _gueltig(ort, "oberorte"):
             ziel = self.orte.get(oben["id"]) or {}
             zeit = _spanne(oben)
-            enger = _begrenzt(zeit, _bestand(ort), _bestand(ziel))
+            enger = _begrenzt(zeit, bestand(ort), bestand(ziel))
             eintrag = (oben["id"], *enger)
             if eintrag in obj.eltern:
                 continue
@@ -453,14 +457,13 @@ class AriadneQuelle:
                 return fund[1]
         return self.nach_gov.get(kern.gov_kennung(place))
 
-    def gemerkt(self, place):
-        """Das Objekt zu einem Ort in Gramps, ohne Netz; None, wenn unbekannt"""
+    def vom_pc(self):
+        """Lesen, was auf dem PC liegt, nie im Netz. False, wenn dort nichts Brauchbares ist"""
         try:
             self._lies()
-            kennung = self.kennung(place)
-            return self.objekt(kennung) if kennung else None
+            return True
         except kern.GovFehler:
-            return None
+            return False
 
     def suche(self, text):
         """Kennungen zu einem Namen: gleiche Namen zuerst, dann Namen, die ihn enthalten"""

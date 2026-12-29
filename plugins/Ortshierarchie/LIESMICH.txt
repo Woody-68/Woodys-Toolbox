@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.32.0)
+Ortshierarchie (Version 1.33.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -34,20 +34,29 @@ Aus GOV aufbauen
   dieses eine Jahr. Wie lange die Zugehörigkeit dauerte, ist offen.
 
 Landkarte und Globus
-  Zeigt den gewählten Ort und seine Oberorte in einem bestimmten Jahr, auf einer
-  Landkarte oder auf einem drehbaren Globus. Das geht ohne Internet und ändert nichts.
+  Zeigt den gewählten Ort und seine Oberorte in einem bestimmten Jahr auf einer Landkarte
+  oder auf einem drehbaren Globus. Das geht ohne Internet und ändert nichts.
+  Links über der Karte wählst du, woraus sie schöpft:
+  - "Meine Orte": nur, was in deinem Gramps steht.
+  - "Ariadne": nur, was in der Ariadne Datenbank steht. Kennt sie ein Dorf noch nicht,
+    beginnt die Anzeige beim nächsten Oberort, den sie kennt.
+  - "Beides": deine Orte. Fehlt dort eine Lage oder über dem obersten Ort noch etwas,
+    ergänzt es Ariadne. Was ergänzt wurde, steht dabei. Deine Angaben gehen immer vor.
+  Unten steht, von welchem Tag die Ariadne-Daten sind. Änderst du Ariadne, zeigt die Karte
+  es beim nächsten Öffnen.
   Das Jahr stellst du mit dem Regler oder im Feld ein (1 bis 1950). "Wechsel" springt
-  zum vorigen oder nächsten Jahr, in dem sich die Zugehörigkeit ändert.
+  zum vorigen oder nächsten Jahr, in dem sich etwas ändert.
   Mit gedrückter Maustaste verschiebst oder drehst du, mit dem Mausrad kommst du
   näher heran. "Zum Ort" holt alles wieder ins Bild. Zeigst du auf einen Punkt oder
-  ein Gebiet, erscheint sein Name. Doppelklick auf einen Punkt öffnet den Ort.
-  Rot: der Ort und seine Oberorte aus Gramps. Blau: das Reich, zu dem die Stelle laut
-  Geschichtskarte gehörte. Orange umrandet: das Reich darüber. Ohne Farbe: Dort kennt
-  die Karte in diesem Jahr kein Reich.
-  Ein Punkt erscheint nur, wenn die Lage bekannt ist: aus Gramps, sonst aus schon
-  geladenen Daten von GOV oder Ariadne. Orte ohne Lage stehen über der Karte.
-  Die Grenzen sind grob. Flächen gibt es nur für Reiche und größere Herrschaften, nicht
-  für Kreise oder Gemeinden. Kurz nach Kriegen steht dort manchmal die Besatzungsmacht.
+  ein Gebiet, erscheint sein Name. Doppelklick auf einen Punkt öffnet den Ort, wenn es
+  ihn in Gramps gibt.
+  Rot: der Ort und seine Oberorte. Blau: das kleinste Gebiet darüber, für das es Grenzen
+  gibt. Orange umrandet: das größte darüber. Grau ohne Namen: Das Gebiet kommt in
+  der gewählten Quelle für dieses Jahr nicht vor. Ein Punkt erscheint nur, wenn die Lage
+  bekannt ist.
+  Weder Gramps noch Ariadne enthalten Grenzlinien. Die liegen dem Plugin als
+  Geschichtskarte bei. Sie sind grob (etwa alle 25 km ein Punkt) und werden zum Zeichnen
+  abgerundet. Es gibt sie nur für Reiche und größere Herrschaften, nicht für Kreise oder Gemeinden.
 
 Falsch geschrieben oder Mundart
   Findest du einen Ort nicht, schreib den richtigen Namen selbst in das Suchfeld (beim

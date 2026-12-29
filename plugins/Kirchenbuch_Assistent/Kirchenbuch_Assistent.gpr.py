@@ -72,7 +72,7 @@ register(
     id="kirchenbucherfassung",
     name=_("Kirchenbuch Assistent"),
     description=_("Erfasst Kirchenbuch-Tabellen (CSV/Excel) mit der Buchseite als Bild: Taufen, Heiraten und Sterbefälle, mit Personen- und Familienabgleich"),
-    version = "0.46.0",
+    version = "0.46.1",
     gramps_target_version=GRAMPS_TARGET,
     status=STABLE,
     fname="Kirchenbuch_Assistent.py",
@@ -90,7 +90,7 @@ register(
     id="kirchenbuchdoppelte",
     name=_("Doppelte Personen suchen"),
     description=_("Sucht in der geöffneten Gramps-Datenbank nach doppelten Personen, stellt die Fakten beider Personen gegenüber und verschmilzt sie über den Gramps-Dialog"),
-    version = "0.46.0",
+    version = "0.46.1",
     gramps_target_version=GRAMPS_TARGET,
     status=STABLE,
     fname="Kirchenbuch_Assistent.py",
@@ -102,21 +102,4 @@ register(
     tool_modes=[TOOL_MODE_GUI],
 )
 
-# Dritter Menüeintrag: Häuserbuch (Grundbuch) einlesen, auch über den Knopf im Kirchenbuch Assistenten zu öffnen
-register(
-    TOOL,
-    id="werkzeug_haeuserbuch",
-    name=_("Häuserbuch einlesen"),
-    description=_("Liest ein ausgewertetes Häuserbuch oder Grundbuch (Excel) nach Gramps ein: Häuser mit datierten Namen, Besitzer, "
-                  "Erben und Familien."),
-    version = "0.46.0",
-    gramps_target_version=GRAMPS_TARGET,
-    status=STABLE,
-    fname="haeuserbuch_fenster.py",
-    authors=["Stefan Fleischmann", "Claude (Anthropic)"],
-    authors_email=[""],
-    category=_assistent_category,
-    toolclass="HaeuserbuchTool",
-    optionclass="HaeuserbuchOptionen",
-    tool_modes=[TOOL_MODE_GUI],
-)
+# "Häuserbuch einlesen" (haeuserbuch_fenster.py) hat bewusst keinen eigenen Menüeintrag: zu öffnen nur im Kirchenbuch Assistenten

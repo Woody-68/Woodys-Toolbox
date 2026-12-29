@@ -49,6 +49,7 @@ STANDARD = {
     "jahr_wiki": 1750,
     "claude_modell": claude.STANDARD_MODELL,
     "folgen": True,
+    "karte_quelle": "beides",  # oder "eigene", "ariadne", siehe oh_landkarte
     "namen_kuerzen": False,
     "sprachen_aus": [],
     "webseiten_aus": [],
@@ -87,6 +88,8 @@ def laden():
     for name in ("folgen", "namen_kuerzen"):
         if isinstance(gelesen.get(name), bool):
             werte[name] = gelesen[name]
+    if gelesen.get("karte_quelle") in ("eigene", "ariadne", "beides"):
+        werte["karte_quelle"] = gelesen["karte_quelle"]
     if gelesen.get("claude_modell") in list(claude.MODELLE):
         werte["claude_modell"] = gelesen["claude_modell"]
     for name in ("jahr_gov", "jahr_wiki", "jahr_ariadne"):

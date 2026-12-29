@@ -904,6 +904,13 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _db_gewechselt(self, *_args):
         self.close()
 
+    def merke_kartenquelle(self, wahl):
+        self.werte["karte_quelle"] = wahl
+        try:
+            einstellungen.speichern(self.werte)
+        except OSError:
+            pass  # gilt dann nur für dieses Fenster
+
     # --- Auswahl in Gramps
     def _folgen_geaendert(self, _knopf):
         self.werte["folgen"] = self.folgen.get_active()
@@ -2170,19 +2177,6 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         else:
             self.status.set_text("")
         return kennung
-
-    def lage_von(self, place):
-        """((Breite, Länge), Quelle) ohne Netz: aus Gramps, sonst aus GOV oder Ariadne auf dem PC"""
-        lage = frueh.lage(place)
-        if lage:
-            return lage, "Gramps"
-        obj = self.quelle.gemerkt(kern.gov_kennung(place))
-        lage = obj and frueh.lage_aus(obj.lat, obj.lon)
-        if lage:
-            return lage, "GOV (in Gramps nicht eingetragen)"
-        obj = self.ariadne.gemerkt(place)
-        lage = obj and frueh.lage_aus(obj.lat, obj.lon)
-        return (lage, "Ariadne (in Gramps nicht eingetragen)") if lage else None
 
     def lagen(self, place):
         """Mögliche Lagen eines Ortes laut Wikipedia, siehe oh_suche.lagen"""
