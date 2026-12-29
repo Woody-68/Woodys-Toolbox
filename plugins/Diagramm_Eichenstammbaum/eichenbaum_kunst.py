@@ -1226,8 +1226,8 @@ def _schnitt(ctx, plan, stil, s, pal):
             schnitte(A, B, i, 900.0)
     for A, B, k, i in _wurzel_teile(plan, s):
         schnitte(A[k:], B[k:], i, 900.0)
-    if _spalt_form(ctx, plan):
-        ctx.set_source_rgb(*papier)
+    if _spalt_form(ctx, plan):           # gedämpft: Papierweiß sticht vor dem Gemälde heraus
+        ctx.set_source_rgb(*(0.62 * a + 0.38 * b for a, b in zip(schwarz, papier)))
         ctx.fill()
 
     def blatt(nr, _ton):

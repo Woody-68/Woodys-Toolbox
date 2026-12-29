@@ -44,7 +44,7 @@ gefunden=0
 OLDIFS="$IFS"; IFS='
 '
 for basis in $(printf '%s\n' "$HOME/Library/Application Support/gramps" "${XDG_DATA_HOME:-$HOME/.local/share}/gramps" "$HOME/.gramps" "$FLATPAK/data/gramps"); do
-    for v in gramps60 gramps61 gramps62; do
+    for v in gramps52 gramps60 gramps61 gramps62; do
         if [ -d "$basis/$v" ]; then
             gefunden=1
             IFS="$OLDIFS"; install_plugins "$basis/$v/plugins"; IFS='
@@ -60,7 +60,7 @@ if [ "$gefunden" = 0 ]; then
     else
         standard="${XDG_DATA_HOME:-$HOME/.local/share}/gramps/gramps60/plugins"
     fi
-    echo " Kein Gramps-6-Ordner gefunden – lege an: $standard"
+    echo " Kein Gramps-Ordner gefunden – lege an: $standard"
     install_plugins "$standard"
 fi
 

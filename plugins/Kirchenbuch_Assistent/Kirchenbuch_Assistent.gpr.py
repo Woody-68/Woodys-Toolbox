@@ -28,9 +28,10 @@ from gramps.gen.const import GRAMPS_LOCALE as glocale
 def _target_version():
     try:
         from gramps.gen.const import VERSION
-        parts = str(VERSION).replace("-", ".").split(".")
-        if int(parts[0]) == 6 or parts[:2] == ["5", "2"]:
-            return "%d.%d" % (int(parts[0]), int(parts[1]))
+        import re
+        parts = re.search(r"(\d+)\.(\d+)", str(VERSION)).groups()      # auch "AIO64-6.1.0-beta2-1" (Windows-Paket)
+        if parts[0] == "6" or parts == ("5", "2"):
+            return "%s.%s" % parts
     except Exception:
         pass
     return "6.0"
@@ -71,7 +72,7 @@ register(
     id="kirchenbucherfassung",
     name=_("Kirchenbuch Assistent"),
     description=_("Erfasst Kirchenbuch-Tabellen (CSV/Excel) mit der Buchseite als Bild: Taufen, Heiraten und Sterbefälle, mit Personen- und Familienabgleich"),
-    version = "0.45.16",
+    version = "0.46.0",
     gramps_target_version=GRAMPS_TARGET,
     status=STABLE,
     fname="Kirchenbuch_Assistent.py",
@@ -89,7 +90,7 @@ register(
     id="kirchenbuchdoppelte",
     name=_("Doppelte Personen suchen"),
     description=_("Sucht in der geöffneten Gramps-Datenbank nach doppelten Personen, stellt die Fakten beider Personen gegenüber und verschmilzt sie über den Gramps-Dialog"),
-    version = "0.45.16",
+    version = "0.46.0",
     gramps_target_version=GRAMPS_TARGET,
     status=STABLE,
     fname="Kirchenbuch_Assistent.py",
@@ -98,5 +99,24 @@ register(
     category=_doppelte_category,
     toolclass="DoppelteSuchenTool",
     optionclass="DoppelteSuchenOptions",
+    tool_modes=[TOOL_MODE_GUI],
+)
+
+# Dritter Menüeintrag: Häuserbuch (Grundbuch) einlesen, auch über den Knopf im Kirchenbuch Assistenten zu öffnen
+register(
+    TOOL,
+    id="werkzeug_haeuserbuch",
+    name=_("Häuserbuch einlesen"),
+    description=_("Liest ein ausgewertetes Häuserbuch oder Grundbuch (Excel) nach Gramps ein: Häuser mit datierten Namen, Besitzer, "
+                  "Erben und Familien."),
+    version = "0.46.0",
+    gramps_target_version=GRAMPS_TARGET,
+    status=STABLE,
+    fname="haeuserbuch_fenster.py",
+    authors=["Stefan Fleischmann", "Claude (Anthropic)"],
+    authors_email=[""],
+    category=_assistent_category,
+    toolclass="HaeuserbuchTool",
+    optionclass="HaeuserbuchOptionen",
     tool_modes=[TOOL_MODE_GUI],
 )

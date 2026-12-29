@@ -577,6 +577,16 @@ class GovQuelle:
             datei.write(daten)
         return ergebnis
 
+    def gemerkt(self, gov_id):
+        """Wie objekt, aber ohne Netz: nur was schon auf dem PC liegt, sonst None"""
+        if gov_id and gov_id not in self._objekte:
+            try:
+                with open(self._pfad(gov_id), "rb") as datei:
+                    return lies_objekt(datei.read(), gov_id)
+            except (OSError, GovFehler):
+                return None
+        return self._objekte.get(gov_id)
+
     def objekt(self, gov_id):
         if gov_id not in self._objekte:
             obj = self._daten(
@@ -1087,6 +1097,7 @@ class GovHierarchie:
     herkunft = "GOV"
     vollstaendig = True  # deckt alle Zeiten ab, nicht nur einen Ausschnitt
     haupt = None  # Orte, die auch ohne „alle“ zu sehen sind
+    wo, laut, linkart = "im GOV", "laut GOV", "GOV-Link"  # Wortlaut der Hinweise
 
     GRENZE = 200
 
@@ -1099,7 +1110,7 @@ class GovHierarchie:
         self.kuerzen = kuerzen
         self.melden = melden or (lambda text: None)
         self.melden("Ortstypen")
-        self.einordnung = Einordnung(quelle.typen())
+        self.einordnung = self._ordne_ein(quelle)
         self.objekte = {}
         self.fehlend = {}
         self._roh = {}
@@ -1113,6 +1124,9 @@ class GovHierarchie:
             for unten, eintraege in art.items():
                 for eintrag in eintraege:
                     self.belege(unten, *eintrag)
+
+    def _ordne_ein(self, quelle):
+        return Einordnung(quelle.typen())
 
     def _lade(self, gov_id, pflicht=False):
         if gov_id in self.objekte:
@@ -1306,9 +1320,16 @@ class GovHierarchie:
     def kennung(place):
         return gov_kennung(place)
 
+    def link_fehlt(self, place):
+        return gov_kennung(place) is None
+
     @staticmethod
     def link(gov_id):
         return gov_link(gov_id)
+
+    @staticmethod
+    def hinweis(gov_id):
+        return "GOV-Kennung " + gov_id
 
     def kette(self, jahr):
         tag = datetime.date(jahr, 7, 1).toordinal()
@@ -1363,7 +1384,7 @@ def gleiche_ab(db, hierarchie, wurzel_handle):
     for gov_id in hierarchie.leisten:  # sichere Treffer zuerst vergeben
         handle = nach_gov.get(gov_id)
         if gov_id not in ergebnis and handle and handle not in belegt:
-            ergebnis[gov_id] = Treffer(handle, SICHER, "gleiche GOV-Kennung")
+            ergebnis[gov_id] = Treffer(handle, SICHER, "gleiche Kennung")
             belegt.add(handle)
     for gov_id in hierarchie.leisten:
         for handle in GEWAEHLT.get(gov_id, ()):
@@ -1460,7 +1481,8 @@ ISO = sprachen.ISO
 def _ortsname(eintrag):
     name = PlaceName()
     name.set_value(eintrag[0])
-    name.set_language(ISO.get(eintrag[1], ""))
+    kurz = eintrag[1] if re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", eintrag[1] or "") else ""
+    name.set_language(ISO.get(eintrag[1], kurz))
     name.set_date_object(als_datum(eintrag[2], eintrag[3]))
     return name
 
@@ -1516,8 +1538,8 @@ class Planer:
                 url = Url()
                 url.set_path(adresse)
                 url.set_description(
-                    "Quelle laut GOV für „%s“: %s"
-                    % (self.hier.objekte[ziel].hauptname()[0], beleg.titel)
+                    "Quelle %s für „%s“: %s"
+                    % (self.hier.laut, self.hier.objekte[ziel].hauptname()[0], beleg.titel)
                 )
                 url.set_type(UrlType.WEB_HOME)
                 ergebnis.append(url)
@@ -1552,6 +1574,8 @@ class Planer:
                 sicher = treffer.guete in (SICHER, WAHRSCHEINLICH)
                 if self.hier.haupt is not None and gov_id not in self.hier.haupt:
                     sicher = False  # nur über „alle Verbindungen“ dabei: nie vorab an
+                if not getattr(self.hier, "vorab", True):
+                    sicher = False
                 ergebnis += self._zuordnungen(gov_id, place, sicher)
                 ergebnis += self._angaben(gov_id, place, sicher)
         return ergebnis
@@ -1619,6 +1643,17 @@ class Planer:
                     or (punkt and umfasst(wirksam(alt), (von, bis)))
                 ):
                     continue  # die eigene Angabe ist genauer oder schließt sie ein
+                if not alt.is_empty() and not getattr(self.hier, "eigene_aendern", True):
+                    ergebnis.append(
+                        Aktion(
+                            place.handle, text, "Zeitraum ändern", zeit_text(alt), neu,
+                            False, None,
+                            "Dein Datum in Gramps bleibt. Zum Ändern den Ort selbst "
+                            "bearbeiten.",
+                            (gov_id, ziel, von, bis),
+                        )  # fmt: skip
+                    )
+                    continue
                 ergebnis.append(
                     Aktion(
                         place.handle,
@@ -1652,8 +1687,8 @@ class Planer:
                 )
             if zusatz:
                 hinweis = (
-                    "Steht zusätzlich im GOV. Gramps verwendet je Zeitpunkt nur einen "
-                    "Oberort. " + hinweis
+                    "Steht zusätzlich %s. Gramps verwendet je Zeitpunkt nur einen "
+                    "Oberort. %s" % (self.hier.wo, hinweis)
                 ).strip()
             ergebnis.append(
                 Aktion(
@@ -1668,6 +1703,8 @@ class Planer:
             )
         for index in frei:
             if not haupt + weitere or not self.hier.vollstaendig:
+                break
+            if not getattr(self.hier, "entfernt", True):
                 break
             if aus_frueher_zeit(
                 self.db, place, refs[index], [(v, b) for _z, v, b in haupt + weitere]
@@ -1685,8 +1722,8 @@ class Planer:
                     "",
                     False,
                     self._mache_weg(refs[index].ref, Date(alt)),
-                    "Nicht unter den gezeigten Verbindungen im GOV. Bleibt erhalten, "
-                    "wenn du nichts anhakst.",
+                    "Nicht unter den gezeigten Verbindungen %s. Bleibt erhalten, "
+                    "wenn du nichts anhakst." % self.hier.wo,
                     (gov_id, refs[index].ref, kurz_datum(alt), index),
                 )
             )
@@ -1729,11 +1766,12 @@ class Planer:
                     self._mache_lage(obj.lat, obj.lon),
                 )  # fmt: skip
             )
-        if gov_kennung(place) is None:
+        link = self.hier.link(gov_id)
+        if link and self.hier.link_fehlt(place):
             ergebnis.append(
                 Aktion(
-                    place.handle, text, "GOV-Link", "", gov_id, sicher,
-                    self._mache_link(gov_id),
+                    place.handle, text, self.hier.linkart, "", gov_id, sicher,
+                    self._mache_url(link),
                     "Damit wird der Ort beim nächsten Mal sicher erkannt.",
                 )  # fmt: skip
             )
@@ -1814,10 +1852,6 @@ class Planer:
             return True
 
         return tun
-
-    @staticmethod
-    def _mache_link(gov_id):
-        return Planer._mache_url(gov_link(gov_id))
 
     @staticmethod
     def _mache_url(url):

@@ -226,8 +226,8 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
                     "Angaben: %d von %d angehakt" % (sum(a.an for a in extra), len(extra))
                 )
         hinweis = "%s (%s)" % (stand.guete, stand.grund)
-        if hierarchie.herkunft == "GOV":
-            hinweis = "GOV-Kennung %s\n%s" % (schluessel, hinweis)
+        if hasattr(hierarchie, "hinweis"):
+            hinweis = "%s\n%s" % (hierarchie.hinweis(schluessel), hinweis)
         knoten[schluessel] = Knoten(
             obj.hauptname()[0], zeilen, art, hinweis + "\nAnklicken für mehr", blass
         )
@@ -245,7 +245,7 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
             aktion = nach_kante.get((schluessel, ziel, von, bis))
             if aktion:
                 if aktion.art == "Zeitraum ändern":
-                    text += "\nstatt %s" % aktion.alt
+                    text += "\n%s %s" % ("statt" if aktion.tun else "in Gramps:", aktion.alt)
                 zeile = Zeile(
                     text, (von, bis), ART[aktion.art],
                     aktion.an if aktion.tun else None, aktion,
@@ -256,8 +256,8 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
             elif zusatz:
                 zeile = Zeile(
                     text, (von, bis), "offen",
-                    hinweis="Steht zusätzlich im GOV. Einzeln wählbar, sobald der "
-                    "untere Ort in Gramps steht",
+                    hinweis="Steht zusätzlich %s. Einzeln wählbar, sobald der "
+                    "untere Ort in Gramps steht" % hierarchie.wo,
                 )  # fmt: skip
             else:
                 zeile = Zeile(
@@ -271,7 +271,7 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
                 )
             belege = hierarchie.belege(schluessel, ziel, von, bis)
             for beleg in belege:
-                zeile.hinweis += "\nQuelle laut GOV: " + beleg.titel
+                zeile.hinweis += "\nQuelle %s: %s" % (hierarchie.laut, beleg.titel)
             if zeile.haken is not None and any(b.adressen for b in belege):
                 zeile.hinweis += "\nBeim Übernehmen kommt ihr Link an den Ort."
             if text.startswith(UNBEKANNT):

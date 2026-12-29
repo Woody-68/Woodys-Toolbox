@@ -43,7 +43,8 @@ plugins/
                               tree as PNG, research note and tag, and a
                               godparent network of a whole place.
   Diagramm_Eichenstammbaum    Charts › view "Oak family tree": the family
-                              tree drawn as an old German oak. Male line in
+                              tree painted as a tree (oak, cherry, pine,
+                              bamboo and other styles). Male line in
                               the trunk, siblings with their families on
                               the branches. Choosable progenitor and end
                               person, tablets (shield, parchment, scroll,
@@ -58,8 +59,11 @@ plugins/
                               Page image (pictures or PDF) next to the
                               table, matching with your family tree,
                               writes people, families, godparents,
-                              sources and page images. Work state is
-                              saved automatically.
+                              sources and page images (kept in the Gramps
+                              media folder, one subfolder per source).
+                              Work state is saved automatically.
+                              Also reads a house book from a prepared
+                              Excel table (German only).
                               Tools › Woodys Toolbox › "Find duplicate
                               people": find, compare and merge
                               duplicates, one by one or many at once.
@@ -105,6 +109,6 @@ QUICK START
 Every plugin has a button "About …" showing version, authors and licence
 (Parish Register Assistant and Ortshierarchie: in their settings).
 
-Each plugin folder also contains a detailed LIESMICH.txt (in German).
+Most plugin folders also contain a detailed LIESMICH.txt (in German).
 Written with the help of an AI assistant (Claude).
 Feedback and translation corrections are welcome.

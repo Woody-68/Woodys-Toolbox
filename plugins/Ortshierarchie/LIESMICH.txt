@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.28.0)
+Ortshierarchie (Version 1.32.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
@@ -32,6 +32,22 @@ Aus GOV aufbauen
   Nennt das GOV eine Quelle, erscheint sie, wenn du auf die Jahreszahl zeigst. Beim
   Übernehmen kommt ihr Link an den Ort. "belegt 1885" heißt: Das GOV kennt nur
   dieses eine Jahr. Wie lange die Zugehörigkeit dauerte, ist offen.
+
+Landkarte und Globus
+  Zeigt den gewählten Ort und seine Oberorte in einem bestimmten Jahr, auf einer
+  Landkarte oder auf einem drehbaren Globus. Das geht ohne Internet und ändert nichts.
+  Das Jahr stellst du mit dem Regler oder im Feld ein (1 bis 1950). "Wechsel" springt
+  zum vorigen oder nächsten Jahr, in dem sich die Zugehörigkeit ändert.
+  Mit gedrückter Maustaste verschiebst oder drehst du, mit dem Mausrad kommst du
+  näher heran. "Zum Ort" holt alles wieder ins Bild. Zeigst du auf einen Punkt oder
+  ein Gebiet, erscheint sein Name. Doppelklick auf einen Punkt öffnet den Ort.
+  Rot: der Ort und seine Oberorte aus Gramps. Blau: das Reich, zu dem die Stelle laut
+  Geschichtskarte gehörte. Orange umrandet: das Reich darüber. Ohne Farbe: Dort kennt
+  die Karte in diesem Jahr kein Reich.
+  Ein Punkt erscheint nur, wenn die Lage bekannt ist: aus Gramps, sonst aus schon
+  geladenen Daten von GOV oder Ariadne. Orte ohne Lage stehen über der Karte.
+  Die Grenzen sind grob. Flächen gibt es nur für Reiche und größere Herrschaften, nicht
+  für Kreise oder Gemeinden. Kurz nach Kriegen steht dort manchmal die Besatzungsmacht.
 
 Falsch geschrieben oder Mundart
   Findest du einen Ort nicht, schreib den richtigen Namen selbst in das Suchfeld (beim
@@ -83,6 +99,41 @@ Aus Wikipedia und Webseiten
   Übertragen werden nur Artikeltext und Ortsname.
   Das Plugin vergleicht jede Zeile mit dem Artikel und kennzeichnet mit
   ACHTUNG, was dort nicht steht. Angehakt wird nichts von selbst.
+
+Aus Ariadne aufbauen
+  Die Ariadne Datenbank ist eine öffentliche Sammlung von Staaten, Ländern, Kreisen und
+  Bezirken (https://github.com/Woody-68/Woodys-Orte, Lizenz CC BY-SA 4.0).
+  "In Ariadne suchen" zeigt die Treffer und die Oberorte deines Ortes, die Ariadne kennt.
+  Zeile anklicken, dann:
+  "Das ist mein Ort": Der Treffer ist genau der gewählte Ort.
+  "Mein Ort liegt darin": Der Ort gehört zu diesem Gebiet. Das ist der Weg für Dörfer,
+  denn sie stehen noch nicht in Ariadne. Seit wann er dazugehört, bleibt offen.
+  Danach zeigt das Fenster die beiden Flussdiagramme. Vorab angehakt ist nichts. Ein
+  Datum, das schon in Gramps steht, wird nur verglichen und nie geändert. Woher eine
+  Angabe stammt und ob sie geprüft ist, steht dort, wenn du auf die Jahreszahl zeigst.
+  Beim Übernehmen kommt die Quelle als Link an den Ort.
+  Auf dem PC liegt eine Kopie, darum geht es auch ohne Internet. Einmal am Tag sieht das
+  Plugin beim Suchen nach Neuem und lädt nur, was sich geändert hat; sofort geht es mit
+  "Mehr", "Jetzt nach neuen Daten sehen". Welche Teile geladen werden, steht in den
+  Einstellungen im Reiter "Ariadne".
+
+Buch oder Text auswerten (für den Herausgeber der Ariadne Datenbank)
+  "Buch oder Text auswerten ..." im Reiter "Aus Ariadne aufbauen" liest die Geschichte eines
+  Ortes und trägt ein, was du annimmst. In Gramps ändert sich dabei nichts.
+  1. "Buch wählen ..." (PDF, Word oder Text) oder "Kopierten Text nehmen". Eingescannte Seiten
+     liest Windows selbst, auf deinem PC. Alte Frakturschrift und Handschrift gehen damit
+     schlecht. Das Plugin sucht die Seiten, die etwas über den Ort sagen.
+     Trag bei "Andere Namen" ein, wie der Ort im Buch noch heißt, und den Buchtitel.
+  2. "Von Claude lesen lassen" schickt nur die genannten Seiten an Anthropic. Das kostet Geld
+     und braucht den API-Schlüssel (siehe oben). Die geschätzten Kosten stehen vorher da.
+     Gelesenes bleibt gemerkt und kostet nicht noch einmal.
+  3. Links steht jede gefundene Angabe, rechts die Buchseite mit der markierten Stelle.
+     "Annehmen", vorher ändern oder "Ablehnen". Von selbst wird nichts angenommen. "Bitte
+     prüfen" heißt: Textstelle, Jahr oder Zahl stehen so nicht auf der Seite, oder die Seite
+     ist eingescannt. "Angenommene in Ariadne eintragen" schreibt sie mit Buch und Seite als
+     Quelle in die Datenbank auf deinem PC. Hochgeladen wird nichts.
+  Die Datenbank ist öffentlich: Schreib kurz und mit eigenen Worten, nichts über lebende
+  Personen. Wörtlich abgeschriebene Sätze nimmt das Plugin nicht an.
 
 Die Flussdiagramme
   Oben: so steht der Ort jetzt in Gramps, mit allen Oberorten und Jahren.

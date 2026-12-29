@@ -30,6 +30,8 @@ import oh_wiki as wiki
 # (Kennung, Name, Rechnername, wofür)
 FEST = (
     ("gov", "GOV", "gov.genealogy.net", "Orte und Zugehörigkeiten für den Reiter GOV"),
+    ("ariadne", "Ariadne Datenbank", "raw.githubusercontent.com",
+     "Gebiete und Zugehörigkeiten für den Reiter Ariadne"),
     ("wikipedia", "Wikipedia", "de.wikipedia.org", "Artikel über Orte und Gebiete, Lage"),
     ("genwiki", "GenWiki", "wiki.genealogy.net", "Seiten der Ahnenforscher über Orte"),
     ("wikisource", "Wikisource", "de.wikisource.org",

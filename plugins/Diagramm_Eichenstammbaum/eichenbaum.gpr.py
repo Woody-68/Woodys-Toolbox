@@ -78,7 +78,7 @@ register(
     # unter Diagramme auf Deutsch nur "Stammbaum" (Wunsch des Nutzers)
     name="Stammbaum" if _eb is _eb_texts["de"] else _eb[0],
     description=_eb[1],
-    version="0.2.9",
+    version="0.3.3",
     gramps_target_version=_eb_target,
     status=STABLE,
     fname="eichenbaum_ansicht.py",
@@ -104,7 +104,7 @@ register(
     id="eichenbaum_tool",
     name=_eb[0],
     description=_eb[1],
-    version="0.2.9",
+    version="0.3.3",
     gramps_target_version=_eb_target,
     status=STABLE,
     fname="eichenbaum_werkzeug.py",

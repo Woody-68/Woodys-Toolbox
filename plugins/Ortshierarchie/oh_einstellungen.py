@@ -28,9 +28,11 @@ import time
 
 from gi.repository import Gtk, Pango
 
+from gramps.gen.const import USER_DATA
 from gramps.gui.display import display_url
 from gramps.gui.utils import process_pending_events
 
+import oh_ariadne as ariadne
 import oh_claude as claude
 import oh_kern as kern
 import oh_sprachen as sprachen
@@ -51,7 +53,11 @@ STANDARD = {
     "sprachen_aus": [],
     "webseiten_aus": [],
     "webseiten": [],
+    "jahr_ariadne": 1850,
+    "ariadne_aus": [],
+    "ariadne_ordner": "",
 }
+ARIADNE = os.path.join(USER_DATA, "ortshierarchie_ariadne")  # Kopie der Datenbank
 from oh_frueh import NENNUNG  # noqa: E402
 
 DANK = (
@@ -83,10 +89,17 @@ def laden():
             werte[name] = gelesen[name]
     if gelesen.get("claude_modell") in list(claude.MODELLE):
         werte["claude_modell"] = gelesen["claude_modell"]
-    for name in ("jahr_gov", "jahr_wiki"):
+    for name in ("jahr_gov", "jahr_wiki", "jahr_ariadne"):
         jahr = gelesen.get(name)
         if type(jahr) is int and 800 <= jahr <= 2100:
             werte[name] = jahr
+    aus = gelesen.get("ariadne_aus")
+    if isinstance(aus, list):
+        werte["ariadne_aus"] = [
+            d for d in aus if isinstance(d, str) and ariadne.DATEI.fullmatch(d)
+        ]
+    if isinstance(gelesen.get("ariadne_ordner"), str):
+        werte["ariadne_ordner"] = gelesen["ariadne_ordner"]
     werte["sprachen_aus"] = sprachen.bereinigt(gelesen)
     werte["webseiten_aus"], werte["webseiten"] = webseiten.bereinigt(gelesen)
     return werte
@@ -151,6 +164,7 @@ def angaben():
         ("Dank", DANK),
         ("Lizenz", "GNU General Public License (GPL), Version 2 oder später"),
         ("Datenquellen", "GOV (gov.genealogy.net), Wikipedia, GenWiki, Wikisource, Wikidata"),
+        ("Ariadne", ariadne.LIZENZ),
         ("Zeit vor 1806", NENNUNG),
         ("Ordner", ORDNER),
         ("Gramps", str(VERSION)),
@@ -226,7 +240,7 @@ def _seite_info(dialog):
 
 
 class Einstellungen:
-    """Fenster mit den Reitern Allgemein, Claude, Webseiten, Sprachen und Info."""
+    """Fenster mit den Reitern Allgemein, Claude, Webseiten, Ariadne, Sprachen und Info."""
 
     def __init__(self, eltern, werte, reiter=0):
         self.reiter = reiter
@@ -239,6 +253,7 @@ class Einstellungen:
         self.buch.append_page(self._allgemein(werte), Gtk.Label(label="Allgemein"))
         self.buch.append_page(self._claude(werte), Gtk.Label(label="Claude"))
         self.buch.append_page(self._webseiten(werte), Gtk.Label(label="Webseiten"))
+        self.buch.append_page(self._ariadne(werte), Gtk.Label(label="Ariadne"))
         self.buch.append_page(self._sprachen(werte), Gtk.Label(label="Sprachen"))
         self.buch.append_page(_seite_info(self.dialog), Gtk.Label(label="Info"))
         self.dialog.get_content_area().pack_start(self.buch, True, True, 0)
@@ -256,12 +271,15 @@ class Einstellungen:
         self.jahr_gov.set_value(werte["jahr_gov"])
         self.jahr_wiki = Gtk.SpinButton.new_with_range(800, 2100, 1)
         self.jahr_wiki.set_value(werte["jahr_wiki"])
+        self.jahr_ariadne = Gtk.SpinButton.new_with_range(800, 2100, 1)
+        self.jahr_ariadne.set_value(werte["jahr_ariadne"])
         gitter = Gtk.Grid(column_spacing=14, row_spacing=6)
         for nummer, (name, feld) in enumerate(
             (
                 ("Verwaltung im Reiter GOV", self.verwaltung),
                 ("„Wozu gehörte der Ort im Jahr“, Reiter GOV", self.jahr_gov),
                 ("„Wozu gehörte der Ort im Jahr“, Reiter Wikipedia", self.jahr_wiki),
+                ("„Wozu gehörte der Ort im Jahr“, Reiter Ariadne", self.jahr_ariadne),
             )
         ):
             gitter.attach(_text(name), 0, nummer, 1, 1)
@@ -370,10 +388,87 @@ class Einstellungen:
         seite.pack_start(self.web_stand, False, False, 0)
         return seite
 
+    def _ariadne(self, werte):
+        seite = _seite()
+        seite.pack_start(
+            _text(
+                "Die Ariadne Datenbank ist eine öffentliche Sammlung von Staaten, Ländern, "
+                "Kreisen und Bezirken. Auf diesem PC liegt eine Kopie, damit es auch ohne "
+                "Internet geht. Einmal am Tag sieht das Plugin beim Suchen nach Neuem."
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        self.ari_teile, self._ari_aus = {}, list(werte["ariadne_aus"])
+        teile = ariadne.teile_der_kopie(ARIADNE)
+        seite.pack_start(
+            _text(
+                "Diese Teile werden geladen:"
+                if teile
+                else "Welche Teile geladen werden, kannst du hier wählen, sobald du im "
+                "Reiter „Aus Ariadne aufbauen“ zum ersten Mal gesucht hast."
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        for datei, titel, orte in teile:
+            haken = Gtk.CheckButton(label="%s (%s Orte)" % (titel, orte))
+            haken.set_active(datei in ariadne.GRUNDLAGE or datei not in self._ari_aus)
+            if datei in ariadne.GRUNDLAGE:
+                haken.set_sensitive(False)
+                haken.set_tooltip_text("Wird immer gebraucht")
+            else:
+                self.ari_teile[datei] = haken
+            seite.pack_start(haken, False, False, 0)
+        self.ari_ordner = Gtk.Entry()
+        self.ari_ordner.set_text(werte["ariadne_ordner"])
+        self.ari_ordner.set_placeholder_text("leer lassen, wenn du nichts davon hast")
+        self.ari_ordner.connect("changed", self._ari_pruefen)
+        knopf = Gtk.Button(label="Ordner wählen …")
+        knopf.connect("clicked", self._ari_waehlen)
+        zeile = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        zeile.pack_start(self.ari_ordner, True, True, 0)
+        zeile.pack_start(knopf, False, False, 0)
+        seite.pack_start(
+            _text(
+                "Nur für den Herausgeber: Ordner „Ariadne-Datenbank“ auf diesem PC. Dann "
+                "liest das Plugin direkt daraus, auch was noch nicht hochgeladen ist."
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        seite.pack_start(zeile, False, False, 0)
+        self.ari_stand = _text("")
+        seite.pack_start(self.ari_stand, False, False, 0)
+        seite.pack_start(_text("Lizenz: " + ariadne.LIZENZ), False, False, 0)
+        self._ari_pruefen(None)
+        return seite
+
+    def _ari_pruefen(self, _feld):
+        ordner = self.ari_ordner.get_text().strip()
+        self.ari_stand.set_text(
+            "" if not ordner
+            else "Ordner gefunden." if ariadne.ist_eigener_ordner(ordner)
+            else "In diesem Ordner liegt die Datenbank nicht. Er wird nicht benutzt."
+        )  # fmt: skip
+
+    def _ari_waehlen(self, _knopf):
+        dialog = Gtk.FileChooserDialog(
+            title="Ordner „Ariadne-Datenbank“ wählen",
+            transient_for=self.dialog,
+            action=Gtk.FileChooserAction.SELECT_FOLDER,
+        )
+        dialog.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "Wählen", Gtk.ResponseType.OK)
+        if dialog.run() == Gtk.ResponseType.OK:
+            self.ari_ordner.set_text(dialog.get_filename() or "")
+        dialog.destroy()
+
+    def _ari_abgewaehlt(self):
+        """Abgewählte Teile; was hier gerade nicht zu sehen ist, bleibt, wie es war"""
+        fremd = [d for d in self._ari_aus if d not in self.ari_teile]
+        return fremd + [d for d, h in self.ari_teile.items() if not h.get_active()]
+
     def _sprachen(self, werte):
         seite = _seite()
         seite.pack_start(
-            _text("Ortsnamen aus dem GOV werden nur in den angehakten Sprachen übernommen:"),
+            _text("Ortsnamen aus GOV und Ariadne werden nur in den angehakten Sprachen übernommen:"),
             False, False, 0,
         )  # fmt: skip
         aus, self.sprachen = sprachen.bereinigt(werte), {}
@@ -395,7 +490,7 @@ class Einstellungen:
         seite.pack_start(
             _text(
                 "Namen, die schon in Gramps stehen, bleiben. Hauptname eines neuen Ortes "
-                "wird der deutsche, wenn Deutsch angehakt ist. Kennt das GOV einen neuen "
+                "wird der deutsche, wenn Deutsch angehakt ist. Kennt die Quelle einen neuen "
                 "Ort in keiner angehakten Sprache, bekommt er trotzdem einen Namen von "
                 "dort, damit er nicht namenlos ist."
             ),
@@ -478,6 +573,9 @@ class Einstellungen:
             "namen_kuerzen": self.kuerzen.get_active(),
             "jahr_gov": self.jahr_gov.get_value_as_int(),
             "jahr_wiki": self.jahr_wiki.get_value_as_int(),
+            "jahr_ariadne": self.jahr_ariadne.get_value_as_int(),
+            "ariadne_aus": self._ari_abgewaehlt(),
+            "ariadne_ordner": self.ari_ordner.get_text().strip(),
             "sprachen_aus": [k for k, h in self.sprachen.items() if not h.get_active()],
             "webseiten_aus": [k for k, h in self.web_fest.items() if not h.get_active()],
             "webseiten": [dict(e, an=h.get_active()) for h, e in self.web_eigene],

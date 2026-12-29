@@ -88,7 +88,7 @@ STANDARD = {
     "hintergrund_lage": 0.5,
     "hintergrund_hoch": None,         # None = wie hintergrund_lage
     "hintergrund_groesse": 1.0,
-    "bildfassung": 29,                # Hintergrundbilder seit 0.2.9
+    "bildfassung": 33,                # Hintergrundbilder seit 0.3.3
     "rahmen": True,
     "blatt_x": 0.0,            # Platz des Baums auf dem Blatt: -1 links … 1 rechts
     "blatt_y": 0.0,            # -1 unten … 1 oben
@@ -170,8 +170,7 @@ def lade_einstellungen():
         werte.update(gelesen)
         if "schild_groesse" not in gelesen:      # von einer früheren Fassung
             del werte["schild_groesse"]
-        if not gelesen.get("bildfassung"):
-            _bildlage_umstellen(werte)
+        _bildlage_umstellen(werte, gelesen.get("bildfassung") or 0)
     except (OSError, ValueError):
         pass
     _baumart_umstellen(werte)
@@ -190,14 +189,24 @@ def _baumart_umstellen(werte):
     werte["je_art"] = {a: w for a, w in (werte.get("je_art") or {}).items() if a in arten}
 
 
-def _bildlage_umstellen(werte):
-    """Seit 0.2.9 haben diese Baumarten neue Hintergrundbilder; Größe und Lage
-    waren auf das alte Bild oder das einer anderen Baumart eingestellt."""
+# Fassung → Baumarten, die damit ein neues Hintergrundbild bekamen
+NEUE_BILDER = {29: ("kiefer", "bambus", "tusche", "kupferstich"), 30: ("scherenschnitt", "sepia"),
+               31: ("aquarell",),
+               33: ("kirsche", "bambus", "tusche", "kupferstich", "aquarell", "scherenschnitt", "sepia")}
+
+
+def _bildlage_umstellen(werte, bisher):
+    """Größe und Lage waren auf das alte Bild oder das einer anderen Baumart
+    eingestellt; beim neuen Bild gilt einmalig wieder „füllt das Blatt“."""
     saetze = dict(werte.get("je_art") or {})
     saetze[werte.get("baumart") or "eiche"] = werte
-    for art in ("kiefer", "bambus", "tusche", "kupferstich"):
+    for art in [a for f, arten in NEUE_BILDER.items() if f > bisher for a in arten]:
         if saetze.get(art, {}).get("hintergrund") == "pergament":
             saetze[art].update({k: STANDARD[k] for k in BILDLAGE})
+    if bisher < 33:                          # auch die Landschaften zum Auswählen sind neu
+        for satz in saetze.values():
+            if satz.get("hintergrund") in eichenbaum_foto.LANDSCHAFTEN:
+                satz.update({k: STANDARD[k] for k in BILDLAGE})
     werte["bildfassung"] = STANDARD["bildfassung"]
 
 

@@ -1718,6 +1718,9 @@ def _zeichne_vor_bild(ctx, plan, stil, fotos):
     innen = copy.copy(stil)
     innen.hintergrund = "keiner"
     innen.durchblick = bild                  # was man durch den Stammspalt sieht
+    innen.auf_kuppe = eichenbaum_foto.auf_kuppe(stil)
+    if innen.auf_kuppe:
+        eichenbaum_foto.schatten(ctx, plan)
     stark = _angleichen(stil)
     if stark:
         kennung = [stark] + [getattr(stil, k, None) for k in (
@@ -1806,7 +1809,7 @@ def _zeichne_baum(ctx, plan, stil, boden=True, holz=True, laub=True, eicheln=Tru
             a["_bb"] = bb
         return sichtbar(*bb[1:])
 
-    if not nur_baum(stil) and boden:
+    if not nur_baum(stil) and boden and not getattr(stil, "auf_kuppe", False):
         _boden(ctx, plan)
     if holz:
         _zeichne_holz(ctx, plan, stil, [a for a in plan.aeste if ast_sichtbar(a)])

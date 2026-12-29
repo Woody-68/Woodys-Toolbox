@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal EnableExtensions
 rem ------------------------------------------------------------------
 rem  Installation von Woodys-Toolbox (Windows)
-rem  Plugins  -> %APPDATA%\gramps\gramps60\plugins  und  gramps61\plugins
+rem  Plugins  -> %APPDATA%\gramps\gramps60\plugins  (ebenso gramps52, gramps61)
 rem  Themen   -> %LOCALAPPDATA%\themes
 rem  Gramps vorher schliessen!
 rem ------------------------------------------------------------------
@@ -16,14 +16,14 @@ echo  Woodys-Toolbox wird installiert ...
 echo  (Gramps muss geschlossen sein.)
 echo.
 
-for %%V in (gramps60 gramps61 gramps62) do (
+for %%V in (gramps52 gramps60 gramps61 gramps62) do (
     if exist "%BASIS%\%%V\" (
         set "GEFUNDEN=1"
         call :plugins "%BASIS%\%%V\plugins"
     )
 )
 if not defined GEFUNDEN (
-    echo  Kein Gramps-6-Ordner gefunden - lege gramps60 an.
+    echo  Kein Gramps-Ordner gefunden - lege gramps60 an.
     call :plugins "%BASIS%\gramps60\plugins"
 )
 

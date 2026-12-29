@@ -58,7 +58,8 @@ oder andere Schäden durch ihre Verwendung übernommen.
                             |   Auch per Rechtsklick in der Ansicht.
                             |
    Diagramm_                | Diagramme > Ansicht "Stammbaum"
-   Eichenstammbaum          |   Stammbaum als alte deutsche Eiche:
+   Eichenstammbaum          |   Stammbaum als gemalter Baum (Eiche,
+                            |   Kirsche, Kiefer, Bambus und andere):
                             |   Mannesstamm im Stamm, Geschwister mit
                             |   Familien auf den Ästen. Stammvater und
                             |   Endperson wählbar. Tafeln (Wappen-
@@ -79,7 +80,10 @@ oder andere Schäden durch ihre Verwendung übernommen.
                             |   Tabelle, Abgleich mit dem Stammbaum,
                             |   Personen, Familien, Paten, Quellen und
                             |   Seitenbilder schreiben, Arbeitsstand
-                            |   mit automatischer Sicherung.
+                            |   mit automatischer Sicherung. Seiten-
+                            |   bilder kommen in den Medienordner von
+                            |   Gramps, je Quelle ein eigener Ordner.
+                            |   Dazu „Häuserbuch einlesen“ (Excel).
                             | Werkzeuge > Woodys Toolbox >
                             |   "Doppelte Personen suchen"
                             |   Doppelte Personen finden, vergleichen
@@ -104,7 +108,7 @@ oder andere Schäden durch ihre Verwendung übernommen.
  installieren.sh            | Installation unter Linux und macOS
 =====================================================================
 
-Jeder Plugin-Ordner enthält eine LIESMICH.txt mit allen Einzelheiten.
+Fast jeder Plugin-Ordner enthält eine LIESMICH.txt mit allen Einzelheiten.
 Die Dateien darin heißen wie ihr Ordner:
   beziehungsansicht_modern.py     die Ansicht
   beziehungsansicht_kugel.py      die Kugel
@@ -121,8 +125,8 @@ INSTALLATION
 3. Gramps starten.
 
 Das Skript
-- kopiert die Plugins in jeden vorhandenen Gramps-6-Ordner
-  (gramps60 und gramps61),
+- kopiert die Plugins in jeden vorhandenen Gramps-Ordner
+  (gramps52, gramps60 und gramps61),
 - übernimmt die Einstellungen aus den alten Ordnern (GrampsModern,
   ThemenWerkstatt) – auch die gesicherten Etikettfarben,
 - löscht die alten Ordner GrampsModern, ThemenWerkstatt,
@@ -141,6 +145,6 @@ Jedes Plugin hat einen Knopf „Info …“ mit Version, Autoren und Lizenz
 (Kirchenbuch Assistent und Ortshierarchie: unter „Einstellungen …“).
 
 HINWEIS
-Getestet mit Testdaten und nachgebildetem Gramps unter Linux; die Kugel
-wurde mit der echten Grafikbibliothek (cairo) gezeichnet und geprüft.
-Ein Test im echten Gramps steht noch aus – Fehlermeldungen bitte melden.
+Geprüft unter Windows im echten Gramps 5.2.4, 6.0.8 und 6.1 (Beta) mit
+einem Test-Stammbaum. Unter Linux und macOS noch nicht im echten Gramps
+ausprobiert – Fehlermeldungen bitte melden.

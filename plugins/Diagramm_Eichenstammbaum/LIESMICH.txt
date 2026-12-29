@@ -53,6 +53,8 @@ Bedienung
 - Baum, Banner und Fotos lassen sich einzeln mit der Maus auf dem Blatt verschieben.
   Den Baum am Stamm anfassen und ziehen, oder
   "Gestaltung" > "Platz auf dem Blatt" (dort auch der freie Rand).
+- In jeder Landschaft liegt vorn eine Kuppe, auf der der Baum steht. Sie gehört zum
+  Bild, nicht zum Baum: Verschieben Sie den Baum, bleibt die Landschaft stehen.
 - Speichern als Bild (PNG), PDF oder SVG.
 
 Bildnachweis

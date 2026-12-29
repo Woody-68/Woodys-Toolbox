@@ -39,11 +39,15 @@ from gramps.gui.selectors import SelectorFactory
 from gramps.gui.utils import ProgressMeter, process_pending_events
 
 import oh_ansicht as ansicht
+import oh_ariadne as ariadne
 import oh_bestand as bestand
+import oh_buchfenster as buchfenster
 import oh_claude as claude
 import oh_einstellungen as einstellungen
+import oh_kartenfenster as kartenfenster
 import oh_kern as kern
 import oh_luecke as lueckensuche
+import oh_frueh as frueh
 import oh_fruehfenster as fruehfenster
 import oh_gleiche as gleiche
 import oh_namen as namen
@@ -71,7 +75,9 @@ START_ORT = []  # vom Rechtsklick-Menü übergebener Ort
 OFFEN = []  # das offene Fenster (höchstens eines)
 ANTWORT_EREIGNISSE, ANTWORT_WIKIPEDIA, ANTWORT_SELBST, ANTWORT_FRUEH = 1, 2, 3, 4
 ANTWORT_KLAEREN = 6
-REITER_ZEIT = 2  # Reiter „Zeit vor 1806“
+REITER_ARIADNE = 2
+REITER_ZEIT = 3  # Reiter „Zeit vor 1806“
+REITER_KARTE = 6  # Reiter „Landkarte und Globus“
 NAMEN_REITER = "Andere Schreibweisen"
 NAMEN_LEER = (
     "Hier stehen andere Schreibweisen des Ortes, sobald Artikel oder ein eingefügter Text "
@@ -755,7 +761,7 @@ class Plan:
 
 
 class Ortshierarchie(tool.Tool, ManagedWindow):
-    """Fenster mit den Reitern GOV, Wikipedia, Zeit vor 1806, Prüfen und Doppelte."""
+    """Fenster mit den Reitern GOV, Wikipedia, Ariadne, Zeit vor 1806, Prüfen, Doppelte."""
 
     def __init__(self, dbstate, user, options_class, name, callback=None):
         self.uistate = user.uistate
@@ -766,6 +772,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.kenner = bestand.Kenner()  # von wann bis wann es die Orte gab
         self.quelle = kern.GovQuelle(os.path.join(USER_DATA, "ortshierarchie_gov"))
         self.werte = einstellungen.laden()
+        self.ariadne = ariadne.AriadneQuelle(einstellungen.ARIADNE)
+        self.ariadne.einstellen(self.werte)
         kern.sprachen.anwenden(self.werte)
         namen.KUERZEN = self.werte["namen_kuerzen"]
         self.place = None
@@ -802,13 +810,17 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         # Plananzeigen: Abgleich, Vorschläge und Vorschau je Datenquelle
         self.gov_plan = Plan(self, self.werte["jahr_gov"])
         self.wiki_plan = Plan(self, self.werte["jahr_wiki"])
+        self.ariadne_plan = Plan(self, self.werte["jahr_ariadne"])
 
         buch = Gtk.Notebook()
         buch.append_page(self._seite_gov(), Gtk.Label(label="Aus GOV aufbauen"))
         buch.append_page(self._seite_wiki(), Gtk.Label(label="Aus Wikipedia und Webseiten"))
+        buch.append_page(self._seite_ariadne(), Gtk.Label(label="Aus Ariadne aufbauen"))
         buch.append_page(self._seite_zeit(), Gtk.Label(label="Zeit vor 1806"))
         buch.append_page(self._seite_pruefen(), Gtk.Label(label="Hierarchie prüfen"))
         buch.append_page(self._seite_doppelte(), Gtk.Label(label="Doppelte Orte"))
+        self.landkarte = kartenfenster.Kartenreiter(self, self.werte["jahr_gov"])
+        buch.append_page(self.landkarte.seite, Gtk.Label(label="Landkarte und Globus"))
         self.inhalt = buch
         self._davor = 0  # Reiter, von dem aus „Zeit vor 1806“ gewählt wurde
         buch.connect("switch-page", self._reiter_gewechselt)
@@ -884,6 +896,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 self._db.disconnect(signal)
             self._verlauf.disconnect(self._verlauf_signal)
             self._lauf += 1  # laufende Suche beenden
+            if self.buchfenster is not None and not self.buchfenster.zu:
+                self.buchfenster.window.close()
             OFFEN.clear()
         ManagedWindow.close(self, *obj)
 
@@ -908,7 +922,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def unfertig(self):
         """Gibt es hier Vorschläge, die beim Wechseln verloren gingen?"""
         return (
-            any(a.an for p in (self.gov_plan, self.wiki_plan) for a in p.aktionen)
+            any(a.an for p in (self.gov_plan, self.wiki_plan, self.ariadne_plan) for a in p.aktionen)
             or bool(self.abschnitte) and self.wiki_plan.hierarchie is None
         )
 
@@ -945,7 +959,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.verwendung = None
         db = self.dbstate.db
         if kern.ort(db, self.place) is None:
-            for plan in (self.gov_plan, self.wiki_plan):
+            for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
                 plan.befund.set_text("")
             return
         self.verwendung = kern.Verwendung(db, self.place)
@@ -989,7 +1003,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         else:
             self.luecken = self.verwendung.luecken()
             text = "Verwendung wird gesucht …"
-        for plan in (self.gov_plan, self.wiki_plan):
+        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
             plan.befund.set_text(text)
         GLib.idle_add(
             self._suche_verwendung, self._lauf, self.verwendung, self.verwendung.sammeln()
@@ -1008,7 +1022,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self._bekannt = verwendung
         self.luecken = verwendung.luecken()
         text = verwendung.text(self.luecken)
-        for plan in (self.gov_plan, self.wiki_plan):
+        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
             plan.befund.set_text(text)
             plan._zeichnen()
         return False
@@ -1199,7 +1213,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             if place:
                 self.ort_label.set_text(kern.bezeichnung(place))
             self.auffrischen()
-            for plan in (self.gov_plan, self.wiki_plan):
+            for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
                 plan.meldung.set_text(meldung)
             self.pruef_status.set_text(meldung)
 
@@ -1212,6 +1226,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             pass  # gilt dann nur, bis das Fenster geschlossen wird
 
     def _reiter_gewechselt(self, _buch, _seite, nummer):
+        if nummer == REITER_KARTE:
+            self.landkarte.zeige()
         if nummer != REITER_ZEIT:
             self._davor = nummer
         elif self.inhalt.get_mapped():
@@ -1225,7 +1241,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             return False  # der Reiter selbst sagt, was zu tun ist
         uebernommen = self._fruehe_zeit()
         if self._signal is not None and self.inhalt.get_current_page() == REITER_ZEIT:
-            # das Ergebnis steht nur in den ersten beiden Reitern
+            # das Ergebnis steht nur in den Reitern davor
             self.inhalt.set_current_page(
                 0 if uebernommen and self._davor > REITER_ZEIT else self._davor
             )
@@ -1240,7 +1256,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             return
         reiter = self.inhalt.get_current_page()
         reiter = self._davor if reiter == REITER_ZEIT else reiter
-        plan = self.wiki_plan if reiter == 1 else self.gov_plan
+        plan = {1: self.wiki_plan, REITER_ARIADNE: self.ariadne_plan}.get(
+            reiter, self.gov_plan
+        )
         return fruehfenster.zeige(self, plan, RUECKGAENGIG, oberster)
 
     # --- Richtigstellung
@@ -1619,9 +1637,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self.place = None
             self.ort_label.set_text("Kein Ort gewählt")
         self._untersuche()
-        for plan in (self.gov_plan, self.wiki_plan):
+        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
             plan.auffrischen()
         self._namen_zeigen()
+        self.landkarte.auffrischen(self.inhalt.get_current_page() == REITER_KARTE)
         self._folge_auswahl()
         text, fremd = RUECKGAENGIG.stand(self.dbstate.db)
         self.zurueck.set_sensitive(text is not None)
@@ -1653,7 +1672,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.paar_modell.clear()
         self.auffrischen()
         meldung = "Zurückgenommen: %s." % text
-        for plan in (self.gov_plan, self.wiki_plan):
+        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
             plan.meldung.set_text(meldung)
         self.pruef_status.set_text(meldung + " Bitte neu prüfen.")
         self.doppel_status.set_text(meldung + " Bitte neu suchen.")
@@ -1826,6 +1845,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.kurz_haken.set_active(werte["gemeinde_ueberspringen"])
         self.gov_plan.jahr.set_value(werte["jahr_gov"])
         self.wiki_plan.jahr.set_value(werte["jahr_wiki"])
+        self.ariadne_plan.jahr.set_value(werte["jahr_ariadne"])
+        self.ariadne.einstellen(werte)
+        self._ariadne_knoepfe()
         try:
             einstellungen.speichern(werte)
         except OSError as err:
@@ -1966,6 +1988,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.ort_label.set_text(text)
         self.gov_feld.set_text(kern.gov_kennung(place) or "")
         self.titel_feld.set_text(kern.suchname(place))
+        self.ariadne_feld.set_text(kern.suchname(place))
         self.grenze.set_value(wiki.vorschlag_grenzjahr(place))
         self._untersuche()
         self._leeren()
@@ -1973,6 +1996,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _leeren(self):
         self.gov_plan.leeren()
         self.wiki_plan.leeren()
+        self.ariadne_plan.leeren()
+        self.landkarte.auffrischen(self.inhalt.get_current_page() == REITER_KARTE)
+        self.ariadne_wahl = None
+        self.ariadne_status.set_text("")
         self.schritte.set_visible_child_name("funde")
         self.artikel, self.abschnitte, self.funde = None, [], []
         self.alle_namen = []
@@ -2144,6 +2171,19 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self.status.set_text("")
         return kennung
 
+    def lage_von(self, place):
+        """((Breite, Länge), Quelle) ohne Netz: aus Gramps, sonst aus GOV oder Ariadne auf dem PC"""
+        lage = frueh.lage(place)
+        if lage:
+            return lage, "Gramps"
+        obj = self.quelle.gemerkt(kern.gov_kennung(place))
+        lage = obj and frueh.lage_aus(obj.lat, obj.lon)
+        if lage:
+            return lage, "GOV (in Gramps nicht eingetragen)"
+        obj = self.ariadne.gemerkt(place)
+        lage = obj and frueh.lage_aus(obj.lat, obj.lon)
+        return (lage, "Ariadne (in Gramps nicht eingetragen)") if lage else None
+
     def lagen(self, place):
         """Mögliche Lagen eines Ortes laut Wikipedia, siehe oh_suche.lagen"""
         return netzsuche.lagen(
@@ -2236,6 +2276,278 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _melde_laden(self, text):
         self.status.set_text("Lade %s …" % text)
         process_pending_events()
+
+    # ------------------------------------------------------------ Ariadne
+    def _seite_ariadne(self):
+        seite = self._seite()
+        self.buchfenster = None
+        self.ariadne_wahl = None  # (Kennung, liegt der Ort nur darin?)
+        self.ariadne_feld = Gtk.Entry()
+        self.ariadne_feld.set_width_chars(34)
+        self.ariadne_feld.set_placeholder_text("Name des Ortes oder eines Gebietes")
+        self.ariadne_feld.connect("activate", self._ariadne_suchen)
+        self.ariadne_bearbeiten = self._knopf(
+            "In Ariadne bearbeiten …",
+            self._ariadne_bearbeiten,
+            "Öffnet die Bearbeitungsseite der Datenbank im Browser",
+        )
+        self.ariadne_bearbeiten.set_no_show_all(True)
+        self.ariadne_kontinente = Gtk.CheckButton(label="Kontinente mitnehmen")
+        self.ariadne_kontinente.set_tooltip_text("Dann steht über den Staaten zum Beispiel Europa")
+        self.ariadne_alle = Gtk.CheckButton(label="Alle Verbindungen zeigen")
+        self.ariadne_alle.set_tooltip_text(
+            "Sonst zeigt das untere Diagramm für jede Zeit nur den kleinsten Oberort."
+        )
+        for haken in (self.ariadne_kontinente, self.ariadne_alle):
+            haken.connect("toggled", self._ariadne_umschalten)
+        seite.pack_start(
+            self._zeile(
+                self.ariadne_feld,
+                self._betont(
+                    self._knopf(
+                        "In Ariadne suchen",
+                        self._ariadne_suchen,
+                        "Sucht in der Ariadne Datenbank: Staaten, Länder, Kreise und Bezirke. "
+                        "Dörfer stehen noch nicht darin, sie lassen sich aber einem Bezirk "
+                        "zuordnen.",
+                    )
+                ),
+                self._mehr(
+                    (
+                        (
+                            "Jetzt nach neuen Daten sehen",
+                            self._ariadne_neu,
+                            "Sonst sieht das Plugin einmal am Tag nach",
+                        ),
+                        (
+                            "Ariadne Datenbank im Browser öffnen",
+                            lambda _k: display_url(ariadne.SEITE),
+                            "Zeigt die öffentliche Seite mit Quellen und Lizenz",
+                        ),
+                    )
+                ),
+                self.ariadne_bearbeiten,
+                self._knopf(
+                    "Buch oder Text auswerten …",
+                    self._ariadne_buch,
+                    "Liest die Geschichte eines Ortes aus einer PDF oder einem Text. Was du einzeln "
+                    "annimmst, kommt in die Ariadne Datenbank auf diesem PC.",
+                ),
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        seite.pack_start(
+            self._zeile(self.ariadne_alle, self.ariadne_kontinente), False, False, 0
+        )
+        self.ariadne_status = self._text()
+        seite.pack_start(self.ariadne_status, False, False, 0)
+        seite.pack_start(self.ariadne_plan.widget, True, True, 0)
+        self._ariadne_knoepfe()
+        return seite
+
+    def _ariadne_knoepfe(self):
+        self.ariadne_bearbeiten.set_visible(bool(self.ariadne.eigener))
+
+    def _ariadne_melden(self, text):
+        self.ariadne_status.set_text("Lade %s …" % text)
+        process_pending_events()
+
+    def _ariadne_bereit(self, sofort=False):
+        """Daten bereitlegen; None nach einer Fehlermeldung, sonst ein Hinweis"""
+        self.inhalt.set_sensitive(False)
+        try:
+            return self.ariadne.bereite_vor(self._ariadne_melden, sofort)
+        except kern.GovFehler as err:
+            self.ariadne_status.set_text("")
+            self._fehler("Ariadne Datenbank nicht verfügbar", str(err))
+            return None
+        finally:
+            self.inhalt.set_sensitive(True)
+
+    def _ariadne_neu(self, _knopf):
+        hinweis = self._ariadne_bereit(True)
+        if hinweis is not None:
+            self.ariadne_status.set_text(
+                hinweis
+                or "Die Ariadne Datenbank ist auf dem neuesten Stand: %d Orte."
+                % len(self.ariadne.orte)
+            )
+
+    def _ariadne_bearbeiten(self, _knopf):
+        wahl = self.ariadne_wahl
+        try:
+            self.ariadne.bearbeite(wahl and wahl[0])
+        except OSError as err:
+            self._fehler("Bearbeitungsseite nicht gestartet", str(err))
+
+    def _ariadne_ordner_fragen(self):
+        """Ordner der Datenbank zum Bearbeiten; „“ bei Abbruch"""
+        frage = QuestionDialog2(
+            "Wo liegt die Ariadne Datenbank?",
+            "Zum Eintragen braucht das Plugin den Ordner „Ariadne-Datenbank“ auf diesem PC. Bitte "
+            "zeig ihn mir einmal, danach merkt es ihn sich.",
+            "Ordner wählen …", "Abbrechen", parent=self.window,
+        )  # fmt: skip
+        if not frage.run():
+            return ""
+        dialog = Gtk.FileChooserDialog(
+            title="Ordner „Ariadne-Datenbank“ wählen",
+            transient_for=self.window,
+            action=Gtk.FileChooserAction.SELECT_FOLDER,
+        )
+        dialog.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "Wählen", Gtk.ResponseType.OK)
+        ordner = dialog.get_filename() if dialog.run() == Gtk.ResponseType.OK else ""
+        dialog.destroy()
+        if ordner and not ariadne.ist_eigener_ordner(ordner):
+            self._fehler("Hier liegt sie nicht", "In „%s“ ist keine Ariadne Datenbank." % ordner)
+            return ""
+        return ordner or ""
+
+    def _ariadne_buch(self, _knopf):
+        """Fenster zum Auswerten eines Buches; höchstens eines zugleich"""
+        if self.buchfenster is not None and not self.buchfenster.zu:
+            self.buchfenster.window.present()
+            return
+        if not self.ariadne.eigener:
+            ordner = self._ariadne_ordner_fragen()
+            if not ordner:
+                return
+            self.werte["ariadne_ordner"] = ordner
+            einstellungen.speichern(self.werte)
+            self.ariadne.einstellen(self.werte)
+            self._ariadne_knoepfe()
+        if self._ariadne_bereit() is not None:
+            self.buchfenster = buchfenster.oeffne(self, self.ariadne.eigener)
+
+    def _ariadne_suchen(self, _widget):
+        place = kern.ort(self.dbstate.db, self.place)
+        if place is None:
+            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            return
+        hinweis = self._ariadne_bereit()
+        if hinweis is None:
+            return
+        name = self.ariadne_feld.get_text().strip() or kern.suchname(place)
+        bekannt = self.ariadne.kennung(place)
+        if bekannt and kern.norm(name) == kern.norm(kern.suchname(place)):
+            wahl = bekannt, False
+        else:
+            wahl = self._ariadne_waehlen(place, name)
+        if wahl is None:
+            return
+        self.ariadne_wahl = wahl
+        self._ariadne_zeigen(hinweis)
+
+    def _ariadne_waehlen(self, place, name):
+        """Treffer wählen lassen; liefert (Kennung, liegt der Ort nur darin?) oder None"""
+        quelle, zeilen, kennungen = self.ariadne, [], []
+        for kennung in quelle.suche(name)[:80]:
+            kennungen.append(kennung)
+            zeilen.append(quelle.zeile(kennung) + [""])
+        for kennung, oben in quelle.oberorte(self.dbstate.db, place.handle):
+            text = "schon Oberort: " + kern.bezeichnung(oben)
+            if kennung in kennungen:
+                zeilen[kennungen.index(kennung)][4] = text
+            else:
+                kennungen.append(kennung)
+                zeilen.append(quelle.zeile(kennung) + [text])
+        if not zeilen:
+            self.ariadne_status.set_text(
+                "In der Ariadne Datenbank gibt es nichts zu „%s“. Dörfer stehen noch nicht "
+                "darin. Gib den Namen eines Bezirks, Kreises oder Landes ein, in dem dein "
+                "Ort liegt." % name
+            )
+            return None
+        nummer, darin = self._ariadne_auswahl(place, zeilen)
+        if nummer is None:
+            self.ariadne_status.set_text("")
+            return None
+        return kennungen[nummer], darin
+
+    def _ariadne_auswahl(self, place, zeilen):
+        """Fenster mit den Treffern: (Nummer oder None, liegt der Ort nur darin?)"""
+        ist, darin = 1, 2
+        dialog = Gtk.Dialog(
+            title="Ariadne: Was passt zu %s?" % kern.bezeichnung(place),
+            transient_for=self.window, modal=True,
+        )  # fmt: skip
+        dialog.set_default_size(980, 460)
+        dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
+        dialog.add_button("Mein Ort liegt darin", darin)
+        dialog.add_button("Das ist mein Ort", ist)
+        dialog.get_content_area().pack_start(
+            self._text(
+                "Zeile anklicken, dann unten wählen: Ist das genau dein Ort? Oder ein Gebiet, "
+                "zu dem er gehört? Eingetragen wird dabei noch nichts."
+            ),
+            False, False, 8,
+        )  # fmt: skip
+        rahmen, modell = self._tabelle(
+            [("Name", 220), ("Art", 130), ("Bestand", 90), ("Gehört zu", 260),
+             ("In Gramps", 200)],
+        )  # fmt: skip
+        for zeile in zeilen:
+            modell.append(zeile)
+        dialog.get_content_area().pack_start(rahmen, True, True, 0)
+        dialog.show_all()
+        wahl = rahmen.get_child().get_selection()
+        wahl.select_path("0")
+        antwort = dialog.run()
+        _modell, stelle = wahl.get_selected()
+        nummer = None
+        if antwort in (ist, darin) and stelle is not None:
+            nummer = modell.get_path(stelle).get_indices()[0]
+        dialog.destroy()
+        return nummer, antwort == darin
+
+    def _ariadne_hierarchie(self):
+        kennung, darin = self.ariadne_wahl
+        place = kern.ort(self.dbstate.db, self.place)
+        try:
+            return ariadne.AriadneHierarchie(
+                self.ariadne, kennung, self.ariadne_alle.get_active(),
+                self.ariadne_kontinente.get_active(),
+                kern.suchname(place) or "?" if darin else None,
+            )  # fmt: skip
+        except kern.GovFehler as err:
+            self._fehler("Ort nicht gefunden", "%s: %s" % (kennung, err))
+            return None
+
+    def _ariadne_zeigen(self, hinweis="", behalten=False):
+        hierarchie = self._ariadne_hierarchie()
+        if hierarchie is None:
+            return
+        kennung, darin = self.ariadne_wahl
+        obj = self.ariadne.objekt(kennung)
+        place = kern.ort(self.dbstate.db, self.place)
+        meldung = "%s: %s (%s)." % (
+            "Liegt in" if darin else "Gefunden", obj.hauptname()[0], obj.art
+        )  # fmt: skip
+        if darin:
+            meldung += " Seit wann dein Ort dazugehört, sagt Ariadne nicht."
+        else:
+            typ = hierarchie.einordnung.gramps_typ(obj)
+            if not kern.vertraeglich(place.get_type(), typ):
+                meldung += (
+                    " Achtung: In Gramps ist dein Ort „%s“. Vielleicht passt „Mein Ort "
+                    "liegt darin“ besser." % place.get_type()
+                )
+        if len(hierarchie.leisten) == 1:
+            meldung += " Ariadne nennt keinen Oberort."
+        if hierarchie.fehlend:
+            meldung += " %d Oberorte fehlen in der Kopie auf dem PC." % len(hierarchie.fehlend)
+        versteckt = 0 if self.ariadne_alle.get_active() else hierarchie.versteckt()
+        if versteckt:
+            meldung += " Weitere Verbindungen: %d, zu sehen mit „Alle Verbindungen zeigen“." % versteckt
+        meldung += " Die Angaben sind meist ungeprüft, darum ist nichts vorab angehakt."
+        self.ariadne_status.set_text((meldung + " " + hinweis).strip())
+        self.ariadne_plan.zeige(hierarchie, behalten)
+
+    def _ariadne_umschalten(self, _haken):
+        if self.ariadne_plan.hierarchie is None or not self.ariadne_wahl:
+            return
+        if kern.ort(self.dbstate.db, self.place) is not None:
+            self._ariadne_zeigen("", True)
 
     # ------------------------------------------------------------ Wikipedia
     def _seite_wiki(self):

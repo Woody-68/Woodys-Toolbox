@@ -32,6 +32,7 @@ import colorsys
 import csv
 import datetime
 import difflib
+import filecmp
 import functools
 import heapq
 import io
@@ -44,6 +45,7 @@ import queue
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -56,7 +58,6 @@ from collections import Counter
 
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
-from gramps.gen.config import config
 from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.db import DbTxn
 from gramps.gen.lib import (
@@ -140,8 +141,8 @@ _NOCH_ZU_UEBERSETZEN = (_N("Doppelt"), _N("Quellen-Konflikt"), _N("Ehe unklar"),
 # ---------------------------------------------------------------------------
 # Einstellungen (bei Bedarf ändern)
 # ---------------------------------------------------------------------------
-PLUGIN_VERSION = "0.45.16"      # gleich der Version in der .gpr.py
-PLUGIN_STAND = "25.12.2026 - läuft jetzt auch in Gramps 5.2 (geprüft mit 5.2.4); 22.12.2026 - Info-Fenster mit Version, Autoren, Lizenz und Ordner, dazu Lizenztext und Änderungen auf Knopfdruck; jetzt auch im Kirchenbuch Assistenten unter Einstellungen (bisher nur in Doppelte Personen suchen); 18.12.2026 - Doppelte Personen suchen, Stammbaum zweier Personen: Paten zeigen im Vergleichsbild jetzt ihre eigenen Eltern, Großeltern, Ehepartner und Kinder (bisher die Paten-Ansicht mit den Patenkindern; Patenkinder weiter über Rechtsklick 'Paten-Ansicht'); nach dem Verschmelzen im Stammbaum bleibt die Liste an ihrer Stelle, auch wenn danach gleiche Ehepartner, Eltern oder Großeltern mitverschmolzen werden; Fehler beim Nachführen der Liste stehen im Protokoll; 18.12.2026 - Doppelte Personen suchen und Abgleich: alle Begründungen werden jetzt übersetzt (Ehepartner, Paten, Jahr, Alter, Ort, Großeltern, Vater/Mutter/Pate ✓/✗); in englischem Gramps standen dort noch deutsche Wörter; 18.12.2026 - Lizenz GPL 2 oder später, Urheber Stefan Fleischmann, mitentwickelt mit Claude (Anthropic); Lizenztext in COPYING; 17.12.2026 - Beim Schließen (und beim Öffnen einer anderen Tabelle) fragt der Assistent nach, wenn die Auswahl aus den Abgleichen noch nicht gespeichert ist; öffnete man direkt eine zweite Tabelle, galt die Abgleich-Auswahl der vorigen weiter: behoben; 17.12.2026 - Der Arbeitsstand wird alle zwei Minuten von selbst gesichert (im Hintergrund, nur bei Änderungen); nach einem Absturz bietet der Assistent ihn beim nächsten Start an; Arbeitsstand öffnen zeigt den Fortschritt; 17.12.2026 - Personen-Abgleich etwa sechsmal, Suche nach doppelten Personen etwa fünfmal so schnell (Namensvergleiche und gelesene Einträge werden gemerkt), gleich gute Treffer stehen immer in derselben Reihenfolge; Seitenbild: Beteiligte ohne Ereignis haben es jetzt über die Quellenangabe statt in der Galerie, wo es als Foto der Person erschien; 17.12.2026 - Das Seitenbild wird mit den Ereignissen aller Beteiligten der Zeile geteilt (ein Medienobjekt je Seite, keine doppelten Bilder); Beteiligte ohne Ereignis bekommen es in ihre Galerie, Pfarrer und Hebamme nicht; 17.12.2026 - PDF-Dateien lassen sich unter Windows jetzt direkt als Seitenbilder öffnen ('PDF öffnen …'), ohne sie vorher zu exportieren; der Seiten-Versatz begann bei -999 statt bei 0: behoben; 17.12.2026 - Nach 'Prüfen' führt das Fenster 'Vornamensvarianten prüfen' zu jedem auffälligen Eintrag: springt in der Tabelle zur Zelle, zeigt das Seitenbild, mit Bearbeiten, Löschen und 'Stimmt so'; 17.12.2026 - Nach dem Öffnen einer Tabelle fehlten die Knöpfe für Abgleichen und Schreiben und die Statuszeile: behoben; 17.12.2026 - Prüfen: der Hinweis auf eine fremde Vornamensvariante nennt Kirchenbuch, Seite und Nummer, damit man im Original nachsehen und die Tabelle korrigieren kann; 17.12.2026 - Vergleich: eine Vornamensvariante, die ein ganz anderer Name ist (Simon mit Variante Joseph), zählt nicht mehr und wird beim Prüfen gemeldet; unbekannte Ehepartner und Eltern (N N) sind kein Widerspruch mehr; 17.12.2026 - Treffer prüfen: Vormerken und Verwerfen ohne Neuaufbau des Vergleichs, grüne Zeile zeigt, was vorgemerkt wurde; schon vorgemerkte Treffer sind gekennzeichnet; 17.12.2026 - Auch der Kirchenbuch Assistent steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Doppelte Personen suchen steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Fit für Gramps 6.1: die Registrierung liest die laufende Gramps-Version (läuft unter 6.0 und 6.1); die Einstellungsdateien (kirchenbuch_*.json) werden beim ersten Start einmalig aus dem Ordner einer älteren Gramps-Version übernommen, falls Gramps dort getrennte Ordner führt; neue Sprachen: Isländisch, Ungarisch, Slowenisch (insgesamt 15 Übersetzungen); der Übersetzer der Registrierung kennt jetzt alle Sprachen (Nynorsk wird auf Bokmål umgeleitet); 16.12.2026 - Stammbaum: schnellerer Neuaufbau nach dem Verschmelzen (Personenverzeichnis wird nur noch einmal gelesen und danach nachgeführt); Wohnorte nach Datum absteigend; mehrere Personen auf einmal verschmelzen (Strg + Klick im Stammbaum, Haken je Treffer in der Ähnlichkeitsansicht, Übersicht mit Hauptperson, automatisch mit Sicherung); neue Vor- und Nachnamen samt Varianten aus eingelesenen Tabellen werden zur Übernahme in die Namenslisten angeboten; 15.12.2026 - Neue Sprachen: Niederländisch, Portugiesisch, Polnisch, Tschechisch; Rückfrage vor wiederholtem Personen-/Familien-Abgleich; weitere Sprachen: Schwedisch, Dänisch, Norwegisch (Bokmål), Finnisch; .ods-Tabellen (OpenOffice/LibreOffice) lesbar; Excel-Blätter nicht mehr vorgewählt; Abgleich-Umfang einzeln wählbar (Familien, Eltern, Großeltern, Paten, Brautleute) mit Knopf 'Alle Filter aus' für 1-zu-1-Übernahme. Davor (12.12.2026) - Blatt-Reiter: Enthält eine Tabelle Zeilen aus mehreren Excel-Blättern (Spalte 'Blatt'), erscheint über der Tabelle eine Reiterleiste: 'Alle Blätter' und je ein Reiter pro Blatt; jedes Blatt hat seine eigenen Seitenbilder (Ordner/PDF, Seiten je Bild, Versatz, Zusatzbilder), beim Schreiben nach Gramps bekommt jede Zeile das Bild ihres Blatts; die Suche nach gleichen Personen und Familien läuft weiter über alle Blätter; der Arbeitsstand merkt sich die Bilder je Blatt. Davor (12.12.2026) - Mehrere Quellen in einer Tabelle (z. B. mehrere Excel-Blätter): jede Zeile kommt in die Quelle aus ihren Spalten 'Quelle: Titel/Buch', mit eigenem Etikett je Quelle. Davor (12.12.2026) - Große Tabellen (mehrere Excel-Blätter, 300+ Spalten) frieren nicht mehr ein: die Zählung in der Statuszeile und die Suche nach der Quelle lesen nicht mehr jede Zelle der Tabelle (Zählung wird bis zur nächsten Änderung gemerkt). Davor (11.12.2026) - Startfenster: 'CSV/Excel-Datei importieren'; beim Öffnen einer Excel-Mappe zeigt ein Fenster den Fortschritt mit geschätzter Restzeit (Lesen, Tabelle aufbauen), das Lesen lässt sich abbrechen, die Spaltenbreiten werden schneller berechnet. Davor (11.12.2026) - Excel-Arbeitsmappen (.xlsx/.xlsm) lesen: mehrere Blätter wählen und untereinander zusammenfassen, Kopfzeile automatisch erkennen (auch nicht in Zeile 1), Angaben über der Kopfzeile (Quelle, Ort, Religion) als Spalten ergänzen; die Excel-Datei bleibt unverändert. Davor (10.12.2026): Doppelte Personen suchen, strengere und genauere Regeln: Geschwister gleichen Namens werden nicht mehr als Dublette gemeldet (außer gleiches Geburtsjahr), Tod vor späteren Ereignissen, kleinere Jahres-Toleranz, nur der Name = höchstens 50 %, Eltern-Widerspruch zieht mehr ab, alle Vorfahren und Nachkommen sind nie Dubletten, Frauen mit Mädchen- und Ehenamen werden gefunden, gleiche Kinder werden mit angeboten; Sicherheit: Sicherung der Datenbank vor großen Verschmelzungen, Hauptperson nach Datenmenge, gleiche Ereignisse nach dem Verschmelzen zusammenführen, Diagnose-Bericht, übergangene Fehler werden gemerkt; Bedienung: Quote erklären, Regeln einstellbar (Jahres-Toleranz, Mädchenname, Sicherung, Schnellmodus), Schnellmodus prüft nur neue oder geänderte Personen; 10.12.2026 (früher) - Doppelte Personen suchen: gleiche Ehepartner, Eltern und Großeltern (auch die des Ehepartners) werden nach dem Verschmelzen von selbst angeboten, auch beim Ziehen im Stammbaum; Stammbaum zweier Personen: nach dem Verschmelzen bleibt das ursprüngliche Bild (Fenster, Ansicht, Zoom, Ausschnitt) erhalten; Stammbaum: Knopf und Rechtsklick 'Person in Gramps öffnen'; Personen-Ansicht bei zwei Ehen: jedes Kind hängt nur an seinem eigenen Elternpaar; Stammbaum zweier Personen: kein Absturz mehr bei 'Alle Verbindungen zurücknehmen', Stammbaum speichern geht; Namensvettern: der Hinweis nennt die Gramps-IDs/Zeilen, alle Namensvettern stehen in Zu prüfen; Datei-Dialoge (Arbeitsstand, CSV, Seitenbilder, PDF, Listen, Stammbaum) beginnen im zuletzt benutzten Ordner und schlagen Dateinamen vor; 09.12.2026 - Doppelte Personen suchen: mehrere Zeilen markieren (Umschalt/Strg) und alle auf einmal verschmelzen, mit Übersicht, Wahl der Hauptperson, Angebot für gleiche Ehepartner/Eltern/Großeltern und doppelte Familien; Stammbaum beider: Paten und Zeugen gestrichelt unter der Person; Doppelte Personen suchen: Ergebnis wird pro Datenbank gespeichert (Letzte Suche laden); Treffer prüfen: Kinder auch bei Personen nur als Anzeige; Zu prüfen: Einträge, bei denen die Personen schon verschmolzen oder gleich sind, verschwinden von selbst; Vorschläge und Auswahlen auf verschmolzene Personen werden umgelenkt oder entfernt; Fehlersuche der Seitenbildzuordnung: nach dem Zurückblättern wird vorwärts Seite für Seite die Seitenzahl angeklickt und eingetippt, bis 5 Seiten hintereinander stimmen, danach weiter mit den Stichproben; Eingabezeile für die Seitenzahl ist wieder sichtbar; 08.12.2026 - Neue Vor- und Nachnamen werden bei der Eingabe automatisch in die Namenslisten aufgenommen; Tabelle: Tab springt in die nächste Zelle derselben Zeile; Doppelte Personen suchen: Liste bleibt nach dem Verschmelzen erhalten; Treffer prüfen: Kinder bei Familien nur als Anzeige (zählen nicht als Abweichung); 07.12.2026 - Fehlersuche bei der halbautomatischen Seitenbildzuordnung (Seitenzahlen stimmen nicht mehr), Zusatzbilder wie '95 b'; Treffer prüfen: Schreibweise, Paarliste, Gleiche Person vormerken, richtiger Stammbaum; Stammbaum: Großelternlinien getrennt"
+PLUGIN_VERSION = "0.46.0"      # gleich der Version in der .gpr.py
+PLUGIN_STAND = "29.12.2026 - Häuserbuch einlesen gehört jetzt zum Assistenten: Knopf 'Häuserbuch …', dritte Auswahl beim Start und eigener Menüeintrag; es genügt eine einzige Excel-Datei, und ein Häuserbuch wird beim Öffnen von selbst erkannt; wird jetzt auch in Gramps 6.1 für Windows geladen (dessen Versionsangabe beginnt mit AIO64, das wurde falsch gelesen); 29.12.2026 - Seitenbilder kommen beim Schreiben in den Medienordner von Gramps, je Quelle in einen eigenen Ordner mit ihrem Namen (bisher blieben sie am ausgewählten Ort, bei einer PDF im Ordner daneben); Gramps speichert sie mit kurzem Pfad, so lässt sich der Medienordner später verschieben; Seitenbilder, die schon in Gramps stehen, bleiben, wo sie sind; 25.12.2026 - läuft jetzt auch in Gramps 5.2 (geprüft mit 5.2.4); 22.12.2026 - Info-Fenster mit Version, Autoren, Lizenz und Ordner, dazu Lizenztext und Änderungen auf Knopfdruck; jetzt auch im Kirchenbuch Assistenten unter Einstellungen (bisher nur in Doppelte Personen suchen); 18.12.2026 - Doppelte Personen suchen, Stammbaum zweier Personen: Paten zeigen im Vergleichsbild jetzt ihre eigenen Eltern, Großeltern, Ehepartner und Kinder (bisher die Paten-Ansicht mit den Patenkindern; Patenkinder weiter über Rechtsklick 'Paten-Ansicht'); nach dem Verschmelzen im Stammbaum bleibt die Liste an ihrer Stelle, auch wenn danach gleiche Ehepartner, Eltern oder Großeltern mitverschmolzen werden; Fehler beim Nachführen der Liste stehen im Protokoll; 18.12.2026 - Doppelte Personen suchen und Abgleich: alle Begründungen werden jetzt übersetzt (Ehepartner, Paten, Jahr, Alter, Ort, Großeltern, Vater/Mutter/Pate ✓/✗); in englischem Gramps standen dort noch deutsche Wörter; 18.12.2026 - Lizenz GPL 2 oder später, Urheber Stefan Fleischmann, mitentwickelt mit Claude (Anthropic); Lizenztext in COPYING; 17.12.2026 - Beim Schließen (und beim Öffnen einer anderen Tabelle) fragt der Assistent nach, wenn die Auswahl aus den Abgleichen noch nicht gespeichert ist; öffnete man direkt eine zweite Tabelle, galt die Abgleich-Auswahl der vorigen weiter: behoben; 17.12.2026 - Der Arbeitsstand wird alle zwei Minuten von selbst gesichert (im Hintergrund, nur bei Änderungen); nach einem Absturz bietet der Assistent ihn beim nächsten Start an; Arbeitsstand öffnen zeigt den Fortschritt; 17.12.2026 - Personen-Abgleich etwa sechsmal, Suche nach doppelten Personen etwa fünfmal so schnell (Namensvergleiche und gelesene Einträge werden gemerkt), gleich gute Treffer stehen immer in derselben Reihenfolge; Seitenbild: Beteiligte ohne Ereignis haben es jetzt über die Quellenangabe statt in der Galerie, wo es als Foto der Person erschien; 17.12.2026 - Das Seitenbild wird mit den Ereignissen aller Beteiligten der Zeile geteilt (ein Medienobjekt je Seite, keine doppelten Bilder); Beteiligte ohne Ereignis bekommen es in ihre Galerie, Pfarrer und Hebamme nicht; 17.12.2026 - PDF-Dateien lassen sich unter Windows jetzt direkt als Seitenbilder öffnen ('PDF öffnen …'), ohne sie vorher zu exportieren; der Seiten-Versatz begann bei -999 statt bei 0: behoben; 17.12.2026 - Nach 'Prüfen' führt das Fenster 'Vornamensvarianten prüfen' zu jedem auffälligen Eintrag: springt in der Tabelle zur Zelle, zeigt das Seitenbild, mit Bearbeiten, Löschen und 'Stimmt so'; 17.12.2026 - Nach dem Öffnen einer Tabelle fehlten die Knöpfe für Abgleichen und Schreiben und die Statuszeile: behoben; 17.12.2026 - Prüfen: der Hinweis auf eine fremde Vornamensvariante nennt Kirchenbuch, Seite und Nummer, damit man im Original nachsehen und die Tabelle korrigieren kann; 17.12.2026 - Vergleich: eine Vornamensvariante, die ein ganz anderer Name ist (Simon mit Variante Joseph), zählt nicht mehr und wird beim Prüfen gemeldet; unbekannte Ehepartner und Eltern (N N) sind kein Widerspruch mehr; 17.12.2026 - Treffer prüfen: Vormerken und Verwerfen ohne Neuaufbau des Vergleichs, grüne Zeile zeigt, was vorgemerkt wurde; schon vorgemerkte Treffer sind gekennzeichnet; 17.12.2026 - Auch der Kirchenbuch Assistent steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Doppelte Personen suchen steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Fit für Gramps 6.1: die Registrierung liest die laufende Gramps-Version (läuft unter 6.0 und 6.1); die Einstellungsdateien (kirchenbuch_*.json) werden beim ersten Start einmalig aus dem Ordner einer älteren Gramps-Version übernommen, falls Gramps dort getrennte Ordner führt; neue Sprachen: Isländisch, Ungarisch, Slowenisch (insgesamt 15 Übersetzungen); der Übersetzer der Registrierung kennt jetzt alle Sprachen (Nynorsk wird auf Bokmål umgeleitet); 16.12.2026 - Stammbaum: schnellerer Neuaufbau nach dem Verschmelzen (Personenverzeichnis wird nur noch einmal gelesen und danach nachgeführt); Wohnorte nach Datum absteigend; mehrere Personen auf einmal verschmelzen (Strg + Klick im Stammbaum, Haken je Treffer in der Ähnlichkeitsansicht, Übersicht mit Hauptperson, automatisch mit Sicherung); neue Vor- und Nachnamen samt Varianten aus eingelesenen Tabellen werden zur Übernahme in die Namenslisten angeboten; 15.12.2026 - Neue Sprachen: Niederländisch, Portugiesisch, Polnisch, Tschechisch; Rückfrage vor wiederholtem Personen-/Familien-Abgleich; weitere Sprachen: Schwedisch, Dänisch, Norwegisch (Bokmål), Finnisch; .ods-Tabellen (OpenOffice/LibreOffice) lesbar; Excel-Blätter nicht mehr vorgewählt; Abgleich-Umfang einzeln wählbar (Familien, Eltern, Großeltern, Paten, Brautleute) mit Knopf 'Alle Filter aus' für 1-zu-1-Übernahme. Davor (12.12.2026) - Blatt-Reiter: Enthält eine Tabelle Zeilen aus mehreren Excel-Blättern (Spalte 'Blatt'), erscheint über der Tabelle eine Reiterleiste: 'Alle Blätter' und je ein Reiter pro Blatt; jedes Blatt hat seine eigenen Seitenbilder (Ordner/PDF, Seiten je Bild, Versatz, Zusatzbilder), beim Schreiben nach Gramps bekommt jede Zeile das Bild ihres Blatts; die Suche nach gleichen Personen und Familien läuft weiter über alle Blätter; der Arbeitsstand merkt sich die Bilder je Blatt. Davor (12.12.2026) - Mehrere Quellen in einer Tabelle (z. B. mehrere Excel-Blätter): jede Zeile kommt in die Quelle aus ihren Spalten 'Quelle: Titel/Buch', mit eigenem Etikett je Quelle. Davor (12.12.2026) - Große Tabellen (mehrere Excel-Blätter, 300+ Spalten) frieren nicht mehr ein: die Zählung in der Statuszeile und die Suche nach der Quelle lesen nicht mehr jede Zelle der Tabelle (Zählung wird bis zur nächsten Änderung gemerkt). Davor (11.12.2026) - Startfenster: 'CSV/Excel-Datei importieren'; beim Öffnen einer Excel-Mappe zeigt ein Fenster den Fortschritt mit geschätzter Restzeit (Lesen, Tabelle aufbauen), das Lesen lässt sich abbrechen, die Spaltenbreiten werden schneller berechnet. Davor (11.12.2026) - Excel-Arbeitsmappen (.xlsx/.xlsm) lesen: mehrere Blätter wählen und untereinander zusammenfassen, Kopfzeile automatisch erkennen (auch nicht in Zeile 1), Angaben über der Kopfzeile (Quelle, Ort, Religion) als Spalten ergänzen; die Excel-Datei bleibt unverändert. Davor (10.12.2026): Doppelte Personen suchen, strengere und genauere Regeln: Geschwister gleichen Namens werden nicht mehr als Dublette gemeldet (außer gleiches Geburtsjahr), Tod vor späteren Ereignissen, kleinere Jahres-Toleranz, nur der Name = höchstens 50 %, Eltern-Widerspruch zieht mehr ab, alle Vorfahren und Nachkommen sind nie Dubletten, Frauen mit Mädchen- und Ehenamen werden gefunden, gleiche Kinder werden mit angeboten; Sicherheit: Sicherung der Datenbank vor großen Verschmelzungen, Hauptperson nach Datenmenge, gleiche Ereignisse nach dem Verschmelzen zusammenführen, Diagnose-Bericht, übergangene Fehler werden gemerkt; Bedienung: Quote erklären, Regeln einstellbar (Jahres-Toleranz, Mädchenname, Sicherung, Schnellmodus), Schnellmodus prüft nur neue oder geänderte Personen; 10.12.2026 (früher) - Doppelte Personen suchen: gleiche Ehepartner, Eltern und Großeltern (auch die des Ehepartners) werden nach dem Verschmelzen von selbst angeboten, auch beim Ziehen im Stammbaum; Stammbaum zweier Personen: nach dem Verschmelzen bleibt das ursprüngliche Bild (Fenster, Ansicht, Zoom, Ausschnitt) erhalten; Stammbaum: Knopf und Rechtsklick 'Person in Gramps öffnen'; Personen-Ansicht bei zwei Ehen: jedes Kind hängt nur an seinem eigenen Elternpaar; Stammbaum zweier Personen: kein Absturz mehr bei 'Alle Verbindungen zurücknehmen', Stammbaum speichern geht; Namensvettern: der Hinweis nennt die Gramps-IDs/Zeilen, alle Namensvettern stehen in Zu prüfen; Datei-Dialoge (Arbeitsstand, CSV, Seitenbilder, PDF, Listen, Stammbaum) beginnen im zuletzt benutzten Ordner und schlagen Dateinamen vor; 09.12.2026 - Doppelte Personen suchen: mehrere Zeilen markieren (Umschalt/Strg) und alle auf einmal verschmelzen, mit Übersicht, Wahl der Hauptperson, Angebot für gleiche Ehepartner/Eltern/Großeltern und doppelte Familien; Stammbaum beider: Paten und Zeugen gestrichelt unter der Person; Doppelte Personen suchen: Ergebnis wird pro Datenbank gespeichert (Letzte Suche laden); Treffer prüfen: Kinder auch bei Personen nur als Anzeige; Zu prüfen: Einträge, bei denen die Personen schon verschmolzen oder gleich sind, verschwinden von selbst; Vorschläge und Auswahlen auf verschmolzene Personen werden umgelenkt oder entfernt; Fehlersuche der Seitenbildzuordnung: nach dem Zurückblättern wird vorwärts Seite für Seite die Seitenzahl angeklickt und eingetippt, bis 5 Seiten hintereinander stimmen, danach weiter mit den Stichproben; Eingabezeile für die Seitenzahl ist wieder sichtbar; 08.12.2026 - Neue Vor- und Nachnamen werden bei der Eingabe automatisch in die Namenslisten aufgenommen; Tabelle: Tab springt in die nächste Zelle derselben Zeile; Doppelte Personen suchen: Liste bleibt nach dem Verschmelzen erhalten; Treffer prüfen: Kinder bei Familien nur als Anzeige (zählen nicht als Abweichung); 07.12.2026 - Fehlersuche bei der halbautomatischen Seitenbildzuordnung (Seitenzahlen stimmen nicht mehr), Zusatzbilder wie '95 b'; Treffer prüfen: Schreibweise, Paarliste, Gleiche Person vormerken, richtiger Stammbaum; Stammbaum: Großelternlinien getrennt"
 REMARK_EVENT = "Bemerkung"      # eigener Ereignistyp für die Bemerkung zur Person
 TRANSCRIPT_EVENT = "Transkription"   # eigener Ereignistyp: Wortlaut des Originaleintrags (zusätzlich zur Notiz)
 TRANSCRIPT_AS_EVENT = True
@@ -1815,18 +1816,116 @@ def natural_key(text):
             for part in re.split(r"(\d+)", text)]
 
 
-def media_path_for_db(path):
+def media_base(db):
+    """Basis-Medienpfad der offenen Datenbank (Gramps: Bearbeiten > Einstellungen), leer, wenn er nicht zu ermitteln ist."""
+    try:
+        from gramps.gen.utils.file import media_path
+        base = media_path(db)
+    except Exception:
+        note_error("media_base")
+        return ""
+    return os.path.abspath(base) if isinstance(base, str) and base else ""
+
+
+def media_key(path, base):
+    """Vergleichsschlüssel einer Mediendatei: gleich für volle Pfade und Pfade relativ zum Medienordner."""
+    return os.path.normcase(os.path.normpath(os.path.join(base, path) if base else path))
+
+
+def media_path_for_db(path, base):
     """Pfad relativ zum Gramps-Medienordner, falls die Datei darin liegt."""
     path = os.path.abspath(path)
-    try:
-        base = config.get("preferences.base-media-path")
-    except Exception:
-        base = ""
-    if base:
-        base_abs = os.path.abspath(base)
-        if os.path.normcase(path).startswith(os.path.normcase(base_abs) + os.sep):
-            return os.path.relpath(path, base_abs)
+    if base and media_key(path, "").startswith(media_key(base, "").rstrip(os.sep) + os.sep):
+        return os.path.relpath(path, base)
     return path
+
+
+def folder_name(title):
+    """Name der Quelle als Ordnername: ohne Zeichen, die Windows in Ordnernamen verbietet."""
+    name = re.sub(r'\s*[<>:"/\\|?*\x00-\x1f]+\s*', lambda m: " - " if m.group().strip() == ":" else "-", clean(title))
+    name = name[:100].strip(" .-")
+    if re.match(r"(con|prn|aux|nul|com\d|lpt\d)(\.|$)", name, re.IGNORECASE):
+        name = "_" + name
+    return name
+
+
+class PageImageStore:
+    """Legt die Seitenbilder beim Schreiben im Medienordner von Gramps ab, je Quelle ein Ordner mit ihrem Namen.
+    Die ausgewählten Dateien bleiben unverändert. Bilder, die schon in Gramps stehen, behalten ihren Ort, sonst
+    gäbe es dieselbe Seite zweimal."""
+
+    def __init__(self, db, log):
+        self.log = log
+        self.base = media_base(db)
+        self.known = {media_key(media.get_path(), self.base) for media in db.iter_media()}
+        self.done = {}                   # (Datei oder PDF, Seite, Ordner) -> abgelegte Datei
+        self.pdf_names = {}              # (Ordner, Dateiname) -> PDF, damit gleichnamige PDFs sich nicht vermischen
+        self.new = Counter()             # Ordner -> neu abgelegte Bilder
+        self.used = []                   # Ordner in der Reihenfolge der Benutzung
+        if self.base and not os.path.isdir(self.base):
+            log(_("Der Medienordner von Gramps (%s) ist nicht erreichbar. Die Seitenbilder bleiben an ihrem "
+                  "bisherigen Ort.") % self.base)
+            self.base = ""
+
+    def file(self, source, number, title):
+        """Bilddatei der Seite für Gramps, leer ohne Bild."""
+        name = folder_name(title)
+        old = source.page_target(number)
+        if not old or not self.base or not name or media_key(old, self.base) in self.known:
+            return source.page_file(number)
+        folder = os.path.join(self.base, name)
+        key = (source.pdf_path or old, number, media_key(folder, ""))
+        if key in self.done:
+            return self.done[key]
+        progress_tick()
+        try:
+            target, new = self._pdf(source, number, folder) if source.pdf_path else self._copy(old, folder)
+        except OSError as err:
+            self.log(_("Die Seitenbilder können nicht in den Medienordner von Gramps gelegt werden (%s). Sie bleiben "
+                       "an ihrem bisherigen Ort.") % err)
+            self.base = ""
+            return source.page_file(number)
+        self.done[key] = target
+        self.new[folder] += new
+        if folder not in self.used:
+            self.used.append(folder)
+        return target
+
+    def _pdf(self, source, number, folder):
+        """Seite einer PDF gleich im Zielordner erzeugen."""
+        stem = os.path.splitext(os.path.basename(source.pdf_path))[0]
+        name, count = stem, 1
+        while self.pdf_names.setdefault((media_key(folder, ""), name.lower()), source.pdf_path) != source.pdf_path:
+            count += 1
+            name = "%s (%d)" % (stem, count)
+        new = not os.path.exists(source.page_target(number, folder, name))
+        return source.page_file(number, folder, name), new
+
+    @staticmethod
+    def _copy(path, folder):
+        """Kopiert die Datei in den Ordner. Gleicher Name mit anderem Inhalt bekommt eine Nummer."""
+        stem, ending = os.path.splitext(os.path.basename(path))
+        count = 1
+        while True:
+            target = os.path.join(folder, (stem if count == 1 else "%s (%d)" % (stem, count)) + ending)
+            if not os.path.exists(target):
+                break
+            if os.path.samefile(path, target) or filecmp.cmp(path, target, shallow=False):
+                return target, False
+            count += 1
+        os.makedirs(folder, exist_ok=True)
+        try:
+            shutil.copy2(path, target + ".teil")
+            os.replace(target + ".teil", target)
+        except OSError:
+            if os.path.exists(target + ".teil"):
+                os.remove(target + ".teil")
+            raise
+        return target, True
+
+    def report(self):
+        for folder in self.used:
+            self.log(_("Seitenbilder im Medienordner von Gramps: %s (%d neu abgelegt).") % (folder, self.new[folder]))
 
 
 def column_groups(header):
@@ -2080,23 +2179,27 @@ class PageSource:
                 GdkPixbuf.InterpType.BILINEAR)
         return pixbuf
 
-    def page_file(self, number):
-        """Bilddatei der Seite für Gramps (bei PDF wird sie einmalig im Ordner '<Name der PDF>_Seiten' erzeugt)."""
+    def page_target(self, number, folder="", name=""):
+        """Pfad, unter dem die Seite für Gramps liegt oder erzeugt wird (PDF: ohne Angabe im Ordner neben der PDF)."""
         if not 1 <= number <= self.count:
             return ""
         if not self.pdf and self.win_pdf is None:
             return self.files[number - 1]
-        base = os.path.splitext(os.path.basename(self.pdf_path))[0]
-        os.makedirs(self.render_dir, exist_ok=True)
-        if self.win_pdf is not None:
-            target = os.path.join(self.render_dir, "%s_Seite_%04d.jpg" % (base, number))
-            if not os.path.exists(target):
-                shutil.copyfile(self.win_pdf.page(number), target + ".teil")
-                os.replace(target + ".teil", target)
+        base = name or os.path.splitext(os.path.basename(self.pdf_path))[0]
+        return os.path.join(folder or self.render_dir,
+                            "%s_Seite_%04d%s" % (base, number, ".png" if self.win_pdf is None else ".jpg"))
+
+    def page_file(self, number, folder="", name=""):
+        """Bilddatei der Seite für Gramps; die Seite einer PDF wird dabei einmalig erzeugt."""
+        target = self.page_target(number, folder, name)
+        if not target or (not self.pdf and self.win_pdf is None) or os.path.exists(target):
             return target
-        target = os.path.join(self.render_dir, "%s_Seite_%04d.png" % (base, number))
-        if not os.path.exists(target):
-            self._surface(number, 150.0 / 72.0).write_to_png(target)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if self.win_pdf is not None:
+            shutil.copyfile(self.win_pdf.page(number), target + ".teil")
+        else:
+            self._surface(number, 150.0 / 72.0).write_to_png(target + ".teil")
+        os.replace(target + ".teil", target)
         return target
 
 
@@ -6829,9 +6932,10 @@ class Writer:
         self.source_handle = source_handle
         self.stats = stats
         self.source_title = source_title
+        self.media_base = media_base(db)
         self.media = {}
         for media in db.iter_media():
-            self.media.setdefault(media.get_path(), media.handle)
+            self.media.setdefault(media_key(media.get_path(), self.media_base), media.handle)
         self.id_index = build_id_index(db)
         self.places = {}
         for place in db.iter_places():
@@ -6965,16 +7069,16 @@ class Writer:
 
     def _media(self, path, description):
         """Seitenbild als Medienobjekt (pro Datei nur einmal)."""
-        stored = media_path_for_db(path)
-        handle = self.media.get(stored)
+        key = media_key(os.path.abspath(path), "")
+        handle = self.media.get(key)
         if handle:
             return handle
         media = Media()
-        media.set_path(stored)
+        media.set_path(media_path_for_db(path, self.media_base))
         media.set_mime_type(get_type(path) or "image/png")
         media.set_description(description)
         self.db.add_media(media, self.trans)
-        self.media[stored] = media.handle
+        self.media[key] = media.handle
         self.stats["Medien neu"] += 1
         return media.handle
 
@@ -14858,6 +14962,9 @@ class PageAssistant:
 # ---------------------------------------------------------------------------
 START_CSV = 1
 START_NEW = 2
+START_HOUSE = 3
+HOUSE_TEXT = _N("Liest ein ausgewertetes Häuserbuch oder Grundbuch (Excel) nach Gramps ein: Häuser mit datierten Namen, Besitzer, "
+                "Erben und Familien.")
 
 TEMPLATE_SOURCE = ["Quelle: Titel", "Quelle: Verfasser", "Quelle: Buch", "Quelle: Ort", "Quelle: Adresse",
                    "Quelle: Seite", "Quelle: Lfd.Nr.", "Quelle: Text des Originaleintrages"]
@@ -15087,8 +15194,21 @@ def carry_source_values(targets, reference, values):
 
 
 
+def is_house_book(path):
+    """Ist die Excel-Datei ein Häuserbuch (Blätter 'Besitzfolge' und 'Stammdaten') statt einer Kirchenbuch-Tabelle?"""
+    if not path.lower().endswith((".xlsx", ".xlsm")):
+        return False
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = {el.get("name") for el in ET.fromstring(archive.read("xl/workbook.xml")).iter() if xlsx_local(el.tag) == "sheet"}
+    except (OSError, KeyError, ET.ParseError, zipfile.BadZipFile):
+        return False                                          # die Meldung dazu kommt beim eigentlichen Öffnen
+    return {"Besitzfolge", "Stammdaten"} <= names
+
+
 def ask_start_choice(parent):
-    """Startfrage: 'csv' (CSV/Excel-Datei importieren), 'new' (neue Tabelle erfassen) oder None (später entscheiden)."""
+    """Startfrage: 'csv' (CSV/Excel-Datei importieren), 'new' (neue Tabelle erfassen), 'house' (Häuserbuch einlesen)
+    oder None (später entscheiden)."""
     dialog = Gtk.Dialog(title=_("Kirchenbuch Assistent"), transient_for=parent, modal=True)
     dialog.add_button(_("Später entscheiden"), Gtk.ResponseType.CANCEL)
     area = dialog.get_content_area()
@@ -15101,7 +15221,8 @@ def ask_start_choice(parent):
             (START_CSV, _("CSV/Excel-Datei importieren"),
              _("Eine vorhandene CSV-Datei, Excel-Mappe oder OpenOffice/LibreOffice-Tabelle (.ods) öffnen, abgleichen und nach Gramps übertragen.")),
             (START_NEW, _("Neue Tabelle zum Erfassen"),
-             _("Daten aus einem Kirchenbuch neu eintippen. Als Nächstes legen Sie die Spalten fest."))):
+             _("Daten aus einem Kirchenbuch neu eintippen. Als Nächstes legen Sie die Spalten fest.")),
+            (START_HOUSE, _("Häuserbuch einlesen"), _(HOUSE_TEXT))):
         button = Gtk.Button()
         label = Gtk.Label(xalign=0)
         label.set_markup("<b>%d   %s</b>\n%s" % (response, GLib.markup_escape_text(title), GLib.markup_escape_text(text)))
@@ -15118,13 +15239,15 @@ def ask_start_choice(parent):
             dialog.response(START_CSV)
         elif name in ("2", "KP_2"):
             dialog.response(START_NEW)
+        elif name in ("3", "KP_3"):
+            dialog.response(START_HOUSE)
         return False
 
     dialog.connect("key-press-event", on_key)
     dialog.show_all()
     answer = dialog.run()
     dialog.destroy()
-    return {START_CSV: "csv", START_NEW: "new"}.get(answer)
+    return {START_CSV: "csv", START_NEW: "new", START_HOUSE: "house"}.get(answer)
 
 
 def pick_columns(parent, used):
@@ -17492,6 +17615,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def __init__(self, dbstate, user, options_class, name, callback=None):
         self.label = _("Kirchenbuch Assistent")
         self.uistate = user.uistate
+        self.user = user
         self.dbstate = dbstate
         tool.Tool.__init__(self, dbstate, options_class, name)
         ManagedWindow.__init__(self, self.uistate, [], self.__class__)
@@ -17561,6 +17685,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self._open_csv()
         elif choice == "new":
             self._new_table()
+        elif choice == "house":
+            self._open_house_book()
         return False
 
     def _offer_restore(self):
@@ -17939,6 +18065,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                               _("Öffnet ein Formular zur markierten Zeile: Quelle, Ereignis und Personen übersichtlich "
                                 "untereinander. Geschlecht und IDs werden dabei automatisch ergänzt (F4)."))
         bar1.pack_start(b_form, False, False, 0)
+        bar1.pack_start(self._button(_("Häuserbuch …"), lambda *a: self._open_house_book(), _(HOUSE_TEXT)), False, False, 0)
         b_set = self._button(_("Einstellungen …"), lambda *a: self._open_settings())
         b_set.set_tooltip_text(_("Spaltenzuordnung (welche CSV-Spalte wohin nach Gramps geht), Katalog der "
                                "Tabellenmuster, Abgleich-Kriterien, Vorlagen und Listen (Strg+E)"))
@@ -19538,8 +19665,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                      "mit 'Ordner mit Seitenbildern'."))
             return
         self.image_labels, self.layout_segments = {}, []              # andere Bilder: Zusatzbilder gelten nicht mehr
-        self.log(_("PDF mit %d Seiten geöffnet. Seitenbilder für Gramps entstehen in %s")
-                 % (self.source.count, render_dir))
+        self.log(_("PDF mit %d Seiten geöffnet.") % self.source.count)
         self._log_image_sheet()
         self._after_source_loaded()
 
@@ -21646,16 +21772,18 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _any_images(self):
         return self.source.count > 0 or any(state["source"].count > 0 for state in self._image_states().values())
 
-    def _row_image_file(self, values):
+    def _row_image_file(self, values, store=None, title=""):
         """(Bildnummer, Bilddatei, Bezeichnung) für eine Zeile, mit den Seitenbildern ihres Blatts. Beim Schreiben
         nach Gramps wechselt das hier jeweils zu den Bildern des Blatts der Zeile; der Aufrufer stellt am Ende
-        mit _swap_image_sheet(gezeigtes Blatt) den alten Zustand wieder her."""
+        mit _swap_image_sheet(gezeigtes Blatt) den alten Zustand wieder her. store (PageImageStore) legt das Bild im
+        Medienordner von Gramps ab, im Ordner der Quelle 'title'."""
         row_sheet = clean(values[self._sheet_col]) if self._sheet_col is not None and self._sheet_col < len(values) else ""
         self._swap_image_sheet(row_sheet)
         bild, own = self._row_image(values)
         if bild is None or not self.source.count:
             return bild, None, None
-        return bild, self.source.page_file(bild), self.image_labels.get(bild)
+        path = store.file(self.source, bild, title) if store else self.source.page_file(bild)
+        return bild, path, self.image_labels.get(bild)
 
     def _image_state_data(self, state):
         source = state["source"]
@@ -22168,6 +22296,23 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             if own:
                 self.page_info.set_text(_("Bild %d (manuell zugeordnet)") % image)
 
+    def _open_house_book(self, path=""):
+        """Öffnet das Fenster 'Häuserbuch einlesen' (haeuserbuch_fenster.py), auf Wunsch gleich mit einer Datei."""
+        from gramps.gen.errors import WindowActiveError
+        folder = os.path.dirname(os.path.abspath(__file__))
+        if folder not in sys.path:
+            sys.path.insert(0, folder)
+        try:
+            import haeuserbuch_fenster
+            haeuserbuch_fenster.HaeuserbuchTool(self.dbstate, self.user, haeuserbuch_fenster.HaeuserbuchOptionen,
+                                                "werkzeug_haeuserbuch", datei=path)
+        except WindowActiveError:
+            self.log(_("Das Fenster 'Häuserbuch einlesen' ist schon offen."))
+        except Exception:
+            text = _("Das Fenster 'Häuserbuch einlesen' konnte nicht geöffnet werden:\n%s") % traceback.format_exc()
+            self.log(text)
+            self._show_hint([text])
+
     def _open_csv(self, *args):
         tables = ["*.csv", "*.CSV", "*.txt", "*.tsv"]
         excel = ["*.xlsx", "*.XLSX", "*.xlsm", "*.XLSM"]
@@ -22177,6 +22322,10 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             [(_("Alle Tabellen (CSV, Excel, OpenOffice/LibreOffice)"), tables + excel + opendoc), ("CSV / TXT", tables),
              (_("Excel-Arbeitsmappe"), excel), (_("OpenOffice/LibreOffice-Tabelle"), opendoc)], kind="csv")
         if not path:
+            return
+        if is_house_book(path):                               # keine Kirchenbuch-Tabelle: eigenes Fenster
+            self.log(_("'%s' ist ein Häuserbuch und wird im Fenster 'Häuserbuch einlesen' geöffnet.") % os.path.basename(path))
+            self._open_house_book(path)
             return
         if not self._confirm_discard():
             return
@@ -24665,6 +24814,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         if off_count:
             self.log(_("%d Spalten sind deaktiviert und werden nicht importiert.") % off_count)
         use_media = self.media_check.get_active() and self._any_images()
+        store = PageImageStore(self.db, self.log) if use_media and not dry else None
         todo = []
         shown_sheet = self._image_sheet                 # mit Blättern: jede Zeile bekommt die Bilder ihres Blatts
         no_images = set()
@@ -24693,7 +24843,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 row[0] = ""
                 if use_media and not dry:
                     try:
-                        bild, bild_file, bild_label = self._row_image_file(values)     # mit den Bildern des Blatts der Zeile
+                        bild, bild_file, bild_label = self._row_image_file(values, store, row_title)   # Bilder ihres Blatts
                         if bild is None:
                             self.log(_("Zeile %d: Seite nicht numerisch, kein Seitenbild.") % number)
                         elif bild_file:
@@ -24713,6 +24863,8 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             if shown_sheet and self._image_sheet != shown_sheet:
                 self._swap_image_sheet(shown_sheet)
 
+        if store:
+            store.report()
         self.log(_("Zu schreiben: %d Einträge.") % len(todo))
         per_source = Counter(row_titles[i] for i, _parsed in todo)
         if len(per_source) > 1:
@@ -25504,7 +25656,7 @@ apply_filter_state()
 # Eigener Menüeintrag: Doppelte Personen in Gramps suchen
 # ---------------------------------------------------------------------------
 # Texte der Registrierung (gpr-Datei); hier markiert, damit sie in den Übersetzungen landen
-GPR_TEXTS = (_N("Kirchenbuch Assistent"), _N("Doppelte Personen suchen"),
+GPR_TEXTS = (_N("Kirchenbuch Assistent"), _N("Doppelte Personen suchen"), _N("Häuserbuch einlesen"),
              _N("Erfasst Kirchenbuch-Tabellen (CSV/Excel) mit der Buchseite als Bild: Taufen, Heiraten und Sterbefälle, "
                 "mit Personen- und Familienabgleich"),
              _N("Sucht in der geöffneten Gramps-Datenbank nach doppelten Personen, stellt die Fakten beider "

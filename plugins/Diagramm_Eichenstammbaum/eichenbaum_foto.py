@@ -55,7 +55,7 @@ URHEBER = {
 LANDSCHAFTEN = {
     "foto_herbstwald.jpg": (None, 0.25),
     "foto_see.jpg": (None, 0.25),
-    "foto_burg.jpg": (((0.426, 0.521, 0.599), (0.341, 0.485, 0.647)), 0.38),
+    "foto_burg.jpg": (None, 0.25),
     "foto_bambus.jpg": (None, 0.25),
     "foto_alpen.jpg": (None, 0.25),
     "foto_dorf.jpg": (None, 0.25),
@@ -72,44 +72,66 @@ LANDSCHAFTEN = {
 # Original im Plugin). Kennung ist die Baumart oder der Name des Fotos.
 VORLAGEN = {
     "eiche": ("Pergament.jpg", "hintergruende/eiche.jpg"),
-    "kirsche": ("Kirsche - Fuji im Frühling.jpg", "hintergruende/kirsche.jpg"),
-    "bambus": ("Bambus - Wald mit Lichtung.jpg", "hintergruende/bambus.jpg"),
+    "kirsche": ("Kirsche - Fuji im Frühling mit Hügeln.jpg", "hintergruende/kirsche.jpg"),
+    "bambus": ("Bambus - Wald mit Lichtung und Hügeln.jpg", "hintergruende/bambus.jpg"),
     "kiefer": ("Kiefer - Weites Land.jpg", "hintergruende/kiefer.jpg"),
-    "tusche": ("Tusche - Fuji am See.jpg", "hintergruende/tusche.jpg"),
-    "kupferstich": ("Kupferstich - Weites Tal.jpg", "hintergruende/kupferstich.jpg"),
-    "aquarell": ("Aquarell - Wiesenlandschaft.jpg", "hintergruende/aquarell.jpg"),
-    "scherenschnitt": ("Scherenschnitt - Hügel.jpg", "hintergruende/scherenschnitt.jpg"),
-    "sepia": ("Alte Fotografie - Tal.jpg", "hintergruende/sepia.jpg"),
-    "foto_herbstwald.jpg": ("Herbstwald.jpg", "texturen/foto_herbstwald.jpg"),
-    "foto_see.jpg": ("See im Morgennebel.jpg", "texturen/foto_see.jpg"),
-    "foto_burg.jpg": ("Tal mit Burgruine.jpg", "texturen/foto_burg.jpg"),
-    "foto_bambus.jpg": ("Bambuswald mit Lichtung.jpg", "texturen/foto_bambus.jpg"),
-    "foto_alpen.jpg": ("Alpensee.jpg", "texturen/foto_alpen.jpg"),
-    "foto_dorf.jpg": ("Altes Dorf.jpg", "texturen/foto_dorf.jpg"),
-    "foto_buchenwald.jpg": ("Buchenwald im Frühling.jpg", "texturen/foto_buchenwald.jpg"),
-    "foto_winter.jpg": ("Winterlandschaft.jpg", "texturen/foto_winter.jpg"),
-    "foto_kueste.jpg": ("Ostseeküste.jpg", "texturen/foto_kueste.jpg"),
-    "foto_rhein.jpg": ("Burg am Rhein.jpg", "texturen/foto_rhein.jpg"),
-    "foto_sterne.jpg": ("Sternennacht.jpg", "texturen/foto_sterne.jpg"),
-    "foto_herbst.jpg": ("Herbsttal.jpg", "texturen/foto_herbst.jpg"),
+    "tusche": ("Tusche - Fuji am See mit Hügeln.jpg", "hintergruende/tusche.jpg"),
+    "kupferstich": ("Kupferstich - Weites Tal mit Hügeln.jpg", "hintergruende/kupferstich.jpg"),
+    "aquarell": ("Aquarell - Burg am Fluss mit Hügeln.jpg", "hintergruende/aquarell.jpg"),
+    "scherenschnitt": ("Scherenschnitt - Altes Gemälde mit Hügeln.jpg", "hintergruende/scherenschnitt.jpg"),
+    "sepia": ("Alte Fotografie - Alte Stadt mit Hügeln.jpg", "hintergruende/sepia.jpg"),
+    "foto_herbstwald.jpg": ("Herbstwald mit Hügeln.jpg", "texturen/foto_herbstwald.jpg"),
+    "foto_see.jpg": ("See im Morgennebel mit Hügeln.jpg", "texturen/foto_see.jpg"),
+    "foto_burg.jpg": ("Tal mit Burgruine und Hügeln.jpg", "texturen/foto_burg.jpg"),
+    "foto_bambus.jpg": ("Bambuswald mit Lichtung und Hügeln.jpg", "texturen/foto_bambus.jpg"),
+    "foto_alpen.jpg": ("Alpensee mit Hügeln.jpg", "texturen/foto_alpen.jpg"),
+    "foto_dorf.jpg": ("Altes Dorf mit Hügeln.jpg", "texturen/foto_dorf.jpg"),
+    "foto_buchenwald.jpg": ("Buchenwald im Frühling mit Hügeln.jpg", "texturen/foto_buchenwald.jpg"),
+    "foto_winter.jpg": ("Winterlandschaft mit Hügeln.jpg", "texturen/foto_winter.jpg"),
+    "foto_kueste.jpg": ("Ostseeküste mit Hügeln.jpg", "texturen/foto_kueste.jpg"),
+    "foto_rhein.jpg": ("Burg am Rhein mit Hügeln.jpg", "texturen/foto_rhein.jpg"),
+    "foto_sterne.jpg": ("Sternennacht mit Hügeln.jpg", "texturen/foto_sterne.jpg"),
+    "foto_herbst.jpg": ("Herbsttal mit Hügeln.jpg", "texturen/foto_herbst.jpg"),
 }
-# Bilder bis 0.2.8 und bis 0.2.5 (Dateiname, Prüfsumme des Originals): Sie bleiben im Ordner
+# Bilder bis 0.3.2, bis 0.2.8 und bis 0.2.5 (Dateiname, Prüfsumme des Originals): Sie bleiben im Ordner
 # liegen; gelten nur, wenn der Nutzer sie geändert hat.
 FRUEHER = {
     "eiche": (("Eiche, naturgetreu - Pergament.jpg", "53434fc18161692e67fba43c482069a311d06cf9"),),
-    "kirsche": (("Japanische Kirsche - Fuji.jpg", "a8f23b91176e7945a611d02dfa49041a92f972af"),),
-    "bambus": (("Bambus - Hain im Nebel.jpg", "5eedd43962718a98be705ddd06a22f0eebb6dcf1"),
+    "kirsche": (("Kirsche - Fuji im Frühling.jpg", "7c1bd5a447aa40235761cdbf17f4f7e5f6b31a84"),
+               ("Japanische Kirsche - Fuji.jpg", "a8f23b91176e7945a611d02dfa49041a92f972af"),),
+    "bambus": (("Bambus - Wald mit Lichtung.jpg", "1786ad9523dbf02c2124f86e3b2aa50a834105cb"),
+               ("Bambus - Hain im Nebel.jpg", "5eedd43962718a98be705ddd06a22f0eebb6dcf1"),
                ("Bambus - Hain.jpg", "68cae682116d594c3c7ddbcfeb012850bf63b8ac")),
-    "tusche": (("Tusche - Berge im Nebel.jpg", "7c0d9a1f5797cc9afdd868e4bd83eea2d1ab81a0"),
+    "tusche": (("Tusche - Fuji am See.jpg", "4cc9aa4b24f418124a204524dd20e1cff94263b7"),
+               ("Tusche - Berge im Nebel.jpg", "7c0d9a1f5797cc9afdd868e4bd83eea2d1ab81a0"),
                ("Japanische Tusche - Papier.jpg", "f75332bdb88e176c46cc9872353b58302d9186db")),
-    "kupferstich": (("Kupferstich - Flusstal.jpg", "72a15c7eaa611de79ff1f5c4c77b71ae98389851"),
+    "kupferstich": (("Kupferstich - Weites Tal.jpg", "c160f6739a324d6af637c247e4d6c2e55f5743bd"),
+               ("Kupferstich - Flusstal.jpg", "72a15c7eaa611de79ff1f5c4c77b71ae98389851"),
                ("Kupferstich - Papier.jpg", "a6dd2d98afdd76962fb3443a9057db62b2cc586e")),
-    "aquarell": (("Aquarell - Papier.jpg", "feb346c212faaf7663eb18b5695c7b4abf066f2b"),),
-    "scherenschnitt": (("Scherenschnitt - Papier.jpg", "0cc043dc6abb7dfe51476fb6b8b2b32d0f5a3110"),),
-    "sepia": (("Alte Fotografie - Papier.jpg", "9873b24ab9622ddec795e2456d02cc0eb3f6692b"),),
-    "foto_herbstwald.jpg": (("Eiche im Herbstwald - Wald.jpg", "305fb226f1f9dd3bca3f37097cfefe4026604193"),),
-    "foto_see.jpg": (("Moos-Eiche - See im Morgennebel.jpg", "c3cf8a7e475aeaa939a791c558e0f893bd97f253"),),
-    "foto_burg.jpg": (("Kiefer - Tal mit Burgruine.jpg", "a345acfd5d25ec038545ecdcf820b6efd3ed5813"),),
+    "aquarell": (("Aquarell - Burg am Fluss.jpg", "811692be4ddb4b083e88e6bbe6a6639431aa0dc7"),
+               ("Aquarell - Wiesenlandschaft.jpg", "a850ec0dd6a050e664dd398ad8a2a40d5165dfe6"),
+               ("Aquarell - Papier.jpg", "feb346c212faaf7663eb18b5695c7b4abf066f2b")),
+    "scherenschnitt": (("Scherenschnitt - Altes Gemälde.jpg", "4222d817e7fe8732398ca3f769fc37f4865bd08f"),
+               ("Scherenschnitt - Hügel.jpg", "2c3a179ee69944397c466f14001045426b791cd6"),
+               ("Scherenschnitt - Papier.jpg", "0cc043dc6abb7dfe51476fb6b8b2b32d0f5a3110")),
+    "sepia": (("Alte Fotografie - Alte Stadt.jpg", "dd4ca216bdcd54dec68944b0a6e25d1b3f53e126"),
+               ("Alte Fotografie - Tal.jpg", "95d93067f0a1ed9b61d45cc1fa439dd77f004178"),
+               ("Alte Fotografie - Papier.jpg", "9873b24ab9622ddec795e2456d02cc0eb3f6692b")),
+    "foto_herbstwald.jpg": (("Herbstwald.jpg", "04be9ade0547c8af9f5845b4e8a549e1fb15f279"),
+               ("Eiche im Herbstwald - Wald.jpg", "305fb226f1f9dd3bca3f37097cfefe4026604193"),),
+    "foto_see.jpg": (("See im Morgennebel.jpg", "6197ff72bc528b731926a76fd74c7e559bdc07ac"),
+               ("Moos-Eiche - See im Morgennebel.jpg", "c3cf8a7e475aeaa939a791c558e0f893bd97f253"),),
+    "foto_burg.jpg": (("Tal mit Burgruine.jpg", "8791db4c06388b93fee23d21fc3176010acac1f7"),
+               ("Kiefer - Tal mit Burgruine.jpg", "a345acfd5d25ec038545ecdcf820b6efd3ed5813"),),
+    "foto_bambus.jpg": (("Bambuswald mit Lichtung.jpg", "0824b9b2057e4ba2d58d5f3091d428aa86a36c81"),),
+    "foto_alpen.jpg": (("Alpensee.jpg", "1f4367b1a2cbab28def25e4cc15fde709b781e4a"),),
+    "foto_dorf.jpg": (("Altes Dorf.jpg", "811867ec815c34b62e0d6e984716464ab97f7896"),),
+    "foto_buchenwald.jpg": (("Buchenwald im Frühling.jpg", "12346d8a586f524b8a593c30137f779db8709637"),),
+    "foto_winter.jpg": (("Winterlandschaft.jpg", "05c9a302d5694e764dfb4fd70aab5c7b23909a86"),),
+    "foto_kueste.jpg": (("Ostseeküste.jpg", "7bc7720560adf154d5f98c2216efda3b99d40ae6"),),
+    "foto_rhein.jpg": (("Burg am Rhein.jpg", "c6dfa27a6e774b2874b771e2ec9907fdff112825"),),
+    "foto_sterne.jpg": (("Sternennacht.jpg", "253530910fc7f0c462effd9e26f122e845a6ab6f"),),
+    "foto_herbst.jpg": (("Herbsttal.jpg", "52e27b96ea54f525be6279028623a7a8af92f4d3"),),
 }
 _HIER = os.path.dirname(os.path.abspath(__file__))
 _MERKZETTEL = ".originale.json"       # Prüfsummen der unveränderten Bilder
@@ -333,6 +355,71 @@ def gewechselt(stil):
     return h == "bild" and lade_eigenes(getattr(stil, "hintergrund_bild", "")) is not None
 
 
+# In allen Landschaften liegt vorn eine gemalte Kuppe, in der Mitte des Bildes.
+# Dort steht der Baum: so weit (in Bildbreiten) über dem unteren Bildrand.
+FUSS = 275.0 / 1216.0
+OHNE_KUPPE = ("eiche", "kiefer")
+
+
+def _kuppenbild(stil):
+    """Kennung des Bildes, wenn der Baum auf dessen gemalter Kuppe steht."""
+    art = getattr(stil, "art", "eiche") or "eiche"
+    if art in ("kiefer", "linien"):          # die Kiefer steht auf ihrem Fels
+        return None
+    if stil.hintergrund in LANDSCHAFTEN:
+        kennung = stil.hintergrund
+    elif stil.hintergrund == "pergament" and art in VORLAGEN and art not in OHNE_KUPPE:
+        kennung = art
+    else:
+        return None
+    eigenes = ersatz(kennung)
+    if eigenes:                              # vom Nutzer geändert: nur, wenn es noch dieselbe Form hat
+        a, b = lade_eigenes(eigenes), _lies(original(kennung))
+        if a is None or b is None or abs(a.get_width() * b.get_height() / float(a.get_height() * b.get_width()) - 1) > 0.005:
+            return None
+    return kennung
+
+
+def auf_kuppe(stil):
+    """Steht der Baum auf dem gemalten Boden des Hintergrundbildes?"""
+    return (getattr(stil, "art", "eiche") or "eiche") != "eiche_gemalt" and gewechselt(stil) and _kuppenbild(stil) is not None
+
+
+def _kuppenlage(plan, stil, bild):
+    """(Maßstab, links, oben): Das Bild liegt so, dass die Kuppe unter dem
+    üblichen Platz des Stammes ist, und bedeckt das ganze Blatt. Rückt der
+    Nutzer den Baum, bleibt das Bild stehen: Baum und Landschaft sind
+    getrennt. None = übliche Lage."""
+    if float(getattr(stil, "hintergrund_groesse", 1.0) or 1.0) != 1.0 or getattr(stil, "hintergrund_hoch", None) is not None \
+            or float(getattr(stil, "hintergrund_lage", 0.5)) != 0.5 or _kuppenbild(stil) is None:
+        return None                          # der Nutzer hat das Bild selbst hingeschoben
+    x0, y0, x1, y1 = plan.bbox
+    bw, bh = float(bild.get_width()), float(bild.get_height())
+    qx, qy = getattr(plan, "blatt_q", (0.0, 0.0))        # so weit hat der Nutzer den Baum gerückt
+    x, y, fuss = plan.stamm_mitte(plan.y_boden) - qx, plan.y_boden - qy, bh - FUSS * bw
+    grund = max((x1 - x0) / bw, (y1 - y0) / bh)
+    f = max(grund, 2 * (x - x0) / bw, 2 * (x1 - x) / bw, (y - y0) / fuss, (y1 - y) / (bh - fuss))
+    f = min(f, grund * 2.2) * 1.001
+    links = min(x0, max(x1 - bw * f, x - bw * f / 2))
+    return f, links, min(y0, max(y1 - bh * f, y - fuss * f))
+
+
+def schatten(ctx, plan):
+    """Schatten des Stammes auf dem gemalten Boden."""
+    x0, _y0, x1, _y1 = plan.bbox
+    w = max(plan.w_unten, (x1 - x0) * 0.08)
+    ctx.save()
+    ctx.translate(plan.stamm_mitte(plan.y_boden) + w * 0.12, plan.y_boden + 10)
+    ctx.scale(w * 1.25, min(46.0, w * 0.17))
+    g = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+    for t, a in ((0, 0.42), (0.55, 0.24), (1, 0)):
+        g.add_color_stop_rgba(t, 0.06, 0.05, 0.03, a)
+    ctx.set_source(g)
+    ctx.rectangle(-1, -1, 2, 2)
+    ctx.fill()
+    ctx.restore()
+
+
 _WOLKIG = {}                      # letztes Bild -> stark verschwommene Fassung
 
 
@@ -423,6 +510,12 @@ def bild_stand(plan, stil):
     b, h = x1 - x0, y1 - y0
     bw, bh = float(bild.get_width()), float(bild.get_height())
     grund = max(b / bw, h / bh) * 1.001
+    kuppe = _kuppenlage(plan, stil, bild)
+    if kuppe is not None:
+        f, fx, fy = kuppe
+        seite = (fx - x0) / (b - bw * f) if abs(b - bw * f) > 1 else 0.5
+        hoch = (fy - y0) / (h - bh * f) if abs(h - bh * f) > 1 else 1.0
+        return name, bild, grund, f / grund, max(0.0, min(1.0, seite)), max(0.0, min(1.0, hoch))
     groesse = max(0.1, min(5.0, float(getattr(stil, "hintergrund_groesse", 1.0) or 1.0)))
     hoch = getattr(stil, "hintergrund_hoch", None)
     if groesse != 1.0 or hoch is not None or name not in LANDSCHAFTEN:
@@ -454,7 +547,19 @@ def male_gewechselt(ctx, plan, stil):
     hoch = getattr(stil, "hintergrund_hoch", None)
     groesse = max(0.1, min(5.0, float(getattr(stil, "hintergrund_groesse", 1.0) or 1.0)))
     foto = stil.hintergrund in LANDSCHAFTEN
-    if groesse != 1.0 or hoch is not None:
+    bild = laden(stil.hintergrund) if foto else lade_eigenes(vorlage(stil) or stil.hintergrund_bild)
+    kuppe = _kuppenlage(plan, stil, bild)
+    if kuppe is not None:
+        ctx.save()
+        ctx.translate(kuppe[1], kuppe[2])
+        ctx.scale(kuppe[0], kuppe[0])
+        muster = cairo.SurfacePattern(bild)
+        muster.set_filter(cairo.FILTER_GOOD)
+        muster.set_extend(cairo.EXTEND_PAD)
+        ctx.set_source(muster)
+        ctx.paint()
+        ctx.restore()
+    elif groesse != 1.0 or hoch is not None:
         eigenes = None if foto else vorlage(stil)
         bild = laden(stil.hintergrund) if foto else lade_eigenes(eigenes or stil.hintergrund_bild)
         f = max(b / bild.get_width(), h / bild.get_height()) * 1.001

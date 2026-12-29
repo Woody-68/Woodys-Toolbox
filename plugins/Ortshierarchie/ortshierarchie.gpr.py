@@ -47,11 +47,11 @@ register(
     id="ortshierarchie",
     name="Ortshierarchie",
     description=(
-        "Baut zu einem Ort die zeitlich richtige Hierarchie aus GOV und Wikipedia auf, "
+        "Baut zu einem Ort die zeitlich richtige Hierarchie aus GOV, Wikipedia und Ariadne auf, "
         "prüft vorhandene Hierarchien und findet doppelte Orte. "
         "Vorhandene Daten werden nicht überschrieben."
     ),
-    version="1.28.0",
+    version="1.32.0",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="ortshierarchie.py",
@@ -69,7 +69,7 @@ register(
     id="ortshierarchie_menue",
     name="Ortshierarchie (Rechtsklick-Menü)",
     description="Startet die Ortshierarchie mit einem Rechtsklick auf einen Ort.",
-    version="1.28.0",
+    version="1.32.0",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="oh_menue.py",

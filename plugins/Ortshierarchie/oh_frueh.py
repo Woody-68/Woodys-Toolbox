@@ -102,12 +102,19 @@ class Karte:
     def _lage(self, ab, x, y, dehnung):
         """(liegt innen, Abstand zur Grenze in km)"""
         innen, nah = False, math.inf
+        fern = 2 * NAH / 111.2 * self.teiler  # weiter weg fragt niemand nach dem Abstand
         for xs, ys in self._ringe(ab):
             x1, y1 = (xs[-1] - x) * dehnung, ys[-1] - y
             for px, py in zip(xs, ys):
                 x2, y2 = (px - x) * dehnung, py - y
                 if (y2 > 0) != (y1 > 0) and (x2 - x1) * -y1 / (y2 - y1) + x1 > 0:
                     innen = not innen
+                if (
+                    (y1 > fern and y2 > fern) or (y1 < -fern and y2 < -fern)
+                    or (x1 > fern and x2 > fern) or (x1 < -fern and x2 < -fern)
+                ):  # fmt: skip
+                    x1, y1 = x2, y2
+                    continue
                 dx, dy = x2 - x1, y2 - y1
                 n = dx * dx + dy * dy
                 t = max(0, min(1, -(x1 * dx + y1 * dy) / n)) if n else 0
@@ -118,11 +125,21 @@ class Karte:
     @functools.lru_cache(8)  # noqa: B019  (es gibt nur eine Karte)
     def bei(self, breite, laenge):
         """[(Gebiet, Zusammenfassung, von, bis, Fläche, innen, Abstand)] zu einem Punkt"""
+        return self._bei(breite, laenge)
+
+    @functools.lru_cache(256)  # noqa: B019
+    def bei_im(self, breite, laenge, jahr):
+        """Wie bei, aber nur für ein Jahr und darum viel schneller"""
+        return self._bei(breite, laenge, jahr)
+
+    def _bei(self, breite, laenge, jahr=None):
         x, y = laenge * self.teiler, breite * self.teiler
         dehnung = math.cos(math.radians(breite))
         rand = KNAPP / 111.2 * self.teiler
         ergebnis, bekannt = [], {}
         for gebiet, klammer, von, bis, flaeche, ab, x1, y1, x2, y2 in self.saetze:
+            if jahr is not None and not von <= jahr <= bis:
+                continue
             if not (
                 x1 - rand / dehnung <= x <= x2 + rand / dehnung
                 and y1 - rand <= y <= y2 + rand
@@ -279,7 +296,11 @@ def _url(adresse, text):
 
 def lage(place):
     """(Breite, Länge) als Zahlen oder None"""
-    breite, laenge = conv_lat_lon(place.lat or "", place.long or "", "D.D8")
+    return lage_aus(place.lat, place.long)
+
+
+def lage_aus(breite, laenge):
+    breite, laenge = conv_lat_lon(breite or "", laenge or "", "D.D8")
     return (float(breite), float(laenge)) if breite and laenge else None
 
 

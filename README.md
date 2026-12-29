@@ -1,7 +1,7 @@
 # Woodys Toolbox – Erweiterungen für Gramps
 
 Sieben Plugins und 24 Farbthemen für das Ahnenforschungsprogramm [Gramps](https://gramps-project.org).
-Geprüft mit Gramps 6.0.8, 6.1 (Beta) und 5.2.4.
+Geprüft unter Windows mit Gramps 6.0.8, 6.1 (Beta) und 5.2.4.
 
 *English: see [README.txt](README.txt). All plugins except “Ortshierarchie” (German only) are available in 16 languages.*
 
@@ -13,13 +13,13 @@ Geprüft mit Gramps 6.0.8, 6.1 (Beta) und 5.2.4.
 |---|---|---|
 | **Beziehungsansicht Modern** | Familie als Karten, Netz oder drehbare Kugel | Beziehungen › „Modern view“, Diagramme › „Sphere“ |
 | **Ereigniskarte** | Alle Ereignisse einer Person auf der Landkarte | Gramplet in der unteren Leiste |
-| **Eichenstammbaum** | Stammbaum als alte Eiche, speicherbar als PNG, PDF oder SVG | Diagramme › „Stammbaum“ |
+| **Eichenstammbaum** | Stammbaum als Eiche, Kirsche, Kiefer und mehr, speicherbar als PNG, PDF oder SVG | Diagramme › „Stammbaum“ |
 | **Patenverbindungen** | Familien mit denselben Paten oder Trauzeugen finden | Werkzeuge › Woodys Toolbox |
 | **Kirchenbuch Assistent** | Abgeschriebene Kirchenbücher übernehmen, doppelte Personen suchen | Werkzeuge › Woodys Toolbox |
 | **Ortshierarchie** | Zeitlich richtige Oberorte aus GOV und Wikipedia, doppelte Orte | Werkzeuge › Woodys Toolbox |
 | **Themen-Werkstatt** | Aussehen von Gramps wählen und selbst gestalten | Werkzeuge › Woodys Toolbox |
 
-![Eichenstammbaum](bilder/9_Oak_family_tree.png)
+![Eichenstammbaum](bilder/9_Oak_family_tree.jpg)
 
 Die Bilder zeigen nur erfundene Personen und den Beispielstammbaum von Gramps.
 Mehr steht in [INHALT.txt](INHALT.txt) und in der `LIESMICH.txt` der Plugins.
@@ -37,8 +37,7 @@ Die Erweiterungen werden so bereitgestellt, wie sie sind, ohne jede Gewähr.
 3. Windows: Doppelklick auf `Installieren.bat`. Linux und macOS: im Terminal `sh installieren.sh`.
 4. Gramps wieder starten.
 
-Die Installationsdatei versorgt Gramps 6. Bei Gramps 5.2 bitte die Ordner aus `plugins` von Hand in
-den Plugin-Ordner von Gramps 5.2 kopieren.
+Die Installationsdatei versorgt jede gefundene Gramps-Version (5.2, 6.0 und 6.1).
 
 ## Lizenz und Quellen
 
