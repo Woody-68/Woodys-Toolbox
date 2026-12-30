@@ -1,0 +1,688 @@
+# Beziehungsansicht_Modern for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Beziehungsansicht_Modern\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: sv\n"
+
+#: beziehungsansicht_info.py
+msgid "Version"
+msgstr "Version"
+
+#: beziehungsansicht_info.py
+msgid "Files dated"
+msgstr "Filer från"
+
+#: beziehungsansicht_info.py
+msgid "Authors"
+msgstr "Upphovspersoner"
+
+#: beziehungsansicht_info.py
+msgid "License"
+msgstr "Licens"
+
+#: beziehungsansicht_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), version 2 eller senare"
+
+#: beziehungsansicht_info.py
+msgid "Folder"
+msgstr "Mapp"
+
+#: beziehungsansicht_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Filen %s saknas."
+
+#: beziehungsansicht_info.py
+msgid "Close"
+msgstr "Stäng"
+
+#: beziehungsansicht_info.py
+msgid "License text …"
+msgstr "Licenstext …"
+
+#: beziehungsansicht_info.py
+msgid "Manual …"
+msgstr "Bruksanvisning …"
+
+#: beziehungsansicht_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Insticksmodulen är fri programvara: du får använda, dela och ändra den. Den levereras utan någon garanti."
+
+#: beziehungsansicht_info.py
+msgid "About …"
+msgstr "Om …"
+
+#: beziehungsansicht_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Visa version, upphovspersoner och licens för insticksmodulen"
+
+#: beziehungsansicht_kugel.py
+#, python-format
+msgid "%d more not shown"
+msgstr "%d till visas inte"
+
+#: beziehungsansicht_leiste.py beziehungsansicht_modern.py
+msgid "No active person selected."
+msgstr "Ingen aktiv person vald."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship view in three styles: cards (grandparents, parents, family, children), network and a rotatable sphere with all connections. Events, godparents and sources on the right."
+msgstr "Relationsvy i tre former: kort (mor- och farföräldrar, föräldrar, familj, barn), nätverk och ett vridbart klot med alla kopplingar. Till höger händelser, faddrar, källor."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship network and rotatable relationship sphere around the active person."
+msgstr "Relationsnätverk och vridbart relationsklot kring den aktiva personen."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Events and sources"
+msgstr "Händelser och källor"
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Life events, godparents and witnesses, other names, attributes, associations and sources of the active person. Part of Modern view."
+msgstr "Livshändelser, faddrar och vittnen, andra namn, attribut, associationer och källor för den aktiva personen. Ingår i Modern view."
+
+#: beziehungsansicht_modern.py
+msgid "Parish register page"
+msgstr "Kyrkboksida"
+
+#: beziehungsansicht_modern.py
+msgid "Fit"
+msgstr "Anpassa"
+
+#: beziehungsansicht_modern.py
+msgid "Open with default application"
+msgstr "Öppna med standardprogram"
+
+#: beziehungsansicht_modern.py
+msgid "image cannot be loaded"
+msgstr "bilden kan inte laddas"
+
+#: beziehungsansicht_modern.py
+msgid "not an image: open with default application"
+msgstr "ingen bild: öppna med standardprogram"
+
+#: beziehungsansicht_modern.py
+msgid "Modern Relationships"
+msgstr "Moderna relationer"
+
+#: beziehungsansicht_modern.py
+msgid "Close (Esc)"
+msgstr "Stäng (Esc)"
+
+#: beziehungsansicht_modern.py
+msgid "Close full screen and show it in Gramps again"
+msgstr "Stäng helskärm och visa i Gramps igen"
+
+#: beziehungsansicht_modern.py
+msgid "Show full screen when opening"
+msgstr "Visa i helskärm vid öppning"
+
+#: beziehungsansicht_modern.py
+msgid "Show the network and Sphere on the whole screen right away when the view opens"
+msgstr "Visa nätet och Sphere över hela skärmen direkt när vyn öppnas"
+
+#: beziehungsansicht_modern.py
+msgid "Full screen"
+msgstr "Helskärm"
+
+#: beziehungsansicht_modern.py
+msgid "Show on the whole screen (Esc closes, + and − change the size)"
+msgstr "Visa över hela skärmen (Esc stänger, + och − ändrar storleken)"
+
+#: beziehungsansicht_modern.py
+msgid "The picture is open in full screen."
+msgstr "Bilden är öppen i helskärm."
+
+#: beziehungsansicht_modern.py
+msgid "Show here again"
+msgstr "Visa här igen"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Lägg till föräldrar"
+
+#: beziehungsansicht_modern.py
+msgid "unknown"
+msgstr "okänd"
+
+#: beziehungsansicht_modern.py
+msgid "Grandparents"
+msgstr "Mor- och farföräldrar"
+
+#: beziehungsansicht_modern.py
+msgid "Parents"
+msgstr "Föräldrar"
+
+#: beziehungsansicht_modern.py
+msgid "Other parents"
+msgstr "Andra föräldrar"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings:"
+msgstr "Syskon:"
+
+#: beziehungsansicht_modern.py
+msgid "Family"
+msgstr "Familj"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add partner"
+msgstr "+ Lägg till partner"
+
+#: beziehungsansicht_modern.py
+msgid "+ Child"
+msgstr "+ Barn"
+
+#: beziehungsansicht_modern.py
+msgid "Cards"
+msgstr "Kort"
+
+#: beziehungsansicht_modern.py
+msgid "View 1: family as cards"
+msgstr "Vy 1: familjen som kort"
+
+#: beziehungsansicht_modern.py
+msgid "Network"
+msgstr "Nätverk"
+
+#: beziehungsansicht_modern.py
+msgid "View 2: relationship network around the person"
+msgstr "Vy 2: relationsnätverk kring personen"
+
+#: beziehungsansicht_modern.py
+msgid "View 3: relationship sphere – drag with the mouse button to rotate"
+msgstr "Vy 3: relationsklot – dra med musknappen nedtryckt för att vrida"
+
+#: beziehungsansicht_modern.py
+msgid "Small"
+msgstr "Liten"
+
+#: beziehungsansicht_modern.py
+msgid "Medium"
+msgstr "Mellan"
+
+#: beziehungsansicht_modern.py
+msgid "Large"
+msgstr "Stor"
+
+#: beziehungsansicht_modern.py
+msgid "Font and box size"
+msgstr "Text- och rutstorlek"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more siblings"
+msgstr "%d syskon till"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more ancestors"
+msgstr "%d förfäder till"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more descendants"
+msgstr "%d ättlingar till"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more connections"
+msgstr "%d kopplingar till"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Marriage"
+msgstr "Äktenskap"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest"
+msgstr "Faddrar, vittnen, präst"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Associations"
+msgstr "Kopplingar"
+
+#: beziehungsansicht_modern.py
+msgid "“Godparent → Baptism” = the active person was godparent at this person's event"
+msgstr "”Fadder → Dop” = den aktiva personen var fadder åt denna person"
+
+#: beziehungsansicht_modern.py
+msgid "Levels"
+msgstr "Nivåer"
+
+#: beziehungsansicht_modern.py
+msgid "How many levels of connections the sphere shows (3 in front, the rest behind)"
+msgstr "Hur många kopplingsnivåer klotet visar (3 framtill, resten bakom)"
+
+#: beziehungsansicht_modern.py
+msgid "Back"
+msgstr "Tillbaka"
+
+#: beziehungsansicht_modern.py
+msgid "Back to the previous main person of the sphere"
+msgstr "Tillbaka till klotets föregående huvudperson"
+
+#: beziehungsansicht_modern.py
+msgid "Realign"
+msgstr "Rikta"
+
+#: beziehungsansicht_modern.py
+msgid "Turn the sphere back to the person"
+msgstr "Vrid tillbaka klotet mot personen"
+
+#: beziehungsansicht_modern.py
+msgid "Simple"
+msgstr "Enkel"
+
+#: beziehungsansicht_modern.py
+msgid "Simple display for less powerful PCs: no grid, blur or photos. While rotating, the sphere switches to it automatically if needed."
+msgstr "Enkel visning för svagare datorer: utan rutnät, oskärpa och foton. Vid vridning växlar klotet själv dit vid behov."
+
+#: beziehungsansicht_modern.py
+msgid "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · Double-click: edit · Wheel: size"
+msgstr "Dra: vrid klotet · Släpp: främsta personen fastnar · Klick: personen framåt · Dubbelklick: redigera · Mushjul: storlek"
+
+#: beziehungsansicht_modern.py
+msgid "Keys + − 0, Esc closes"
+msgstr "Tangenter + − 0, Esc stänger"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest, associations"
+msgstr "Faddrar, vittnen, präst, kopplingar"
+
+#: beziehungsansicht_modern.py
+msgid "Mother"
+msgstr "Mor"
+
+#: beziehungsansicht_modern.py
+msgid "Father"
+msgstr "Far"
+
+#: beziehungsansicht_modern.py
+msgid "Uncle"
+msgstr "Farbror/morbror"
+
+#: beziehungsansicht_modern.py
+msgid "Aunt"
+msgstr "Faster/moster"
+
+#: beziehungsansicht_modern.py
+msgid "Nephew"
+msgstr "Brorson/systerson"
+
+#: beziehungsansicht_modern.py
+msgid "Niece"
+msgstr "Brorsdotter/systerdotter"
+
+#: beziehungsansicht_modern.py
+msgid "Father-in-law"
+msgstr "Svärfar"
+
+#: beziehungsansicht_modern.py
+msgid "Mother-in-law"
+msgstr "Svärmor"
+
+#: beziehungsansicht_modern.py
+msgid "Son-in-law"
+msgstr "Svärson"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter-in-law"
+msgstr "Svärdotter"
+
+#: beziehungsansicht_modern.py
+msgid "Brother-in-law"
+msgstr "Svåger"
+
+#: beziehungsansicht_modern.py
+msgid "Sister-in-law"
+msgstr "Svägerska"
+
+#: beziehungsansicht_modern.py
+msgid "Cousin"
+msgstr "Kusin"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Cousin"
+msgstr "Kusin"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%s of %s"
+msgstr "%s till %s"
+
+#: beziehungsansicht_modern.py
+msgid "active person"
+msgstr "aktiv person"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestors"
+msgstr "Förfäder"
+
+#: beziehungsansicht_modern.py
+msgid "Descendants"
+msgstr "Ättlingar"
+
+#: beziehungsansicht_modern.py
+msgid "Number of generations shown in the network (at most 10)"
+msgstr "Antal generationer som nätverket visar (högst 10)"
+
+#: beziehungsansicht_modern.py
+msgid "Automatically fit the network to the visible area"
+msgstr "Anpassa nätverket automatiskt till det synliga området"
+
+#: beziehungsansicht_modern.py
+msgid "Reset size to 100 %"
+msgstr "Återställ storlek till 100 %"
+
+#: beziehungsansicht_modern.py
+msgid "Mouse wheel: change size · drag with mouse button: move"
+msgstr "Mushjul: ändra storlek · dra med musknappen: flytta"
+
+#: beziehungsansicht_modern.py
+msgid "Choose which links the network and Sphere show"
+msgstr "Välj vilka kopplingar nätet och Sphere visar"
+
+#: beziehungsansicht_modern.py
+msgid "Links"
+msgstr "Kopplingar"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings"
+msgstr "Syskon"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide brothers and sisters"
+msgstr "Visa eller dölj bröder och systrar"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents"
+msgstr "Faddrar"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide godparents (in both directions)"
+msgstr "Visa eller dölj faddrar (i båda riktningarna)"
+
+#: beziehungsansicht_modern.py
+msgid "Witnesses"
+msgstr "Vittnen"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide marriage witnesses and other witnesses"
+msgstr "Visa eller dölj vigselvittnen och andra vittnen"
+
+#: beziehungsansicht_modern.py
+msgid "Others"
+msgstr "Övriga"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide priest, midwife, other roles and associations"
+msgstr "Visa eller dölj präst, barnmorska, andra roller och kopplingar"
+
+#: beziehungsansicht_modern.py
+msgid "Grandfather"
+msgstr "Farfar/morfar"
+
+#: beziehungsansicht_modern.py
+msgid "Grandmother"
+msgstr "Farmor/mormor"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandfather"
+msgstr "Gammelfarfar"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandmother"
+msgstr "Gammelfarmor"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandfather"
+msgstr "Farfars farfar"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandmother"
+msgstr "Farfars farmor"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestor"
+msgstr "Förfader"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Ancestor"
+msgstr "Förmoder"
+
+#: beziehungsansicht_modern.py
+msgid "Grandson"
+msgstr "Barnbarn"
+
+#: beziehungsansicht_modern.py
+msgid "Granddaughter"
+msgstr "Barnbarn"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandson"
+msgstr "Barnbarnsbarn"
+
+#: beziehungsansicht_modern.py
+msgid "Great-granddaughter"
+msgstr "Barnbarnsbarn"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandson"
+msgstr "Barnbarnsbarnsbarn"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-granddaughter"
+msgstr "Barnbarnsbarnsbarn"
+
+#: beziehungsansicht_modern.py
+msgid "Descendant"
+msgstr "Ättling"
+
+#: beziehungsansicht_modern.py
+msgid "associated"
+msgstr "kopplad"
+
+#: beziehungsansicht_modern.py
+msgid "Sister"
+msgstr "Syster"
+
+#: beziehungsansicht_modern.py
+msgid "Brother"
+msgstr "Bror"
+
+#: beziehungsansicht_modern.py
+msgid "Sibling"
+msgstr "Syskon"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter"
+msgstr "Dotter"
+
+#: beziehungsansicht_modern.py
+msgid "Son"
+msgstr "Son"
+
+#: beziehungsansicht_modern.py
+msgid "Child"
+msgstr "Barn"
+
+#: beziehungsansicht_modern.py
+msgid "Wife"
+msgstr "Hustru"
+
+#: beziehungsansicht_modern.py
+msgid "Husband"
+msgstr "Make"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Partner"
+msgstr "Partner"
+
+#: beziehungsansicht_modern.py
+msgid "Life events"
+msgstr "Livshändelser"
+
+#: beziehungsansicht_modern.py
+msgid "Participants in own events"
+msgstr "Deltagare i egna händelser"
+
+#: beziehungsansicht_modern.py
+msgid "Involved in events of others"
+msgstr "Deltar hos andra"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Other names"
+msgstr "Andra namn"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Names tab)"
+msgstr "Dubbelklick: redigera person (fliken Namn)"
+
+#: beziehungsansicht_modern.py
+msgid "Attributes"
+msgstr "Egenskaper"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Attributes tab)"
+msgstr "Dubbelklick: redigera person (fliken Egenskaper)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Associations tab)"
+msgstr "Dubbelklick: redigera person (fliken Kopplingar)"
+
+#: beziehungsansicht_modern.py
+msgid "Associated by others"
+msgstr "Kopplad från andra"
+
+#: beziehungsansicht_modern.py
+msgid "Sources"
+msgstr "Källor"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit citation"
+msgstr "Dubbelklick: redigera källhänvisning"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Notes %d"
+msgstr "Anteckningar %d"
+
+#: beziehungsansicht_modern.py
+msgid "Notes"
+msgstr "Anteckningar"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Media %d"
+msgstr "Media %d"
+
+#: beziehungsansicht_modern.py
+msgid "Gallery"
+msgstr "Galleri"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Citations %d"
+msgstr "Källhänvisningar %d"
+
+#: beziehungsansicht_modern.py
+msgid "Source Citations"
+msgstr "Källhänvisningar"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Double-click: edit person (%s tab)"
+msgstr "Dubbelklick: redigera person (fliken %s)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit event"
+msgstr "Dubbelklick: redigera händelse"
+
+#: beziehungsansicht_modern.py
+msgid "Show parish register page"
+msgstr "Visa kyrkboksida"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "and %d more – click to show all"
+msgstr "och %d till – klicka för alla"
+
+#: beziehungsansicht_modern.py
+msgid "Click: show all entries"
+msgstr "Klick: visa alla poster"
+
+#: beziehungsansicht_modern.py
+msgid "Source"
+msgstr "Källa"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit family"
+msgstr "Dubbelklick: redigera familj"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit"
+msgstr "Klick: till mitten · Dubbelklick: redigera"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Klick: till mitten · Dubbelklick: redigera person"
+
+#: beziehungsansicht_modern.py
+msgid "Edit person …"
+msgstr "Redigera person …"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections of this person …"
+msgstr "Fadderkopplingar för denna person …"
+
+#: beziehungsansicht_modern.py
+msgid "This person was never a godparent or witness"
+msgstr "Personen var aldrig fadder eller vittne"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center (active person)"
+msgstr "Till mitten (aktiv person)"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections"
+msgstr "Fadderkopplingar"
+
+#: beziehungsansicht_modern.py
+msgid "The tool “Godparent connections” is not installed. It is part of Woodys-Toolbox (folder Werkzeug_Patenverbindungen)."
+msgstr "Verktyget ”Fadderkopplingar” är inte installerat. Det ingår i Woodys-Toolbox (mappen Werkzeug_Patenverbindungen)."
+
+#: beziehungsansicht_modern.py
+msgid "Network diagram"
+msgstr "Nätverksdiagram"
+
+#: beziehungsansicht_modern.py
+msgid "Show in Gramps"
+msgstr "Visa i Gramps"
+
+#: beziehungsansicht_modern.py
+msgid "Switch to the relationship view and show this person's network there"
+msgstr "Växla till relationsvyn och visa personens nätverk där"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center"
+msgstr "Till mitten"
+
+#: beziehungsansicht_referenzen.py
+msgid "Open network diagram"
+msgstr "Öppna nätverksdiagram"
+
+#: beziehungsansicht_referenzen.py
+#, python-format
+msgid "Open network diagram of %s"
+msgstr "Öppna nätverksdiagram för %s"

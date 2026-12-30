@@ -23,11 +23,18 @@ import html
 
 from gi.repository import Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.db import DbTxn
 from gramps.gen.lib import PlaceName
 
 import oh_kern as kern
 import oh_namen as namen
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 
 class Zeile:
@@ -57,7 +64,7 @@ def suche(db, wurzel=None):
 def ausfuehren(db, zeilen):
     """Kurzen Namen setzen; der ausgeschriebene bleibt als weiterer Name erhalten."""
     anzahl = 0
-    with DbTxn("Lange Namen kürzen", db) as trans:
+    with DbTxn(_("Shorten long names"), db) as trans:
         for zeile in zeilen:
             place, neu = kern.ort(db, zeile.handle), zeile.neu.strip()
             if not place or not neu or neu == zeile.alt:
@@ -94,8 +101,8 @@ class Reich:
     def text(self):
         liste = ", ".join(kern.bezeichnung(kern.ort(self.db, h)) for h in self.orte)
         if len(self.orte) == 1:
-            return "%s: zwei Namen mit Zeitraum eintragen" % liste
-        return "%d Orte zu einem zusammenlegen, mit zwei Namen und Zeitraum: %s" % (
+            return _("%s: enter two names with period") % liste
+        return _("Combine %d places into one, with two names and period: %s") % (
             len(self.orte), liste,
         )  # fmt: skip
 
@@ -105,7 +112,7 @@ class Reich:
         paare = [kern.Paar(bleibt, h, kern.SICHER, "") for h in self.orte[1:]]
         if paare:
             kern.zusammenfuehren(dbstate, paare)
-        with DbTxn("Namen des Heiligen Römischen Reichs", self.db) as trans:
+        with DbTxn(_("Names of the Holy Roman Empire"), self.db) as trans:
             place = kern.ort(self.db, bleibt)
             kern.setze_reichsnamen(place, self.jahr, self.kurz)
             self.db.commit_place(place, trans)
@@ -116,20 +123,22 @@ class Fenster:
     def __init__(self, fen):
         self.fen, self.db, self.zeilen = fen, fen.dbstate.db, []
         self.dialog = Gtk.Dialog(
-            title="Lange Namen kürzen", transient_for=fen.window, modal=True
+            title=_("Shorten long names"), transient_for=fen.window, modal=True
         )
         self.dialog.set_default_size(820, 560)
-        self.dialog.add_button("Schließen", Gtk.ResponseType.CANCEL)
-        self.ok = self.dialog.add_button("Angehaktes übernehmen", Gtk.ResponseType.OK)
+        self.dialog.add_button(_("Close"), Gtk.ResponseType.CANCEL)
+        self.ok = self.dialog.add_button(_("Apply checked ones"), Gtk.ResponseType.OK)
         box = fen._seite()
         text = fen._text()
         text.set_max_width_chars(100)
         text.set_markup(
-            "<b>Welche Namen sollen kürzer werden?</b>\n"
+            _("<b>Which names should become shorter?</b>\n")
             + html.escape(
-                "Der ausgeschriebene Name bleibt als weiterer Name am Ort, darum wird der "
-                "Ort überall weiter gefunden. Den kurzen Namen kannst du nach einem "
-                "Doppelklick ändern."
+                _(
+                    "The full name is kept as an additional name of the place, so the place "
+                    "can still be found everywhere. You can change the short name after a "
+                    "double-click."
+                )
             )
         )
         box.pack_start(text, False, False, 0)
@@ -137,15 +146,15 @@ class Fenster:
         self.reich = Reich(self.db)
         if self.reich.noetig:
             box.pack_start(self._reichsfeld(), False, False, 0)
-        self.alle = Gtk.CheckButton(label="Alle Orte der Datenbank, nicht nur diese Hierarchie")
+        self.alle = Gtk.CheckButton(label=_("All places in the database, not only this hierarchy"))
         self.alle.set_active(fen.place is None)
         self.alle.set_sensitive(fen.place is not None)
         self.alle.connect("toggled", lambda _k: self.fuelle())
         box.pack_start(
             fen._zeile(
                 self.alle,
-                fen._knopf("Alle anhaken", lambda _k: self._setze(True)),
-                fen._knopf("Keine", lambda _k: self._setze(False)),
+                fen._knopf(_("Check all"), lambda _k: self._setze(True)),
+                fen._knopf(_("None"), lambda _k: self._setze(False)),
             ),
             False, False, 0,
         )  # fmt: skip
@@ -155,7 +164,7 @@ class Fenster:
         haken.connect("toggled", self._umschalten)
         liste.append_column(Gtk.TreeViewColumn("", haken, active=0))
         for nummer, (titel, breite) in enumerate(
-            (("Jetzt", 290), ("Kurz (Doppelklick zum Ändern)", 240), ("Ort", 170)), 1
+            ((_("Now"), 290), (_("Short (double-click to change)"), 240), (_("Place"), 170)), 1
         ):
             feld = Gtk.CellRendererText()
             if nummer == 2:
@@ -183,7 +192,7 @@ class Fenster:
         self.reich_an.set_active(reich.an)
         self.reich_jahr = Gtk.SpinButton.new_with_range(1400, 1806, 1)
         self.reich_jahr.set_value(reich.jahr)
-        self.reich_kurz = Gtk.CheckButton(label="kurz (HRR, HRR DN)")
+        self.reich_kurz = Gtk.CheckButton(label=_("short (HRR, HRR DN)"))
         self.reich_kurz.set_active(reich.kurz)
         vorschau = fen._text()
         vorschau.set_max_width_chars(100)
@@ -196,10 +205,12 @@ class Fenster:
             vorschau.set_markup(
                 "<small>%s</small>"
                 % html.escape(
-                    "Ergebnis: „%s“ bis %d, „%s“ ab %d. Der Zusatz ist ab 1474 belegt und "
-                    "steht 1512 in den Akten des Reichstags zu Köln. Ein förmlicher Titel "
-                    "war er nach heutiger Forschung wohl nie. Eigene Daten an diesen "
-                    "beiden Namen werden ersetzt."
+                    _(
+                        "Result: “%s” until %d, “%s” from %d. The addition is documented "
+                        "from 1474 and appears in the records of the Imperial Diet of "
+                        "Cologne in 1512. According to current research it was probably "
+                        "never a formal title. Your own dates on these two names are replaced."
+                    )
                     % (form(namen.REICH), reich.jahr - 1, form(namen.NATION), reich.jahr)
                 )
             )
@@ -214,7 +225,7 @@ class Fenster:
         innen.pack_start(self.reich_an, False, False, 0)
         innen.pack_start(
             fen._zeile(
-                fen._text("„Deutscher Nation“ ab dem Jahr"), self.reich_jahr, self.reich_kurz
+                fen._text(_("“Deutscher Nation” from the year")), self.reich_jahr, self.reich_kurz
             ),
             False, False, 0,
         )  # fmt: skip
@@ -233,14 +244,16 @@ class Fenster:
 
     def _zaehle(self):
         anzahl = sum(z.an for z in self.zeilen) + self.reich.an
-        self.ok.set_label("Angehaktes übernehmen (%d)" % anzahl)
+        self.ok.set_label(_("Apply checked ones (%d)") % anzahl)
         self.ok.set_sensitive(anzahl > 0)
         if not self.zeilen:
-            text = "Hier gibt es keine weiteren Namen, die sich kürzen lassen."
+            text = _("There are no other names here that can be shortened.")
         elif any(not kern.darf_kuerzen(kern.ort(self.db, z.handle).get_type()) for z in self.zeilen):
             text = (
-                "Nicht vorab angehakt sind Kreise und kleine Orte: Dort kann das Wort zum "
-                "Namen gehören, wie beim Landkreis „Herzogtum Lauenburg“."
+                _(
+                    "Districts and small places are not checked in advance: there the word "
+                    "may be part of the name, as in the district “Herzogtum Lauenburg”."
+                )
             )
         else:
             text = ""
@@ -280,10 +293,10 @@ def zeige(fen, rueckgaengig):
                 fen._setze_ort(kern.ort(db, bleibt))
         return ausfuehren(db, auswahl)
 
-    anzahl = rueckgaengig.ausfuehren(db, "Namen gekürzt oder datiert", tun)
+    anzahl = rueckgaengig.ausfuehren(db, _("Names shortened or dated"), tun)
     teile = []
     if reich.an:
-        teile.append("Heiliges Römisches Reich: ein Ort mit zwei datierten Namen.")
+        teile.append(_("Holy Roman Empire: one place with two dated names."))
     if anzahl:
-        teile.append("%d %s gekürzt." % (anzahl, "Name" if anzahl == 1 else "Namen"))
-    return " ".join(teile + ["Zurück geht es mit „Rückgängig“ oben rechts."])
+        teile.append(_("%d %s shortened.") % (anzahl, _("Name") if anzahl == 1 else _("names")))
+    return " ".join(teile + [_("You can go back with “Undo” at the top right.")])

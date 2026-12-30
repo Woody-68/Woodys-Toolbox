@@ -736,7 +736,7 @@ class KugelNetz(Gtk.DrawingArea):
         # --- Hinweis auf ausgelassene Personen
         hidden = self.skipped + getattr(self, "hidden", 0)
         if hidden:
-            self._text(cr, self._("%d weitere nicht gezeigt") % hidden, 8, height - 22,
+            self._text(cr, self._("%d more not shown") % hidden, 8, height - 22,
                        8.5, False, fg, 0.55, width - 16)
 
     def fills(self, width, height):

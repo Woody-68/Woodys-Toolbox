@@ -1,0 +1,434 @@
+# Werkzeug_Patenverbindungen for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Werkzeug_Patenverbindungen\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: is\n"
+
+#: patenverbindungen_info.py
+msgid "Version"
+msgstr "Útgáfa"
+
+#: patenverbindungen_info.py
+msgid "Files dated"
+msgstr "Skrár frá"
+
+#: patenverbindungen_info.py
+msgid "Authors"
+msgstr "Höfundar"
+
+#: patenverbindungen_info.py
+msgid "License"
+msgstr "Leyfi"
+
+#: patenverbindungen_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), útgáfa 2 eða nýrri"
+
+#: patenverbindungen_info.py
+msgid "Folder"
+msgstr "Mappa"
+
+#: patenverbindungen_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Skrána %s vantar."
+
+#: patenverbindungen_info.py werkzeug_patenverbindungen.py
+msgid "Close"
+msgstr "Loka"
+
+#: patenverbindungen_info.py
+msgid "License text …"
+msgstr "Leyfistexti …"
+
+#: patenverbindungen_info.py
+msgid "Manual …"
+msgstr "Leiðbeiningar …"
+
+#: patenverbindungen_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Þessi viðbót er frjáls hugbúnaður: þú mátt nota hana, deila henni og breyta. Henni fylgir engin ábyrgð."
+
+#: patenverbindungen_info.py
+msgid "About …"
+msgstr "Um viðbótina …"
+
+#: patenverbindungen_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Sýna útgáfu, höfunda og leyfi þessarar viðbótar"
+
+#: werkzeug_patenverbindungen.gpr.py werkzeug_patenverbindungen.py
+msgid "Godparent connections"
+msgstr "Tengsl um guðforeldra"
+
+#: werkzeug_patenverbindungen.gpr.py
+msgid "Finds families sharing a godparent or witness and searches connections between them via ancestors, descendants and marriages – with hints and a tree."
+msgstr "Finnur fjölskyldur með sama guðforeldri eða vott og leitar tengsla um forfeður, afkomendur og hjónabönd – með vísbendingum og ættartré."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching godparents"
+msgstr "Leitað að guðforeldrum"
+
+#: werkzeug_patenverbindungen.py
+msgid "child of"
+msgstr "barn"
+
+#: werkzeug_patenverbindungen.py
+msgid "parent of"
+msgstr "foreldri"
+
+#: werkzeug_patenverbindungen.py
+msgid "married to"
+msgstr "gift"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Blood relatives: %s (steps: %d)"
+msgstr "Blóðskyld: %s (skref: %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "related"
+msgstr "skyld"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Related by marriage (steps: %d)"
+msgstr "Tengd með mægðum (skref: %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "no connection found"
+msgstr "engin tengsl fundust"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent is connected to family %s: %s"
+msgstr "Guðforeldrið tengist fjölskyldu %s: %s"
+
+#: werkzeug_patenverbindungen.py
+msgid "Mother"
+msgstr "Móðir"
+
+#: werkzeug_patenverbindungen.py
+msgid "Father"
+msgstr "Faðir"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent %s has the name %s like %s %s in family %s – perhaps siblings or uncle/aunt."
+msgstr "Guðforeldrið %s ber nafnið %s eins og %s %s í fjölskyldu %s – kannski systkini eða frændi/frænka."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps siblings."
+msgstr "Sama nafn %s: %s – kannski systkini."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps related."
+msgstr "Sama nafn %s: %s – kannski skyld."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Similar sounding names %s / %s: %s – spelling variants?"
+msgstr "Lík nöfn %s / %s: %s – stafsetningarafbrigði?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Common places: %s – neighbors or relatives in the place?"
+msgstr "Sameiginlegir staðir: %s – nágrannar eða ættingjar á staðnum?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) about the same age as %s – siblings or cousins possible."
+msgstr "Guðforeldri (*%d) á svipuðum aldri og %s – systkini eða frændsystkini möguleg."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) a generation older than %s – uncle/aunt or grandparent possible."
+msgstr "Guðforeldri (*%d) kynslóð eldra en %s – frændi/frænka eða afi/amma möguleg."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family A) was %s at family B."
+msgstr "%s (fjölskylda A) var sjálf(ur) %s hjá fjölskyldu B."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family B) was %s at family A."
+msgstr "%s (fjölskylda B) var sjálf(ur) %s hjá fjölskyldu A."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was also godparent/witness for both families."
+msgstr "%s var einnig guðforeldri/vottur hjá báðum fjölskyldum."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid " (look for a baptism around %d)"
+msgstr " (leitið að skírn um %d)"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Parents of %s (family %s) are not recorded%s."
+msgstr "Foreldrar %s (fjölskylda %s) eru ekki skráðir%s."
+
+#: werkzeug_patenverbindungen.py
+msgid "Hints"
+msgstr "Vísbendingar"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: note"
+msgstr "Tengsl um guðforeldra: athugasemd"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: tag"
+msgstr "Tengsl um guðforeldra: merki"
+
+#: werkzeug_patenverbindungen.py
+msgid "Collecting godparenthoods"
+msgstr "Safna guðforeldratengslum"
+
+#: werkzeug_patenverbindungen.py
+msgid "no family of their own"
+msgstr "án eigin fjölskyldu"
+
+#: werkzeug_patenverbindungen.py
+msgid "no year"
+msgstr "án árs"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "No person selected"
+msgstr "Enginn einstaklingur valinn"
+
+#: werkzeug_patenverbindungen.py
+msgid "Active person"
+msgstr "Virkur einstaklingur"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose person …"
+msgstr "Veldu einstakling …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Role"
+msgstr "Hlutverk"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparents and witnesses"
+msgstr "Guðforeldrar og vottar"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparents only"
+msgstr "aðeins guðforeldrar"
+
+#: werkzeug_patenverbindungen.py
+msgid "witnesses only"
+msgstr "aðeins vottar"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search depth"
+msgstr "Leitardýpt"
+
+#: werkzeug_patenverbindungen.py
+msgid "Maximum number of steps (parents, children, marriages) in a connection"
+msgstr "Hámarksfjöldi skrefa (foreldrar, börn, hjónabönd) í tengslum"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search all godparents"
+msgstr "Leita að öllum guðforeldrum"
+
+#: werkzeug_patenverbindungen.py
+msgid "Lists everyone who was godparent or witness for at least two families"
+msgstr "Sýnir alla sem voru guðforeldrar eða vottar hjá minnst tveimur fjölskyldum"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent / witness"
+msgstr "Guðforeldri / vottur"
+
+#: werkzeug_patenverbindungen.py
+msgid "Families"
+msgstr "Fjölskyldur"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family A"
+msgstr "Fjölskylda A"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family B"
+msgstr "Fjölskylda B"
+
+#: werkzeug_patenverbindungen.py
+msgid "Connection"
+msgstr "Tengsl"
+
+#: werkzeug_patenverbindungen.py
+msgid "Note on the godparent"
+msgstr "Athugasemd hjá guðforeldri"
+
+#: werkzeug_patenverbindungen.py
+msgid "Saves the connection and hints for this pair as a research note on the godparent"
+msgstr "Vistar tengsl og vísbendingar parsins sem athugasemd (rannsókn) hjá guðforeldrinu"
+
+#: werkzeug_patenverbindungen.py
+msgid "Tag families"
+msgstr "Merkja fjölskyldur"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Adds the tag “%s” to both families and the godparent"
+msgstr "Setur merkið „%s“ á báðar fjölskyldur og guðforeldrið"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent link"
+msgstr "Guðforeldratengsl"
+
+#: werkzeug_patenverbindungen.py
+msgid "One godparent or witness"
+msgstr "Eitt guðforeldri eða vottur"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent network of a place"
+msgstr "Guðforeldranet staðar"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save as image …"
+msgstr "Vista sem mynd …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose godparent or witness"
+msgstr "Veldu guðforeldri eða vott"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d people were godparent or witness for at least two families."
+msgstr "%d einstaklingar voru guðforeldrar eða vottar hjá minnst tveimur fjölskyldum."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was godparent/witness for only %d family(ies) – at least two are needed to compare."
+msgstr "%s var aðeins guðforeldri/vottur hjá %d fjölskyldu(m) – minnst tvær þarf til samanburðar."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching connections"
+msgstr "Leitað að tengslum"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Families: %d, pairs: %d, connected: %d."
+msgstr "Fjölskyldur: %d, pör: %d, þar af tengd: %d."
+
+#: werkzeug_patenverbindungen.py
+msgid "Cancel"
+msgstr "Hætta við"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save"
+msgstr "Vista"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Vistað: %s"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note added to %s."
+msgstr "Athugasemd bætt við hjá %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note updated for %s."
+msgstr "Athugasemd hjá %s uppfærð."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Tag “%s” added to %d objects."
+msgstr "Merkið „%s“ sett á %d hluti."
+
+#: werkzeug_patenverbindungen.py
+msgid "Place"
+msgstr "Staður"
+
+#: werkzeug_patenverbindungen.py
+msgid "Enclosed places (hamlets, farms, church …) are included"
+msgstr "Undirstaðir (þorp, bæir, kirkja …) eru taldir með"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "from"
+msgstr "frá"
+
+#: werkzeug_patenverbindungen.py
+msgid "to"
+msgstr "til"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual only"
+msgstr "aðeins gagnkvæm"
+
+#: werkzeug_patenverbindungen.py
+msgid "Only families that provided godparents or witnesses for each other"
+msgstr "Aðeins fjölskyldur sem lögðu hvor annarri til guðforeldra eða votta"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "Reload"
+msgstr "Lesa aftur"
+
+#: werkzeug_patenverbindungen.py
+msgid "Reads all godparenthoods and witnesses again from the database"
+msgstr "Les öll guðforeldra- og vottatengsl aftur úr gagnagrunninum"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparent from this family"
+msgstr "guðforeldri úr þessari fjölskyldu"
+
+#: werkzeug_patenverbindungen.py
+msgid "Wedding witness"
+msgstr "Svaramaður"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual"
+msgstr "gagnkvæmt"
+
+#: werkzeug_patenverbindungen.py
+msgid "person without own family"
+msgstr "einstaklingur án eigin fjölskyldu"
+
+#: werkzeug_patenverbindungen.py
+msgid "Click: highlight family · double-click: edit"
+msgstr "Smellur: auðkenna fjölskyldu · tvísmellur: breyta"
+
+#: werkzeug_patenverbindungen.py
+msgid "Year"
+msgstr "Ár"
+
+#: werkzeug_patenverbindungen.py
+msgid "from family"
+msgstr "úr fjölskyldu"
+
+#: werkzeug_patenverbindungen.py
+msgid "for family"
+msgstr "hjá fjölskyldu"
+
+#: werkzeug_patenverbindungen.py
+msgid "Double-click opens the event"
+msgstr "Tvísmellur opnar atburðinn"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "all places (%d)"
+msgstr "allir staðir (%d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "No godparents or witnesses between different families found."
+msgstr "Engin guðforeldri eða vottar fundust milli ólíkra fjölskyldna."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d families, %d connections, %d of them mutual."
+msgstr "%d fjölskyldur, %d tengsl, þar af %d gagnkvæm."

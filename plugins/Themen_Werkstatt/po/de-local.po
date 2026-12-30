@@ -1,0 +1,672 @@
+# Themen_Werkstatt for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Themen_Werkstatt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de\n"
+
+#: themen_werkstatt.gpr.py
+msgid "Theme workshop (automatic)"
+msgstr "Themen-Werkstatt (Automatik)"
+
+#: themen_werkstatt.gpr.py
+msgid "Applies the theme's default font when switching themes and optionally switches light/dark following the operating system or the time of day."
+msgstr "Stellt beim Themenwechsel die Standardschrift des Themas ein und schaltet auf Wunsch Hell/Dunkel nach Betriebssystem oder Uhrzeit um."
+
+#: themen_werkstatt.gpr.py themen_werkstatt.py
+msgid "Theme workshop"
+msgstr "Themen-Werkstatt"
+
+#: themen_werkstatt.gpr.py
+msgid "Choose themes with preview, build your own theme, light/dark automatic, adapt tag colours, icons matching the theme."
+msgstr "Themen mit Vorschau wählen, eigenes Thema zusammenstellen, Hell/Dunkel-Automatik, Etikettfarben anpassen, Symbole passend zum Thema."
+
+#: themen_werkstatt.py
+msgid "Modern GTK 3 theme for Gramps based on Adwaita"
+msgstr "Modernes GTK-3-Thema für Gramps auf Basis von Adwaita"
+
+#: themen_werkstatt.py
+msgid "Sunset: menu bar and selection fade from orange through pink to violet"
+msgstr "Sonnenuntergang: Menüleiste und Auswahl als Verlauf von Orange über Rosa zu Violett"
+
+#: themen_werkstatt.py
+msgid "Sepia like an archive room by lamplight, golden accent"
+msgstr "Sepia wie ein Archivraum bei Lampenlicht, goldener Akzent"
+
+#: themen_werkstatt.py
+msgid "Red, blue, yellow and bold black lines, no rounded corners – form follows function"
+msgstr "Rot, Blau, Gelb und kräftige schwarze Linien, keine Rundungen – Form folgt Funktion"
+
+#: themen_werkstatt.py
+msgid "Technical drawing: white grid on blue, dashed lines; light: graph paper"
+msgstr "Technische Zeichnung: weißes Raster auf Blau, gestrichelte Linien; hell: Millimeterpapier"
+
+#: themen_werkstatt.py
+msgid "Ivory with burgundy red, classic book typeface, slightly larger"
+msgstr "Elfenbein mit Bordeaux-Rot, klassische Buchschrift, etwas größer"
+
+#: themen_werkstatt.py
+msgid "Plain, small font, tight rows – many people at a glance"
+msgstr "Schlicht, kleine Schrift, enge Zeilen – viele Personen auf einen Blick"
+
+#: themen_werkstatt.py
+msgid "Maximum contrast, yellow selection, large clear font – especially easy to read"
+msgstr "Maximaler Kontrast, gelbe Auswahl, große klare Schrift – besonders gut lesbar"
+
+#: themen_werkstatt.py
+msgid "Copper and printing ink, double lines like the frame of an old engraving"
+msgstr "Kupfer und Druckerschwärze, doppelte Linien wie der Rahmen eines alten Stichs"
+
+#: themen_werkstatt.py
+msgid "Soft violet and rosé, gentle rounded shapes"
+msgstr "Sanftes Violett und Rosé, weiche runde Formen"
+
+#: themen_werkstatt.py
+msgid "Night blue with a turquoise accent, modern narrow font"
+msgstr "Nachtblau mit türkisem Akzent, moderne schmale Schrift"
+
+#: themen_werkstatt.py
+msgid "Cool white and ice blue, clear sans-serif font, plenty of space"
+msgstr "Kühles Weiß und Eisblau, klare serifenlose Schrift, viel Luft"
+
+#: themen_werkstatt.py
+msgid "Deep sea: turquoise over dark teal, wave gradients, very round shapes; light: lagoon"
+msgstr "Tiefsee: Türkis über dunklem Petrol, Wellenverläufe, sehr runde Formen; hell: Lagune"
+
+#: themen_werkstatt.py
+msgid "Warm parchment with brown ink – like an old parish register"
+msgstr "Warmes Pergament mit brauner Tinte – wie ein altes Kirchenbuch"
+
+#: themen_werkstatt.py
+msgid "Northern lights: green and violet shimmer across the night sky; light: morning sky"
+msgstr "Nordlicht: grün-violetter Schimmer über dem Nachthimmel; hell: Morgenhimmel"
+
+#: themen_werkstatt.py
+msgid "Bridge of a spaceship: rounded control panels in amber and lilac on night blue; light: day shift"
+msgstr "Brücke eines Raumschiffs: runde Bedienfelder in Bernstein und Flieder auf Nachtblau; hell: Tagschicht"
+
+#: themen_werkstatt.py
+msgid "Soft shadows instead of lines: buttons stand out, fields are pressed in (neumorphism)"
+msgstr "Weiche Schatten statt Linien: Knöpfe treten hervor, Felder sind eingedrückt (Neumorphismus)"
+
+#: themen_werkstatt.py
+msgid "Fantasy chronicle: parchment, forest green and gold, ornate double frames; dark: elven forest at night"
+msgstr "Fantasy-Chronik: Pergament, Waldgrün und Gold, verzierte Doppelrahmen; dunkel: Elbenwald bei Nacht"
+
+#: themen_werkstatt.py
+msgid "Japanese calm: white and cherry blossom pink, fine lines, plenty of room; dark: cherry blossom at night"
+msgstr "Japanische Ruhe: Weiß und Kirschblütenrosa, feine Linien, viel Raum; dunkel: Nachtkirsche"
+
+#: themen_werkstatt.py
+msgid "Neutral graphite grey with an orange accent, sober and high in contrast"
+msgstr "Neutrales Graphitgrau mit orangem Akzent, sachlich und kontrastreich"
+
+#: themen_werkstatt.py
+msgid "Space saga: starry sky, golden yellow lettering and laser red; light: desert planet in sunlight"
+msgstr "Weltraum-Saga: Sternenhimmel, goldgelbe Schrift und Laserrot; hell: Wüstenplanet im Sonnenlicht"
+
+#: themen_werkstatt.py
+msgid "Neon of the 80s: pink and cyan glow on midnight violet; light: vaporwave pastel"
+msgstr "Neon der 80er: Pink und Cyan leuchten auf Mitternachtsviolett; hell: Vaporwave-Pastell"
+
+#: themen_werkstatt.py
+msgid "Green phosphor on black like an old mainframe; light: green-striped continuous paper"
+msgstr "Grüner Phosphor auf Schwarz wie ein alter Großrechner; hell: grün gestreiftes Endlospapier"
+
+#: themen_werkstatt.py
+msgid "Moss green and wood, friendly rounded font"
+msgstr "Moosgrün und Holz, freundliche runde Schrift"
+
+#: themen_werkstatt.py
+msgid "Bookmark"
+msgstr "Lesezeichen"
+
+#: themen_werkstatt.py
+msgctxt "map or chart"
+msgid "Zoom"
+msgstr "Zoom"
+
+#: themen_werkstatt.py
+msgid "List"
+msgstr "Liste"
+
+#: themen_werkstatt.py
+msgid "List, grouped"
+msgstr "Liste, gruppiert"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Merge"
+msgstr "Zusammenführen"
+
+#: themen_werkstatt.py
+msgid "Not private"
+msgstr "Nicht vertraulich"
+
+#: themen_werkstatt.py
+msgid "Font"
+msgstr "Schriftart"
+
+#: themen_werkstatt.py
+msgctxt "zoom"
+msgid "Show all"
+msgstr "Ganz zeigen"
+
+#: themen_werkstatt.py
+msgid "Full width"
+msgstr "Ganze Breite"
+
+#: themen_werkstatt.py
+msgid "Map pin"
+msgstr "Kartennadel"
+
+#: themen_werkstatt.py
+msgid "Copy"
+msgstr "Kopieren"
+
+#: themen_werkstatt.py
+msgid "Paste"
+msgstr "Einfügen"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Search"
+msgstr "Suchen"
+
+#: themen_werkstatt.py
+msgid "Back"
+msgstr "Zurück"
+
+#: themen_werkstatt.py
+msgid "Up"
+msgstr "Nach oben"
+
+#: themen_werkstatt.py
+msgid "Down"
+msgstr "Nach unten"
+
+#: themen_werkstatt.py
+msgid "New"
+msgstr "Neu"
+
+#: themen_werkstatt.py
+msgid "Open"
+msgstr "Öffnen"
+
+#: themen_werkstatt.py
+msgid "Save"
+msgstr "Speichern"
+
+#: themen_werkstatt.py
+msgid "Print"
+msgstr "Drucken"
+
+#: themen_werkstatt.py
+msgid "Information"
+msgstr "Hinweis"
+
+#: themen_werkstatt.py
+msgid "Question"
+msgstr "Frage"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Key"
+msgstr "Schlüssel"
+
+#: themen_werkstatt.py
+msgid "light variant"
+msgstr "helle Variante"
+
+#: themen_werkstatt.py
+msgid "dark variant"
+msgstr "dunkle Variante"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours to theme"
+msgstr "Etikettfarben an Thema anpassen"
+
+#: themen_werkstatt.py
+msgid "Restore tag colours"
+msgstr "Etikettfarben wiederherstellen"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Family Trees"
+msgstr "Stammbaum"
+
+#: themen_werkstatt.py
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "View"
+msgstr "Ansicht"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Help"
+msgstr "Hilfe"
+
+#: themen_werkstatt.py
+msgid "People"
+msgstr "Personen"
+
+#: themen_werkstatt.py
+msgid "Relationships"
+msgstr "Beziehungen"
+
+#: themen_werkstatt.py
+msgid "Families"
+msgstr "Familien"
+
+#: themen_werkstatt.py
+msgid "Charts"
+msgstr "Diagramme"
+
+#: themen_werkstatt.py
+msgid "Events"
+msgstr "Ereignisse"
+
+#: themen_werkstatt.py
+msgid "Name"
+msgstr "Name"
+
+#: themen_werkstatt.py
+msgid "Birth date"
+msgstr "Geburtsdatum"
+
+#: themen_werkstatt.py
+msgid "Notes"
+msgstr "Notizen"
+
+#: themen_werkstatt.py
+msgid "Baptism"
+msgstr "Taufe"
+
+#: themen_werkstatt.py
+msgid "Themes"
+msgstr "Themen"
+
+#: themen_werkstatt.py
+msgid "Own theme"
+msgstr "Eigenes Thema"
+
+#: themen_werkstatt.py
+msgid "Icons"
+msgstr "Symbole"
+
+#: themen_werkstatt.py
+msgid "Own icons"
+msgstr "Eigene Symbole"
+
+#: themen_werkstatt.py
+msgid "Automatic"
+msgstr "Automatik"
+
+#: themen_werkstatt.py
+msgid "Tag colours"
+msgstr "Etikettfarben"
+
+#: themen_werkstatt.py themen_werkstatt_info.py
+msgid "Close"
+msgstr "Schließen"
+
+#: themen_werkstatt.py
+msgid "Dark variant"
+msgstr "Dunkle Variante"
+
+#: themen_werkstatt.py
+msgid "Back to previous theme"
+msgstr "Zurück zum vorherigen Thema"
+
+#: themen_werkstatt.py
+msgid "Clicking a card applies the theme immediately."
+msgstr "Klick auf eine Karte stellt das Thema sofort ein."
+
+#: themen_werkstatt.py
+msgid "Right-click: Preferences › Theme and more"
+msgstr "Rechtsklick: Einstellungen › Thema und mehr"
+
+#: themen_werkstatt.py
+msgid "System font"
+msgstr "Systemschrift"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme: %s"
+msgstr "Thema: %s"
+
+#: themen_werkstatt.py
+msgid "Open Preferences › Theme (theme is applied)"
+msgstr "Einstellungen › Thema öffnen (Thema wird eingestellt)"
+
+#: themen_werkstatt.py
+msgid "Apply theme"
+msgstr "Thema einstellen"
+
+#: themen_werkstatt.py
+msgid "Use as starting point for your own theme"
+msgstr "Als Ausgangsthema für ein eigenes Thema"
+
+#: themen_werkstatt.py
+msgid "Open theme folder"
+msgstr "Ordner des Themas öffnen"
+
+#: themen_werkstatt.py
+msgid "The “Themes” addon is not installed – Preferences has no “Theme” tab."
+msgstr "Das Addon „Themes“ ist nicht installiert – die Einstellungen haben keinen Reiter „Thema“."
+
+#: themen_werkstatt.py
+msgid "My theme"
+msgstr "Mein Thema"
+
+#: themen_werkstatt.py
+msgid "Starting theme"
+msgstr "Ausgangsthema"
+
+#: themen_werkstatt.py
+msgid "Background"
+msgstr "Hintergrund"
+
+#: themen_werkstatt.py
+msgid "Lists and fields"
+msgstr "Listen und Felder"
+
+#: themen_werkstatt.py
+msgctxt "theme color"
+msgid "Text"
+msgstr "Schrift"
+
+#: themen_werkstatt.py
+msgid "Accent / selection"
+msgstr "Akzent / Auswahl"
+
+#: themen_werkstatt.py
+msgid "Menu bar"
+msgstr "Menüleiste"
+
+#: themen_werkstatt.py
+msgid "Corner rounding"
+msgstr "Rundung der Ecken"
+
+#: themen_werkstatt.py
+msgid "Row spacing in lists"
+msgstr "Zeilenabstand in Listen"
+
+#: themen_werkstatt.py
+msgctxt "own theme"
+msgid "Font"
+msgstr "Schrift"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "In the style of %s"
+msgstr "Im Stil von %s"
+
+#: themen_werkstatt.py
+msgid "Original Gramps icons"
+msgstr "Originalsymbole von Gramps"
+
+#: themen_werkstatt.py
+msgid "Create and apply theme"
+msgstr "Thema anlegen und einstellen"
+
+#: themen_werkstatt.py
+msgid "The dark variant is calculated automatically from the colours."
+msgstr "Die dunkle Variante wird aus den Farben automatisch berechnet."
+
+#: themen_werkstatt.py
+msgid "Light"
+msgstr "Hell"
+
+#: themen_werkstatt.py
+msgid "Dark"
+msgstr "Dunkel"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme not created: %s"
+msgstr "Thema nicht angelegt: %s"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme “%s” created in %s"
+msgstr "Thema „%s“ angelegt in %s"
+
+#: themen_werkstatt.py
+msgid "Each theme has its own set of icons, which changes along with the theme. Here you can also choose one set permanently; it then stays the same for every theme."
+msgstr "Zu jedem Thema gehört ein eigener Satz Symbole, der beim Themenwechsel mitwechselt. Hier lässt sich auch ein Satz fest wählen, der dann bei jedem Thema bleibt."
+
+#: themen_werkstatt.py
+msgid "Maps that are already open show the new map pins only after restarting Gramps."
+msgstr "Bereits geöffnete Landkarten zeigen neue Kartennadeln erst nach einem Neustart von Gramps."
+
+#: themen_werkstatt.py
+msgid "Matching the theme"
+msgstr "Passend zum Thema"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Icons: %s"
+msgstr "Symbole: %s"
+
+#: themen_werkstatt.py
+msgid "Load your own pictures (PNG, SVG, JPG, ICO …), choose one or more icons on the left, click a picture on the right and assign it. Own icons apply to every theme. If a picture file is named like an icon (e.g. gramps-person.png), it is assigned right away when loading."
+msgstr "Eigene Bilder laden (PNG, SVG, JPG, ICO …), links ein oder mehrere Symbole wählen, rechts ein Bild anklicken und zuordnen. Eigene Symbole gelten bei jedem Thema. Heißt eine Bilddatei wie ein Symbol (z. B. gramps-person.png), wird sie beim Laden gleich zugeordnet."
+
+#: themen_werkstatt.py
+msgid "Now"
+msgstr "Jetzt"
+
+#: themen_werkstatt.py
+msgid "Icon"
+msgstr "Symbol"
+
+#: themen_werkstatt.py
+msgid "Own picture"
+msgstr "Eigenes Bild"
+
+#: themen_werkstatt.py
+msgid "File name"
+msgstr "Dateiname"
+
+#: themen_werkstatt.py
+msgid "Load pictures …"
+msgstr "Bilder laden …"
+
+#: themen_werkstatt.py
+msgid "Remove picture"
+msgstr "Bild entfernen"
+
+#: themen_werkstatt.py
+msgid "Assign picture to icons"
+msgstr "Bild den Symbolen zuordnen"
+
+#: themen_werkstatt.py
+msgid "Remove assignment"
+msgstr "Zuordnung aufheben"
+
+#: themen_werkstatt.py
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: themen_werkstatt.py
+msgid "Images"
+msgstr "Bilder"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d pictures loaded, %d of them assigned right away."
+msgstr "%d Bilder geladen, %d davon gleich zugeordnet."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Not readable: %s"
+msgstr "Nicht lesbar: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon on the left and a picture on the right."
+msgstr "Bitte links ein Symbol und rechts ein Bild wählen."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture assigned: %s"
+msgstr "Bild zugeordnet: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon that has its own picture on the left."
+msgstr "Bitte links ein Symbol mit eigenem Bild wählen."
+
+#: themen_werkstatt.py
+msgid "Assignment removed."
+msgstr "Zuordnung aufgehoben."
+
+#: themen_werkstatt.py
+msgid "Please choose a picture on the right."
+msgstr "Bitte rechts ein Bild wählen."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture removed: %s"
+msgstr "Bild entfernt: %s"
+
+#: themen_werkstatt.py
+msgid "Apply the theme's default font when switching themes"
+msgstr "Beim Themenwechsel die Standardschrift des Themas einstellen"
+
+#: themen_werkstatt.py
+msgid "Switch light/dark automatically"
+msgstr "Hell/Dunkel automatisch umschalten"
+
+#: themen_werkstatt.py
+msgid "Off – I switch myself"
+msgstr "Aus – ich schalte selbst um"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Like the operating system (%s)"
+msgstr "Wie das Betriebssystem (%s)"
+
+#: themen_werkstatt.py
+msgid "By time of day"
+msgstr "Nach Uhrzeit"
+
+#: themen_werkstatt.py
+msgid "Light from"
+msgstr "Hell ab"
+
+#: themen_werkstatt.py
+msgid "o'clock, dark from"
+msgstr "Uhr, dunkel ab"
+
+#: themen_werkstatt.py
+msgid "o'clock"
+msgstr "Uhr"
+
+#: themen_werkstatt.py
+msgid "The operating system setting cannot be read."
+msgstr "Die Einstellung des Betriebssystems ist nicht lesbar."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “dark”."
+msgstr "Das Betriebssystem ist zurzeit auf „dunkel“ eingestellt."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “light”."
+msgstr "Das Betriebssystem ist zurzeit auf „hell“ eingestellt."
+
+#: themen_werkstatt.py
+msgid "The automatic mode checks every minute."
+msgstr "Die Automatik prüft jede Minute."
+
+#: themen_werkstatt.py
+msgid "Tags colour the text of rows in the lists. Dark tag colours are hard to read in a dark theme, light ones in a light theme. Here all tag colours can be adapted – the hue stays, only the brightness changes. The original colours are saved beforehand."
+msgstr "Etiketten färben die Schrift der Zeilen in den Listen. Dunkle Etikettfarben sind im dunklen Thema kaum lesbar, helle im hellen. Hier lassen sich alle Etikettfarben passend machen – der Farbton bleibt, nur die Helligkeit ändert sich. Die ursprünglichen Farben werden vorher gesichert."
+
+#: themen_werkstatt.py
+msgid "Tag"
+msgstr "Etikett"
+
+#: themen_werkstatt.py
+msgid "Suggestion"
+msgstr "Vorschlag"
+
+#: themen_werkstatt.py
+msgid "for light themes"
+msgstr "für helle Themen"
+
+#: themen_werkstatt.py
+msgid "for dark themes"
+msgstr "für dunkle Themen"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours"
+msgstr "Etikettfarben anpassen"
+
+#: themen_werkstatt.py
+msgid "Restore original colours"
+msgstr "Ursprüngliche Farben wiederherstellen"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours adapted."
+msgstr "%d Etikettfarben angepasst."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours restored."
+msgstr "%d Etikettfarben wiederhergestellt."
+
+#: themen_werkstatt_info.py
+msgid "Version"
+msgstr "Version"
+
+#: themen_werkstatt_info.py
+msgid "Files dated"
+msgstr "Dateien vom"
+
+#: themen_werkstatt_info.py
+msgid "Authors"
+msgstr "Autoren"
+
+#: themen_werkstatt_info.py
+msgid "License"
+msgstr "Lizenz"
+
+#: themen_werkstatt_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), Version 2 oder später"
+
+#: themen_werkstatt_info.py
+msgid "Folder"
+msgstr "Ordner"
+
+#: themen_werkstatt_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Die Datei %s fehlt."
+
+#: themen_werkstatt_info.py
+msgid "License text …"
+msgstr "Lizenztext …"
+
+#: themen_werkstatt_info.py
+msgid "Manual …"
+msgstr "Anleitung …"
+
+#: themen_werkstatt_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Dieses Plugin ist freie Software: Sie dürfen es benutzen, weitergeben und verändern. Es kommt ohne jede Gewährleistung."
+
+#: themen_werkstatt_info.py
+msgid "About …"
+msgstr "Info …"
+
+#: themen_werkstatt_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Version, Autoren und Lizenz dieses Plugins anzeigen"

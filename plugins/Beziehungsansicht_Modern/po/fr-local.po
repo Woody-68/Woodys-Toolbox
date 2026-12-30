@@ -1,0 +1,688 @@
+# Beziehungsansicht_Modern for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Beziehungsansicht_Modern\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+
+#: beziehungsansicht_info.py
+msgid "Version"
+msgstr "Version"
+
+#: beziehungsansicht_info.py
+msgid "Files dated"
+msgstr "Fichiers du"
+
+#: beziehungsansicht_info.py
+msgid "Authors"
+msgstr "Auteurs"
+
+#: beziehungsansicht_info.py
+msgid "License"
+msgstr "Licence"
+
+#: beziehungsansicht_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "Licence publique générale GNU (GPL), version 2 ou ultérieure"
+
+#: beziehungsansicht_info.py
+msgid "Folder"
+msgstr "Dossier"
+
+#: beziehungsansicht_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Le fichier %s est introuvable."
+
+#: beziehungsansicht_info.py
+msgid "Close"
+msgstr "Fermer"
+
+#: beziehungsansicht_info.py
+msgid "License text …"
+msgstr "Texte de la licence …"
+
+#: beziehungsansicht_info.py
+msgid "Manual …"
+msgstr "Mode d’emploi …"
+
+#: beziehungsansicht_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Ce greffon est un logiciel libre : vous pouvez l’utiliser, le partager et le modifier. Il est fourni sans aucune garantie."
+
+#: beziehungsansicht_info.py
+msgid "About …"
+msgstr "À propos …"
+
+#: beziehungsansicht_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Afficher la version, les auteurs et la licence de ce greffon"
+
+#: beziehungsansicht_kugel.py
+#, python-format
+msgid "%d more not shown"
+msgstr "%d autres non affichés"
+
+#: beziehungsansicht_leiste.py beziehungsansicht_modern.py
+msgid "No active person selected."
+msgstr "Aucune personne active sélectionnée."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship view in three styles: cards (grandparents, parents, family, children), network and a rotatable sphere with all connections. Events, godparents and sources on the right."
+msgstr "Vue des relations en trois styles : cartes (grands-parents, parents, famille, enfants), réseau et sphère orientable avec tous les liens. À droite : événements, parrains, sources."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship network and rotatable relationship sphere around the active person."
+msgstr "Réseau et sphère orientable des relations autour de la personne active."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Events and sources"
+msgstr "Événements et sources"
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Life events, godparents and witnesses, other names, attributes, associations and sources of the active person. Part of Modern view."
+msgstr "Événements de la vie, parrains et témoins, autres noms, attributs, associations et sources de la personne active. Fait partie de Modern view."
+
+#: beziehungsansicht_modern.py
+msgid "Parish register page"
+msgstr "Page du registre paroissial"
+
+#: beziehungsansicht_modern.py
+msgid "Fit"
+msgstr "Ajuster"
+
+#: beziehungsansicht_modern.py
+msgid "Open with default application"
+msgstr "Ouvrir avec l'application par défaut"
+
+#: beziehungsansicht_modern.py
+msgid "image cannot be loaded"
+msgstr "image illisible"
+
+#: beziehungsansicht_modern.py
+msgid "not an image: open with default application"
+msgstr "pas une image : ouvrir avec l'application par défaut"
+
+#: beziehungsansicht_modern.py
+msgid "Modern Relationships"
+msgstr "Relations modernes"
+
+#: beziehungsansicht_modern.py
+msgid "Close (Esc)"
+msgstr "Fermer (Échap)"
+
+#: beziehungsansicht_modern.py
+msgid "Close full screen and show it in Gramps again"
+msgstr "Quitter le plein écran et réafficher dans Gramps"
+
+#: beziehungsansicht_modern.py
+msgid "Show full screen when opening"
+msgstr "Afficher en plein écran à l'ouverture"
+
+#: beziehungsansicht_modern.py
+msgid "Show the network and Sphere on the whole screen right away when the view opens"
+msgstr "Afficher le réseau et Sphere sur tout l'écran dès l'ouverture de la vue"
+
+#: beziehungsansicht_modern.py
+msgid "Full screen"
+msgstr "Plein écran"
+
+#: beziehungsansicht_modern.py
+msgid "Show on the whole screen (Esc closes, + and − change the size)"
+msgstr "Afficher sur tout l'écran (Échap ferme, + et − changent la taille)"
+
+#: beziehungsansicht_modern.py
+msgid "The picture is open in full screen."
+msgstr "L'image est ouverte en plein écran."
+
+#: beziehungsansicht_modern.py
+msgid "Show here again"
+msgstr "Réafficher ici"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Ajouter les parents"
+
+#: beziehungsansicht_modern.py
+msgid "unknown"
+msgstr "inconnu"
+
+#: beziehungsansicht_modern.py
+msgid "Grandparents"
+msgstr "Grands-parents"
+
+#: beziehungsansicht_modern.py
+msgid "Parents"
+msgstr "Parents"
+
+#: beziehungsansicht_modern.py
+msgid "Other parents"
+msgstr "Autres parents"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings:"
+msgstr "Frères et sœurs :"
+
+#: beziehungsansicht_modern.py
+msgid "Family"
+msgstr "Famille"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add partner"
+msgstr "+ Ajouter un conjoint"
+
+#: beziehungsansicht_modern.py
+msgid "+ Child"
+msgstr "+ Enfant"
+
+#: beziehungsansicht_modern.py
+msgid "Cards"
+msgstr "Cartes"
+
+#: beziehungsansicht_modern.py
+msgid "View 1: family as cards"
+msgstr "Vue 1 : la famille en cartes"
+
+#: beziehungsansicht_modern.py
+msgid "Network"
+msgstr "Réseau"
+
+#: beziehungsansicht_modern.py
+msgid "View 2: relationship network around the person"
+msgstr "Vue 2 : réseau de relations autour de la personne"
+
+#: beziehungsansicht_modern.py
+msgid "View 3: relationship sphere – drag with the mouse button to rotate"
+msgstr "Vue 3 : sphère des relations – faire tourner en maintenant le bouton de la souris"
+
+#: beziehungsansicht_modern.py
+msgid "Small"
+msgstr "Petit"
+
+#: beziehungsansicht_modern.py
+msgid "Medium"
+msgstr "Moyen"
+
+#: beziehungsansicht_modern.py
+msgid "Large"
+msgstr "Grand"
+
+#: beziehungsansicht_modern.py
+msgid "Font and box size"
+msgstr "Taille du texte et des cases"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more siblings"
+msgstr "%d autres frères et sœurs"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more ancestors"
+msgstr "%d autres ancêtres"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more descendants"
+msgstr "%d autres descendants"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more connections"
+msgstr "%d autres liens"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Marriage"
+msgstr "Mariage"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest"
+msgstr "Parrains, témoins, prêtre"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Associations"
+msgstr "Associations"
+
+#: beziehungsansicht_modern.py
+msgid "“Godparent → Baptism” = the active person was godparent at this person's event"
+msgstr "« Parrain → Baptême » = la personne active était parrain lors de cet événement"
+
+#: beziehungsansicht_modern.py
+msgid "Levels"
+msgstr "Niveaux"
+
+#: beziehungsansicht_modern.py
+msgid "How many levels of connections the sphere shows (3 in front, the rest behind)"
+msgstr "Nombre de niveaux de liens affichés (3 devant, le reste derrière)"
+
+#: beziehungsansicht_modern.py
+msgid "Back"
+msgstr "Retour"
+
+#: beziehungsansicht_modern.py
+msgid "Back to the previous main person of the sphere"
+msgstr "Revenir à la personne principale précédente de la sphère"
+
+#: beziehungsansicht_modern.py
+msgid "Realign"
+msgstr "Réaligner"
+
+#: beziehungsansicht_modern.py
+msgid "Turn the sphere back to the person"
+msgstr "Ramener la sphère sur la personne"
+
+#: beziehungsansicht_modern.py
+msgid "Simple"
+msgstr "Simple"
+
+#: beziehungsansicht_modern.py
+msgid "Simple display for less powerful PCs: no grid, blur or photos. While rotating, the sphere switches to it automatically if needed."
+msgstr "Affichage simple pour les PC moins puissants : sans grille, flou ni photos. En tournant, la sphère y passe automatiquement si nécessaire."
+
+#: beziehungsansicht_modern.py
+msgid "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · Double-click: edit · Wheel: size"
+msgstr "Glisser : tourner la sphère · Relâcher : la personne devant s'enclenche · Clic : personne au premier plan · Double-clic : modifier · Molette : taille"
+
+#: beziehungsansicht_modern.py
+msgid "Keys + − 0, Esc closes"
+msgstr "Touches + − 0, Échap ferme"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest, associations"
+msgstr "Parrains, témoins, prêtre, liens"
+
+#: beziehungsansicht_modern.py
+msgid "Mother"
+msgstr "Mère"
+
+#: beziehungsansicht_modern.py
+msgid "Father"
+msgstr "Père"
+
+#: beziehungsansicht_modern.py
+msgid "Uncle"
+msgstr "Oncle"
+
+#: beziehungsansicht_modern.py
+msgid "Aunt"
+msgstr "Tante"
+
+#: beziehungsansicht_modern.py
+msgid "Nephew"
+msgstr "Neveu"
+
+#: beziehungsansicht_modern.py
+msgid "Niece"
+msgstr "Nièce"
+
+#: beziehungsansicht_modern.py
+msgid "Father-in-law"
+msgstr "Beau-père"
+
+#: beziehungsansicht_modern.py
+msgid "Mother-in-law"
+msgstr "Belle-mère"
+
+#: beziehungsansicht_modern.py
+msgid "Son-in-law"
+msgstr "Gendre"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter-in-law"
+msgstr "Belle-fille"
+
+#: beziehungsansicht_modern.py
+msgid "Brother-in-law"
+msgstr "Beau-frère"
+
+#: beziehungsansicht_modern.py
+msgid "Sister-in-law"
+msgstr "Belle-sœur"
+
+#: beziehungsansicht_modern.py
+msgid "Cousin"
+msgstr "Cousin"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Cousin"
+msgstr "Cousine"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%s of %s"
+msgstr "%s de %s"
+
+#: beziehungsansicht_modern.py
+msgid "active person"
+msgstr "personne active"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestors"
+msgstr "Ancêtres"
+
+#: beziehungsansicht_modern.py
+msgid "Descendants"
+msgstr "Descendants"
+
+#: beziehungsansicht_modern.py
+msgid "Number of generations shown in the network (at most 10)"
+msgstr "Nombre de générations affichées dans le réseau (10 au maximum)"
+
+#: beziehungsansicht_modern.py
+msgid "Automatically fit the network to the visible area"
+msgstr "Ajuster automatiquement le réseau à la zone visible"
+
+#: beziehungsansicht_modern.py
+msgid "Reset size to 100 %"
+msgstr "Rétablir la taille à 100 %"
+
+#: beziehungsansicht_modern.py
+msgid "Mouse wheel: change size · drag with mouse button: move"
+msgstr "Molette : changer la taille · glisser avec le bouton : déplacer"
+
+#: beziehungsansicht_modern.py
+msgid "Choose which links the network and Sphere show"
+msgstr "Choisir les liens affichés par le réseau et Sphere"
+
+#: beziehungsansicht_modern.py
+msgid "Links"
+msgstr "Liens"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings"
+msgstr "Frères et sœurs"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide brothers and sisters"
+msgstr "Afficher ou masquer frères et sœurs"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents"
+msgstr "Parrains"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide godparents (in both directions)"
+msgstr "Afficher ou masquer parrains et marraines (dans les deux sens)"
+
+#: beziehungsansicht_modern.py
+msgid "Witnesses"
+msgstr "Témoins"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide marriage witnesses and other witnesses"
+msgstr "Afficher ou masquer les témoins de mariage et autres témoins"
+
+#: beziehungsansicht_modern.py
+msgid "Others"
+msgstr "Autres"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide priest, midwife, other roles and associations"
+msgstr "Afficher ou masquer prêtre, sage-femme, autres rôles et associations"
+
+#: beziehungsansicht_modern.py
+msgid "Grandfather"
+msgstr "Grand-père"
+
+#: beziehungsansicht_modern.py
+msgid "Grandmother"
+msgstr "Grand-mère"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandfather"
+msgstr "Arrière-grand-père"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandmother"
+msgstr "Arrière-grand-mère"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandfather"
+msgstr "Arrière-arrière-grand-père"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandmother"
+msgstr "Arrière-arrière-grand-mère"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestor"
+msgstr "Ancêtre"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Ancestor"
+msgstr "Ancêtre"
+
+#: beziehungsansicht_modern.py
+msgid "Grandson"
+msgstr "Petit-fils"
+
+#: beziehungsansicht_modern.py
+msgid "Granddaughter"
+msgstr "Petite-fille"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandson"
+msgstr "Arrière-petit-fils"
+
+#: beziehungsansicht_modern.py
+msgid "Great-granddaughter"
+msgstr "Arrière-petite-fille"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandson"
+msgstr "Arrière-arrière-petit-fils"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-granddaughter"
+msgstr "Arrière-arrière-petite-fille"
+
+#: beziehungsansicht_modern.py
+msgid "Descendant"
+msgstr "Descendant"
+
+#: beziehungsansicht_modern.py
+msgid "associated"
+msgstr "associé"
+
+#: beziehungsansicht_modern.py
+msgid "Sister"
+msgstr "Sœur"
+
+#: beziehungsansicht_modern.py
+msgid "Brother"
+msgstr "Frère"
+
+#: beziehungsansicht_modern.py
+msgid "Sibling"
+msgstr "Frère ou sœur"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter"
+msgstr "Fille"
+
+#: beziehungsansicht_modern.py
+msgid "Son"
+msgstr "Fils"
+
+#: beziehungsansicht_modern.py
+msgid "Child"
+msgstr "Enfant"
+
+#: beziehungsansicht_modern.py
+msgid "Wife"
+msgstr "Épouse"
+
+#: beziehungsansicht_modern.py
+msgid "Husband"
+msgstr "Époux"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Partner"
+msgstr "Conjoint"
+
+#: beziehungsansicht_modern.py
+msgid "Life events"
+msgstr "Événements de la vie"
+
+#: beziehungsansicht_modern.py
+msgid "Participants in own events"
+msgstr "Participants à ses propres événements"
+
+#: beziehungsansicht_modern.py
+msgid "Involved in events of others"
+msgstr "Participation aux événements d'autres"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Other names"
+msgstr "Autres noms"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Names tab)"
+msgstr "Double-clic : modifier la personne (onglet Noms)"
+
+#: beziehungsansicht_modern.py
+msgid "Attributes"
+msgstr "Attributs"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Attributes tab)"
+msgstr "Double-clic : modifier la personne (onglet Attributs)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Associations tab)"
+msgstr "Double-clic : modifier la personne (onglet Associations)"
+
+#: beziehungsansicht_modern.py
+msgid "Associated by others"
+msgstr "Associé par d'autres"
+
+#: beziehungsansicht_modern.py
+msgid "Sources"
+msgstr "Sources"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit citation"
+msgstr "Double-clic : modifier la citation"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Notes %d"
+msgstr "Notes %d"
+
+#: beziehungsansicht_modern.py
+msgid "Notes"
+msgstr "Notes"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Media %d"
+msgstr "Médias %d"
+
+#: beziehungsansicht_modern.py
+msgid "Gallery"
+msgstr "Galerie"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Citations %d"
+msgstr "Citations %d"
+
+#: beziehungsansicht_modern.py
+msgid "Source Citations"
+msgstr "Citations de source"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Double-click: edit person (%s tab)"
+msgstr "Double-clic : modifier la personne (onglet %s)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit event"
+msgstr "Double-clic : modifier l'événement"
+
+#: beziehungsansicht_modern.py
+msgid "Show parish register page"
+msgstr "Afficher la page du registre paroissial"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "and %d more – click to show all"
+msgstr "et %d autres – cliquer pour tout afficher"
+
+#: beziehungsansicht_modern.py
+msgid "Click: show all entries"
+msgstr "Clic : afficher toutes les entrées"
+
+#: beziehungsansicht_modern.py
+msgid "Source"
+msgstr "Source"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit family"
+msgstr "Double-clic : modifier la famille"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit"
+msgstr "Clic : placer au centre · Double-clic : modifier"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Clic : placer au centre · Double-clic : modifier la personne"
+
+#: beziehungsansicht_modern.py
+msgid "Edit person …"
+msgstr "Modifier la personne …"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections of this person …"
+msgstr "Liens par les parrains de cette personne …"
+
+#: beziehungsansicht_modern.py
+msgid "This person was never a godparent or witness"
+msgstr "Cette personne n'a jamais été parrain ou témoin"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center (active person)"
+msgstr "Placer au centre (personne active)"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections"
+msgstr "Liens par les parrains"
+
+#: beziehungsansicht_modern.py
+msgid "The tool “Godparent connections” is not installed. It is part of Woodys-Toolbox (folder Werkzeug_Patenverbindungen)."
+msgstr "L'outil « Liens par les parrains » n'est pas installé. Il fait partie de Woodys-Toolbox (dossier Werkzeug_Patenverbindungen)."
+
+#: beziehungsansicht_modern.py
+msgid "Network diagram"
+msgstr "Diagramme en réseau"
+
+#: beziehungsansicht_modern.py
+msgid "Show in Gramps"
+msgstr "Afficher dans Gramps"
+
+#: beziehungsansicht_modern.py
+msgid "Switch to the relationship view and show this person's network there"
+msgstr "Passer à la vue des relations et y afficher le réseau de cette personne"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center"
+msgstr "Placer au centre"
+
+#: beziehungsansicht_referenzen.py
+msgid "Open network diagram"
+msgstr "Ouvrir le diagramme en réseau"
+
+#: beziehungsansicht_referenzen.py
+#, python-format
+msgid "Open network diagram of %s"
+msgstr "Ouvrir le diagramme en réseau de %s"

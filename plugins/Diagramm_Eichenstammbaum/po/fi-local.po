@@ -1,0 +1,1569 @@
+# Diagramm_Eichenstammbaum for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Diagramm_Eichenstammbaum\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fi\n"
+
+#: eichenbaum.gpr.py eichenbaum_ansicht.py
+msgid "Family tree"
+msgstr "Maalattu sukupuu"
+
+#: eichenbaum.gpr.py
+msgid "Classic family tree drawn as an old oak: male line from the progenitor to a chosen descendant, siblings with partners and descendants on the branches, banner with the surname."
+msgstr "Perinteinen sukupuu vanhana tammena: miehinen linja kantaisästä valittuun jälkeläiseen, sisarukset puolisoineen ja jälkeläisineen oksilla, nauha sukunimellä."
+
+#: eichenbaum_ansicht.py
+msgid "Progenitor:"
+msgstr "Kantaisä:"
+
+#: eichenbaum_ansicht.py
+msgid "Oldest ancestor at the foot of the trunk. Click to choose another person."
+msgstr "Vanhin esi-isä rungon juurella. Napsauta valitaksesi toisen henkilön."
+
+#: eichenbaum_ansicht.py
+msgid "Top person:"
+msgstr "Loppuhenkilö:"
+
+#: eichenbaum_ansicht.py
+msgid "At the top of the trunk. Click to choose another descendant in the male line."
+msgstr "Rungon huipulla. Napsauta valitaksesi toisen jälkeläisen mieslinjassa."
+
+#: eichenbaum_ansicht.py
+msgid "Use the active person as the top person (the progenitor is looked up)"
+msgstr "Käytä aktiivista henkilöä loppuhenkilönä (kantaisä haetaan)"
+
+#: eichenbaum_ansicht.py
+msgid "Branches:"
+msgstr "Oksat:"
+
+#: eichenbaum_ansicht.py
+msgid "Generations on the branches: 1 = siblings only, 2 = with their children, 3 = with grandchildren …"
+msgstr "Sukupolvet oksilla: 1 = vain sisarukset, 2 = heidän lapsensa, 3 = lapsenlapset …"
+
+#: eichenbaum_ansicht.py
+msgid "Crown:"
+msgstr "Latvus:"
+
+#: eichenbaum_ansicht.py
+msgid "Generations of descendants of the top person in the crown"
+msgstr "Loppuhenkilön jälkeläisten sukupolvet latvustossa"
+
+#: eichenbaum_ansicht.py
+msgid "Tree style:"
+msgstr "Puun tyyli:"
+
+#: eichenbaum_ansicht.py
+msgid "Oak, lifelike"
+msgstr "Tammi, luonnonmukainen"
+
+#: eichenbaum_ansicht.py
+msgid "Painted oak"
+msgstr "Maalattu tammi"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese cherry"
+msgstr "Japaninkirsikka"
+
+#: eichenbaum_ansicht.py
+msgid "Pine on the rock"
+msgstr "Mänty kalliolla"
+
+#: eichenbaum_ansicht.py
+msgid "Bamboo"
+msgstr "Bambu"
+
+#: eichenbaum_ansicht.py
+msgid "Black and white, outlines"
+msgstr "Mustavalkoinen, ääriviivat"
+
+#: eichenbaum_ansicht.py
+msgid "Lines and text only"
+msgstr "Vain viivat ja teksti"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese ink"
+msgstr "Japanilainen tussi"
+
+#: eichenbaum_ansicht.py
+msgid "Copperplate engraving"
+msgstr "Kuparipiirros"
+
+#: eichenbaum_ansicht.py
+msgid "Watercolour"
+msgstr "Akvarelli"
+
+#: eichenbaum_ansicht.py
+msgid "Paper cut-out"
+msgstr "Paperileikkaus"
+
+#: eichenbaum_ansicht.py
+msgid "Old photograph"
+msgstr "Vanha valokuva"
+
+#: eichenbaum_ansicht.py
+msgid "How the tree is painted. Each tree style remembers its own settings from the Design tab."
+msgstr "Miten puu on maalattu. Jokainen tyyli muistaa omat ulkoasuasetuksensa."
+
+#: eichenbaum_ansicht.py
+msgid "Appearance"
+msgstr "Ulkoasu"
+
+#: eichenbaum_ansicht.py
+msgid "Zoom out"
+msgstr "Loitonna"
+
+#: eichenbaum_ansicht.py
+msgid "Zoom in"
+msgstr "Lähennä"
+
+#: eichenbaum_ansicht.py
+msgid "Fit"
+msgstr "Sovita"
+
+#: eichenbaum_ansicht.py
+msgid "Save …"
+msgstr "Tallenna …"
+
+#: eichenbaum_ansicht.py
+msgid "Save as image (PNG), PDF or SVG – for printing as a poster"
+msgstr "Tallenna kuvana (PNG), PDF:nä tai SVG:nä – julisteena tulostettavaksi"
+
+#: eichenbaum_ansicht.py
+msgid "People in the tree"
+msgstr "Henkilöt puussa"
+
+#: eichenbaum_ansicht.py
+msgid "Show daughters"
+msgstr "Näytä tyttäret"
+
+#: eichenbaum_ansicht.py
+msgid "Unticked, the tree shows male descendants only"
+msgstr "Ilman valintaa puu näyttää vain miespuoliset jälkeläiset"
+
+#: eichenbaum_ansicht.py
+msgid "Show daughters' children"
+msgstr "Näytä tytärten lapset"
+
+#: eichenbaum_ansicht.py
+msgid "Also shows the daughters' children. The generations are then spaced twice as far apart"
+msgstr "Näyttää myös tyttärien lapset. Sukupolvien väli on silloin kaksinkertainen"
+
+#: eichenbaum_ansicht.py
+msgid "Show spouses"
+msgstr "Näytä puolisot"
+
+#: eichenbaum_ansicht.py
+msgid "Shows each person's spouse beside them"
+msgstr "Näyttää jokaisen henkilön vieressä myös puolison"
+
+#: eichenbaum_ansicht.py
+msgid "Spread siblings evenly to the left and right"
+msgstr "Jaa sisarukset tasaisesti vasemmalle ja oikealle"
+
+#: eichenbaum_ansicht.py
+msgid "Unticked, older siblings are on the left, younger ones on the right"
+msgstr "Ilman valintaa vanhemmat sisarukset ovat vasemmalla, nuoremmat oikealla"
+
+#: eichenbaum_ansicht.py
+msgid "Crown, leaves and acorns"
+msgstr "Latvus, lehdet ja tammenterhot"
+
+#: eichenbaum_ansicht.py
+msgid "Tree top:"
+msgstr "Puun latva:"
+
+#: eichenbaum_ansicht.py
+msgid "rounded"
+msgstr "pyöreä"
+
+#: eichenbaum_ansicht.py
+msgid "tall and slender"
+msgstr "korkea ja hoikka"
+
+#: eichenbaum_ansicht.py
+msgid "wide and spreading"
+msgstr "leveä ja levittäytyvä"
+
+#: eichenbaum_ansicht.py
+msgid "sparse, few shoots"
+msgstr "harva, vähän versoja"
+
+#: eichenbaum_ansicht.py
+msgid "Shape of the shoots at the top of the tree"
+msgstr "Versojen muoto puun latvassa"
+
+#: eichenbaum_ansicht.py
+msgid "Height of the top:"
+msgstr "Latvan korkeus:"
+
+#: eichenbaum_ansicht.py
+msgid "low"
+msgstr "matala"
+
+#: eichenbaum_ansicht.py
+msgid "high"
+msgstr "korkea"
+
+#: eichenbaum_ansicht.py
+msgid "How far the shoots at the top reach upwards"
+msgstr "Kuinka korkealle latvan versot ulottuvat"
+
+#: eichenbaum_ansicht.py
+msgid "Foliage:"
+msgstr "Lehvistö:"
+
+#: eichenbaum_ansicht.py
+msgid "no foliage"
+msgstr "ei lehviä"
+
+#: eichenbaum_ansicht.py
+msgid "sparse"
+msgstr "vähän"
+
+#: eichenbaum_ansicht.py
+msgid "medium"
+msgstr "keskitaso"
+
+#: eichenbaum_ansicht.py
+msgid "dense"
+msgstr "tiheä"
+
+#: eichenbaum_ansicht.py
+msgid "How densely the oak leaves grow"
+msgstr "Kuinka tiheästi tammenlehdet kasvavat"
+
+#: eichenbaum_ansicht.py
+msgid "Season:"
+msgstr "Vuodenaika:"
+
+#: eichenbaum_ansicht.py
+msgid "summer"
+msgstr "kesä"
+
+#: eichenbaum_ansicht.py
+msgid "autumn"
+msgstr "syksy"
+
+#: eichenbaum_ansicht.py
+msgid "Summer: green leaves, autumn: coloured leaves"
+msgstr "Kesä: vihreät lehdet, syksy: värikkäät lehdet"
+
+#: eichenbaum_ansicht.py
+msgid "Leaf size:"
+msgstr "Lehtien koko:"
+
+#: eichenbaum_ansicht.py
+msgid "small"
+msgstr "pieni"
+
+#: eichenbaum_ansicht.py
+msgid "large"
+msgstr "suuri"
+
+#: eichenbaum_ansicht.py
+msgid "How large the oak leaves are drawn"
+msgstr "Kuinka suuriksi tammenlehdet piirretään"
+
+#: eichenbaum_ansicht.py
+msgid "Acorns:"
+msgstr "Tammenterhot:"
+
+#: eichenbaum_ansicht.py
+msgctxt "acorns"
+msgid "none"
+msgstr "ei yhtään"
+
+#: eichenbaum_ansicht.py
+msgid "very many"
+msgstr "hyvin paljon"
+
+#: eichenbaum_ansicht.py
+msgid "How many acorns hang on the tree, singly and in clusters"
+msgstr "Kuinka monta tammenterhoa puussa roikkuu, yksittäin ja ryhmissä"
+
+#: eichenbaum_ansicht.py
+msgid "Acorn size:"
+msgstr "Tammenterhojen koko:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the acorns are drawn"
+msgstr "Kuinka suuriksi tammenterhot piirretään"
+
+#: eichenbaum_ansicht.py
+msgid "Shields"
+msgstr "Kilvet"
+
+#: eichenbaum_ansicht.py
+msgid "Shield shape:"
+msgstr "Kilven muoto:"
+
+#: eichenbaum_ansicht.py
+msgid "coat-of-arms shield"
+msgstr "vaakunakilpi"
+
+#: eichenbaum_ansicht.py
+msgid "Knight's shield"
+msgstr "Ritarikilpi"
+
+#: eichenbaum_ansicht.py
+msgid "parchment (rolled)"
+msgstr "pergamentti (käärö)"
+
+#: eichenbaum_ansicht.py
+msgid "Old scroll"
+msgstr "Vanha kirjakäärö"
+
+#: eichenbaum_ansicht.py
+msgid "card"
+msgstr "kortti"
+
+#: eichenbaum_ansicht.py
+msgid "Shape and colour of the name shields"
+msgstr "Nimikilpien muoto ja väri"
+
+#: eichenbaum_ansicht.py
+msgid "Applies to the shield shape “Knight's shield”"
+msgstr "Koskee muotoa ”Ritarikilpi”"
+
+#: eichenbaum_ansicht.py
+msgid "Shield colour:"
+msgstr "Vaakunan väri:"
+
+#: eichenbaum_ansicht.py
+msgid "red"
+msgstr "punainen"
+
+#: eichenbaum_ansicht.py
+msgid "wine red"
+msgstr "viininpunainen"
+
+#: eichenbaum_ansicht.py
+msgid "dark blue"
+msgstr "tummansininen"
+
+#: eichenbaum_ansicht.py
+msgid "fir green"
+msgstr "kuusenvihreä"
+
+#: eichenbaum_ansicht.py
+msgid "black"
+msgstr "musta"
+
+#: eichenbaum_ansicht.py
+msgid "purple"
+msgstr "purppura"
+
+#: eichenbaum_ansicht.py
+msgid "rust red"
+msgstr "ruosteenpunainen"
+
+#: eichenbaum_ansicht.py
+msgid "grey-blue"
+msgstr "harmaansininen"
+
+#: eichenbaum_ansicht.py
+msgid "silver grey"
+msgstr "hopeanharmaa"
+
+#: eichenbaum_ansicht.py
+msgid "ochre"
+msgstr "okra"
+
+#: eichenbaum_ansicht.py
+msgid "Shield pattern:"
+msgstr "Vaakunan kuvio:"
+
+#: eichenbaum_ansicht.py
+msgid "with crossbar"
+msgstr "vyöllä"
+
+#: eichenbaum_ansicht.py
+msgid "coloured top"
+msgstr "värillinen yläosa"
+
+#: eichenbaum_ansicht.py
+msgid "no pattern"
+msgstr "ilman kuviota"
+
+#: eichenbaum_ansicht.py
+msgid "diagonal bar"
+msgstr "vinopalkki"
+
+#: eichenbaum_ansicht.py
+msgid "chevron"
+msgstr "kattohirsi"
+
+#: eichenbaum_ansicht.py
+msgid "divided vertically"
+msgstr "pystysuoraan jaettu"
+
+#: eichenbaum_ansicht.py
+msgid "four fields"
+msgstr "neljä kenttää"
+
+#: eichenbaum_ansicht.py
+msgid "with oak leaves"
+msgstr "tammenlehvin"
+
+#: eichenbaum_ansicht.py
+msgid "Shield outline:"
+msgstr "Kilven ääriviiva:"
+
+#: eichenbaum_ansicht.py
+msgid "classic"
+msgstr "klassinen"
+
+#: eichenbaum_ansicht.py
+msgid "pointed"
+msgstr "terävä"
+
+#: eichenbaum_ansicht.py
+msgid "rounded base"
+msgstr "alhaalta pyöreä"
+
+#: eichenbaum_ansicht.py
+msgid "curved"
+msgstr "kaareva"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the shields:"
+msgstr "Kilpien koko:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the shields of the people are, including the text. The spacing in the tree grows with them."
+msgstr "Henkilöiden kilpien koko teksteineen. Puun etäisyydet kasvavat mukana."
+
+#: eichenbaum_ansicht.py
+msgid "Dates:"
+msgstr "Päivämäärät:"
+
+#: eichenbaum_ansicht.py
+msgid "year only"
+msgstr "vain vuosi"
+
+#: eichenbaum_ansicht.py
+msgid "full date"
+msgstr "koko päivämäärä"
+
+#: eichenbaum_ansicht.py
+msgid "Only the year or the full date on the shields"
+msgstr "Vain vuosi tai koko päivämäärä kilvissä"
+
+#: eichenbaum_ansicht.py
+msgid "Given names:"
+msgstr "Etunimet:"
+
+#: eichenbaum_ansicht.py
+msgid "all given names"
+msgstr "kaikki etunimet"
+
+#: eichenbaum_ansicht.py
+msgid "call name"
+msgstr "kutsumanimi"
+
+#: eichenbaum_ansicht.py
+msgid "Show all given names or only the call name"
+msgstr "Näytä kaikki etunimet tai vain kutsumanimi"
+
+#: eichenbaum_ansicht.py
+msgid "Show place of birth"
+msgstr "Näytä syntymäpaikka"
+
+#: eichenbaum_ansicht.py
+msgid "Place of birth below the birth date on the shields"
+msgstr "Syntymäpaikka syntymäpäivän alla kilvissä"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the shields:"
+msgstr "Kilpien fontti:"
+
+#: eichenbaum_ansicht.py
+msgid "Font for names and dates on the shields"
+msgstr "Nimien ja päivämäärien fontti kilvissä"
+
+#: eichenbaum_ansicht.py
+msgid "Trunk and growth"
+msgstr "Runko ja kasvu"
+
+#: eichenbaum_ansicht.py
+msgid "Growth:"
+msgstr "Kasvu:"
+
+#: eichenbaum_ansicht.py
+msgid "almost neat"
+msgstr "lähes säännöllinen"
+
+#: eichenbaum_ansicht.py
+msgid "very gnarled"
+msgstr "erittäin oksainen"
+
+#: eichenbaum_ansicht.py
+msgid "How irregularly the trunk and branches grow"
+msgstr "Kuinka epäsäännöllisesti runko ja oksat kasvavat"
+
+#: eichenbaum_ansicht.py
+msgid "First branches:"
+msgstr "Ensimmäiset oksat:"
+
+#: eichenbaum_ansicht.py
+msgid "bottom"
+msgstr "alhaalla"
+
+#: eichenbaum_ansicht.py
+msgid "top"
+msgstr "ylhäällä"
+
+#: eichenbaum_ansicht.py
+msgid "How high on the trunk the first branches begin"
+msgstr "Miten korkealta rungosta ensimmäiset oksat alkavat"
+
+#: eichenbaum_ansicht.py
+msgid "Edit trunk and roots …"
+msgstr "Muokkaa runkoa ja juuria …"
+
+#: eichenbaum_ansicht.py
+msgid "Drag the trunk thicker or thinner with the mouse, up to the first branches. Also by right-clicking the trunk in the picture."
+msgstr "Vedä runkoa hiirellä paksummaksi tai ohuemmaksi ensimmäisiin oksiin asti. Myös hiiren oikealla painikkeella kuvan rungosta."
+
+#: eichenbaum_ansicht.py
+msgid "Tilt:"
+msgstr "Kallistus:"
+
+#: eichenbaum_ansicht.py
+msgid "left"
+msgstr "vasen"
+
+#: eichenbaum_ansicht.py
+msgid "right"
+msgstr "oikea"
+
+#: eichenbaum_ansicht.py
+msgid "Tilts the tree slightly to the left or right"
+msgstr "Kallistaa puuta hieman vasemmalle tai oikealle"
+
+#: eichenbaum_ansicht.py
+msgctxt "what to tilt"
+msgid "Tilt:"
+msgstr "Kallista:"
+
+#: eichenbaum_ansicht.py
+msgid "whole tree"
+msgstr "koko puu"
+
+#: eichenbaum_ansicht.py
+msgid "trunk only"
+msgstr "vain runko"
+
+#: eichenbaum_ansicht.py
+msgid "Tilt the whole tree or only the trunk up to the first row of branches"
+msgstr "Kallista koko puuta tai vain runkoa ensimmäiseen oksariviin asti"
+
+#: eichenbaum_ansicht.py
+msgid "Split trunk:"
+msgstr "Haljennut runko:"
+
+#: eichenbaum_ansicht.py
+msgid "no split"
+msgstr "ei halkeamaa"
+
+#: eichenbaum_ansicht.py
+msgid "deeply split"
+msgstr "syvälle haljennut"
+
+#: eichenbaum_ansicht.py
+msgid "The lower trunk is split lengthwise"
+msgstr "Rungon alaosa on haljennut pitkittäin"
+
+#: eichenbaum_ansicht.py
+msgid "Wedding ribbon size:"
+msgstr "Hääkoristenauhan koko:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the ribbon with the wedding date on the trunk is"
+msgstr "Kuinka suuri hääpäivän nauha rungossa on"
+
+#: eichenbaum_ansicht.py
+msgid "Roots and ground"
+msgstr "Juuret ja maa"
+
+#: eichenbaum_ansicht.py
+msgid "Roots:"
+msgstr "Juuret:"
+
+#: eichenbaum_ansicht.py
+msgid "strong and gnarled"
+msgstr "vahvat ja kyhmyiset"
+
+#: eichenbaum_ansicht.py
+msgid "short and stout"
+msgstr "lyhyet ja tanakat"
+
+#: eichenbaum_ansicht.py
+msgid "wide spreading"
+msgstr "laajalle levittäytyvät"
+
+#: eichenbaum_ansicht.py
+msgid "flat over the ground"
+msgstr "maata myöten"
+
+#: eichenbaum_ansicht.py
+msgid "many fine roots"
+msgstr "paljon hienoja juuria"
+
+#: eichenbaum_ansicht.py
+msgid "How the roots grow at the foot of the oak. Another shape replaces roots you have edited."
+msgstr "Miten juuret kasvavat tammen juurella. Toinen muoto korvaa itse muokatut juuret."
+
+#: eichenbaum_ansicht.py
+msgid "Drag roots longer, widen, branch or remove them with the mouse. Also by right-clicking a root in the picture."
+msgstr "Pidennä, levennä, haaroita tai poista juuria hiirellä. Myös napsauttamalla juurta kuvassa hiiren oikealla painikkeella."
+
+#: eichenbaum_ansicht.py
+msgid "Grass at the foot:"
+msgstr "Ruohoa juurella:"
+
+#: eichenbaum_ansicht.py
+msgctxt "grass"
+msgid "none"
+msgstr "ei yhtään"
+
+#: eichenbaum_ansicht.py
+msgid "lush"
+msgstr "rehevä"
+
+#: eichenbaum_ansicht.py
+msgid "How much grass grows at the foot of the oak"
+msgstr "Kuinka paljon ruohoa kasvaa tammen juurella"
+
+#: eichenbaum_ansicht.py
+msgid "Family banner"
+msgstr "Suvun viiri"
+
+#: eichenbaum_ansicht.py
+msgid "Banner:"
+msgstr "Nauha:"
+
+#: eichenbaum_ansicht.py
+msgid "Whether the family name banner is below or above the tree"
+msgstr "Onko sukunimiviiri puun alla vai yllä"
+
+#: eichenbaum_ansicht.py
+msgid "Banner shape:"
+msgstr "Nauhan muoto:"
+
+#: eichenbaum_ansicht.py
+msgid "A ribbon, a Japanese shape or an ornamental shield"
+msgstr "Nauha, japanilainen muoto tai koristekilpi"
+
+#: eichenbaum_ansicht.py
+msgid "Banner size:"
+msgstr "Nauhan koko:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the title banner is, including its lettering. Can also be set by right-clicking the banner."
+msgstr "Kuinka suuri otsikkonauha on teksteineen. Voidaan säätää myös napsauttamalla nauhaa hiiren oikealla painikkeella."
+
+#: eichenbaum_ansicht.py
+msgid "Banner curve:"
+msgstr "Nauhan kaarevuus:"
+
+#: eichenbaum_ansicht.py
+msgid "down"
+msgstr "alas"
+
+#: eichenbaum_ansicht.py
+msgid "up"
+msgstr "ylös"
+
+#: eichenbaum_ansicht.py
+msgid "Arches the middle of the banner upwards or lets it sag; the text follows the curve"
+msgstr "Kaartaa nauhan keskiosan ylös tai antaa sen roikkua; teksti seuraa kaarta"
+
+#: eichenbaum_ansicht.py
+msgid "Family tree of the … family"
+msgstr "Suvun … sukupuu"
+
+#: eichenbaum_ansicht.py
+msgid "Banner text:"
+msgstr "Nauhan teksti:"
+
+#: eichenbaum_ansicht.py
+msgid "Your own banner text. Leave empty for “Family tree of …”"
+msgstr "Oma teksti viiriin. Jätä tyhjäksi: ”Suvun sukupuu …”"
+
+#: eichenbaum_ansicht.py
+msgid "Period in the banner"
+msgstr "Aikajakso nauhassa"
+
+#: eichenbaum_ansicht.py
+msgid "Shows the years from the oldest to the newest entry below the text"
+msgstr "Näyttää tekstin alla vuodet vanhimmasta uusimpaan merkintään"
+
+#: eichenbaum_ansicht.py
+msgid "Title font:"
+msgstr "Otsikon fontti:"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the banner text"
+msgstr "Viirin tekstin fontti"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the period:"
+msgstr "Ajanjakson fontti:"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the years in the banner"
+msgstr "Nauhan vuosilukujen fontti"
+
+#: eichenbaum_ansicht.py
+msgid "Photos"
+msgstr "Kuvat"
+
+#: eichenbaum_ansicht.py
+msgid "Picture frame:"
+msgstr "Kehys:"
+
+#: eichenbaum_ansicht.py
+msgid "Gold, ornate"
+msgstr "Kulta, koristeltu"
+
+#: eichenbaum_ansicht.py
+msgid "Oak wood"
+msgstr "Tammipuu"
+
+#: eichenbaum_ansicht.py
+msgid "Silver"
+msgstr "Hopea"
+
+#: eichenbaum_ansicht.py
+msgid "Plain, dark"
+msgstr "Yksinkertainen, tumma"
+
+#: eichenbaum_ansicht.py
+msgid "Oval, gold"
+msgstr "Soikea, kulta"
+
+#: eichenbaum_ansicht.py
+msgid "No frame"
+msgstr "Ei kehystä"
+
+#: eichenbaum_ansicht.py
+msgid "Frame around the photos beside the tree"
+msgstr "Kehys puun vieressä olevien kuvien ympärillä"
+
+#: eichenbaum_ansicht.py
+msgid "Blend:"
+msgstr "Häivytys:"
+
+#: eichenbaum_ansicht.py
+msgid "sharp"
+msgstr "terävä"
+
+#: eichenbaum_ansicht.py
+msgid "soft"
+msgstr "pehmeä"
+
+#: eichenbaum_ansicht.py
+msgid "How softly the photo fades into the background at its edges"
+msgstr "Kuinka pehmeästi kuva häivyttyy reunoilta taustaan"
+
+#: eichenbaum_ansicht.py
+msgid "Position on the sheet"
+msgstr "Sijainti arkilla"
+
+#: eichenbaum_ansicht.py
+msgid "Tree sideways:"
+msgstr "Puu sivusuunnassa:"
+
+#: eichenbaum_ansicht.py
+msgid "Moves the family tree left or right on the sheet. Also works with the mouse: grab the trunk and drag."
+msgstr "Siirtää sukupuuta arkilla vasemmalle tai oikealle. Onnistuu myös hiirellä: tartu runkoon ja vedä."
+
+#: eichenbaum_ansicht.py
+msgid "Tree up or down:"
+msgstr "Puu korkeussuunnassa:"
+
+#: eichenbaum_ansicht.py
+msgid "Moves the family tree down or up on the sheet"
+msgstr "Siirtää sukupuuta arkilla alas tai ylös"
+
+#: eichenbaum_ansicht.py
+msgid "Free margin:"
+msgstr "Vapaa reunus:"
+
+#: eichenbaum_ansicht.py
+msgid "narrow"
+msgstr "kapea"
+
+#: eichenbaum_ansicht.py
+msgid "wide"
+msgstr "leveä"
+
+#: eichenbaum_ansicht.py
+msgid "Additional space all around the family tree"
+msgstr "Lisätilaa sukupuun ympärille"
+
+#: eichenbaum_ansicht.py
+msgid "Background and border"
+msgstr "Tausta ja kehys"
+
+#: eichenbaum_ansicht.py
+msgid "Background:"
+msgstr "Tausta:"
+
+#: eichenbaum_ansicht.py
+msgid "Area behind the tree. With “no background” it stays empty; saved as a picture (PNG) it is transparent."
+msgstr "Puun takana oleva alue. Valinnalla ”ei taustaa” se jää tyhjäksi; kuvana (PNG) tallennettuna se on läpinäkyvä."
+
+#: eichenbaum_ansicht.py
+msgid "Background picture …"
+msgstr "Taustakuva …"
+
+#: eichenbaum_ansicht.py
+msgid "Choose your own picture or photo as background, lighten it and move it. Also by right-clicking an empty spot in the picture."
+msgstr "Valitse oma kuva tai valokuva taustaksi, vaalenna ja siirrä sitä. Myös napsauttamalla kuvan tyhjää kohtaa hiiren oikealla painikkeella."
+
+#: eichenbaum_ansicht.py
+msgid "Adjust background picture with the mouse …"
+msgstr "Sovita taustakuva hiirellä …"
+
+#: eichenbaum_ansicht.py
+msgid "Grab the background picture at its corners to make it larger or smaller, or move it. Also by right-clicking an empty spot in the picture."
+msgstr "Tartu taustakuvan kulmiin ja vedä se suuremmaksi tai pienemmäksi tai siirrä sitä. Myös hiiren oikealla painikkeella kuvan vapaassa kohdassa."
+
+#: eichenbaum_ansicht.py
+msgid "Picture size:"
+msgstr "Kuvan koko:"
+
+#: eichenbaum_ansicht.py
+msgid "fills the sheet"
+msgstr "täyttää arkin"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the background picture, independent of the tree. If it is smaller than the sheet, its edges fade out softly. Works with photos and your own pictures."
+msgstr "Taustakuvan koko puusta riippumatta. Jos kuva on arkkia pienempi, sen reunat häivytetään pehmeästi. Vaikuttaa valokuviin ja omiin kuviin."
+
+#: eichenbaum_ansicht.py
+msgid "Match colours to background:"
+msgstr "Sovita värit taustaan:"
+
+#: eichenbaum_ansicht.py
+msgid "not at all"
+msgstr "ei lainkaan"
+
+#: eichenbaum_ansicht.py
+msgid "strongly"
+msgstr "paljon"
+
+#: eichenbaum_ansicht.py
+msgid "Leaves and wood move towards the hue and brightness of the background picture. Shields and lettering stay as they are. Only works with a background picture and not for tree styles made of just one or two tones."
+msgstr "Lehdet ja puu lähestyvät taustakuvan sävyä ja kirkkautta. Kilvet ja teksti pysyvät ennallaan. Toimii vain taustakuvan kanssa eikä puutyyleissä, joissa on vain yksi tai kaksi sävyä."
+
+#: eichenbaum_ansicht.py
+msgid "Frame"
+msgstr "Kehys"
+
+#: eichenbaum_ansicht.py
+msgid "Decorative border around the whole picture"
+msgstr "Koristekehys koko kuvan ympärillä"
+
+#: eichenbaum_ansicht.py
+msgid "Images"
+msgstr "Kuvat"
+
+#: eichenbaum_ansicht.py
+msgid "File not found"
+msgstr "Tiedostoa ei löydy"
+
+#: eichenbaum_ansicht.py
+msgid "Settings …"
+msgstr "Asetukset …"
+
+#: eichenbaum_ansicht.py
+msgid "Title, frame and blending for this photo only"
+msgstr "Otsikko, kehys ja häivytys vain tälle kuvalle"
+
+#: eichenbaum_ansicht.py eichenbaum_wurzelpult.py
+msgid "Remove"
+msgstr "Poista"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Photo %d"
+msgstr "Kuva %d"
+
+#: eichenbaum_ansicht.py
+msgid "Add photo …"
+msgstr "Lisää kuva …"
+
+#: eichenbaum_ansicht.py
+msgid "Also works by right-clicking an empty spot in the picture. Each photo can be moved in the picture with the mouse."
+msgstr "Onnistuu myös napsauttamalla kuvan tyhjää kohtaa hiiren oikealla painikkeella. Jokaista valokuvaa voi siirtää hiirellä."
+
+#: eichenbaum_ansicht.py
+msgid "Choose photos"
+msgstr "Valitse kuvat"
+
+#: eichenbaum_ansicht.py
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: eichenbaum_ansicht.py
+msgid "Open"
+msgstr "Avaa"
+
+#: eichenbaum_ansicht.py
+msgid "This photo is already in the picture."
+msgstr "Tämä valokuva on jo kuvassa."
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Picture: %s"
+msgstr "Kuva: %s"
+
+#: eichenbaum_ansicht.py
+msgid "Authors of the photos used. More about them in the guide (“About …” button)."
+msgstr "Käytettyjen kuvien tekijät. Lisätietoja ohjeessa (painike ”Info …”)."
+
+#: eichenbaum_ansicht.py
+msgid "Choose progenitor"
+msgstr "Valitse kantaisä"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "No sons of %s are known."
+msgstr "Ei tunnettuja poikia: %s."
+
+#: eichenbaum_ansicht.py
+msgid "Name or year"
+msgstr "Nimi tai vuosi"
+
+#: eichenbaum_ansicht.py
+msgid "only the last of each line"
+msgstr "vain kunkin linjan viimeiset"
+
+#: eichenbaum_ansicht.py
+msgid "Show only men with no known sons"
+msgstr "Näytä vain miehet, joilla ei ole tunnettuja poikia"
+
+#: eichenbaum_ansicht.py
+msgid "Name"
+msgstr "Nimi"
+
+#: eichenbaum_ansicht.py
+msgid "Birth"
+msgstr "Syntymä"
+
+#: eichenbaum_ansicht.py
+msgid "Death"
+msgstr "Kuolema"
+
+#: eichenbaum_ansicht.py
+msgid "Father"
+msgstr "Isä"
+
+#: eichenbaum_ansicht.py
+msgid "Generation"
+msgstr "Sukupolvi"
+
+#: eichenbaum_ansicht.py
+msgid "An error occurred while drawing (details in the console)."
+msgstr "Piirtämisessä tapahtui virhe (tiedot konsolissa)."
+
+#: eichenbaum_ansicht.py
+msgid "No family tree loaded."
+msgstr "Sukupuuta ei ole avattu."
+
+#: eichenbaum_ansicht.py
+msgid "Please choose a person."
+msgstr "Valitse henkilö."
+
+#: eichenbaum_ansicht.py
+msgid "The top person does not descend from the progenitor in the male line. Please change the progenitor or the top person."
+msgstr "Loppuhenkilö ei polveudu kantaisästä miehistä linjaa pitkin. Vaihda kantaisä tai loppuhenkilö."
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Family tree of the %s family"
+msgstr "Suvun %s sukupuu"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "%d people, %d generations on the trunk"
+msgstr "%d henkilöä, %d sukupolvea rungossa"
+
+#: eichenbaum_ansicht.py
+msgid "too many people, not all shown"
+msgstr "liian monta henkilöä, kaikkia ei näytetä"
+
+#: eichenbaum_ansicht.py
+msgid "Settings for this picture …"
+msgstr "Tämän kuvan asetukset …"
+
+#: eichenbaum_ansicht.py
+msgid "Back to original position"
+msgstr "Takaisin alkuperäiselle paikalle"
+
+#: eichenbaum_ansicht.py
+msgid "Remove photo"
+msgstr "Poista kuva"
+
+#: eichenbaum_ansicht.py
+msgid "Settings for this picture"
+msgstr "Tämän kuvan asetukset"
+
+#: eichenbaum_ansicht.py
+msgctxt "button"
+msgid "Apply"
+msgstr "Käytä"
+
+#: eichenbaum_ansicht.py
+msgid "same as all photos"
+msgstr "kuten kaikissa kuvissa"
+
+#: eichenbaum_ansicht.py
+msgid "own blending"
+msgstr "oma häivytys"
+
+#: eichenbaum_ansicht.py
+msgid "Title below the photo:"
+msgstr "Otsikko kuvan alla:"
+
+#: eichenbaum_ansicht.py
+msgid "Oval"
+msgstr "Soikea"
+
+#: eichenbaum_ansicht.py
+msgid "Teardrop"
+msgstr "Pisara"
+
+#: eichenbaum_ansicht.py
+msgid "Round"
+msgstr "Pyöreä"
+
+#: eichenbaum_ansicht.py
+msgid "Pennant shield"
+msgstr "Viirikilpi"
+
+#: eichenbaum_ansicht.py
+msgid "Rectangular with point"
+msgstr "Suorakulmio kärjellä"
+
+#: eichenbaum_ansicht.py
+msgid "Lozenge"
+msgstr "Vinoneliö"
+
+#: eichenbaum_ansicht.py
+msgid "Strapwork"
+msgstr "Rullakoriste"
+
+#: eichenbaum_ansicht.py
+msgid "Frame with lily"
+msgstr "Kehys ja lilja"
+
+#: eichenbaum_ansicht.py
+msgid "Renaissance with scroll"
+msgstr "Renessanssi rullalla"
+
+#: eichenbaum_ansicht.py
+msgid "Strapwork with clasps"
+msgstr "Rullakoriste soljilla"
+
+#: eichenbaum_ansicht.py
+msgid "Shield with acanthus leaves"
+msgstr "Kilpi akantuslehdillä"
+
+#: eichenbaum_ansicht.py
+msgid "Ornate lozenge with mask"
+msgstr "Koristevinoneliö naamiolla"
+
+#: eichenbaum_ansicht.py
+msgid "Tournament shield"
+msgstr "Turnajaiskilpi"
+
+#: eichenbaum_ansicht.py
+msgid "Hanging ends"
+msgstr "Riippuvat päät"
+
+#: eichenbaum_ansicht.py
+msgid "Swallowtail"
+msgstr "Pääskynpyrstö"
+
+#: eichenbaum_ansicht.py
+msgid "High arch"
+msgstr "Korkea kaari"
+
+#: eichenbaum_ansicht.py
+msgid "Rolled-up ends"
+msgstr "Rullatut päät"
+
+#: eichenbaum_ansicht.py
+msgid "Fluttering ends"
+msgstr "Liehuvat päät"
+
+#: eichenbaum_ansicht.py
+msgid "Wavy with scrolled ends"
+msgstr "Aaltoileva kierukoin"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese handscroll"
+msgstr "Japanilainen vaakakäärö"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese hanging scroll"
+msgstr "Japanilainen riippukäärö"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese curtain (noren)"
+msgstr "Japanilainen verho (noren)"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese fan"
+msgstr "Japanilainen viuhka"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese wooden plaque (ema)"
+msgstr "Japanilainen puutaulu (ema)"
+
+#: eichenbaum_ansicht.py
+msgid "Banner settings"
+msgstr "Nauhan asetukset"
+
+#: eichenbaum_ansicht.py
+msgid "normal"
+msgstr "normaali"
+
+#: eichenbaum_ansicht.py
+msgid "The banner can be moved in the picture with the mouse. This puts it back in its usual place."
+msgstr "Nauhaa voi siirtää kuvassa hiirellä. Tästä se palaa tavalliselle paikalleen."
+
+#: eichenbaum_ansicht.py
+msgid "Title size:"
+msgstr "Otsikon koko:"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the period:"
+msgstr "Ajanjakson koko:"
+
+#: eichenbaum_ansicht.py
+msgid "parchment"
+msgstr "pergamentti"
+
+#: eichenbaum_ansicht.py
+msgid "matching the tree style"
+msgstr "puun tyyliin sopiva"
+
+#: eichenbaum_ansicht.py
+msgid "white"
+msgstr "valkoinen"
+
+#: eichenbaum_ansicht.py
+msgid "no background"
+msgstr "ei taustaa"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: autumn forest"
+msgstr "Kuva: syysmetsä"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: lake in morning mist"
+msgstr "Kuva: järvi aamusumussa"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: valley with castle ruins"
+msgstr "Kuva: laakso ja linnanrauniot"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: bamboo forest"
+msgstr "Kuva: bambumetsä"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: alpine lake"
+msgstr "Kuva: alppijärvi"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: old village"
+msgstr "Kuva: vanha kylä"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: beech forest in spring"
+msgstr "Kuva: pyökkimetsä keväällä"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: winter landscape"
+msgstr "Kuva: talvimaisema"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: Baltic Sea coast"
+msgstr "Kuva: Itämeren rannikko"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: castle on the Rhine"
+msgstr "Kuva: linna Reinin varrella"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: starry night"
+msgstr "Kuva: tähtiyö"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: autumn valley"
+msgstr "Kuva: syksyinen laakso"
+
+#: eichenbaum_ansicht.py
+msgid "own picture"
+msgstr "oma kuva"
+
+#: eichenbaum_ansicht.py
+msgid "Set background"
+msgstr "Säädä taustaa"
+
+#: eichenbaum_ansicht.py
+msgid "Choose picture …"
+msgstr "Valitse kuva …"
+
+#: eichenbaum_ansicht.py
+msgid "no picture chosen yet"
+msgstr "kuvaa ei ole vielä valittu"
+
+#: eichenbaum_ansicht.py
+msgid "Picture changed by you"
+msgstr "Muokkaamasi kuva"
+
+#: eichenbaum_ansicht.py
+msgid "This picture cannot be read. Please choose another one."
+msgstr "Kuvaa ei voi lukea. Valitse toinen."
+
+#: eichenbaum_ansicht.py
+msgid "Choose a picture for the background"
+msgstr "Valitse kuva taustaksi"
+
+#: eichenbaum_ansicht.py
+msgid "Open picture folder"
+msgstr "Avaa kuvakansio"
+
+#: eichenbaum_ansicht.py
+msgid "Opens the folder with all background pictures. There you can edit any picture or replace it with another one of the same name. A deleted picture reverts to the original."
+msgstr "Avaa kansion, jossa ovat kaikki taustakuvat. Voit muokata siellä jokaista kuvaa tai korvata sen toisella samannimisellä. Poistettu kuva palautuu alkuperäiseksi."
+
+#: eichenbaum_ansicht.py
+msgid "The picture folder cannot be created."
+msgstr "Kuvakansiota ei voi luoda."
+
+#: eichenbaum_ansicht.py
+msgid "Lighten:"
+msgstr "Vaalenna:"
+
+#: eichenbaum_ansicht.py
+msgid "Picture sideways:"
+msgstr "Kuva sivusuunnassa:"
+
+#: eichenbaum_ansicht.py
+msgid "Picture height position:"
+msgstr "Kuva korkeussuunnassa:"
+
+#: eichenbaum_ansicht.py
+msgid "Change background picture …"
+msgstr "Vaihda taustakuva …"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move photo · Right-click: settings for this picture"
+msgstr "Vedä: siirrä kuvaa · Oikea napsautus: kuvan asetukset"
+
+#: eichenbaum_ansicht.py
+msgid "Click: edit person · Right-click: more options"
+msgstr "Napsautus: muokkaa henkilöä · Oikea napsautus: lisää vaihtoehtoja"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move the banner · Right-click: size and appearance of the banner"
+msgstr "Vedä: siirrä nauhaa · Hiiren oikea painike: nauhan koko ja ulkoasu"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move the tree · Right-click: add a photo or change the background"
+msgstr "Vedä: siirrä puuta · Oikea painike: lisää kuva tai vaihda tausta"
+
+#: eichenbaum_ansicht.py
+msgid "Right-click: add a photo or change the background"
+msgstr "Oikea painike: lisää kuva tai vaihda tausta"
+
+#: eichenbaum_ansicht.py
+msgid "Edit person …"
+msgstr "Muokkaa henkilöä …"
+
+#: eichenbaum_ansicht.py
+msgid "Use as progenitor"
+msgstr "Käytä kantaisänä"
+
+#: eichenbaum_ansicht.py
+msgid "Use as top person"
+msgstr "Käytä loppuhenkilönä"
+
+#: eichenbaum_ansicht.py
+msgid "Make active person"
+msgstr "Tee aktiiviseksi henkilöksi"
+
+#: eichenbaum_ansicht.py
+msgid "Save family tree"
+msgstr "Tallenna sukupuu"
+
+#: eichenbaum_ansicht.py
+msgid "Save"
+msgstr "Tallenna"
+
+#: eichenbaum_ansicht.py
+msgid "PDF (for printing, any size)"
+msgstr "PDF (tulostukseen, mikä tahansa koko)"
+
+#: eichenbaum_ansicht.py
+msgid "PNG image"
+msgstr "PNG-kuva"
+
+#: eichenbaum_ansicht.py
+msgid "SVG (for further editing)"
+msgstr "SVG (jatkomuokkaukseen)"
+
+#: eichenbaum_ansicht.py
+msgid "Large (300 dpi, for large prints)"
+msgstr "Suuri (300 dpi, suuriin tulosteisiin)"
+
+#: eichenbaum_ansicht.py
+msgid "Medium (200 dpi)"
+msgstr "Keskikokoinen (200 dpi)"
+
+#: eichenbaum_ansicht.py
+msgid "Small (100 dpi, for screen and e-mail)"
+msgstr "Pieni (100 dpi, näytölle ja sähköpostiin)"
+
+#: eichenbaum_ansicht.py
+msgid "Size:"
+msgstr "Koko:"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Saving %s …"
+msgstr "Tallennetaan %s …"
+
+#: eichenbaum_ansicht.py
+msgid "Calculating remaining time …"
+msgstr "Lasketaan jäljellä olevaa aikaa …"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "%d seconds"
+msgstr "%d sekuntia"
+
+#: eichenbaum_ansicht.py
+msgid "%(m)d min %(s)02d s"
+msgstr "%(m)d min %(s)02d s"
+
+#: eichenbaum_ansicht.py
+msgid "Part %(i)d of %(n)d"
+msgstr "Osa %(i)d / %(n)d"
+
+#: eichenbaum_ansicht.py
+msgid "Cancelling …"
+msgstr "Keskeytetään …"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "About %s remaining"
+msgstr "Noin %s jäljellä"
+
+#: eichenbaum_ansicht.py
+msgid "Saving cancelled"
+msgstr "Tallennus keskeytetty"
+
+#: eichenbaum_ansicht.py
+msgid "Saving failed"
+msgstr "Tallennus epäonnistui"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Tallennettu: %s"
+
+#: eichenbaum_bildpult.py
+msgid "Adjust background picture"
+msgstr "Sovita taustakuva"
+
+#: eichenbaum_bildpult.py
+msgid "Larger"
+msgstr "Suurempi"
+
+#: eichenbaum_bildpult.py
+msgid "Smaller"
+msgstr "Pienempi"
+
+#: eichenbaum_bildpult.py
+msgid "Fill the sheet"
+msgstr "Täytä arkki"
+
+#: eichenbaum_bildpult.py eichenbaum_wurzelpult.py
+msgctxt "button"
+msgid "Undo"
+msgstr "Kumoa"
+
+#: eichenbaum_bildpult.py eichenbaum_wurzelpult.py
+msgid "Done"
+msgstr "Valmis"
+
+#: eichenbaum_bildpult.py
+msgid "Drag a blue corner dot: picture larger or smaller. Drag inside the picture: move it. The family tree stays as it is."
+msgstr "Vedä sinisestä kulmapisteestä: kuva suuremmaksi tai pienemmäksi. Vedä kuvan sisältä: siirrä kuvaa. Sukupuu pysyy ennallaan."
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "c. %s"
+msgstr "n. %s"
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "before %s"
+msgstr "ennen %s"
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "after %s"
+msgstr "jälkeen %s"
+
+#: eichenbaum_foto.py
+msgid "Stable Diffusion XL (AI)"
+msgstr "Stable Diffusion XL (tekoäly)"
+
+#: eichenbaum_foto.py
+msgid "Background pictures of the family tree\n\nEach picture belongs to the tree style given in its (German) file name.\n\n- Edit: open the picture in a painting program, change it and save it\n  under the same name.\n- Replace: put your own picture here under the same name.\n  The file extension may be .jpg or .png.\n- Back to the original: delete the picture. The next time you click\n  \"Open picture folder\" the original is here again.\n\nThe family tree shows the changed picture as soon as you move the mouse\nover the tree in Gramps again. For this, \"parchment\", \"matching the tree\nstyle\" or the photo in question must be selected in the background window.\n\n\"Black and white\" and \"Lines and text only\" have a plain white background,\nso there is no picture for them.\n"
+msgstr ""
+
+#: eichenbaum_foto.py
+msgid "Please read.txt"
+msgstr ""
+
+#: eichenbaum_info.py
+msgid "Version"
+msgstr "Versio"
+
+#: eichenbaum_info.py
+msgid "Files dated"
+msgstr "Tiedostojen päiväys"
+
+#: eichenbaum_info.py
+msgid "Authors"
+msgstr "Tekijät"
+
+#: eichenbaum_info.py
+msgid "License"
+msgstr "Lisenssi"
+
+#: eichenbaum_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versio 2 tai uudempi"
+
+#: eichenbaum_info.py
+msgid "Folder"
+msgstr "Kansio"
+
+#: eichenbaum_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Tiedosto %s puuttuu."
+
+#: eichenbaum_info.py
+msgid "Close"
+msgstr "Sulje"
+
+#: eichenbaum_info.py
+msgid "License text …"
+msgstr "Lisenssiteksti …"
+
+#: eichenbaum_info.py
+msgid "Manual …"
+msgstr "Ohje …"
+
+#: eichenbaum_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tämä liitännäinen on vapaa ohjelma: saat käyttää, jakaa ja muuttaa sitä. Sillä ei ole mitään takuuta."
+
+#: eichenbaum_info.py
+msgid "About …"
+msgstr "Tietoja …"
+
+#: eichenbaum_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Näytä tämän liitännäisen versio, tekijät ja lisenssi"
+
+#: eichenbaum_wurzelpult.py
+msgid "Click a root, then drag: green dot = move its base, large blue dot = length, small dots = bend, diamonds = width. Orange diamonds make the trunk thicker or thinner."
+msgstr "Napsauta juurta ja vedä: vihreä piste = siirrä tyveä, iso sininen piste = pituus, pienet pisteet = taivuta, vinoneliöt = leveys. Oranssit vinoneliöt paksuntavat tai ohentavat runkoa."
+
+#: eichenbaum_wurzelpult.py
+msgid "New root: press on the trunk where it should begin and drag to its tip with the mouse button held down. Started on a root, it becomes a branch."
+msgstr "Uusi juuri: paina runkoa siitä, mistä juuren pitää alkaa, ja vedä hiiren painike pohjassa kärkeen asti. Juuresta aloitettuna siitä tulee haara."
+
+#: eichenbaum_wurzelpult.py
+msgid "Edit trunk and roots"
+msgstr "Muokkaa runkoa ja juuria"
+
+#: eichenbaum_wurzelpult.py
+msgid "Longer"
+msgstr "Pidempi"
+
+#: eichenbaum_wurzelpult.py
+msgid "Shorter"
+msgstr "Lyhyempi"
+
+#: eichenbaum_wurzelpult.py
+msgid "Wider"
+msgstr "Leveämpi"
+
+#: eichenbaum_wurzelpult.py
+msgid "Narrower"
+msgstr "Kapeampi"
+
+#: eichenbaum_wurzelpult.py
+msgid "Branch"
+msgstr "Haara"
+
+#: eichenbaum_wurzelpult.py
+msgid "Adds a branch to the selected root"
+msgstr "Lisää valittuun juureen haaran"
+
+#: eichenbaum_wurzelpult.py
+msgid "Removes the selected root with its branches"
+msgstr "Poistaa valitun juuren haaroineen"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root"
+msgstr "Uusi juuri"
+
+#: eichenbaum_wurzelpult.py
+msgid "As grown"
+msgstr "Alkuperäiset"
+
+#: eichenbaum_wurzelpult.py
+msgid "Discards all your own changes to trunk and roots. “Undo” brings them back."
+msgstr "Hylkää kaikki omat muutokset runkoon ja juuriin. ”Kumoa” palauttaa ne."
+
+#: eichenbaum_wurzelpult.py
+msgid "Branch at this spot"
+msgstr "Haara tähän kohtaan"
+
+#: eichenbaum_wurzelpult.py
+msgid "Remove root"
+msgstr "Poista juuri"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root from here"
+msgstr "Uusi juuri tästä alkaen"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root up to here"
+msgstr "Uusi juuri tähän asti"
+
+#: eichenbaum_zeichnen.py
+#, python-format
+msgctxt "place of birth"
+msgid "in %s"
+msgstr "paikka: %s"

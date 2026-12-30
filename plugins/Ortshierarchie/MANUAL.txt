@@ -1,0 +1,88 @@
+Place Hierarchy (version 1.36.0)
+================================
+Tool for Gramps 5.2, 6.0 and 6.1. You find it under Tools > Woodys Toolbox > Place Hierarchy.
+The interface is in English, or in German if Gramps runs in German.
+
+IMPORTANT: Back up your family tree before you use it. The tool changes places and can merge
+duplicate places. Only what you check is changed.
+
+You can also right-click a place in the places view. "Show connections ..." in the same menu
+opens a flowchart with all connections of the place and their years.
+
+First choose a place at the top. With "Follow selection in Gramps" the window follows when you
+click another place in Gramps.
+
+THE TWO FLOWCHARTS
+  Top: the place as it is now in Gramps, with all enclosing places and years.
+  Bottom: what can be applied from the source.
+  - Click a year with a small box to check or uncheck it, then "Apply checked ones".
+  - Click a box to change the assignment, edit the place, or choose names, coordinates and links.
+  - Drag one box onto another to merge two places. A window asks first.
+  - A dashed box "Gap" means that an enclosing place is missing for this period. Click it to look
+    for suggestions.
+  - "What did the place belong to in the year ...?" draws the path for that year in bold.
+  - Ctrl and mouse wheel, or + and -, change the size.
+
+BUILD FROM GOV
+  "Search GOV" finds the place in the Genealogical Gazetteer (gov.genealogy.net). Right-click the
+  button to choose political or church administration. If GOV names a source, its link is recorded
+  at the place.
+
+FROM WIKIPEDIA AND WEBSITES
+  Searches the German Wikipedia and GenWiki, evaluates the articles you check and shows the
+  periods as a flowchart. Always check suggestions from running text. Two optional ways use
+  Claude: copying the text to claude.ai, or "Evaluate directly" with your own API key, which costs
+  money for each evaluation. Only the article text and the place name are sent.
+
+BUILD FROM ARIADNE
+  The Ariadne Database is a public collection of states, countries, districts and counties
+  (https://github.com/Woody-68/Woodys-Orte, license CC BY-SA 4.0). A copy is kept on your
+  computer. Villages are not in it yet: use "My place lies in it". Nothing is checked in advance.
+
+FROM TEXT FILE
+  Reads places with period and enclosing place from a list you write yourself, in a text editor
+  or in Excel (save as CSV, or copy the cells and click "Use copied text").
+  "How the file should look ..." explains the columns and saves a sample file:
+    Place;Type;Belongs to;From;Until;Latitude;Longitude;Additional name;Source
+    Example village;Village;Example district > Example country;1850;1938;48.8;16.0;;Chronicle
+  Only the place is required. Nothing is guessed: lines that cannot be read, such as "about 1850",
+  are left out and listed under "Notes on the file". Existing entries are never removed, and a
+  date you already have is never checked in advance. If a place is missing in Gramps, a window
+  offers to create it. For places with the same name add the type or the Gramps ID:
+  "Znaim (District)" or "Znaim [P0012]".
+
+BEFORE 1806
+  Suggests, back to the year 1, to which realm the place belonged, for places all over the world.
+  The basis is a coarse historical map that contains errors, so nothing is checked in advance.
+  The location of the place is needed.
+  Source: Cliopatria 0.2.2, Seshat Global History Databank, J. S. Bennett et al. (2025),
+  https://doi.org/10.1038/s41597-025-04516-9, license CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changed: years 1 to 1950, simplified borders,
+  German names (Wikidata, CC0).
+
+CHECK HIERARCHY
+  Looks for missing enclosing places, gaps, overlaps and enclosing places that did not exist at the
+  time, without internet. "Shorten names ..." and "Foreign languages ..." are also here.
+
+DUPLICATE PLACES
+  Finds places that were created more than once and merges the ones you check.
+
+MAP AND GLOBE
+  Shows the place and its enclosing places in a given year, without internet. Choose whether the
+  map uses your places, Ariadne or both. It changes nothing.
+
+UNDO (top right)
+  Takes back what this window changed last, several steps if you like, as long as Gramps is open.
+
+SETTINGS
+  What the window starts with, API key for Claude, which websites are searched, folder of the
+  Ariadne Database, languages of place names, version and license.
+
+GOOD TO KNOW
+  The names of territories on the historical map and many types of places from GOV are in German.
+
+LICENSE
+GNU General Public License (GPL), version 2 or later, text in COPYING.
+Author: Stefan Fleischmann, developed with the help of Claude (Anthropic).
+Inspiration: GetGOV by Nick Hall and Gary Griffin (GPL 2 or later). No code was taken over.
+Without any warranty.

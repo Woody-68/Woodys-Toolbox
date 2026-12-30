@@ -1,0 +1,672 @@
+# Themen_Werkstatt for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Themen_Werkstatt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: hu\n"
+
+#: themen_werkstatt.gpr.py
+msgid "Theme workshop (automatic)"
+msgstr "Témaműhely (automatika)"
+
+#: themen_werkstatt.gpr.py
+msgid "Applies the theme's default font when switching themes and optionally switches light/dark following the operating system or the time of day."
+msgstr "Témaváltáskor beállítja a téma alapértelmezett betűtípusát, és igény szerint világos/sötét között vált az operációs rendszer vagy a napszak szerint."
+
+#: themen_werkstatt.gpr.py themen_werkstatt.py
+msgid "Theme workshop"
+msgstr "Témaműhely"
+
+#: themen_werkstatt.gpr.py
+msgid "Choose themes with preview, build your own theme, light/dark automatic, adapt tag colours, icons matching the theme."
+msgstr "Témák választása előnézettel, saját téma készítése, világos/sötét automatika, címkeszínek igazítása, a témához illő ikonok."
+
+#: themen_werkstatt.py
+msgid "Modern GTK 3 theme for Gramps based on Adwaita"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sunset: menu bar and selection fade from orange through pink to violet"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sepia like an archive room by lamplight, golden accent"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Red, blue, yellow and bold black lines, no rounded corners – form follows function"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Technical drawing: white grid on blue, dashed lines; light: graph paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Ivory with burgundy red, classic book typeface, slightly larger"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Plain, small font, tight rows – many people at a glance"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Maximum contrast, yellow selection, large clear font – especially easy to read"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Copper and printing ink, double lines like the frame of an old engraving"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft violet and rosé, gentle rounded shapes"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Night blue with a turquoise accent, modern narrow font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Cool white and ice blue, clear sans-serif font, plenty of space"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Deep sea: turquoise over dark teal, wave gradients, very round shapes; light: lagoon"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Warm parchment with brown ink – like an old parish register"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Northern lights: green and violet shimmer across the night sky; light: morning sky"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bridge of a spaceship: rounded control panels in amber and lilac on night blue; light: day shift"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft shadows instead of lines: buttons stand out, fields are pressed in (neumorphism)"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Fantasy chronicle: parchment, forest green and gold, ornate double frames; dark: elven forest at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Japanese calm: white and cherry blossom pink, fine lines, plenty of room; dark: cherry blossom at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neutral graphite grey with an orange accent, sober and high in contrast"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Space saga: starry sky, golden yellow lettering and laser red; light: desert planet in sunlight"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neon of the 80s: pink and cyan glow on midnight violet; light: vaporwave pastel"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Green phosphor on black like an old mainframe; light: green-striped continuous paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Moss green and wood, friendly rounded font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bookmark"
+msgstr "Könyvjelző"
+
+#: themen_werkstatt.py
+msgctxt "map or chart"
+msgid "Zoom"
+msgstr "Nagyítás"
+
+#: themen_werkstatt.py
+msgid "List"
+msgstr "Lista"
+
+#: themen_werkstatt.py
+msgid "List, grouped"
+msgstr "Csoportosított lista"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Merge"
+msgstr "Egyesítés"
+
+#: themen_werkstatt.py
+msgid "Not private"
+msgstr "Nem bizalmas"
+
+#: themen_werkstatt.py
+msgid "Font"
+msgstr "Betűtípus"
+
+#: themen_werkstatt.py
+msgctxt "zoom"
+msgid "Show all"
+msgstr "Teljes nézet"
+
+#: themen_werkstatt.py
+msgid "Full width"
+msgstr "Teljes szélesség"
+
+#: themen_werkstatt.py
+msgid "Map pin"
+msgstr "Térképtű"
+
+#: themen_werkstatt.py
+msgid "Copy"
+msgstr "Másolás"
+
+#: themen_werkstatt.py
+msgid "Paste"
+msgstr "Beillesztés"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Search"
+msgstr "Keresés"
+
+#: themen_werkstatt.py
+msgid "Back"
+msgstr "Vissza"
+
+#: themen_werkstatt.py
+msgid "Up"
+msgstr "Fel"
+
+#: themen_werkstatt.py
+msgid "Down"
+msgstr "Le"
+
+#: themen_werkstatt.py
+msgid "New"
+msgstr "Új"
+
+#: themen_werkstatt.py
+msgid "Open"
+msgstr "Megnyitás"
+
+#: themen_werkstatt.py
+msgid "Save"
+msgstr "Mentés"
+
+#: themen_werkstatt.py
+msgid "Print"
+msgstr "Nyomtatás"
+
+#: themen_werkstatt.py
+msgid "Information"
+msgstr "Információ"
+
+#: themen_werkstatt.py
+msgid "Question"
+msgstr "Kérdés"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Key"
+msgstr "Kulcs"
+
+#: themen_werkstatt.py
+msgid "light variant"
+msgstr "világos változat"
+
+#: themen_werkstatt.py
+msgid "dark variant"
+msgstr "sötét változat"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours to theme"
+msgstr "Címkeszínek igazítása a témához"
+
+#: themen_werkstatt.py
+msgid "Restore tag colours"
+msgstr "Címkeszínek visszaállítása"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Family Trees"
+msgstr "Családfák"
+
+#: themen_werkstatt.py
+msgid "Edit"
+msgstr "Szerkesztés"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "View"
+msgstr "Nézet"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Help"
+msgstr "Súgó"
+
+#: themen_werkstatt.py
+msgid "People"
+msgstr "Személyek"
+
+#: themen_werkstatt.py
+msgid "Relationships"
+msgstr "Kapcsolatok"
+
+#: themen_werkstatt.py
+msgid "Families"
+msgstr "Családok"
+
+#: themen_werkstatt.py
+msgid "Charts"
+msgstr "Diagramok"
+
+#: themen_werkstatt.py
+msgid "Events"
+msgstr "Események"
+
+#: themen_werkstatt.py
+msgid "Name"
+msgstr "Név"
+
+#: themen_werkstatt.py
+msgid "Birth date"
+msgstr "Születési dátum"
+
+#: themen_werkstatt.py
+msgid "Notes"
+msgstr "Jegyzetek"
+
+#: themen_werkstatt.py
+msgid "Baptism"
+msgstr "Keresztelő"
+
+#: themen_werkstatt.py
+msgid "Themes"
+msgstr "Témák"
+
+#: themen_werkstatt.py
+msgid "Own theme"
+msgstr "Saját téma"
+
+#: themen_werkstatt.py
+msgid "Icons"
+msgstr "Ikonok"
+
+#: themen_werkstatt.py
+msgid "Own icons"
+msgstr "Saját ikonok"
+
+#: themen_werkstatt.py
+msgid "Automatic"
+msgstr "Automatika"
+
+#: themen_werkstatt.py
+msgid "Tag colours"
+msgstr "Címkeszínek"
+
+#: themen_werkstatt.py themen_werkstatt_info.py
+msgid "Close"
+msgstr "Bezárás"
+
+#: themen_werkstatt.py
+msgid "Dark variant"
+msgstr "Sötét változat"
+
+#: themen_werkstatt.py
+msgid "Back to previous theme"
+msgstr "Vissza az előző témához"
+
+#: themen_werkstatt.py
+msgid "Clicking a card applies the theme immediately."
+msgstr "Egy kártyára kattintva a téma azonnal beáll."
+
+#: themen_werkstatt.py
+msgid "Right-click: Preferences › Theme and more"
+msgstr "Jobb kattintás: Beállítások › Téma és egyebek"
+
+#: themen_werkstatt.py
+msgid "System font"
+msgstr "Rendszer betűtípusa"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme: %s"
+msgstr "Téma: %s"
+
+#: themen_werkstatt.py
+msgid "Open Preferences › Theme (theme is applied)"
+msgstr "Beállítások › Téma megnyitása (a téma beállításra kerül)"
+
+#: themen_werkstatt.py
+msgid "Apply theme"
+msgstr "Téma beállítása"
+
+#: themen_werkstatt.py
+msgid "Use as starting point for your own theme"
+msgstr "Kiindulópont saját témához"
+
+#: themen_werkstatt.py
+msgid "Open theme folder"
+msgstr "A téma mappájának megnyitása"
+
+#: themen_werkstatt.py
+msgid "The “Themes” addon is not installed – Preferences has no “Theme” tab."
+msgstr "A „Themes” bővítmény nincs telepítve – a Beállításokban nincs „Téma” lap."
+
+#: themen_werkstatt.py
+msgid "My theme"
+msgstr "Saját téma"
+
+#: themen_werkstatt.py
+msgid "Starting theme"
+msgstr "Kiinduló téma"
+
+#: themen_werkstatt.py
+msgid "Background"
+msgstr "Háttér"
+
+#: themen_werkstatt.py
+msgid "Lists and fields"
+msgstr "Listák és mezők"
+
+#: themen_werkstatt.py
+msgctxt "theme color"
+msgid "Text"
+msgstr "Betűtípus"
+
+#: themen_werkstatt.py
+msgid "Accent / selection"
+msgstr "Kiemelés / kijelölés"
+
+#: themen_werkstatt.py
+msgid "Menu bar"
+msgstr "Menüsor"
+
+#: themen_werkstatt.py
+msgid "Corner rounding"
+msgstr "Sarkok kerekítése"
+
+#: themen_werkstatt.py
+msgid "Row spacing in lists"
+msgstr "Sortávolság a listákban"
+
+#: themen_werkstatt.py
+msgctxt "own theme"
+msgid "Font"
+msgstr "Betűtípus"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "In the style of %s"
+msgstr "Stílus: %s"
+
+#: themen_werkstatt.py
+msgid "Original Gramps icons"
+msgstr "A Gramps eredeti ikonjai"
+
+#: themen_werkstatt.py
+msgid "Create and apply theme"
+msgstr "Téma létrehozása és beállítása"
+
+#: themen_werkstatt.py
+msgid "The dark variant is calculated automatically from the colours."
+msgstr "A sötét változat automatikusan készül a színekből."
+
+#: themen_werkstatt.py
+msgid "Light"
+msgstr "Világos"
+
+#: themen_werkstatt.py
+msgid "Dark"
+msgstr "Sötét"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme not created: %s"
+msgstr "A téma nem jött létre: %s"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme “%s” created in %s"
+msgstr "„%s” téma létrehozva itt: %s"
+
+#: themen_werkstatt.py
+msgid "Each theme has its own set of icons, which changes along with the theme. Here you can also choose one set permanently; it then stays the same for every theme."
+msgstr "Minden témához saját ikonkészlet tartozik, amely a témával együtt vált. Itt egy készlet rögzítve is választható, amely minden témánál megmarad."
+
+#: themen_werkstatt.py
+msgid "Maps that are already open show the new map pins only after restarting Gramps."
+msgstr "A már megnyitott térképek az új térképtűket csak a Gramps újraindítása után mutatják."
+
+#: themen_werkstatt.py
+msgid "Matching the theme"
+msgstr "A témához illő"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Icons: %s"
+msgstr "Ikonok: %s"
+
+#: themen_werkstatt.py
+msgid "Load your own pictures (PNG, SVG, JPG, ICO …), choose one or more icons on the left, click a picture on the right and assign it. Own icons apply to every theme. If a picture file is named like an icon (e.g. gramps-person.png), it is assigned right away when loading."
+msgstr "Töltsön be saját képeket (PNG, SVG, JPG, ICO …), bal oldalt válasszon egy vagy több ikont, jobb oldalt kattintson egy képre, és rendelje hozzá. A saját ikonok minden témánál érvényesek. Ha egy képfájl neve megegyezik egy ikonéval (pl. gramps-person.png), betöltéskor azonnal hozzárendelődik."
+
+#: themen_werkstatt.py
+msgid "Now"
+msgstr "Most"
+
+#: themen_werkstatt.py
+msgid "Icon"
+msgstr "Ikon"
+
+#: themen_werkstatt.py
+msgid "Own picture"
+msgstr "Saját kép"
+
+#: themen_werkstatt.py
+msgid "File name"
+msgstr "Fájlnév"
+
+#: themen_werkstatt.py
+msgid "Load pictures …"
+msgstr "Képek betöltése …"
+
+#: themen_werkstatt.py
+msgid "Remove picture"
+msgstr "Kép eltávolítása"
+
+#: themen_werkstatt.py
+msgid "Assign picture to icons"
+msgstr "Kép hozzárendelése az ikonokhoz"
+
+#: themen_werkstatt.py
+msgid "Remove assignment"
+msgstr "Hozzárendelés törlése"
+
+#: themen_werkstatt.py
+msgid "Cancel"
+msgstr "Mégse"
+
+#: themen_werkstatt.py
+msgid "Images"
+msgstr "Képek"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d pictures loaded, %d of them assigned right away."
+msgstr "%d kép betöltve, ebből %d azonnal hozzárendelve."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Not readable: %s"
+msgstr "Nem olvasható: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon on the left and a picture on the right."
+msgstr "Válasszon bal oldalt egy ikont, jobb oldalt egy képet."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture assigned: %s"
+msgstr "Kép hozzárendelve: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon that has its own picture on the left."
+msgstr "Válasszon bal oldalt egy saját képpel rendelkező ikont."
+
+#: themen_werkstatt.py
+msgid "Assignment removed."
+msgstr "Hozzárendelés törölve."
+
+#: themen_werkstatt.py
+msgid "Please choose a picture on the right."
+msgstr "Válasszon jobb oldalt egy képet."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture removed: %s"
+msgstr "Kép eltávolítva: %s"
+
+#: themen_werkstatt.py
+msgid "Apply the theme's default font when switching themes"
+msgstr "Témaváltáskor a téma alapértelmezett betűtípusának beállítása"
+
+#: themen_werkstatt.py
+msgid "Switch light/dark automatically"
+msgstr "Világos/sötét automatikus váltása"
+
+#: themen_werkstatt.py
+msgid "Off – I switch myself"
+msgstr "Ki – magam váltok"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Like the operating system (%s)"
+msgstr "Mint az operációs rendszer (%s)"
+
+#: themen_werkstatt.py
+msgid "By time of day"
+msgstr "Napszak szerint"
+
+#: themen_werkstatt.py
+msgid "Light from"
+msgstr "Világos ettől:"
+
+#: themen_werkstatt.py
+msgid "o'clock, dark from"
+msgstr "óra, sötét ettől:"
+
+#: themen_werkstatt.py
+msgid "o'clock"
+msgstr "óra"
+
+#: themen_werkstatt.py
+msgid "The operating system setting cannot be read."
+msgstr "Az operációs rendszer beállítása nem olvasható."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “dark”."
+msgstr "Az operációs rendszer jelenleg „sötét” beállításon van."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “light”."
+msgstr "Az operációs rendszer jelenleg „világos” beállításon van."
+
+#: themen_werkstatt.py
+msgid "The automatic mode checks every minute."
+msgstr "Az automatika percenként ellenőriz."
+
+#: themen_werkstatt.py
+msgid "Tags colour the text of rows in the lists. Dark tag colours are hard to read in a dark theme, light ones in a light theme. Here all tag colours can be adapted – the hue stays, only the brightness changes. The original colours are saved beforehand."
+msgstr "A címkék színezik a sorok szövegét a listákban. A sötét címkeszínek sötét témában alig olvashatók, a világosak világosban. Itt minden címkeszín igazítható – az árnyalat marad, csak a világosság változik. Az eredeti színek előbb mentésre kerülnek."
+
+#: themen_werkstatt.py
+msgid "Tag"
+msgstr "Címke"
+
+#: themen_werkstatt.py
+msgid "Suggestion"
+msgstr "Javaslat"
+
+#: themen_werkstatt.py
+msgid "for light themes"
+msgstr "világos témákhoz"
+
+#: themen_werkstatt.py
+msgid "for dark themes"
+msgstr "sötét témákhoz"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours"
+msgstr "Címkeszínek igazítása"
+
+#: themen_werkstatt.py
+msgid "Restore original colours"
+msgstr "Eredeti színek visszaállítása"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours adapted."
+msgstr "%d címkeszín igazítva."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours restored."
+msgstr "%d címkeszín visszaállítva."
+
+#: themen_werkstatt_info.py
+msgid "Version"
+msgstr "Verzió"
+
+#: themen_werkstatt_info.py
+msgid "Files dated"
+msgstr "Fájlok dátuma"
+
+#: themen_werkstatt_info.py
+msgid "Authors"
+msgstr "Szerzők"
+
+#: themen_werkstatt_info.py
+msgid "License"
+msgstr "Licenc"
+
+#: themen_werkstatt_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), 2-es vagy újabb verzió"
+
+#: themen_werkstatt_info.py
+msgid "Folder"
+msgstr "Mappa"
+
+#: themen_werkstatt_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "A(z) %s fájl hiányzik."
+
+#: themen_werkstatt_info.py
+msgid "License text …"
+msgstr "Licenc szövege …"
+
+#: themen_werkstatt_info.py
+msgid "Manual …"
+msgstr "Útmutató …"
+
+#: themen_werkstatt_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Ez a bővítmény szabad szoftver: használhatja, megoszthatja és módosíthatja. Semmilyen garancia nem jár hozzá."
+
+#: themen_werkstatt_info.py
+msgid "About …"
+msgstr "Névjegy …"
+
+#: themen_werkstatt_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "A bővítmény verziójának, szerzőinek és licencének megjelenítése"

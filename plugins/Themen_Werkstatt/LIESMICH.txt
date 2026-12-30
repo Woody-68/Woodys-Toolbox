@@ -1,11 +1,13 @@
-Themen-Werkstatt – für Gramps 5.2, 6.0 und 6.1 – Version 1.7.1
+Themen-Werkstatt – für Gramps 5.2, 6.0 und 6.1 – Version 1.8.0
 (Windows, Linux, macOS)
 
 Ordner:   Themen_Werkstatt
 Dateien:  themen_werkstatt.py          Werkzeug und Automatik
           themen_werkstatt_vorlage.py  CSS-Vorlage für eigene Themen
           themen_werkstatt_symbole.py  Zeichnungen und Stile der Symbolsätze
-          themen_werkstatt_sprache.py  Übersetzungen (16 Sprachen)
+          locale/                      Übersetzungen, wie Gramps sie liest
+          po/                          dieselben Übersetzungen zum Bearbeiten
+                                       (Datei <Sprache>-local.po)
           themen_werkstatt.gpr.py      Anmeldung bei Gramps
           vorschau/                    Vorschaubilder für das eingebaute Adwaita
           einstellungen.json           entsteht beim ersten Gebrauch

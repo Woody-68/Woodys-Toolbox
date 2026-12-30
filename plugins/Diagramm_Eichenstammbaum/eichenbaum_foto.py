@@ -32,11 +32,22 @@ import shutil
 
 import cairo
 
+try:
+    from gramps.gen.const import GRAMPS_LOCALE as glocale
+    try:
+        _trans = glocale.get_addon_translator(__file__)
+    except ValueError:  # Sprache ohne Übersetzung: Englisch
+        _trans = glocale.translation
+    _ = _trans.gettext
+except ImportError:  # Tests ohne Gramps
+    def _(text, _context=""):
+        return text
+
 _ORDNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturen")
 _BILDER = {}
 
 # Fotos des Plugins: Urheber und Fundort
-KI = "Stable Diffusion XL (KI)"
+KI = _("Stable Diffusion XL (AI)")
 URHEBER = {
     "foto_herbstwald.jpg": KI,
     "foto_see.jpg": KI,
@@ -140,24 +151,24 @@ _ORDNER_BILDER = None
 ORDNERNAME = "Stammbaum Hintergrundbilder"
 ORDNERNAME_ALT = "Eichen-Stammbaum Hintergrundbilder"      # bis 0.2.3
 
-ANLEITUNG = """Hintergrundbilder des Stammbaums
+ANLEITUNG = _("""Background pictures of the family tree
 
-Jedes Bild gehört zu der Baumart, die in seinem Namen steht.
+Each picture belongs to the tree style given in its (German) file name.
 
-- Bearbeiten: Bild mit einem Malprogramm öffnen, ändern und unter
-  demselben Namen speichern.
-- Austauschen: ein eigenes Bild unter demselben Namen hierher legen.
-  Die Endung darf .jpg oder .png sein.
-- Zurück zum Original: das Bild löschen. Beim nächsten Klick auf
-  "Bilderordner öffnen" liegt das Original wieder hier.
+- Edit: open the picture in a painting program, change it and save it
+  under the same name.
+- Replace: put your own picture here under the same name.
+  The file extension may be .jpg or .png.
+- Back to the original: delete the picture. The next time you click
+  "Open picture folder" the original is here again.
 
-Der Stammbaum zeigt das geänderte Bild, sobald Sie in Gramps mit der Maus
-wieder über den Baum fahren. Im Hintergrundfenster muss dafür "Pergament",
-"passend zur Baumart" oder das jeweilige Foto gewählt sein.
+The family tree shows the changed picture as soon as you move the mouse
+over the tree in Gramps again. For this, "parchment", "matching the tree
+style" or the photo in question must be selected in the background window.
 
-"Schwarz-Weiß" und "Nur Linien" haben einen rein weißen Hintergrund,
-deshalb gibt es dafür kein Bild.
-"""
+"Black and white" and "Lines and text only" have a plain white background,
+so there is no picture for them.
+""")
 
 
 def bilderordner():
@@ -271,7 +282,7 @@ def bilder_anlegen():
             zettel[kennung] = _pruefsumme(quelle)
     with open(os.path.join(ordner, _MERKZETTEL), "w", encoding="utf-8") as f:
         json.dump(zettel, f, indent=1)
-    lies = os.path.join(ordner, "Bitte lesen.txt")
+    lies = os.path.join(ordner, _("Please read.txt"))
     if not os.path.exists(lies):
         with open(lies, "w", encoding="utf-8-sig", newline="\r\n") as f:
             f.write(ANLEITUNG)

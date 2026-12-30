@@ -23,10 +23,17 @@ import html
 
 from gi.repository import Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.db import DbTxn
 
 import oh_kern as kern
 import oh_sprachen as sprachen
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 
 def sprachname(kuerzel):
@@ -68,7 +75,7 @@ def entferne(db, zeilen):
     je_ort, anzahl = {}, 0
     for zeile in zeilen:
         je_ort.setdefault(zeile.handle, []).append(zeile.inhalt)
-    with DbTxn("Namen in abgewählten Sprachen entfernen", db) as trans:
+    with DbTxn(_("Remove names in deselected languages"), db) as trans:
         for handle, weg in je_ort.items():
             place = kern.ort(db, handle)
             if place is None:
@@ -90,32 +97,35 @@ class Fenster:
     def __init__(self, fen):
         self.zeilen, haupt = suche(fen.dbstate.db)
         self.dialog = Gtk.Dialog(
-            title="Namen in abgewählten Sprachen", transient_for=fen.window, modal=True
+            title=_("Names in deselected languages"), transient_for=fen.window, modal=True
         )
         self.dialog.set_default_size(860, 560)
-        self.dialog.add_button("Schließen", Gtk.ResponseType.CANCEL)
-        self.ok = self.dialog.add_button("Angehakte entfernen", Gtk.ResponseType.OK)
+        self.dialog.add_button(_("Close"), Gtk.ResponseType.CANCEL)
+        self.ok = self.dialog.add_button(_("Remove checked ones"), Gtk.ResponseType.OK)
         box = fen._seite()
         text = fen._text()
         text.set_max_width_chars(100)
         text.set_markup(
-            "<b>Welche Namen sollen weg?</b>\n"
+            _("<b>Which names should go?</b>\n")
             + html.escape(
-                "Hier stehen die weiteren Ortsnamen aus allen Orten, deren Sprache du unter "
-                "„Einstellungen …“, Reiter „Sprachen“, abgewählt hast. Der Hauptname und Namen "
-                "ohne Sprachangabe bleiben immer. Der Ort selbst wird nie gelöscht."
+                _(
+                    "These are the additional place names from all places whose language you "
+                    "have deselected under “Settings …”, “Languages” tab. The main name and "
+                    "names without a language are always kept. The place itself is never "
+                    "deleted."
+                )
             )
         )
         box.pack_start(text, False, False, 0)
         box.pack_start(
             fen._zeile(
-                fen._knopf("Alle anhaken", lambda _k: self._setze(True)),
-                fen._knopf("Keine", lambda _k: self._setze(False)),
+                fen._knopf(_("Check all"), lambda _k: self._setze(True)),
+                fen._knopf(_("None"), lambda _k: self._setze(False)),
             ),
             False, False, 0,
         )  # fmt: skip
         rahmen, self.modell = fen._tabelle(
-            [("Name", 210), ("Sprache", 110), ("Zeitraum", 120), ("Ort", 320)],
+            [(_("Name"), 210), (_("Language"), 110), (_("Period", "interval"), 120), (_("Place"), 320)],
             haken=self._umschalten,
         )
         for z in self.zeilen:
@@ -132,26 +142,28 @@ class Fenster:
     def _stand(self, haupt):
         if not sprachen.AUS:
             return (
-                "Zurzeit sind alle Sprachen angehakt, darum ist die Liste leer. Wähle zuerst in den "
-                "Einstellungen die Sprachen ab, die du nicht möchtest."
+                _(
+                    "All languages are checked at the moment, so the list is empty. First "
+                    "uncheck the languages you do not want in the settings."
+                )
             )
         orte = len({z.handle for z in self.zeilen})
-        text = "Keine solchen Namen gefunden."
+        text = _("No such names found.")
         if self.zeilen:
-            text = "%d %s an %d %s." % (
-                len(self.zeilen), "Name" if len(self.zeilen) == 1 else "Namen",
-                orte, "Ort" if orte == 1 else "Orten",
+            text = _("%d %s at %d %s.") % (
+                len(self.zeilen), _("Name") if len(self.zeilen) == 1 else _("names"),
+                orte, _("place", "one") if orte == 1 else _("places", "dative"),
             )  # fmt: skip
         if haupt:
-            text += " Hier ist schon der Hauptname in einer abgewählten Sprache, er bleibt: %s%s" % (
+            text += _(" Here the main name itself is in a deselected language, it is kept: %s%s") % (
                 ", ".join(haupt[:6]),
-                " und %d weitere." % (len(haupt) - 6) if len(haupt) > 6 else ".",
+                _(" and %d more.") % (len(haupt) - 6) if len(haupt) > 6 else ".",
             )
         return text
 
     def _zaehle(self):
         anzahl = sum(z.an for z in self.zeilen)
-        self.ok.set_label("Angehakte entfernen (%d)" % anzahl)
+        self.ok.set_label(_("Remove checked ones (%d)") % anzahl)
         self.ok.set_sensitive(anzahl > 0)
 
     def _setze(self, an):
@@ -177,8 +189,8 @@ def zeige(fen, rueckgaengig):
         return None
     db = fen.dbstate.db
     anzahl = rueckgaengig.ausfuehren(
-        db, "Namen in abgewählten Sprachen entfernt", lambda: entferne(db, auswahl)
+        db, _("Removed names in deselected languages"), lambda: entferne(db, auswahl)
     )
-    return "%d %s entfernt. Zurück geht es mit „Rückgängig“ oben rechts." % (
-        anzahl, "Name" if anzahl == 1 else "Namen"
+    return _("%d %s removed. You can go back with “Undo” at the top right.") % (
+        anzahl, _("Name") if anzahl == 1 else _("names")
     )  # fmt: skip

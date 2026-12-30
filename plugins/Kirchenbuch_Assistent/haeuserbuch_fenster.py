@@ -28,10 +28,16 @@ import sys
 
 from gi.repository import Gtk, Pango
 
-from gramps.gen.const import USER_DATA
+from gramps.gen.const import GRAMPS_LOCALE as glocale, USER_DATA
 from gramps.gui.dialog import ErrorDialog, OkDialog
 from gramps.gui.managedwindow import ManagedWindow
 from gramps.gui.plug import tool
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 _HIER = os.path.dirname(os.path.abspath(__file__))
 if _HIER not in sys.path:
@@ -39,7 +45,7 @@ if _HIER not in sys.path:
 import haeuserbuch_kern as kern
 
 MERKER = os.path.join(USER_DATA, "haeuserbuch_einlesen.json")
-NEU, TEXT, OFFEN = "Neu anlegen", "Nur im Text nennen", "Bitte wählen …"
+NEU, TEXT, OFFEN = _("Create new"), _("Mention only in the text"), _("Please choose …")
 
 
 class HaeuserbuchTool(tool.Tool, ManagedWindow):
@@ -48,7 +54,7 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         ManagedWindow.__init__(self, user.uistate, [], self.__class__)
         self.dbstate, self.buch = dbstate, None
         self.wahl, self.laeuft, self.ablage = [], False, ""
-        self.set_window(Gtk.Window(), None, "Häuserbuch einlesen")
+        self.set_window(Gtk.Window(), None, _("Import house book"))
         self.window.set_default_size(1100, 720)
         self.window.add(self._aufbau())
         self._laden()
@@ -57,7 +63,7 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         self.show()
 
     def build_menu_names(self, _obj):
-        return ("Häuserbuch einlesen", "Häuserbuch einlesen")
+        return (_("Import house book"), _("Import house book"))
 
     # -- Aufbau --
     def _aufbau(self):
@@ -65,46 +71,46 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         gitter = Gtk.Grid(column_spacing=8, row_spacing=6)
         self.dateien = {}
         for zeile, (k, text, arten) in enumerate((
-                ("buch", "Häuserbuch (Excel)", ("Excel",)),
-                ("bilder", "Seitenbilder (PDF oder Ordner, freiwillig)", ("PDF", "Ordner")))):
+                ("buch", _("House book (Excel)"), ("Excel",)),
+                ("bilder", _("Page images (PDF or folder, optional)"), ("PDF", "Ordner")))):
             gitter.attach(Gtk.Label(label=text, xalign=0), 0, zeile, 1, 1)
             feld = Gtk.Entry(hexpand=True)
             gitter.attach(feld, 1, zeile, 1, 1)
             knoepfe = Gtk.Box(spacing=4, homogeneous=True)
             for art in arten:
-                knopf = Gtk.Button(label="%s …" % art if len(arten) > 1 else "Auswählen …")
+                knopf = Gtk.Button(label="%s …" % (_("Folder") if art == "Ordner" else art) if len(arten) > 1 else _("Choose …"))
                 knopf.connect("clicked", self._datei, feld, text, art)
                 knoepfe.pack_start(knopf, True, True, 0)
             gitter.attach(knoepfe, 2, zeile, 1, 1)
             self.dateien[k] = feld
             feld.connect("changed", self._veraltet)
-        gitter.attach(Gtk.Label(label="Dorf im Stammbaum", xalign=0), 0, 2, 1, 1)
+        gitter.attach(Gtk.Label(label=_("Village in the family tree"), xalign=0), 0, 2, 1, 1)
         self.dorf = Gtk.ComboBoxText()
         gitter.attach(self.dorf, 1, 2, 2, 1)
         box.pack_start(gitter, False, False, 0)
-        self.unsicher = Gtk.CheckButton(label="Auch vermutete Verwandtschaft eintragen (Spalte „Verwandtschaft: unsicher“)")
-        self.alle = Gtk.CheckButton(label="Alle Häuser des Dorfes anlegen, auch die noch nicht erfassten")
+        self.unsicher = Gtk.CheckButton(label=_("Also enter assumed relationships (column “Verwandtschaft: unsicher”)"))
+        self.alle = Gtk.CheckButton(label=_("Create all houses of the village, even those not recorded yet"))
         box.pack_start(self.unsicher, False, False, 0)
         box.pack_start(self.alle, False, False, 0)
         reihe = Gtk.Box(spacing=8)
-        self.b_pruefen = Gtk.Button(label="1. Prüfen")
+        self.b_pruefen = Gtk.Button(label=_("1. Check"))
         self.b_pruefen.connect("clicked", self.pruefen)
-        self.b_neu = Gtk.Button(label="Alle offenen neu anlegen", sensitive=False)
+        self.b_neu = Gtk.Button(label=_("Create all open ones as new"), sensitive=False)
         self.b_neu.connect("clicked", self._alle_neu)
-        self.b_los = Gtk.Button(label="2. In den Stammbaum eintragen", sensitive=False)
+        self.b_los = Gtk.Button(label=_("2. Enter into the family tree"), sensitive=False)
         self.b_los.get_style_context().add_class("suggested-action")
         self.b_los.connect("clicked", self.eintragen)
-        zu = Gtk.Button(label="Schließen")
+        zu = Gtk.Button(label=_("Close"))
         zu.connect("clicked", self.close)
         for b in (self.b_pruefen, self.b_neu, self.b_los):
             reihe.pack_start(b, False, False, 0)
         reihe.pack_end(zu, False, False, 0)
         self.meldung = Gtk.Label(xalign=0, wrap=True)
-        self.meldung.set_text("Datei wählen und auf „1. Prüfen“ klicken. Das ändert noch nichts am Stammbaum.")
+        self.meldung.set_text(_("Choose a file and click “1. Check”. This does not change the family tree yet."))
         # Spalten: Kennung, Person, Rolle, Jahr, Wahl, Grund, Farbe, Zeile, Liste der Möglichkeiten
         self.liste = Gtk.ListStore(str, str, str, str, str, str, str, int, Gtk.ListStore)
         self.baum = Gtk.TreeView(model=self.liste)
-        for nr, (titel, breite) in enumerate((("Kennung", 90), ("Person im Buch", 220), ("Rolle", 120), ("Jahr", 50))):
+        for nr, (titel, breite) in enumerate(((_("Identifier"), 90), (_("Person in the book"), 220), (_("Role"), 120), (_("Year"), 50))):
             r = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END)
             s = Gtk.TreeViewColumn(titel, r, text=nr)
             s.set_resizable(True)
@@ -113,11 +119,11 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
             self.baum.append_column(s)
         r = Gtk.CellRendererCombo(editable=True, has_entry=False, text_column=0, ellipsize=Pango.EllipsizeMode.END)
         r.connect("changed", self._gewaehlt)
-        s = Gtk.TreeViewColumn("Person im Stammbaum (anklicken zum Ändern)", r, text=4, model=8, cell_background=6)
+        s = Gtk.TreeViewColumn(_("Person in the family tree (click to change)"), r, text=4, model=8, cell_background=6)
         s.set_resizable(True)
         s.set_fixed_width(310)
         self.baum.append_column(s)
-        s = Gtk.TreeViewColumn("Warum", Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END), text=5)
+        s = Gtk.TreeViewColumn(_("Why"), Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END), text=5)
         self.baum.append_column(s)
         rolle = Gtk.ScrolledWindow(vexpand=True)
         rolle.add(self.baum)
@@ -130,7 +136,7 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         ordner = art == "Ordner"
         d = Gtk.FileChooserDialog(title=titel, transient_for=self.window, action=Gtk.FileChooserAction.SELECT_FOLDER
                                   if ordner else Gtk.FileChooserAction.OPEN)
-        d.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "Auswählen", Gtk.ResponseType.OK)
+        d.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Select"), Gtk.ResponseType.OK)
         if not ordner:
             f = Gtk.FileFilter()
             endung = {"Excel": "*.xlsx", "PDF": "*.[pP][dD][fF]"}[art]
@@ -172,14 +178,14 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         self._veraltet()
         self.liste.clear()
         if not self.dbstate.is_open():
-            ErrorDialog("Kein Stammbaum geöffnet", parent=self.window)
+            ErrorDialog(_("No family tree open"), parent=self.window)
             return
         try:
             buch = kern.Hausbuch(self.dateien["buch"].get_text())
             name = buch.dorf
             kern.vorschlagen(db, buch, kern.Bestand(db))
         except kern.Fehler as err:
-            ErrorDialog("Das Häuserbuch lässt sich nicht einlesen", str(err), parent=self.window)
+            ErrorDialog(_("The house book cannot be read"), str(err), parent=self.window)
             return
         self._merken()
         self.buch = buch
@@ -188,7 +194,7 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         self.dorf.remove_all()
         for h, t in orte:
             self.dorf.append(h, t)
-        self.dorf.append("neu", "Neu anlegen: %s (Dorf)" % name)
+        self.dorf.append("neu", _("Create new: %s (village)") % name)
         if alt and self.dorf.set_active_id(alt) and alt != "neu":
             pass
         elif len(orte) < 2:
@@ -216,16 +222,17 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
             if treffer:
                 z[5] = treffer[3]
             elif m.wahl is None:
-                z[5] = "%d ähnliche gefunden, beste: %s" % (len(m.vorschlaege), m.vorschlaege[0][3])
+                z[5] = _("%d similar found, best: %s") % (len(m.vorschlaege), m.vorschlaege[0][3])
             else:
-                z[5] = "%d ähnliche vorhanden" % len(m.vorschlaege) if m.vorschlaege else ""
+                z[5] = _("%d similar exist") % len(m.vorschlaege) if m.vorschlaege else ""
             z[6] = "#FFF3B0" if m.wahl is None else "#D8F0D8" if treffer else None
         offen = sum(m.wahl is None for m in self.wahl)
         neu = sum(m.wahl == "neu" for m in self.wahl)
         text = sum(m.wahl == "text" for m in self.wahl)
-        self.meldung.set_text("%d Übergänge, %d Vermerke. Personen: %d neu, %d im Stammbaum gefunden, %d nur im Text%s" % (
+        self.meldung.set_text(_("%d transfers, %d annotations. Persons: %d new, %d found in the family tree, %d "
+                                "only in the text%s") % (
             len(self.buch.folge), len(self.buch.vermerke), neu, len(self.wahl) - neu - text - offen, text,
-            ". Bei %d gelben Zeilen bitte entscheiden." % offen if offen else ". Alles entschieden."))
+            _(". Please decide for %d yellow rows.") % offen if offen else _(". Everything decided.")))
         self.b_los.set_sensitive(not offen)
         self.b_neu.set_sensitive(bool(offen))
 
@@ -235,7 +242,7 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         if wert not in ("neu", "text"):
             doppelt = next((x for x in self.wahl if x is not m and x.wahl == wert), None)
             if doppelt:
-                ErrorDialog("Diese Person ist schon vergeben", "Sie gehört bereits zu %s (%s)." % (
+                ErrorDialog(_("This person is already assigned"), _("The person already belongs to %s (%s).") % (
                     doppelt.anzeige, doppelt.kennung), parent=self.window)
                 return
         m.wahl = wert
@@ -258,12 +265,12 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         if basis:
             return basis
         name = kern.bilderordner(self.dbstate.db)
-        d = Gtk.FileChooserDialog(title="Wo sollen die Seitenbilder liegen?", transient_for=self.window,
+        d = Gtk.FileChooserDialog(title=_("Where should the page images be stored?"), transient_for=self.window,
                                   action=Gtk.FileChooserAction.SELECT_FOLDER)
-        d.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "Hier ablegen", Gtk.ResponseType.OK)
+        d.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Store here"), Gtk.ResponseType.OK)
         d.set_extra_widget(Gtk.Label(xalign=0, wrap=True, label=(
-            "In Gramps ist kein Basismedienpfad eingestellt oder der Ordner fehlt. Bitte einen Ordner wählen. "
-            "Darin entsteht der Ordner „%s“.\nFest einstellen: Bearbeiten → Einstellungen, „Basismedienpfad“."
+            _("No base media path is set in Gramps, or the folder is missing. Please choose a folder. The folder "
+              "“%s” will be created in it.\nTo set it permanently: Edit → Preferences, “Base media path”.")
             % name)))
         if os.path.isdir(self.ablage):
             d.set_current_folder(self.ablage)
@@ -278,16 +285,16 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         """Seitenbilder aus der PDF holen und dabei den Stand anzeigen. None, wenn es nicht weitergeht."""
         db, inhalt = self.dbstate.db, self.window.get_child()
         if not os.path.isfile(pdf):
-            ErrorDialog("PDF nicht gefunden", pdf + "\n\nNichts eingetragen.", parent=self.window)
+            ErrorDialog(_("PDF not found"), pdf + _("\n\nNothing was entered."), parent=self.window)
             return None
         ablage = self._ablage()
         if not ablage:
-            self.meldung.set_text("Abgebrochen, nichts eingetragen: Es fehlt ein Ordner für die Seitenbilder.")
+            self.meldung.set_text(_("Canceled, nothing was entered: a folder for the page images is missing."))
             return None
         ziel = os.path.join(ablage, kern.bilderordner(db))
 
         def melden(i, von, seite):
-            self.meldung.set_text("Seitenbilder aus der PDF: %d von %d (PDF-Seite %d) …" % (i, von, seite))
+            self.meldung.set_text(_("Page images from the PDF: %d of %d (PDF page %d) …") % (i, von, seite))
             while Gtk.events_pending():
                 Gtk.main_iteration()
 
@@ -296,14 +303,14 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
         try:
             ordner = kern.pdf_seitenbilder(pdf, ziel, {s for r in self.buch.folge for s in self.buch.seiten(r)}, melden)
         except kern.Fehler as err:
-            ErrorDialog("Seitenbilder aus der PDF", str(err) + "\n\nNichts eingetragen.", parent=self.window)
+            ErrorDialog(_("Page images from the PDF"), str(err) + _("\n\nNothing was entered."), parent=self.window)
             return None
         finally:
             self.laeuft = False
             inhalt.set_sensitive(True)
             self._zeigen()
         if self.dbstate.db is not db or not self.dbstate.is_open():
-            ErrorDialog("Der Stammbaum wurde inzwischen gewechselt", "Nichts eingetragen. Bitte noch einmal prüfen.",
+            ErrorDialog(_("The family tree was changed in the meantime"), _("Nothing was entered. Please check again."),
                         parent=self.window)
             self._veraltet()
             return None
@@ -312,7 +319,8 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
     def eintragen(self, *_a):
         ort = self.dorf.get_active_id()
         if not ort:
-            ErrorDialog("Welches Dorf?", "Im Stammbaum gibt es mehrere Orte mit diesem Namen. Bitte oben auswählen.",
+            ErrorDialog(_("Which village?"), _("The family tree contains several places with this name. Please "
+                                           "choose one above."),
                         parent=self.window)
             return
         bilder = self.dateien["bilder"].get_text().strip()
@@ -321,20 +329,20 @@ class HaeuserbuchTool(tool.Tool, ManagedWindow):
             if bilder is None:
                 return
         elif bilder and not os.path.isdir(bilder):
-            ErrorDialog("Seitenbilder nicht gefunden", "Bitte eine PDF oder einen Ordner auswählen:\n" + bilder, parent=self.window)
+            ErrorDialog(_("Page images not found"), _("Please choose a PDF or a folder:\n") + bilder, parent=self.window)
             return
         e = kern.Einleser(self.dbstate.db, self.buch, None if ort == "neu" else ort, bilder, self.unsicher.get_active(), self.alle.get_active())
         try:
             zahl, hinweise = e.lauf()
         except kern.Fehler as err:
-            ErrorDialog("Nichts eingetragen", str(err), parent=self.window)
+            ErrorDialog(_("Nothing was entered"), str(err), parent=self.window)
             return
         text = "\n".join("%s: %d" % x for x in zahl.items())
         if hinweise:
-            text += "\n\nBitte ansehen:\n" + "\n".join("– " + h for h in hinweise[:25])
+            text += _("\n\nPlease look at:\n") + "\n".join("– " + h for h in hinweise[:25])
             if len(hinweise) > 25:
-                text += "\n… und %d weitere" % (len(hinweise) - 25)
-        OkDialog("Das Häuserbuch ist eingetragen", text + "\n\nZurücknehmen: Bearbeiten → Rückgängig.", parent=self.window)
+                text += _("\n… and %d more") % (len(hinweise) - 25)
+        OkDialog(_("The house book has been entered"), text + _("\n\nTo undo: Edit → Undo."), parent=self.window)
         self.pruefen()
 
 

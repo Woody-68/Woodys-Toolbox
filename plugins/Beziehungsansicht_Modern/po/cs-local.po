@@ -1,0 +1,688 @@
+# Beziehungsansicht_Modern for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Beziehungsansicht_Modern\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: cs\n"
+
+#: beziehungsansicht_info.py
+msgid "Version"
+msgstr "Verze"
+
+#: beziehungsansicht_info.py
+msgid "Files dated"
+msgstr "Soubory ze dne"
+
+#: beziehungsansicht_info.py
+msgid "Authors"
+msgstr "Autoři"
+
+#: beziehungsansicht_info.py
+msgid "License"
+msgstr "Licence"
+
+#: beziehungsansicht_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), verze 2 nebo novější"
+
+#: beziehungsansicht_info.py
+msgid "Folder"
+msgstr "Složka"
+
+#: beziehungsansicht_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Soubor %s chybí."
+
+#: beziehungsansicht_info.py
+msgid "Close"
+msgstr "Zavřít"
+
+#: beziehungsansicht_info.py
+msgid "License text …"
+msgstr "Text licence …"
+
+#: beziehungsansicht_info.py
+msgid "Manual …"
+msgstr "Návod …"
+
+#: beziehungsansicht_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tento doplněk je svobodný software: smíte jej používat, šířit a upravovat. Je poskytován bez jakékoli záruky."
+
+#: beziehungsansicht_info.py
+msgid "About …"
+msgstr "O doplňku …"
+
+#: beziehungsansicht_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Zobrazit verzi, autory a licenci tohoto doplňku"
+
+#: beziehungsansicht_kugel.py
+#, python-format
+msgid "%d more not shown"
+msgstr "%d dalších nezobrazeno"
+
+#: beziehungsansicht_leiste.py beziehungsansicht_modern.py
+msgid "No active person selected."
+msgstr "Není vybrána žádná aktivní osoba."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship view in three styles: cards (grandparents, parents, family, children), network and a rotatable sphere with all connections. Events, godparents and sources on the right."
+msgstr "Pohled na vztahy ve třech podobách: karty (prarodiče, rodiče, rodina, děti), síť a otočná koule se všemi vazbami. Vpravo události, kmotři, prameny."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship network and rotatable relationship sphere around the active person."
+msgstr "Síť vztahů a otočná koule vztahů kolem aktivní osoby."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Events and sources"
+msgstr "Události a prameny"
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Life events, godparents and witnesses, other names, attributes, associations and sources of the active person. Part of Modern view."
+msgstr "Životní události, kmotři a svědci, další jména, atributy, asociace a prameny aktivní osoby. Součást Modern view."
+
+#: beziehungsansicht_modern.py
+msgid "Parish register page"
+msgstr "Stránka matriky"
+
+#: beziehungsansicht_modern.py
+msgid "Fit"
+msgstr "Přizpůsobit"
+
+#: beziehungsansicht_modern.py
+msgid "Open with default application"
+msgstr "Otevřít ve výchozím programu"
+
+#: beziehungsansicht_modern.py
+msgid "image cannot be loaded"
+msgstr "obrázek nelze načíst"
+
+#: beziehungsansicht_modern.py
+msgid "not an image: open with default application"
+msgstr "není obrázek: otevřít ve výchozím programu"
+
+#: beziehungsansicht_modern.py
+msgid "Modern Relationships"
+msgstr "Moderní vztahy"
+
+#: beziehungsansicht_modern.py
+msgid "Close (Esc)"
+msgstr "Zavřít (Esc)"
+
+#: beziehungsansicht_modern.py
+msgid "Close full screen and show it in Gramps again"
+msgstr "Zavřít celou obrazovku a znovu zobrazit v Gramps"
+
+#: beziehungsansicht_modern.py
+msgid "Show full screen when opening"
+msgstr "Při otevření zobrazit přes celou obrazovku"
+
+#: beziehungsansicht_modern.py
+msgid "Show the network and Sphere on the whole screen right away when the view opens"
+msgstr "Při otevření pohledu hned zobrazit síť a Sphere přes celou obrazovku"
+
+#: beziehungsansicht_modern.py
+msgid "Full screen"
+msgstr "Celá obrazovka"
+
+#: beziehungsansicht_modern.py
+msgid "Show on the whole screen (Esc closes, + and − change the size)"
+msgstr "Zobrazit přes celou obrazovku (Esc zavře, + a − mění velikost)"
+
+#: beziehungsansicht_modern.py
+msgid "The picture is open in full screen."
+msgstr "Obrázek je otevřen přes celou obrazovku."
+
+#: beziehungsansicht_modern.py
+msgid "Show here again"
+msgstr "Znovu zobrazit zde"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Přidat rodiče"
+
+#: beziehungsansicht_modern.py
+msgid "unknown"
+msgstr "neznámý"
+
+#: beziehungsansicht_modern.py
+msgid "Grandparents"
+msgstr "Prarodiče"
+
+#: beziehungsansicht_modern.py
+msgid "Parents"
+msgstr "Rodiče"
+
+#: beziehungsansicht_modern.py
+msgid "Other parents"
+msgstr "Další rodiče"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings:"
+msgstr "Sourozenci:"
+
+#: beziehungsansicht_modern.py
+msgid "Family"
+msgstr "Rodina"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add partner"
+msgstr "+ Přidat partnera"
+
+#: beziehungsansicht_modern.py
+msgid "+ Child"
+msgstr "+ Dítě"
+
+#: beziehungsansicht_modern.py
+msgid "Cards"
+msgstr "Karty"
+
+#: beziehungsansicht_modern.py
+msgid "View 1: family as cards"
+msgstr "Pohled 1: rodina jako karty"
+
+#: beziehungsansicht_modern.py
+msgid "Network"
+msgstr "Síť"
+
+#: beziehungsansicht_modern.py
+msgid "View 2: relationship network around the person"
+msgstr "Pohled 2: síť vztahů kolem osoby"
+
+#: beziehungsansicht_modern.py
+msgid "View 3: relationship sphere – drag with the mouse button to rotate"
+msgstr "Pohled 3: koule vztahů – otáčejte se stisknutým tlačítkem myši"
+
+#: beziehungsansicht_modern.py
+msgid "Small"
+msgstr "Malá"
+
+#: beziehungsansicht_modern.py
+msgid "Medium"
+msgstr "Střední"
+
+#: beziehungsansicht_modern.py
+msgid "Large"
+msgstr "Velká"
+
+#: beziehungsansicht_modern.py
+msgid "Font and box size"
+msgstr "Velikost písma a polí"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more siblings"
+msgstr "další sourozenci: %d"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more ancestors"
+msgstr "další předkové: %d"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more descendants"
+msgstr "další potomci: %d"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more connections"
+msgstr "další vazby: %d"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Marriage"
+msgstr "Manželství"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest"
+msgstr "Kmotři, svědci, farář"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Associations"
+msgstr "Asociace"
+
+#: beziehungsansicht_modern.py
+msgid "“Godparent → Baptism” = the active person was godparent at this person's event"
+msgstr "„Kmotr → Křest” = aktivní osoba byla kmotrem této osoby"
+
+#: beziehungsansicht_modern.py
+msgid "Levels"
+msgstr "Úrovně"
+
+#: beziehungsansicht_modern.py
+msgid "How many levels of connections the sphere shows (3 in front, the rest behind)"
+msgstr "Kolik úrovní vztahů koule ukazuje (3 vpředu, zbytek vzadu)"
+
+#: beziehungsansicht_modern.py
+msgid "Back"
+msgstr "Zpět"
+
+#: beziehungsansicht_modern.py
+msgid "Back to the previous main person of the sphere"
+msgstr "Zpět na předchozí hlavní osobu koule"
+
+#: beziehungsansicht_modern.py
+msgid "Realign"
+msgstr "Zarovnat"
+
+#: beziehungsansicht_modern.py
+msgid "Turn the sphere back to the person"
+msgstr "Natočit kouli zpět na osobu"
+
+#: beziehungsansicht_modern.py
+msgid "Simple"
+msgstr "Jednoduchý"
+
+#: beziehungsansicht_modern.py
+msgid "Simple display for less powerful PCs: no grid, blur or photos. While rotating, the sphere switches to it automatically if needed."
+msgstr "Jednoduché zobrazení pro slabší počítače: bez mřížky, rozmazání a fotografií. Při otáčení se koule v případě potřeby přepne sama."
+
+#: beziehungsansicht_modern.py
+msgid "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · Double-click: edit · Wheel: size"
+msgstr "Tažení: otáčet koulí · Puštění: přední osoba zapadne · Klik: osoba dopředu · Dvojklik: upravit · Kolečko: velikost"
+
+#: beziehungsansicht_modern.py
+msgid "Keys + − 0, Esc closes"
+msgstr "Klávesy + − 0, Esc zavře"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest, associations"
+msgstr "Kmotři, svědci, farář, vazby"
+
+#: beziehungsansicht_modern.py
+msgid "Mother"
+msgstr "Matka"
+
+#: beziehungsansicht_modern.py
+msgid "Father"
+msgstr "Otec"
+
+#: beziehungsansicht_modern.py
+msgid "Uncle"
+msgstr "Strýc"
+
+#: beziehungsansicht_modern.py
+msgid "Aunt"
+msgstr "Teta"
+
+#: beziehungsansicht_modern.py
+msgid "Nephew"
+msgstr "Synovec"
+
+#: beziehungsansicht_modern.py
+msgid "Niece"
+msgstr "Neteř"
+
+#: beziehungsansicht_modern.py
+msgid "Father-in-law"
+msgstr "Tchán"
+
+#: beziehungsansicht_modern.py
+msgid "Mother-in-law"
+msgstr "Tchyně"
+
+#: beziehungsansicht_modern.py
+msgid "Son-in-law"
+msgstr "Zeť"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter-in-law"
+msgstr "Snacha"
+
+#: beziehungsansicht_modern.py
+msgid "Brother-in-law"
+msgstr "Švagr"
+
+#: beziehungsansicht_modern.py
+msgid "Sister-in-law"
+msgstr "Švagrová"
+
+#: beziehungsansicht_modern.py
+msgid "Cousin"
+msgstr "Bratranec"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Cousin"
+msgstr "Sestřenice"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%s of %s"
+msgstr "%s – %s"
+
+#: beziehungsansicht_modern.py
+msgid "active person"
+msgstr "aktivní osoba"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestors"
+msgstr "Předkové"
+
+#: beziehungsansicht_modern.py
+msgid "Descendants"
+msgstr "Potomci"
+
+#: beziehungsansicht_modern.py
+msgid "Number of generations shown in the network (at most 10)"
+msgstr "Počet generací zobrazených v síti (nejvýše 10)"
+
+#: beziehungsansicht_modern.py
+msgid "Automatically fit the network to the visible area"
+msgstr "Automaticky přizpůsobit síť viditelné oblasti"
+
+#: beziehungsansicht_modern.py
+msgid "Reset size to 100 %"
+msgstr "Obnovit velikost na 100 %"
+
+#: beziehungsansicht_modern.py
+msgid "Mouse wheel: change size · drag with mouse button: move"
+msgstr "Kolečko myši: změna velikosti · tažení se stisknutým tlačítkem: posun"
+
+#: beziehungsansicht_modern.py
+msgid "Choose which links the network and Sphere show"
+msgstr "Vyberte, které vazby síť a Sphere zobrazí"
+
+#: beziehungsansicht_modern.py
+msgid "Links"
+msgstr "Vazby"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings"
+msgstr "Sourozenci"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide brothers and sisters"
+msgstr "Zobrazit nebo skrýt bratry a sestry"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents"
+msgstr "Kmotři"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide godparents (in both directions)"
+msgstr "Zobrazit nebo skrýt kmotry (oběma směry)"
+
+#: beziehungsansicht_modern.py
+msgid "Witnesses"
+msgstr "Svědci"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide marriage witnesses and other witnesses"
+msgstr "Zobrazit nebo skrýt svědky na svatbě a další svědky"
+
+#: beziehungsansicht_modern.py
+msgid "Others"
+msgstr "Další"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide priest, midwife, other roles and associations"
+msgstr "Zobrazit nebo skrýt faráře, porodní bábu, další role a přidružení"
+
+#: beziehungsansicht_modern.py
+msgid "Grandfather"
+msgstr "Dědeček"
+
+#: beziehungsansicht_modern.py
+msgid "Grandmother"
+msgstr "Babička"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandfather"
+msgstr "Pradědeček"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandmother"
+msgstr "Prababička"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandfather"
+msgstr "Prapradědeček"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandmother"
+msgstr "Praprababička"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestor"
+msgstr "Předek"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Ancestor"
+msgstr "Předkyně"
+
+#: beziehungsansicht_modern.py
+msgid "Grandson"
+msgstr "Vnuk"
+
+#: beziehungsansicht_modern.py
+msgid "Granddaughter"
+msgstr "Vnučka"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandson"
+msgstr "Pravnuk"
+
+#: beziehungsansicht_modern.py
+msgid "Great-granddaughter"
+msgstr "Pravnučka"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandson"
+msgstr "Prapravnuk"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-granddaughter"
+msgstr "Prapravnučka"
+
+#: beziehungsansicht_modern.py
+msgid "Descendant"
+msgstr "Potomek"
+
+#: beziehungsansicht_modern.py
+msgid "associated"
+msgstr "propojeno"
+
+#: beziehungsansicht_modern.py
+msgid "Sister"
+msgstr "Sestra"
+
+#: beziehungsansicht_modern.py
+msgid "Brother"
+msgstr "Bratr"
+
+#: beziehungsansicht_modern.py
+msgid "Sibling"
+msgstr "Sourozenec"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter"
+msgstr "Dcera"
+
+#: beziehungsansicht_modern.py
+msgid "Son"
+msgstr "Syn"
+
+#: beziehungsansicht_modern.py
+msgid "Child"
+msgstr "Dítě"
+
+#: beziehungsansicht_modern.py
+msgid "Wife"
+msgstr "Manželka"
+
+#: beziehungsansicht_modern.py
+msgid "Husband"
+msgstr "Manžel"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Partner"
+msgstr "Partner"
+
+#: beziehungsansicht_modern.py
+msgid "Life events"
+msgstr "Životní události"
+
+#: beziehungsansicht_modern.py
+msgid "Participants in own events"
+msgstr "Účastníci vlastních událostí"
+
+#: beziehungsansicht_modern.py
+msgid "Involved in events of others"
+msgstr "Účast na událostech jiných"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Other names"
+msgstr "Další jména"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Names tab)"
+msgstr "Dvojklik: upravit osobu (karta Jména)"
+
+#: beziehungsansicht_modern.py
+msgid "Attributes"
+msgstr "Atributy"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Attributes tab)"
+msgstr "Dvojklik: upravit osobu (karta Atributy)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Associations tab)"
+msgstr "Dvojklik: upravit osobu (karta Asociace)"
+
+#: beziehungsansicht_modern.py
+msgid "Associated by others"
+msgstr "Propojeno od jiných"
+
+#: beziehungsansicht_modern.py
+msgid "Sources"
+msgstr "Prameny"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit citation"
+msgstr "Dvojklik: upravit citaci"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Notes %d"
+msgstr "Poznámky %d"
+
+#: beziehungsansicht_modern.py
+msgid "Notes"
+msgstr "Poznámky"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Media %d"
+msgstr "Média %d"
+
+#: beziehungsansicht_modern.py
+msgid "Gallery"
+msgstr "Galerie"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Citations %d"
+msgstr "Citace %d"
+
+#: beziehungsansicht_modern.py
+msgid "Source Citations"
+msgstr "Citace pramenů"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Double-click: edit person (%s tab)"
+msgstr "Dvojklik: upravit osobu (karta %s)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit event"
+msgstr "Dvojklik: upravit událost"
+
+#: beziehungsansicht_modern.py
+msgid "Show parish register page"
+msgstr "Zobrazit stránku matriky"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "and %d more – click to show all"
+msgstr "a dalších %d – kliknutím zobrazit vše"
+
+#: beziehungsansicht_modern.py
+msgid "Click: show all entries"
+msgstr "Klik: zobrazit všechny položky"
+
+#: beziehungsansicht_modern.py
+msgid "Source"
+msgstr "Pramen"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit family"
+msgstr "Dvojklik: upravit rodinu"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit"
+msgstr "Klik: do středu · Dvojklik: upravit"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Klik: do středu · Dvojklik: upravit osobu"
+
+#: beziehungsansicht_modern.py
+msgid "Edit person …"
+msgstr "Upravit osobu …"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections of this person …"
+msgstr "Spojení přes kmotry této osoby …"
+
+#: beziehungsansicht_modern.py
+msgid "This person was never a godparent or witness"
+msgstr "Tato osoba nikdy nebyla kmotrem ani svědkem"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center (active person)"
+msgstr "Do středu (aktivní osoba)"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections"
+msgstr "Spojení přes kmotry"
+
+#: beziehungsansicht_modern.py
+msgid "The tool “Godparent connections” is not installed. It is part of Woodys-Toolbox (folder Werkzeug_Patenverbindungen)."
+msgstr "Nástroj „Spojení přes kmotry“ není nainstalován. Patří do Woodys-Toolbox (složka Werkzeug_Patenverbindungen)."
+
+#: beziehungsansicht_modern.py
+msgid "Network diagram"
+msgstr "Síťový diagram"
+
+#: beziehungsansicht_modern.py
+msgid "Show in Gramps"
+msgstr "Zobrazit v Gramps"
+
+#: beziehungsansicht_modern.py
+msgid "Switch to the relationship view and show this person's network there"
+msgstr "Přejít do zobrazení vztahů a ukázat tam síť této osoby"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center"
+msgstr "Do středu"
+
+#: beziehungsansicht_referenzen.py
+msgid "Open network diagram"
+msgstr "Otevřít síťový diagram"
+
+#: beziehungsansicht_referenzen.py
+#, python-format
+msgid "Open network diagram of %s"
+msgstr "Otevřít síťový diagram: %s"

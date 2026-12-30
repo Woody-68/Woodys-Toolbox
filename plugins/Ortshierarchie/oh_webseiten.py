@@ -23,20 +23,30 @@ import json
 import re
 import urllib.parse
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
 import oh_kern as kern
 import oh_suche as suche
 import oh_wiki as wiki
 
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
 # (Kennung, Name, Rechnername, wofür)
 FEST = (
-    ("gov", "GOV", "gov.genealogy.net", "Orte und Zugehörigkeiten für den Reiter GOV"),
-    ("ariadne", "Ariadne Datenbank", "raw.githubusercontent.com",
-     "Gebiete und Zugehörigkeiten für den Reiter Ariadne"),
-    ("wikipedia", "Wikipedia", "de.wikipedia.org", "Artikel über Orte und Gebiete, Lage"),
-    ("genwiki", "GenWiki", "wiki.genealogy.net", "Seiten der Ahnenforscher über Orte"),
+    ("gov", "GOV", "gov.genealogy.net", _("places and affiliations for the GOV tab")),
+    ("ariadne", _("Ariadne Database"), "raw.githubusercontent.com",
+     _("territories and affiliations for the Ariadne tab")),
+    ("wikipedia", "Wikipedia", "de.wikipedia.org", _(
+        "articles about places and territories, location"
+    )),
+    ("genwiki", "GenWiki", "wiki.genealogy.net", _("genealogists' pages about places")),
     ("wikisource", "Wikisource", "de.wikisource.org",
-     "alte Lexika, wenn die Wikipedia nichts findet"),
-    ("wikidata", "Wikidata", "www.wikidata.org", "von wann bis wann es ein Gebiet gab"),
+     _("old encyclopedias if Wikipedia finds nothing")),
+    ("wikidata", "Wikidata", "www.wikidata.org", _("from when to when a territory existed")),
 )  # fmt: skip
 SUCHSEITEN = {
     "wikipedia": suche.WIKIPEDIA, "genwiki": suche.GENWIKI, "wikisource": suche.WIKISOURCE
@@ -106,12 +116,14 @@ def erkenne(adresse, holen=None):
         or "@" in teile.netloc
         or re.search(r"\s", adresse)
     ):
-        raise kern.GovFehler("Das ist keine Internetadresse. Beispiel: https://wiki.genealogy.net")
+        raise kern.GovFehler(_(
+            "This is not an internet address. Example: https://wiki.genealogy.net"
+        ))
     rechner = teile.hostname.lower()
     for _kennung, name, fest, _wofuer in FEST:
         if rechner == fest:
-            raise kern.GovFehler("%s steht schon in der Liste." % name)
-    holen = holen or (lambda a: kern.netz_holen(a, "Server von %s" % rechner))
+            raise kern.GovFehler(_("%s is already in the list.") % name)
+    holen = holen or (lambda a: kern.netz_holen(a, _("server of %s") % rechner))
     grund = "%s://%s" % (teile.scheme, teile.netloc)
     ordner = teile.path.rsplit("/", 1)[0]
     for pfad in dict.fromkeys(("/w", "", ordner, "/wiki", "/mediawiki")):
@@ -133,8 +145,10 @@ def erkenne(adresse, holen=None):
             "technik": "%s%s/" % (grund, pfad), "lesen": grund + artikel, "an": True,
         }  # fmt: skip
     raise kern.GovFehler(
-        "%s lässt sich nicht automatisch durchsuchen, denn die Seite hat keine Wiki-Technik "
-        "wie Wikipedia oder GenWiki. Einzelne Texte von dort kannst du im Reiter „Aus "
-        "Wikipedia und Webseiten“ unter „Mehr“ mit „Text einer Webseite einfügen …“ "
-        "auswerten." % rechner
+        _(
+            "%s cannot be searched automatically because the site does not use wiki "
+            "technology like Wikipedia or GenWiki. You can evaluate individual texts from "
+            "there on the “From Wikipedia and websites” tab under “More” with “Paste text "
+            "from a website …”."
+        ) % rechner
     )

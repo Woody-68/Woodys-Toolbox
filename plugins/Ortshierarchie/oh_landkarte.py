@@ -414,7 +414,7 @@ class Stand:
         liste = []
         for station in stationen:
             ort = kern.ort(db, station.handle) if station.woher == "Gramps" else None
-            if ort is not None and kern.RANG.get(int(ort.get_type()), 1) <= 5:
+            if ort is not None and kern.RANG.get(kern.grund(ort.get_type()), 1) <= 5:
                 liste.append((kern.ortsnamen(ort), station))
         return liste
 

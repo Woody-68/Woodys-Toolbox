@@ -32,10 +32,13 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from xml.sax.saxutils import escape
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.datehandler import displayer as date_displayer
 from gramps.gen.db import DbTxn
 from gramps.gen.display.name import displayer as name_displayer
-from gramps.gen.lib import Date, Place, PlaceName, PlaceRef, PlaceType, Url, UrlType
+from gramps.gen.lib import (
+    Date, Note, NoteType, Place, PlaceName, PlaceRef, PlaceType, Url, UrlType,
+)  # fmt: skip
 from gramps.gen.merge.mergeplacequery import MergePlaceQuery
 from gramps.gen.utils.location import get_location_list
 from gramps.gen.utils.place import conv_lat_lon
@@ -43,6 +46,12 @@ from gramps.gen.utils.place import conv_lat_lon
 import oh_namen as namen
 import oh_sprachen as sprachen
 from oh_typen import TYPEN
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 GOV = "https://gov.genealogy.net/"
 DIENST = GOV + "services/ComplexService"
@@ -201,7 +210,7 @@ def umfasst(gross, klein):
 
 
 def zeit_text(datum):
-    return date_displayer.display(datum) if not datum.is_empty() else "ohne Datum"
+    return date_displayer.display(datum) if not datum.is_empty() else _("undated")
 
 
 def kurz_datum(datum):
@@ -221,7 +230,7 @@ def kurz_datum(datum):
         return text(wert.year, wert.month, wert.day, ende)
 
     if datum.is_empty():
-        return "ohne Datum"
+        return _("undated")
     art = datum.get_modifier()
     if (
         datum.get_quality() != Date.QUAL_NONE
@@ -232,14 +241,14 @@ def kurz_datum(datum):
         return zeit_text(datum)
     try:
         if art == Date.MOD_BEFORE:
-            return "bis " + aus_tag(wirksam(datum)[1], True)
+            return _("until ") + aus_tag(wirksam(datum)[1], True)
         if art == Date.MOD_AFTER and datum.get_day():
-            return "ab " + aus_tag(wirksam(datum)[0], False)
+            return _("from ") + aus_tag(wirksam(datum)[0], False)
         jahr, monat, tag = datum.get_ymd()
         if art == Date.MOD_FROM:
-            return "ab " + text(jahr, monat, tag, False)
+            return _("from ") + text(jahr, monat, tag, False)
         if art == Date.MOD_TO:
-            return "bis " + text(jahr, monat, tag, True)
+            return _("until ") + text(jahr, monat, tag, True)
         if datum.is_compound() and datum.get_stop_date()[2]:
             tag2, monat2, jahr2 = datum.get_stop_date()[:3]
             von, bis = text(jahr, monat, tag, False), text(jahr2, monat2, tag2, True)
@@ -331,8 +340,10 @@ def _baum(daten):
         wurzel = None
     if wurzel is None or wurzel.tag != RDF + "RDF":
         raise GovFehler(
-            "Die Antwort enthält keine GOV-Daten. Wahrscheinlich hat der "
-            "Zugriffsschutz des GOV-Servers die Abfrage abgewiesen."
+            _(
+                "The answer contains no GOV data. The access protection of the GOV server "
+                "has probably rejected the query."
+            )
         )
     return wurzel
 
@@ -376,7 +387,7 @@ def lies_beleg(daten):
     antwort = _antwort(daten)
     element = antwort.find(".//out") if antwort is not None else None
     if element is None:
-        raise GovFehler("Die Quellenangabe ist nicht lesbar.")
+        raise GovFehler(_("The source reference cannot be read."))
     teile = {"title": [], "subtitle": [], "author": [], "url": []}
     for kind in element:
         name, wert = kind.tag.replace(WS, ""), (kind.get("value") or "").strip()
@@ -384,7 +395,7 @@ def lies_beleg(daten):
             teile[name].append(" ".join(wert.split()))
     titel = ". ".join(teile["author"][:1] + teile["title"][:1] + teile["subtitle"][:1])
     if not titel:
-        raise GovFehler("Die Quellenangabe hat keinen Titel.")
+        raise GovFehler(_("The source reference has no title."))
     return Beleg(titel, [a for a in teile["url"] if WEBADRESSE.match(a)])
 
 
@@ -423,8 +434,8 @@ def _antwort(daten):
         return None
     if wurzel.find(".//" + SOAP + "Fault") is not None:
         if b"NoSuchObject" in daten:
-            raise GovFehler("Zu dieser Kennung gibt es im GOV kein Objekt.")
-        raise GovFehler("Der GOV-Webdienst meldet einen Fehler.")
+            raise GovFehler(_("There is no object with this ID in GOV."))
+        raise GovFehler(_("The GOV web service reports an error."))
     return wurzel
 
 
@@ -434,12 +445,12 @@ def lies_objekt(daten, gov_id=None):
     if antwort is not None:
         element = antwort.find(".//out")
         if element is None or not element.get("id"):
-            raise GovFehler("Zu dieser Kennung gibt es im GOV kein Objekt.")
+            raise GovFehler(_("There is no object with this ID in GOV."))
         return _objekt_aus_dienst(element)
     wurzel = _baum(daten)
     top = wurzel.find(NS + "GovObject")
     if top is None:
-        raise GovFehler("Zu dieser Kennung gibt es im GOV kein Objekt.")
+        raise GovFehler(_("There is no object with this ID in GOV."))
     obj = GovObjekt(_kennung(top.get(RDF + "about", "")) or gov_id)
     for halter in top:
         if halter.tag == NS + "hasName":
@@ -488,9 +499,9 @@ def lies_typen(daten):
         alt = typen.get(nummer, ("", set()))
         typen[nummer] = (alt[0] or name, alt[1] | {int(g) for g in gruppen})
     if not typen:
-        raise GovFehler("Die Liste der GOV-Ortstypen ist leer.")
+        raise GovFehler(_("The list of GOV place types is empty."))
     if not any(gruppen for _name, gruppen in typen.values()):
-        raise GovFehler("Die Liste der GOV-Ortstypen hat ein unbekanntes Format.")
+        raise GovFehler(_("The list of GOV place types has an unknown format."))
     return typen
 
 
@@ -501,7 +512,7 @@ def netz_holen(adresse, server, daten=None):
     name = ABGESCHALTET.get(urllib.parse.urlsplit(adresse).hostname)
     if name:
         raise GovFehler(
-            "%s ist in den Einstellungen abgeschaltet (Reiter „Webseiten“)." % name
+            _("%s is switched off in the settings (“Websites” tab).") % name
         )
     kopf = {"User-Agent": AGENT}
     if daten is not None:
@@ -515,9 +526,9 @@ def netz_holen(adresse, server, daten=None):
     except urllib.error.HTTPError as err:
         if daten is not None and err.code == 500:
             return err.read()  # Fehlermeldung des Webdienstes, wird ausgewertet
-        raise GovFehler("Der %s antwortet mit Fehler %s." % (server, err.code))
+        raise GovFehler(_("The %s answers with error %s.") % (server, err.code))
     except (OSError, ValueError) as err:
-        raise NichtErreichbar("Der %s ist nicht erreichbar: %s" % (server, err))
+        raise NichtErreichbar(_("The %s cannot be reached: %s") % (server, err))
 
 
 class GovQuelle:
@@ -553,7 +564,7 @@ class GovQuelle:
         if warten > 0:
             time.sleep(warten)
         try:
-            return netz_holen(DIENST, "GOV-Server", anfrage)
+            return netz_holen(DIENST, _("GOV server"), anfrage)
         finally:
             self._zuletzt = time.time()
 
@@ -571,7 +582,7 @@ class GovQuelle:
                 with open(pfad, "rb") as datei:
                     return lesen(datei.read())
             raise type(err)(
-                "%s\n\nBetroffene Seite: %s" % (err, gov_link(schluessel).get_path())
+                _("%s\n\nAffected page: %s") % (err, gov_link(schluessel).get_path())
             )
         with open(pfad, "wb") as datei:
             datei.write(daten)
@@ -590,7 +601,7 @@ class GovQuelle:
     def beleg(self, kennung):
         """Titel und Adressen einer Quelle; ersatzweise nur ihre Kennung"""
         if kennung not in self._belege:
-            ersatz = Beleg("%s (Titel gerade nicht abrufbar)" % kennung)
+            ersatz = Beleg(_("%s (title currently not available)") % kennung)
             if time.time() < self._beleg_pause and not os.path.exists(self._pfad(kennung)):
                 return ersatz
             try:
@@ -621,7 +632,7 @@ class GovQuelle:
         antwort = _antwort(daten)
         if antwort is None:
             _baum(daten)  # meldet den Zugriffsschutz
-            raise GovFehler("Die Antwort der GOV-Suche ist nicht lesbar.")
+            raise GovFehler(_("The answer of the GOV search cannot be read."))
         einordnung = Einordnung(self.typen())
         treffer = [_objekt_aus_dienst(e) for e in antwort.iter(WS + "object")]
         return [o for o in treffer if einordnung.passt(o, art)]
@@ -637,7 +648,7 @@ class GovQuelle:
             lies_typen(daten)
             schluessel = "types.owl"
         if not schluessel:
-            raise GovFehler("In der Datei fehlt die GOV-Kennung.")
+            raise GovFehler(_("The GOV ID is missing in the file."))
         with open(self._pfad(schluessel), "wb") as datei:
             datei.write(daten)
         self._objekte.pop(schluessel, None)
@@ -681,6 +692,57 @@ GRUPPE = {
 POLITISCHE_GRUPPEN = {1, 8, 10} | set(range(26, 33))
 
 
+# Diese Arten gibt es in Gramps unter demselben deutschen Namen. Alles andere kommt mit
+# seinem genauen Namen als eigene Art dazu („Landkreis“ ist nicht „Kreis“).
+STANDARD = {
+    "Staat": PT.COUNTRY, "Bundesland": PT.STATE, "Land": PT.STATE, "Kreis": PT.COUNTY,
+    "Stadt": PT.CITY, "Kirchengemeinde": PT.PARISH, "Ortschaft": PT.LOCALITY,
+    "Provinz": PT.PROVINCE, "Region": PT.REGION, "Bezirk": PT.DISTRICT,
+    "Stadtbezirk": PT.BOROUGH, "Gemeinde": PT.MUNICIPALITY, "Dorf": PT.VILLAGE,
+    "Weiler": PT.HAMLET, "Hof": PT.FARM, "Gebäude": PT.BUILDING,
+}  # fmt: skip
+# In anderen Sprachen bleibt es bei den Arten, die Gramps übersetzen kann
+GENAU = [str(getattr(glocale, "lang", "") or "de").lower().startswith("de")]
+UNGENAU = re.compile(r"veraltet|zu überprüfen|Typ |\s*$")  # taugt nicht als Art
+
+
+def _grundtyp(name, gruppen):
+    klein = name.lower()
+    if 3 in gruppen and not gruppen & POLITISCHE_GRUPPEN:
+        return PT.PARISH if re.search("pfarrei|kirchspiel|kirchengemeinde", klein) else PT.CUSTOM
+    for muster, typ in SCHLUESSELWOERTER:
+        if re.search(muster, klein):
+            return typ
+    return next((GRUPPE[g] for g in sorted(gruppen) if g in GRUPPE), PT.CUSTOM)
+
+
+# Genaue Art -> Gramps-Art, die ihr am nächsten kommt; danach richten sich alle Prüfungen
+STAMM = {"staatenbund": PT.COUNTRY, "herrschaft": PT.DISTRICT, "gerichtsbezirk": PT.DISTRICT}
+for _name, _gruppe in TYPEN.values():
+    if _gruppe and not UNGENAU.match(_name):
+        STAMM.setdefault(_name.casefold(), _grundtyp(_name, {_gruppe}))
+
+
+def grund(typ):
+    """Nummer der Gramps-Art; eine eigene Art wie „Landkreis“ zählt wie „Kreis“"""
+    nummer = int(typ)
+    if nummer == PT.CUSTOM and isinstance(typ, PlaceType):
+        return STAMM.get(norm(str(typ.string or "")), nummer)
+    return nummer
+
+
+def genaue_art(name, grundtyp):
+    """PlaceType mit dem genauen Namen der Quelle"""
+    if grundtyp == PT.CUSTOM:
+        return PlaceType((PT.CUSTOM, name))
+    if not GENAU[0] or UNGENAU.match(name):
+        return PlaceType(grundtyp)
+    if name in STANDARD:
+        return PlaceType(STANDARD[name])
+    STAMM.setdefault(name.casefold(), grundtyp)
+    return PlaceType((PT.CUSTOM, name))
+
+
 class Einordnung:
     """Ordnet GOV-Typen den Gramps-Typen und Hierarchien zu."""
 
@@ -695,7 +757,7 @@ class Einordnung:
 
     def name(self, obj):
         nummer = obj.typ_nr()
-        return self.typen.get(nummer, ("", set()))[0] or "Typ %s" % nummer
+        return self.typen.get(nummer, ("", set()))[0] or _("Type %s") % nummer
 
     def passt(self, obj, art):
         gruppen = self.gruppen(obj)
@@ -720,24 +782,12 @@ class Einordnung:
 
     def gramps_typ(self, obj):
         name = self.name(obj)
-        klein = name.lower()
-        gruppen = self.gruppen(obj)
-        if 3 in gruppen and not gruppen & POLITISCHE_GRUPPEN:
-            if re.search("pfarrei|kirchspiel|kirchengemeinde", klein):
-                return PlaceType(PT.PARISH)
-            return PlaceType((PT.CUSTOM, name))
-        for muster, typ in SCHLUESSELWOERTER:
-            if re.search(muster, klein):
-                return PlaceType(typ)
-        for nummer in sorted(gruppen):
-            if nummer in GRUPPE:
-                return PlaceType(GRUPPE[nummer])
-        return PlaceType((PT.CUSTOM, name))
+        return genaue_art(name, _grundtyp(name, self.gruppen(obj)))
 
 
 def vertraeglich(typ1, typ2):
     """Können beide Typen denselben Ort meinen?"""
-    rang1, rang2 = RANG.get(int(typ1)), RANG.get(int(typ2))
+    rang1, rang2 = RANG.get(grund(typ1)), RANG.get(grund(typ2))
     if rang1 is None or rang2 is None:
         return True
     if min(rang1, rang2) <= 5:  # Kreis Fulda ist nicht Stadt Fulda
@@ -844,7 +894,7 @@ def trennbar(db, eins, zwei):
 
 def _loese(db, eins, zwei):
     """„Königreich Böhmen“ lag in „Herzogtum Böhmen“: vor dem Verschmelzen lösen"""
-    with DbTxn("Orte voneinander lösen", db) as trans:
+    with DbTxn(_("Separate places"), db) as trans:
         for unten, oben in ((eins, zwei), (zwei, eins)):
             place = ort(db, unten)
             refs = place.get_placeref_list()
@@ -859,7 +909,7 @@ def reichsorte(db):
     return [
         p
         for p in db.iter_places()
-        if RANG.get(int(p.get_type()), 1) <= 2
+        if RANG.get(grund(p.get_type()), 1) <= 2
         and any(namen.reichsform(n.get_value()) for n in p.get_all_names())
     ]
 
@@ -871,7 +921,7 @@ def suchname(place):
 
 def darf_kuerzen(typ):
     """Bei Kreisen und kleinen Orten kann „Herzogtum“ oder „Grafschaft“ zum Namen gehören."""
-    return int(typ) != PT.COUNTY and RANG.get(int(typ), 1) <= 5
+    return grund(typ) != PT.COUNTY and RANG.get(grund(typ), 1) <= 5
 
 
 def neuer_name(name, typ):
@@ -953,7 +1003,7 @@ def wer_text(db, klasse, handle):
         for h in (familie.get_father_handle(), familie.get_mother_handle())
         if h
     ]
-    return "%s [%s]" % (" und ".join(namen) or "Familie", familie.gramps_id)
+    return "%s [%s]" % (_(" and ").join(namen) or _("family"), familie.gramps_id)
 
 
 def bezeichnung(place):
@@ -963,7 +1013,7 @@ def bezeichnung(place):
 def siedlung(db, place):
     """Von Hausnummer, Gebäude oder Straße zum umschließenden Ort gehen."""
     gesehen = set()
-    while int(place.get_type()) in KLEINSTE and place.handle not in gesehen:
+    while grund(place.get_type()) in KLEINSTE and place.handle not in gesehen:
         gesehen.add(place.handle)
         refs = place.get_placeref_list()
         oben = ort(db, refs[0].ref) if refs else None
@@ -1087,7 +1137,7 @@ class GovHierarchie:
     herkunft = "GOV"
     vollstaendig = True  # deckt alle Zeiten ab, nicht nur einen Ausschnitt
     haupt = None  # Orte, die auch ohne „alle“ zu sehen sind
-    wo, laut, linkart = "im GOV", "laut GOV", "GOV-Link"  # Wortlaut der Hinweise
+    wo, laut, linkart = _("in GOV"), _("according to GOV"), _("GOV link")  # Wortlaut der Hinweise
 
     GRENZE = 200
 
@@ -1099,7 +1149,7 @@ class GovHierarchie:
         self.art = art
         self.kuerzen = kuerzen
         self.melden = melden or (lambda text: None)
-        self.melden("Ortstypen")
+        self.melden(_("place types"))
         self.einordnung = self._ordne_ein(quelle)
         self.objekte = {}
         self.fehlend = {}
@@ -1124,7 +1174,7 @@ class GovHierarchie:
         if gov_id in self.fehlend:
             return None
         if len(self.objekte) >= self.GRENZE:
-            self.fehlend[gov_id] = "Obergrenze von %d Orten erreicht" % self.GRENZE
+            self.fehlend[gov_id] = _("Upper limit of %d places reached") % self.GRENZE
             return None
         self.melden(gov_id)
         try:
@@ -1195,6 +1245,10 @@ class GovHierarchie:
     def stichjahr(self, gov_id, ziel, von, bis):
         """Nennt das GOV nur ein einzelnes Jahr, also keinen Zeitraum?"""
         return (ziel, von, bis) in self.objekte[gov_id].stichjahre
+
+    def nur_belegt(self, _gov_id, _ziel, _von, _bis):
+        """Galt die Zugehörigkeit nur mindestens in dieser Zeit? Dann nichts darauf kürzen"""
+        return False
 
     def rest(self, gov_id):
         """Was im GOV steht, in der Zeitleiste aber nicht vorkommt."""
@@ -1319,7 +1373,7 @@ class GovHierarchie:
 
     @staticmethod
     def hinweis(gov_id):
-        return "GOV-Kennung " + gov_id
+        return _("GOV ID ") + gov_id
 
     def kette(self, jahr):
         tag = datetime.date(jahr, 7, 1).toordinal()
@@ -1340,13 +1394,14 @@ class GovHierarchie:
 # ---------------------------------------------------------------- Abgleich
 SICHER = "sicher"
 WAHRSCHEINLICH = "wahrscheinlich"
-PRUEFEN = "bitte prüfen"
+PRUEFEN = _("please check")
 MEHRDEUTIG = "mehrdeutig"
 NEU = "neu"
 
 
 # vom Nutzer entschieden: Kennung -> [Handles], siehe oh_gleiche.Merker
 GEWAEHLT = {}
+OBERSTE = set()  # Handles: vom Benutzer als oberster Ort bestätigt, hier fehlt kein Oberort
 
 
 class Treffer:
@@ -1369,18 +1424,18 @@ def gleiche_ab(db, hierarchie, wurzel_handle):
         for name in ortsnamen(place):
             nach_name[name].append(place.handle)
     eigene = vorfahren(db, wurzel_handle)
-    ergebnis = {hierarchie.wurzel: Treffer(wurzel_handle, SICHER, "gewählter Ort")}
+    ergebnis = {hierarchie.wurzel: Treffer(wurzel_handle, SICHER, _("chosen place"))}
     belegt = {wurzel_handle}
     for gov_id in hierarchie.leisten:  # sichere Treffer zuerst vergeben
         handle = nach_gov.get(gov_id)
         if gov_id not in ergebnis and handle and handle not in belegt:
-            ergebnis[gov_id] = Treffer(handle, SICHER, "gleiche Kennung")
+            ergebnis[gov_id] = Treffer(handle, SICHER, _("same ID"))
             belegt.add(handle)
     for gov_id in hierarchie.leisten:
         for handle in GEWAEHLT.get(gov_id, ()):
             if gov_id not in ergebnis and handle not in belegt and ort(db, handle):
                 if hierarchie.kennung(ort(db, handle)) in (None, gov_id):
-                    ergebnis[gov_id] = Treffer(handle, SICHER, "von dir gewählt")
+                    ergebnis[gov_id] = Treffer(handle, SICHER, _("chosen by you"))
                     belegt.add(handle)
     for gov_id in hierarchie.leisten:
         if gov_id in ergebnis:
@@ -1405,21 +1460,21 @@ def gleiche_ab(db, hierarchie, wurzel_handle):
                     continue
                 if not vertraeglich(place.get_type(), typ):
                     continue
-                punkte, gruende = 0, ["gleicher Name" if genau else "ähnlicher Name"]
+                punkte, gruende = 0, [_("same name") if genau else _("similar name")]
                 weite = abstand_km(place.lat, place.long, obj.lat, obj.lon)
-                klein = RANG.get(int(typ), 6) >= 6
+                klein = RANG.get(grund(typ), 6) >= 6
                 if weite is not None and klein:
                     if weite > 25:
                         continue
                     if weite <= 5:
                         punkte += 3
-                        gruende.append("gleiche Lage")
-                if int(place.get_type()) == int(typ) and int(typ) != PT.CUSTOM:
+                        gruende.append(_("same location"))
+                if grund(place.get_type()) == grund(typ) != PT.CUSTOM:
                     punkte += 2
-                    gruende.append("gleicher Typ")
+                    gruende.append(_("same type"))
                 if handle in eigene:
                     punkte += 3
-                    gruende.append("schon Oberort")
+                    gruende.append(_("already an enclosing place"))
                 oben = {
                     n
                     for r in place.get_placeref_list()
@@ -1428,16 +1483,16 @@ def gleiche_ab(db, hierarchie, wurzel_handle):
                 }
                 if oben & eltern:
                     punkte += 2
-                    gruende.append("gleicher Oberort")
+                    gruende.append(_("same enclosing place"))
                 wertung[handle] = (punkte, ", ".join(gruende))
         if not wertung:
-            ergebnis[gov_id] = Treffer(None, NEU, "nicht vorhanden")
+            ergebnis[gov_id] = Treffer(None, NEU, _("not present"))
             continue
         beste = max(p for p, _g in wertung.values())
         spitze = [h for h, (p, _g) in wertung.items() if p == beste]
         if len(spitze) > 1:
             ergebnis[gov_id] = Treffer(
-                None, MEHRDEUTIG, "%d gleichnamige Orte" % len(spitze), spitze
+                None, MEHRDEUTIG, _("%d places with the same name") % len(spitze), spitze
             )
             continue
         guete = WAHRSCHEINLICH if beste >= 2 and genau else PRUEFEN
@@ -1477,10 +1532,37 @@ def _ortsname(eintrag):
     return name
 
 
-def _links_dazu(place, links):
-    """Links ergänzen, die der Ort noch nicht hat"""
+class Fundstelle:
+    """Quelle ohne Internetadresse. Sie kommt als Notiz an den Ort, eine Zeile je Angabe."""
+
+    def __init__(self, text):
+        self.text = text
+
+    def eintragen(self, place, planer):
+        alt = planer.notizen & set(place.get_note_list())
+        if alt:  # an diesem Ort in diesem Schritt schon angelegt
+            notiz = planer.db.get_note_from_handle(alt.pop())
+            if self.text not in notiz.get().split("\n"):
+                notiz.set(notiz.get() + "\n" + self.text)
+                planer.db.commit_note(notiz, planer.trans)
+            return
+        for handle in place.get_note_list():
+            if self.text in planer.db.get_note_from_handle(handle).get().split("\n"):
+                return
+        notiz = Note(self.text)
+        notiz.set_type(NoteType.PLACE)
+        handle = planer.db.add_note(notiz, planer.trans)
+        planer.notizen.add(handle)
+        place.add_note(handle)
+
+
+def _links_dazu(place, links, planer=None):
+    """Links und Fundstellen ergänzen, die der Ort noch nicht hat"""
     pfade = {u.get_path() for u in place.get_url_list()}
     for link in links:
+        if isinstance(link, Fundstelle):
+            link.eintragen(place, planer)
+            continue
         if link.get_path() not in pfade:
             pfade.add(link.get_path())
             place.add_url(link)
@@ -1503,7 +1585,7 @@ def aus_frueher_zeit(db, place, ref, gov_zeiten):
     oben = ort(db, ref.ref)
     return (
         oben is not None
-        and int(oben.get_type()) == PT.COUNTRY
+        and grund(oben.get_type()) == PT.COUNTRY
         and zeit[1] <= gov_tag("1950", True)
         and any(u.get_path() == FRUEH_ADRESSE for u in place.get_url_list())
     )
@@ -1517,6 +1599,7 @@ class Planer:
         self.hier = hierarchie
         self.treffer = treffer
         self.neu_angelegt = {}
+        self.notizen = set()  # in diesem Schritt angelegt
         self.frueher = {}  # {Kennung: [PlaceRef]}, siehe aus_frueher_zeit
         self.trans = None
 
@@ -1524,11 +1607,17 @@ class Planer:
         """Adressen der GOV-Quellen als Links für den Ort"""
         ergebnis = []
         for beleg in self.hier.belege(gov_id, ziel, von, bis):
+            if not beleg.adressen and getattr(self.hier, "notieren", False):
+                name = self.hier.objekte[ziel].hauptname()[0]
+                zeit = zeit_text(als_datum(von, bis))
+                ergebnis.append(
+                    Fundstelle(_("Source for “%s”, %s: %s") % (name, zeit, beleg.titel))
+                )
             for adresse in beleg.adressen:
                 url = Url()
                 url.set_path(adresse)
                 url.set_description(
-                    "Quelle %s für „%s“: %s"
+                    _("Source %s for “%s”: %s")
                     % (self.hier.laut, self.hier.objekte[ziel].hauptname()[0], beleg.titel)
                 )
                 url.set_type(UrlType.WEB_HOME)
@@ -1539,7 +1628,7 @@ class Planer:
         treffer = self.treffer[gov_id]
         if treffer.handle:
             return bezeichnung(self.db.get_place_from_handle(treffer.handle))
-        return "%s (wird neu angelegt)" % self.hier.objekte[gov_id].hauptname()[0]
+        return _("%s (will be created)") % self.hier.objekte[gov_id].hauptname()[0]
 
     def offen(self, gov_id):
         """Hängt dieser Ort an einer noch ungeklärten Zuordnung?"""
@@ -1603,8 +1692,8 @@ class Planer:
             if self.offen(ziel):
                 ergebnis.append(
                     Aktion(
-                        place.handle, text, "Zuordnung offen", "", neu, False, None,
-                        "Mehrere gleichnamige Orte in Gramps: erst den Kasten anklicken.",
+                        place.handle, text, _("Assignment open"), "", neu, False, None,
+                        _("Several places with the same name in Gramps: click the box first."),
                         (gov_id, ziel, von, bis),
                     )  # fmt: skip
                 )
@@ -1633,13 +1722,16 @@ class Planer:
                     or (punkt and umfasst(wirksam(alt), (von, bis)))
                 ):
                     continue  # die eigene Angabe ist genauer oder schließt sie ein
+                if self.hier.nur_belegt(gov_id, ziel, von, bis) and (
+                    alt.is_empty() or umfasst(wirksam(alt), (von, bis))
+                ):
+                    continue  # über Anfang und Ende sagt die Quelle nichts
                 if not alt.is_empty() and not getattr(self.hier, "eigene_aendern", True):
                     ergebnis.append(
                         Aktion(
-                            place.handle, text, "Zeitraum ändern", zeit_text(alt), neu,
+                            place.handle, text, _("Change period"), zeit_text(alt), neu,
                             False, None,
-                            "Dein Datum in Gramps bleibt. Zum Ändern den Ort selbst "
-                            "bearbeiten.",
+                            _("Your date in Gramps is kept. To change it, edit the place itself."),
                             (gov_id, ziel, von, bis),
                         )  # fmt: skip
                     )
@@ -1648,7 +1740,7 @@ class Planer:
                     Aktion(
                         place.handle,
                         text,
-                        "Zeitraum ändern",
+                        _("Change period"),
                         zeit_text(alt),
                         neu,
                         an and alt.is_empty(),
@@ -1656,7 +1748,7 @@ class Planer:
                             handle, Date(alt), datum,
                             self._quellenlinks(gov_id, ziel, von, bis),
                         ),  # fmt: skip
-                        "" if alt.is_empty() else "Du hast hier schon ein Datum.",
+                        "" if alt.is_empty() else _("You already have a date here."),
                         (gov_id, ziel, von, bis),
                     )
                 )
@@ -1671,18 +1763,17 @@ class Planer:
             hinweis = ""
             if stoert:
                 andere = ort(self.db, stoert[0].ref)
-                hinweis = "Überschneidet sich mit deiner Angabe: %s, %s" % (
+                hinweis = _("Overlaps with your entry: %s, %s") % (
                     bezeichnung(andere) if andere else "?",
                     zeit_text(stoert[0].get_date_object()),
                 )
             if zusatz:
                 hinweis = (
-                    "Steht zusätzlich %s. Gramps verwendet je Zeitpunkt nur einen "
-                    "Oberort. %s" % (self.hier.wo, hinweis)
+                    _("Also recorded %s. Gramps uses only one enclosing place at any time. %s") % (self.hier.wo, hinweis)
                 ).strip()
             ergebnis.append(
                 Aktion(
-                    place.handle, text, "Oberort ergänzen", "", neu,
+                    place.handle, text, _("Add enclosing place"), "", neu,
                     an and not stoert,
                     self._mache_ref(
                         ziel, datum, self._quellenlinks(gov_id, ziel, von, bis)
@@ -1707,13 +1798,12 @@ class Planer:
                 Aktion(
                     place.handle,
                     text,
-                    "Oberort entfernen",
+                    _("Remove enclosing place"),
                     "%s, %s" % (bezeichnung(andere) if andere else "?", zeit_text(alt)),
                     "",
                     False,
                     self._mache_weg(refs[index].ref, Date(alt)),
-                    "Nicht unter den gezeigten Verbindungen %s. Bleibt erhalten, "
-                    "wenn du nichts anhakst." % self.hier.wo,
+                    _("Not among the connections shown %s. Is kept if you do not check anything.") % self.hier.wo,
                     (gov_id, refs[index].ref, kurz_datum(alt), index),
                 )
             )
@@ -1729,13 +1819,33 @@ class Planer:
                     continue
                 ergebnis.append(
                     Aktion(
-                        place.handle, text, "Quellenlink", "", link.get_description(),
+                        place.handle, text, _("Source link"), "", link.get_description(),
                         True, self._mache_url(link),
-                        "Verweist auf genau die gelesene Fassung des Artikels.",
+                        _("Refers to exactly the version of the article that was read."),
                     )  # fmt: skip
                 )
             return ergebnis
         obj = self.hier.objekte[gov_id]
+        typ, jetzt = self.hier.einordnung.gramps_typ(obj), place.get_type()
+        fehlt = int(jetzt) == PT.UNKNOWN
+        if (
+            int(typ) != PT.UNKNOWN
+            and not (int(typ) == PT.CUSTOM and UNGENAU.match(typ.string or ""))
+            and (fehlt or int(jetzt) != PT.CUSTOM and jetzt != typ and grund(jetzt) == grund(typ))
+        ):
+            ergebnis.append(
+                Aktion(
+                    place.handle, text, _("Type of the place"), str(jetzt),
+                    str(typ) if fehlt else _("%s (instead of %s)") % (typ, jetzt),
+                    fehlt and sicher, self._mache_art(jetzt, typ),
+                    _("Gramps has no type for this place yet.")
+                    if fehlt
+                    else _(
+                        "The source is this specific. Your entry is kept if you do not check "
+                        "anything."
+                    ),
+                )  # fmt: skip
+            )
         vorhanden = ortsnamen(place)
         for eintrag in sprachen.erlaubte(obj.namen):
             if norm(eintrag[0]) not in vorhanden:
@@ -1744,14 +1854,14 @@ class Planer:
                 neu = "%s, %s" % (eintrag[0], zeit_text(name.get_date_object()))
                 ergebnis.append(
                     Aktion(
-                        place.handle, text, "Weiterer Name", "", neu, False,
+                        place.handle, text, _("Additional name"), "", neu, False,
                         self._mache_name(name),
                     )  # fmt: skip
                 )
         if obj.lat and obj.lon and not place.lat and not place.long:
             ergebnis.append(
                 Aktion(
-                    place.handle, text, "Koordinaten", "leer",
+                    place.handle, text, _("Coordinates"), _("empty"),
                     "%s / %s" % (obj.lat, obj.lon), sicher,
                     self._mache_lage(obj.lat, obj.lon),
                 )  # fmt: skip
@@ -1762,7 +1872,7 @@ class Planer:
                 Aktion(
                     place.handle, text, self.hier.linkart, "", gov_id, sicher,
                     self._mache_url(link),
-                    "Damit wird der Ort beim nächsten Mal sicher erkannt.",
+                    _("This way the place is reliably recognized next time."),
                 )  # fmt: skip
             )
         pfade = {u.get_path().rstrip("/") for u in place.get_url_list()}
@@ -1772,13 +1882,16 @@ class Planer:
             pfade.add(adresse.rstrip("/"))
             url = Url()
             url.set_path(adresse)
-            url.set_description("Webseite laut GOV")
+            url.set_description(_("Website according to GOV"))
             url.set_type(UrlType.WEB_HOME)
             ergebnis.append(
                 Aktion(
-                    place.handle, text, "Webseite", "", adresse, False,
+                    place.handle, text, _("Website"), "", adresse, False,
                     self._mache_url(url),
-                    "Steht so im GOV. Ob es die Seite noch gibt, ist nicht geprüft.",
+                    _(
+                        "This is how it is given in GOV. Whether the site still exists has "
+                        "not been checked."
+                    ),
                 )  # fmt: skip
             )
         return ergebnis
@@ -1786,11 +1899,11 @@ class Planer:
     # --- die eigentlichen Änderungen
     @staticmethod
     def _mache_zeitraum(handle, alt, neu, links=()):
-        def tun(place, _planer):
+        def tun(place, planer):
             for ref in place.get_placeref_list():
                 if ref.ref == handle and ref.get_date_object().is_equal(alt):
                     ref.set_date_object(Date(neu))
-                    _links_dazu(place, links)
+                    _links_dazu(place, links, planer)
                     return True
             return False
 
@@ -1806,7 +1919,7 @@ class Planer:
             ref.ref = handle
             ref.set_date_object(Date(datum))
             place.add_placeref(ref)
-            _links_dazu(place, links)
+            _links_dazu(place, links, planer)
             return True
 
         return tun
@@ -1821,6 +1934,16 @@ class Planer:
                     place.set_placeref_list(refs)
                     return True
             return False
+
+        return tun
+
+    @staticmethod
+    def _mache_art(jetzt, neu):
+        def tun(place, _planer):
+            if place.get_type() != jetzt:
+                return False
+            place.set_type(neu)
+            return True
 
         return tun
 
@@ -1851,12 +1974,8 @@ class Planer:
 
         return tun
 
-    def sichere_ort(self, gov_id):
-        """Handle des Ortes; legt ihn samt Oberorten an, falls er fehlt."""
-        if self.treffer[gov_id].handle:
-            return self.treffer[gov_id].handle
-        if gov_id in self.neu_angelegt:
-            return self.neu_angelegt[gov_id]
+    def neuer_ort(self, gov_id):
+        """Der Ort aus der Quelle, noch ohne Oberorte und nicht gespeichert"""
         obj = self.hier.objekte[gov_id]
         place = Place()
         haupt = obj.hauptname()
@@ -1882,12 +2001,21 @@ class Planer:
         link = self.hier.link(gov_id)
         if link:
             place.add_url(link)
+        return place
+
+    def sichere_ort(self, gov_id):
+        """Handle des Ortes; legt ihn samt Oberorten an, falls er fehlt."""
+        if self.treffer[gov_id].handle:
+            return self.treffer[gov_id].handle
+        if gov_id in self.neu_angelegt:
+            return self.neu_angelegt[gov_id]
+        place = self.neuer_ort(gov_id)
         for ziel, von, bis in self.hier.leisten[gov_id]:
             ref = PlaceRef()
             ref.ref = self.sichere_ort(ziel)
             ref.set_date_object(als_datum(von, bis))
             place.add_placeref(ref)
-            _links_dazu(place, self._quellenlinks(gov_id, ziel, von, bis))
+            _links_dazu(place, self._quellenlinks(gov_id, ziel, von, bis), self)
         sortiere_refs(place)
         self.neu_angelegt[gov_id] = self.db.add_place(place, self.trans)
         return self.neu_angelegt[gov_id]
@@ -1895,8 +2023,8 @@ class Planer:
     def ausfuehren(self, aktionen):
         """Ausgewählte Aktionen in einem Schritt (rückgängig machbar)."""
         geaendert = 0
-        self.neu_angelegt = {}
-        with DbTxn("Ortshierarchie aus " + self.hier.herkunft, self.db) as self.trans:
+        self.neu_angelegt, self.notizen = {}, set()
+        with DbTxn(_("Place hierarchy from ") + self.hier.herkunft, self.db) as self.trans:
             for aktion in aktionen:
                 place = ort(self.db, aktion.handle)
                 if aktion.tun is None or place is None:
@@ -2029,7 +2157,7 @@ class Verwendung:
         """(Oberorte mit Zeitraum, Zeiträume der Namen) oder None"""
         if handle not in self._orte:
             place = ort(self.db, handle)
-            if place and int(place.get_type()) == PT.COUNTRY:
+            if place and (grund(place.get_type()) == PT.COUNTRY or handle in OBERSTE):
                 self._staaten.add(handle)
             self._orte[handle] = place and (
                 [(r.ref, wirksam(r.get_date_object())) for r in place.get_placeref_list()],
@@ -2190,38 +2318,38 @@ class Verwendung:
                 for t in (min(self.tage), max(self.tage))
             ]
             teile.append(
-                "Verwendet %s: %s, %s, %s."
+                _("Used in %s: %s, %s, %s.")
                 % (
                     "%d–%d" % tuple(jahre) if jahre[0] != jahre[1] else jahre[0],
-                    zahl(self.anzahl, "Ereignis", "Ereignisse"),
-                    zahl(len(self.personen), "Person", "Personen"),
-                    zahl(len(self.familien), "Familie", "Familien"),
+                    zahl(self.anzahl, _("event"), _("events")),
+                    zahl(len(self.personen), _("person"), _("persons")),
+                    zahl(len(self.familien), _("family"), _("families")),
                 )
             )
         elif not self.ohne_datum:
-            teile.append("Wird bei keinem Ereignis verwendet.")
+            teile.append(_("Is not used in any event."))
         if self.ohne_datum:
             teile.append(
-                "%s ohne Datum, nicht prüfbar."
-                % zahl(self.ohne_datum, "Ereignis", "Ereignisse")
+                _("%s without a date, cannot be checked.")
+                % zahl(self.ohne_datum, _("event"), _("events"))
             )
         betroffen = {(e[1], e[2]) for l in luecken for e in l.ereignisse}
         oben = self._zeiten(self.wurzel)
         if oben and not oben[0]:
-            teile.append("Kein Oberort eingetragen.")
+            teile.append(_("No enclosing place entered."))
         elif betroffen:
             teile.append(
-                "Bei %s ist die Hierarchie lückenhaft."
-                % zahl(len(betroffen), "Ereignis", "Ereignissen")
+                _("For %s the hierarchy is incomplete.")
+                % zahl(len(betroffen), _("event"), _("events", "dative"))
             )
         elif luecken:
-            teile.append("Es gibt Lücken, aber kein Ereignis ist betroffen.")
+            teile.append(_("There are gaps, but no event is affected."))
         else:
-            teile.append("Keine zeitlichen Lücken.")
+            teile.append(_("No gaps in time."))
         if self.unterhalb:
             namen = sorted(self.unterhalb, key=self.unterhalb.get, reverse=True)
             teile.append(
-                "Dazu Lücken in enthaltenen Orten: %s%s."
+                _("Also gaps in enclosed places: %s%s.")
                 % (
                     ", ".join(bezeichnung(ort(self.db, h)) for h in namen[:3]),
                     " …" if len(namen) > 3 else "",
@@ -2231,9 +2359,9 @@ class Verwendung:
 
 
 # ---------------------------------------------------------------- Prüfung
-FEHLER = "Fehler"
-WARNUNG = "Warnung"
-HINWEIS = "Hinweis"
+FEHLER = _("Error")
+WARNUNG = _("Warning")
+HINWEIS = _("Note", "severity")
 
 
 class Befund:
@@ -2418,32 +2546,32 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
     """
     befunde = []
     refs = place.get_placeref_list()
-    typ = int(place.get_type())
+    typ = grund(place.get_type())
 
     if any(not db.has_place_handle(r.ref) for r in refs):
         befunde.append(
             Befund(
-                FEHLER, place, "Verweist auf einen gelöschten Oberort.",
-                "Verweis entfernen", _tote_refs(db),
+                FEHLER, place, _("Refers to a deleted enclosing place."),
+                _("Remove reference"), _tote_refs(db),
             )  # fmt: skip
         )
         refs = [r for r in refs if db.has_place_handle(r.ref)]
     if place.handle in vorfahren(db, place.handle):
         befunde.append(
             Befund(
-                FEHLER, place, "Der Ort umschließt sich selbst (Kreisverweis).",
-                "Zuordnung von Hand korrigieren",
+                FEHLER, place, _("The place encloses itself (circular reference)."),
+                _("Correct the assignment by hand"),
             )  # fmt: skip
         )
     if typ == PT.UNKNOWN:
         befunde.append(
-            Befund(WARNUNG, place, "Kein Ortstyp angegeben.", "Typ ergänzen")
+            Befund(WARNUNG, place, _("No place type given."), _("Add type"))
         )
-    if not refs and typ != PT.COUNTRY:
+    if not refs and typ != PT.COUNTRY and place.handle not in OBERSTE:
         befunde.append(
             Befund(
-                WARNUNG, place, "Kein Oberort, die Hierarchie endet hier.",
-                "Oberort ergänzen, z. B. im Reiter „Aus GOV aufbauen“",
+                WARNUNG, place, _("No enclosing place, the hierarchy ends here."),
+                _("Add an enclosing place, e.g. on the “Build from GOV” tab"),
             )  # fmt: skip
         )
 
@@ -2451,14 +2579,14 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
     rang = RANG.get(typ)
     for ref in refs:
         oben = db.get_place_from_handle(ref.ref)
-        rang_oben = RANG.get(int(oben.get_type()))
+        rang_oben = RANG.get(grund(oben.get_type()))
         if rang and rang_oben and rang_oben - rang >= 2:
             befunde.append(
                 Befund(
                     WARNUNG, place,
-                    "%s liegt laut Eintrag in %s (%s). Das ist die kleinere Ebene."
+                    _("According to the entry, %s lies in %s (%s). That is the smaller level.")
                     % (place.get_type(), bezeichnung(oben), oben.get_type()),
-                    "Typ oder Zuordnung prüfen",
+                    _("Check type or assignment"),
                 )  # fmt: skip
             )
 
@@ -2469,18 +2597,20 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
         befunde.append(
             Befund(
                 FEHLER, place,
-                "Ein Oberort ohne Datum steht vor datierten. Gramps nimmt immer "
-                "den ersten passenden, die datierten dahinter greifen nie.",
-                "Datierte zuerst, undatierten ans Ende", _ordnen,
+                _(
+                    "An undated enclosing place comes before dated ones. Gramps always takes "
+                    "the first match, so the dated ones after it never apply."
+                ),
+                _("Dated ones first, undated one at the end"), _ordnen,
             )  # fmt: skip
         )
     if len(undatiert) > 1:
         befunde.append(
             Befund(
                 WARNUNG, place,
-                "%d Oberorte ohne Datum. Nur der erste wird verwendet."
+                _("%d enclosing places without a date. Only the first one is used.")
                 % len(undatiert),
-                "Zeiträume ergänzen",
+                _("Add periods"),
             )  # fmt: skip
         )
 
@@ -2496,9 +2626,9 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
         befunde.append(
             Befund(
                 WARNUNG, place,
-                "Das Grenzdatum selbst zählt bei „%s“ in Gramps nicht mit."
+                _("In Gramps the boundary date itself does not count in “%s”.")
                 % _beispiele(zeit_text(d) for d in falsch),
-                "Schreiben als „%s“" % _beispiele(zeit_text(d) for d in neu),
+                _("Write as “%s”") % _beispiele(zeit_text(d) for d in neu),
                 _grenzen,
             )  # fmt: skip
         )
@@ -2508,9 +2638,9 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
             befunde.append(
                 Befund(
                     WARNUNG, place,
-                    "Zuordnung mit Datum „%s“ gilt nicht für einen Zeitraum."
+                    _("An assignment with the date “%s” does not apply to a period.")
                     % zeit_text(datum),
-                    "Als Zeitraum „von … bis …“ eintragen",
+                    _("Enter as a period “from … to …”"),
                 )  # fmt: skip
             )
 
@@ -2522,12 +2652,15 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
                 befunde.append(
                     Befund(
                         HINWEIS, place,
-                        "Bei %s fehlt der Anfang: „%s“ gilt auch für alle Jahrhunderte davor."
+                        _(
+                            "At %s the beginning is missing: “%s” also applies to all "
+                            "centuries before."
+                        )
                         % (
                             bezeichnung(db.get_place_from_handle(teile[0].ref)),
                             zeit_text(teile[0].get_date_object()),
                         ),
-                        "Eintragen, ab wann der Ort dazugehörte",
+                        _("Enter since when the place belonged to it"),
                     )  # fmt: skip
                 )
             continue
@@ -2537,7 +2670,7 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
             continue
         fund = Befund(
             HINWEIS, place,
-            "Mehrere Zeiträume bei %s passen lückenlos zusammen: %s."
+            _("Several periods at %s fit together without a gap: %s.")
             % (
                 bezeichnung(db.get_place_from_handle(handle)),
                 "; ".join(
@@ -2545,8 +2678,8 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
                     for teile, _zeit in bloecke
                 ),
             ),
-            "Zusammenfassen zu „%s“"
-            % "“ und „".join(zeit_text(fasse_datum(*b)) for b in bloecke),
+            _("Combine to “%s”")
+            % _("” and “").join(zeit_text(fasse_datum(*b)) for b in bloecke),
             _fasse_zusammen(handle),
         )  # fmt: skip
         fund.an = False  # Eingriff in eigene Datumsangaben
@@ -2567,14 +2700,14 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
                 befunde.append(
                     Befund(
                         WARNUNG, place,
-                        "Zwei Oberorte gleichzeitig: %s (%s) und %s (%s)."
+                        _("Two enclosing places at the same time: %s (%s) and %s (%s).")
                         % (
                             bezeichnung(db.get_place_from_handle(ref.ref)),
                             zeit_text(ref.get_date_object()),
                             bezeichnung(db.get_place_from_handle(ref2.ref)),
                             zeit_text(ref2.get_date_object()),
                         ),
-                        "Zeiträume abgrenzen",
+                        _("Delimit periods"),
                     )  # fmt: skip
                 )
     if zeiten_pruefen and not undatiert:
@@ -2585,9 +2718,9 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
                 befunde.append(
                     Befund(
                         WARNUNG, place,
-                        "Lücke: zwischen %s und %s fehlt der Oberort."
+                        _("Gap: between %s and %s the enclosing place is missing.")
                         % (_tag_text(ende), _tag_text(von)),
-                        "Zeitraum ergänzen",
+                        _("Add period"),
                     )  # fmt: skip
                 )
             ende = math.inf if bis is None else max(ende or bis, bis)
@@ -2604,9 +2737,11 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
         befunde.append(
             Befund(
                 WARNUNG, place,
-                "Der Hauptname hat kein Datum, weitere Namen schon. "
-                "Gramps zeigt deshalb immer den Hauptnamen.",
-                "Auch dem Hauptnamen einen Zeitraum geben",
+                _(
+                    "The main name has no date, but additional names do. That is why Gramps "
+                    "always shows the main name."
+                ),
+                _("Give the main name a period as well"),
             )  # fmt: skip
         )
 
@@ -2635,7 +2770,7 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
             if ziel in gesehen or ort(db, ziel) is None:
                 if oben and ziel is None:
                     ohne_ort.append(
-                        "%s bei %s" % (zeit_text(datum), bezeichnung(kette[-1]))
+                        _("%s at %s") % (zeit_text(datum), bezeichnung(kette[-1]))
                     )
                 break
             gesehen.add(ziel)
@@ -2644,18 +2779,19 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
         befunde.append(
             Befund(
                 WARNUNG, place,
-                "Bei %d Ereignis(sen) bricht die Hierarchie ab, weil kein "
-                "Zeitraum passt: %s." % (len(ohne_ort), _beispiele(ohne_ort)),
-                "Zeiträume am genannten Ort ergänzen",
+                _("For %d event(s) the hierarchy breaks off because no period matches: %s.") % (len(ohne_ort), _beispiele(ohne_ort)),
+                _("Add periods at the place mentioned"),
             )  # fmt: skip
         )
     if ohne_datum and datiert and not undatiert:
         befunde.append(
             Befund(
                 HINWEIS, place,
-                "%d Ereignis(se) ohne Datum. Gramps kann dafür den passenden "
-                "Oberort nicht bestimmen." % ohne_datum,
-                "Den Ereignissen ein ungefähres Datum geben",
+                _(
+                    "%d event(s) without a date. Gramps cannot determine the matching "
+                    "enclosing place for them."
+                ) % ohne_datum,
+                _("Give the events an approximate date"),
             )  # fmt: skip
         )
     return befunde
@@ -2664,7 +2800,7 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
 def verbessern(db, befunde):
     """Ausgewählte Korrekturen in einem Schritt ausführen."""
     anzahl = 0
-    with DbTxn("Ortshierarchie verbessern", db) as trans:
+    with DbTxn(_("Improve place hierarchy"), db) as trans:
         for befund in befunde:
             place = ort(db, befund.handle)
             if befund.tun and place and befund.tun(place):
@@ -2696,7 +2832,7 @@ def finde_doppelte(db, schritt=None):
         if kennungen[place.handle]:
             nach_gov[kennungen[place.handle]].add(place.handle)
         # Hausnummern nur je Oberort sammeln, "12" gibt es in jedem Dorf
-        klein = int(place.get_type()) in KLEINSTE
+        klein = grund(place.get_type()) in KLEINSTE
         for name in ortsnamen(place):
             if klein:
                 for ref in place.get_placeref_list():
@@ -2737,7 +2873,7 @@ def finde_doppelte(db, schritt=None):
     paare.sort(
         key=lambda p: (
             [SICHER, WAHRSCHEINLICH, PRUEFEN].index(p.guete),
-            RANG.get(int(infos[p.behalten].get_type()), 6),
+            RANG.get(grund(infos[p.behalten].get_type()), 6),
             infos[p.behalten].get_name().get_value(),
         )
     )
@@ -2748,34 +2884,34 @@ def _vergleiche(infos, namen, eltern, kennungen, eins, zwei):
     p1, p2 = infos[eins], infos[zwei]
     gov1, gov2 = kennungen[eins], kennungen[zwei]
     if gov1 and gov2:
-        return (SICHER, "gleiche GOV-Kennung") if gov1 == gov2 else None
+        return (SICHER, _("same GOV ID")) if gov1 == gov2 else None
     if not vertraeglich(p1.get_type(), p2.get_type()):
         return None
     gleiche_eltern = bool(eltern[eins] & eltern[zwei])
-    if int(p1.get_type()) in KLEINSTE or int(p2.get_type()) in KLEINSTE:
+    if grund(p1.get_type()) in KLEINSTE or grund(p2.get_type()) in KLEINSTE:
         # Hausnummern nur innerhalb desselben Ortes vergleichen
         if gleiche_eltern and p1.get_type() == p2.get_type():
-            return (SICHER, "gleicher Name im selben Oberort")
+            return (SICHER, _("same name in the same enclosing place"))
         return None
     weite = abstand_km(p1.lat, p1.long, p2.lat, p2.long)
-    gross = RANG.get(int(p1.get_type()), 6) <= 5
+    gross = RANG.get(grund(p1.get_type()), 6) <= 5
     if weite is not None and weite > 25 and not gross:
         return None
     gleicher_typ = p1.get_type() == p2.get_type()
     if gleiche_eltern and gleicher_typ:
-        return (SICHER, "gleicher Name und Typ im selben Oberort")
+        return (SICHER, _("same name and type in the same enclosing place"))
     if weite is not None and weite <= 3 and gleicher_typ:
-        return (SICHER, "gleicher Name und Typ, gleiche Lage")
+        return (SICHER, _("same name and type, same location"))
     oben1 = {n for h in eltern[eins] for n in namen[h]}
     oben2 = {n for h in eltern[zwei] for n in namen[h]}
     if gleiche_eltern or oben1 & oben2:
-        return (WAHRSCHEINLICH, "gleicher Name, gleichnamiger Oberort")
+        return (WAHRSCHEINLICH, _("same name, enclosing place with the same name"))
     if weite is not None and weite <= 3:
-        return (WAHRSCHEINLICH, "gleicher Name, gleiche Lage")
-    if int(p1.get_type()) == PT.COUNTRY == int(p2.get_type()):
-        return (WAHRSCHEINLICH, "gleichnamiges Land")
+        return (WAHRSCHEINLICH, _("same name, same location"))
+    if grund(p1.get_type()) == PT.COUNTRY == grund(p2.get_type()):
+        return (WAHRSCHEINLICH, _("country with the same name"))
     if not oben1 or not oben2:
-        return (PRUEFEN, "gleicher Name, bei einem fehlt der Oberort")
+        return (PRUEFEN, _("same name, one of them has no enclosing place"))
     return None
 
 
@@ -2826,7 +2962,7 @@ def zusammenfuehren(dbstate, paare, schritt=None):
             bleibt.set_longitude(geht.long)
         if not bleibt.get_code():
             bleibt.set_code(geht.get_code())
-        if int(bleibt.get_type()) == PT.UNKNOWN:
+        if grund(bleibt.get_type()) == PT.UNKNOWN:
             bleibt.set_type(geht.get_type())
         kennung = gov_kennung(geht)
         if kennung and gov_kennung(bleibt) is None:
@@ -2840,7 +2976,7 @@ def zusammenfuehren(dbstate, paare, schritt=None):
         if paar.wechsel:
             umbenannt.append((ziel, paar.wechsel))
         anzahl += 1
-    with DbTxn("Doppelte Zuordnungen bereinigen", db) as trans:
+    with DbTxn(_("Clean up duplicate assignments"), db) as trans:
         for handle in {aktuell(h) for h in betroffen}:
             place = ort(db, handle)
             if place is None:

@@ -26,9 +26,16 @@ import time
 import urllib.parse
 from collections import defaultdict
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceType, Url, UrlType
 
 import oh_kern as kern
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 PT = PlaceType
 
@@ -78,7 +85,7 @@ class Artikel:
 
     @property
     def herkunft(self):
-        return "Webseite" if self.seite is None else self.seite.name
+        return _("Website") if self.seite is None else self.seite.name
 
     def link(self):
         if self.seite is None:
@@ -103,7 +110,7 @@ class WikiQuelle:
         if warten > 0:
             time.sleep(warten)
         try:
-            return kern.netz_holen(adresse, "Server von %s" % self.seite.name)
+            return kern.netz_holen(adresse, _("server of %s") % self.seite.name)
         finally:
             self._zuletzt = time.time()
 
@@ -115,7 +122,7 @@ class WikiQuelle:
                 antwort = json.loads(self._holen(adresse))
             except ValueError:
                 raise kern.GovFehler(
-                    "Die Antwort von %s ist nicht lesbar." % self.seite.name
+                    _("The answer from %s cannot be read.") % self.seite.name
                 )
             fehler = antwort.get("error") if isinstance(antwort, dict) else None
             if not fehler or fehler.get("code") not in UEBERLASTET:
@@ -123,7 +130,7 @@ class WikiQuelle:
             if not versuch:
                 time.sleep(self.pause)
         raise kern.GovFehler(
-            "%s ist gerade überlastet. Bitte in einer Minute noch einmal suchen."
+            _("%s is overloaded right now. Please search again in a minute.")
             % self.seite.name
         )
 
@@ -135,8 +142,8 @@ class WikiQuelle:
         treffer = (antwort.get("query") or {}).get("search")
         if treffer is None:
             raise kern.GovFehler(
-                "Die Suche bei %s hat nicht geklappt: %s"
-                % (self.seite.name, (antwort.get("error") or {}).get("info", "kein Grund"))
+                _("The search at %s did not work: %s")
+                % (self.seite.name, (antwort.get("error") or {}).get("info", _("no reason")))
             )
         stellen = {
             t["title"]: " ".join(
@@ -189,7 +196,7 @@ class WikiQuelle:
         """Artikel, deren Titel mit dem Namen beginnt."""
         antwort = self._frage(action="opensearch", search=name, limit="15")
         if not isinstance(antwort, list) or len(antwort) < 2:
-            raise kern.GovFehler("Die Wikipedia-Suche hat keine Liste geliefert.")
+            raise kern.GovFehler(_("The Wikipedia search returned no list."))
         return list(antwort[1])
 
     def treffer(self, name):
@@ -231,7 +238,7 @@ class WikiQuelle:
             action="parse", page=titel, prop="wikitext|revid", redirects="1"
         )
         if "parse" not in antwort:
-            raise kern.GovFehler("Den Artikel „%s“ gibt es bei %s nicht." % (titel, self.seite.name))
+            raise kern.GovFehler(_("The article “%s” does not exist at %s.") % (titel, self.seite.name))
         teil = antwort["parse"]
         artikel = Artikel(teil["title"], teil.get("revid"), teil["wikitext"])
         artikel.seite = self.seite
@@ -462,7 +469,7 @@ def lies_text(artikel, bezug=BEZUG):
                     gesehen.add(schluessel)
                     text = satz.strip()
                     if not any(str(j) in satz for j in zeit if j):
-                        text = "Jahr aus dem Kriegsende abgeleitet: " + text
+                        text = _("Year derived from the end of the war: ") + text
                     ergebnis.append(Abschnitt(*zeit, kette, text, False))
     return ergebnis
 
@@ -531,9 +538,11 @@ def lies_hierarchie(artikel, namen=()):
                 kette.append(teil)
         if not kette:
             continue
-        fundstelle = "Zeile „Hierarchie“: „%s“" % zeile
+        fundstelle = _("Line “Hierarchie”: “%s”") % zeile
         if zeit is None:
-            fundstelle += " ACHTUNG, die Jahre fehlen. Bitte vor dem Anhaken eintragen."
+            fundstelle += _(
+                " ATTENTION, the years are missing. Please enter them before checking this."
+            )
         ergebnis.append(Abschnitt(*(zeit or (None, None)), kette, fundstelle, False))
     return ergebnis
 
@@ -556,7 +565,7 @@ def _lies_stand(text):
             jahr = int(treffer.group(1))
             stelle = " ".join(zeile.strip("* ").split())[:300]
             ergebnis.append(
-                Abschnitt(jahr, jahr, kette, "Belegt nur für %d: „%s“" % (jahr, stelle), False)
+                Abschnitt(jahr, jahr, kette, _("Documented only for %d: “%s”") % (jahr, stelle), False)
             )
     return ergebnis
 
@@ -697,25 +706,25 @@ def lies_antwort(antwort, artikel):
         maengel = []
         stuecke = [s for s in map(_glatt, re.split(r"\[?(?:\.\.\.|…)\]?", zitat)) if s]
         if not stuecke or not all(s in quelle for s in stuecke):
-            maengel.append("Zitat steht so nicht im Artikel")
+            maengel.append(_("quote is not in the article in this form"))
         for jahr in jahre:
             if jahr and not re.search(r"\b%d\b" % jahr, quelle):
-                maengel.append("Jahr %d steht nicht im Artikel" % jahr)
+                maengel.append(_("year %d is not in the article") % jahr)
         for name in kette:
             # Beugung zulassen: "Hochstifts Würzburg", "Landgrafschaft Hessens"
             if not all(w[: max(4, len(w) - 2)] in quelle for w in _glatt(name).split()):
-                maengel.append("„%s“ steht nicht im Artikel" % name)
+                maengel.append(_("“%s” is not in the article") % name)
         roh.append([jahre[0], jahre[1], kette, zitat, maengel])
     ergebnis = []
     for von, bis, kette, zitat, maengel in roh:
-        text = "Claude: „%s“" % zitat
+        text = _("Claude: “%s”") % zitat
         if bis is None:
             spaeter = [e[0] for e in roh if e[0] and e[0] > von]
             if spaeter:
                 bis = min(spaeter) - 1
-                text += " (Ende aus dem nächsten Eintrag)"
+                text += _(" (end taken from the next entry)")
         if maengel:
-            text = "ACHTUNG, %s. %s" % ("; ".join(maengel), text)
+            text = _("ATTENTION, %s. %s") % ("; ".join(maengel), text)
         ergebnis.append(Abschnitt(von, bis, kette, text, False))
         # bei mehreren Artikeln den merken, in dem das Zitat steht
         stueck = _glatt(zitat)[:60]
@@ -783,7 +792,7 @@ class WikiHierarchie:
         )
         self.artikel = list({(a.herkunft, a.titel): a for a in quellen}.values())
         orte = {a.herkunft for a in self.artikel}
-        self.herkunft = orte.pop() if len(orte) == 1 else "Internet"
+        self.herkunft = orte.pop() if len(orte) == 1 else _("Internet")
         self.wurzel = "ort"
         wurzel = kern.GovObjekt(self.wurzel)
         wurzel.namen = [(ortsname, "", None, None)]
@@ -827,6 +836,10 @@ class WikiHierarchie:
         self.leisten = kern.ohne_kreise(leisten, self.wurzel)
 
     @staticmethod
+    def nur_belegt(*_eintrag):
+        return False
+
+    @staticmethod
     def kennung(_place):
         return None  # Wikipedia-Namen sind keine eindeutigen Kennungen
 
@@ -839,7 +852,7 @@ class WikiHierarchie:
             url = Url()
             url.set_path(artikel.link())
             url.set_description(
-                "%s: %s (Zugehörigkeit)" % (artikel.herkunft, artikel.titel)
+                _("%s: %s (affiliation)") % (artikel.herkunft, artikel.titel)
             )
             url.set_type(UrlType.WEB_HOME)
             ergebnis.append(url)

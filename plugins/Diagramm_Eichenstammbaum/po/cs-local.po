@@ -1,0 +1,1569 @@
+# Diagramm_Eichenstammbaum for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Diagramm_Eichenstammbaum\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: cs\n"
+
+#: eichenbaum.gpr.py eichenbaum_ansicht.py
+msgid "Family tree"
+msgstr "Malovaný rodokmen"
+
+#: eichenbaum.gpr.py
+msgid "Classic family tree drawn as an old oak: male line from the progenitor to a chosen descendant, siblings with partners and descendants on the branches, banner with the surname."
+msgstr "Klasický rodokmen jako starý dub: mužská linie od praotce po zvoleného potomka, sourozenci s partnery a potomky na větvích, stuha s příjmením."
+
+#: eichenbaum_ansicht.py
+msgid "Progenitor:"
+msgstr "Praotec:"
+
+#: eichenbaum_ansicht.py
+msgid "Oldest ancestor at the foot of the trunk. Click to choose another person."
+msgstr "Nejstarší předek dole u kmene. Klepnutím vyberete jinou osobu."
+
+#: eichenbaum_ansicht.py
+msgid "Top person:"
+msgstr "Koncová osoba:"
+
+#: eichenbaum_ansicht.py
+msgid "At the top of the trunk. Click to choose another descendant in the male line."
+msgstr "Nahoře na kmeni. Klepnutím vyberete jiného potomka v mužské linii."
+
+#: eichenbaum_ansicht.py
+msgid "Use the active person as the top person (the progenitor is looked up)"
+msgstr "Použít aktivní osobu jako koncovou osobu (praotec se dohledá)"
+
+#: eichenbaum_ansicht.py
+msgid "Branches:"
+msgstr "Větve:"
+
+#: eichenbaum_ansicht.py
+msgid "Generations on the branches: 1 = siblings only, 2 = with their children, 3 = with grandchildren …"
+msgstr "Generace na větvích: 1 = jen sourozenci, 2 = s jejich dětmi, 3 = s vnoučaty …"
+
+#: eichenbaum_ansicht.py
+msgid "Crown:"
+msgstr "Koruna:"
+
+#: eichenbaum_ansicht.py
+msgid "Generations of descendants of the top person in the crown"
+msgstr "Generace potomků koncové osoby v koruně"
+
+#: eichenbaum_ansicht.py
+msgid "Tree style:"
+msgstr "Styl stromu:"
+
+#: eichenbaum_ansicht.py
+msgid "Oak, lifelike"
+msgstr "Dub, realistický"
+
+#: eichenbaum_ansicht.py
+msgid "Painted oak"
+msgstr "Malovaný dub"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese cherry"
+msgstr "Japonská třešeň"
+
+#: eichenbaum_ansicht.py
+msgid "Pine on the rock"
+msgstr "Borovice na skále"
+
+#: eichenbaum_ansicht.py
+msgid "Bamboo"
+msgstr "Bambus"
+
+#: eichenbaum_ansicht.py
+msgid "Black and white, outlines"
+msgstr "Černobílý, obrysy"
+
+#: eichenbaum_ansicht.py
+msgid "Lines and text only"
+msgstr "Jen čáry a text"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese ink"
+msgstr "Japonská tuš"
+
+#: eichenbaum_ansicht.py
+msgid "Copperplate engraving"
+msgstr "Mědirytina"
+
+#: eichenbaum_ansicht.py
+msgid "Watercolour"
+msgstr "Akvarel"
+
+#: eichenbaum_ansicht.py
+msgid "Paper cut-out"
+msgstr "Vystřihovánka"
+
+#: eichenbaum_ansicht.py
+msgid "Old photograph"
+msgstr "Stará fotografie"
+
+#: eichenbaum_ansicht.py
+msgid "How the tree is painted. Each tree style remembers its own settings from the Design tab."
+msgstr "Jak je strom namalován. Každý styl si pamatuje vlastní nastavení vzhledu."
+
+#: eichenbaum_ansicht.py
+msgid "Appearance"
+msgstr "Vzhled"
+
+#: eichenbaum_ansicht.py
+msgid "Zoom out"
+msgstr "Oddálit"
+
+#: eichenbaum_ansicht.py
+msgid "Zoom in"
+msgstr "Přiblížit"
+
+#: eichenbaum_ansicht.py
+msgid "Fit"
+msgstr "Přizpůsobit"
+
+#: eichenbaum_ansicht.py
+msgid "Save …"
+msgstr "Uložit …"
+
+#: eichenbaum_ansicht.py
+msgid "Save as image (PNG), PDF or SVG – for printing as a poster"
+msgstr "Uložit jako obrázek (PNG), PDF nebo SVG – k tisku jako plakát"
+
+#: eichenbaum_ansicht.py
+msgid "People in the tree"
+msgstr "Osoby ve stromu"
+
+#: eichenbaum_ansicht.py
+msgid "Show daughters"
+msgstr "Zobrazit dcery"
+
+#: eichenbaum_ansicht.py
+msgid "Unticked, the tree shows male descendants only"
+msgstr "Bez zaškrtnutí ukazuje strom jen mužské potomky"
+
+#: eichenbaum_ansicht.py
+msgid "Show daughters' children"
+msgstr "Zobrazit děti dcer"
+
+#: eichenbaum_ansicht.py
+msgid "Also shows the daughters' children. The generations are then spaced twice as far apart"
+msgstr "Zobrazí i děti dcer. Generace pak mají dvojnásobný odstup"
+
+#: eichenbaum_ansicht.py
+msgid "Show spouses"
+msgstr "Zobrazit manžele"
+
+#: eichenbaum_ansicht.py
+msgid "Shows each person's spouse beside them"
+msgstr "Zobrazí vedle každé osoby i jejího manžela"
+
+#: eichenbaum_ansicht.py
+msgid "Spread siblings evenly to the left and right"
+msgstr "Rozdělit sourozence rovnoměrně vlevo a vpravo"
+
+#: eichenbaum_ansicht.py
+msgid "Unticked, older siblings are on the left, younger ones on the right"
+msgstr "Bez zaškrtnutí jsou starší sourozenci vlevo, mladší vpravo"
+
+#: eichenbaum_ansicht.py
+msgid "Crown, leaves and acorns"
+msgstr "Koruna, listí a žaludy"
+
+#: eichenbaum_ansicht.py
+msgid "Tree top:"
+msgstr "Vrchol stromu:"
+
+#: eichenbaum_ansicht.py
+msgid "rounded"
+msgstr "zaoblený"
+
+#: eichenbaum_ansicht.py
+msgid "tall and slender"
+msgstr "vysoký a štíhlý"
+
+#: eichenbaum_ansicht.py
+msgid "wide and spreading"
+msgstr "široce rozložitý"
+
+#: eichenbaum_ansicht.py
+msgid "sparse, few shoots"
+msgstr "řídký, málo výhonů"
+
+#: eichenbaum_ansicht.py
+msgid "Shape of the shoots at the top of the tree"
+msgstr "Tvar výhonů na vrcholu stromu"
+
+#: eichenbaum_ansicht.py
+msgid "Height of the top:"
+msgstr "Výška vrcholu:"
+
+#: eichenbaum_ansicht.py
+msgid "low"
+msgstr "nízký"
+
+#: eichenbaum_ansicht.py
+msgid "high"
+msgstr "vysoký"
+
+#: eichenbaum_ansicht.py
+msgid "How far the shoots at the top reach upwards"
+msgstr "Jak vysoko sahají výhony na vrcholu"
+
+#: eichenbaum_ansicht.py
+msgid "Foliage:"
+msgstr "Listí:"
+
+#: eichenbaum_ansicht.py
+msgid "no foliage"
+msgstr "bez listí"
+
+#: eichenbaum_ansicht.py
+msgid "sparse"
+msgstr "málo"
+
+#: eichenbaum_ansicht.py
+msgid "medium"
+msgstr "středně"
+
+#: eichenbaum_ansicht.py
+msgid "dense"
+msgstr "hustě"
+
+#: eichenbaum_ansicht.py
+msgid "How densely the oak leaves grow"
+msgstr "Jak hustě rostou dubové listy"
+
+#: eichenbaum_ansicht.py
+msgid "Season:"
+msgstr "Roční období:"
+
+#: eichenbaum_ansicht.py
+msgid "summer"
+msgstr "léto"
+
+#: eichenbaum_ansicht.py
+msgid "autumn"
+msgstr "podzim"
+
+#: eichenbaum_ansicht.py
+msgid "Summer: green leaves, autumn: coloured leaves"
+msgstr "Léto: zelené listí, podzim: barevné listí"
+
+#: eichenbaum_ansicht.py
+msgid "Leaf size:"
+msgstr "Velikost listů:"
+
+#: eichenbaum_ansicht.py
+msgid "small"
+msgstr "malý"
+
+#: eichenbaum_ansicht.py
+msgid "large"
+msgstr "velký"
+
+#: eichenbaum_ansicht.py
+msgid "How large the oak leaves are drawn"
+msgstr "Jak velké se dubové listy kreslí"
+
+#: eichenbaum_ansicht.py
+msgid "Acorns:"
+msgstr "Žaludy:"
+
+#: eichenbaum_ansicht.py
+msgctxt "acorns"
+msgid "none"
+msgstr "žádné"
+
+#: eichenbaum_ansicht.py
+msgid "very many"
+msgstr "velmi mnoho"
+
+#: eichenbaum_ansicht.py
+msgid "How many acorns hang on the tree, singly and in clusters"
+msgstr "Kolik žaludů visí na stromě, jednotlivě i ve skupinách"
+
+#: eichenbaum_ansicht.py
+msgid "Acorn size:"
+msgstr "Velikost žaludů:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the acorns are drawn"
+msgstr "Jak velké se žaludy kreslí"
+
+#: eichenbaum_ansicht.py
+msgid "Shields"
+msgstr "Štíty"
+
+#: eichenbaum_ansicht.py
+msgid "Shield shape:"
+msgstr "Tvar štítů:"
+
+#: eichenbaum_ansicht.py
+msgid "coat-of-arms shield"
+msgstr "erbovní štít"
+
+#: eichenbaum_ansicht.py
+msgid "Knight's shield"
+msgstr "Rytířský štít"
+
+#: eichenbaum_ansicht.py
+msgid "parchment (rolled)"
+msgstr "pergamen (svinutý)"
+
+#: eichenbaum_ansicht.py
+msgid "Old scroll"
+msgstr "Starý svitek"
+
+#: eichenbaum_ansicht.py
+msgid "card"
+msgstr "karta"
+
+#: eichenbaum_ansicht.py
+msgid "Shape and colour of the name shields"
+msgstr "Tvar a barva štítů se jmény"
+
+#: eichenbaum_ansicht.py
+msgid "Applies to the shield shape “Knight's shield”"
+msgstr "Platí pro tvar „Rytířský štít“"
+
+#: eichenbaum_ansicht.py
+msgid "Shield colour:"
+msgstr "Barva erbu:"
+
+#: eichenbaum_ansicht.py
+msgid "red"
+msgstr "červený"
+
+#: eichenbaum_ansicht.py
+msgid "wine red"
+msgstr "vínově červený"
+
+#: eichenbaum_ansicht.py
+msgid "dark blue"
+msgstr "tmavě modrý"
+
+#: eichenbaum_ansicht.py
+msgid "fir green"
+msgstr "jedlově zelený"
+
+#: eichenbaum_ansicht.py
+msgid "black"
+msgstr "černý"
+
+#: eichenbaum_ansicht.py
+msgid "purple"
+msgstr "purpurová"
+
+#: eichenbaum_ansicht.py
+msgid "rust red"
+msgstr "rezavě červená"
+
+#: eichenbaum_ansicht.py
+msgid "grey-blue"
+msgstr "šedomodrá"
+
+#: eichenbaum_ansicht.py
+msgid "silver grey"
+msgstr "stříbrošedý"
+
+#: eichenbaum_ansicht.py
+msgid "ochre"
+msgstr "okrový"
+
+#: eichenbaum_ansicht.py
+msgid "Shield pattern:"
+msgstr "Vzor erbu:"
+
+#: eichenbaum_ansicht.py
+msgid "with crossbar"
+msgstr "s břevnem"
+
+#: eichenbaum_ansicht.py
+msgid "coloured top"
+msgstr "barevná horní část"
+
+#: eichenbaum_ansicht.py
+msgid "no pattern"
+msgstr "bez vzoru"
+
+#: eichenbaum_ansicht.py
+msgid "diagonal bar"
+msgstr "šikmé břevno"
+
+#: eichenbaum_ansicht.py
+msgid "chevron"
+msgstr "krokev"
+
+#: eichenbaum_ansicht.py
+msgid "divided vertically"
+msgstr "svisle dělený"
+
+#: eichenbaum_ansicht.py
+msgid "four fields"
+msgstr "čtyři pole"
+
+#: eichenbaum_ansicht.py
+msgid "with oak leaves"
+msgstr "s dubovým listím"
+
+#: eichenbaum_ansicht.py
+msgid "Shield outline:"
+msgstr "Obrys štítu:"
+
+#: eichenbaum_ansicht.py
+msgid "classic"
+msgstr "klasický"
+
+#: eichenbaum_ansicht.py
+msgid "pointed"
+msgstr "špičatý"
+
+#: eichenbaum_ansicht.py
+msgid "rounded base"
+msgstr "dole zaoblený"
+
+#: eichenbaum_ansicht.py
+msgid "curved"
+msgstr "prohnutý"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the shields:"
+msgstr "Velikost štítů:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the shields of the people are, including the text. The spacing in the tree grows with them."
+msgstr "Jak velké jsou štíty osob včetně písma. Rozestupy ve stromu se přizpůsobí."
+
+#: eichenbaum_ansicht.py
+msgid "Dates:"
+msgstr "Data:"
+
+#: eichenbaum_ansicht.py
+msgid "year only"
+msgstr "jen rok"
+
+#: eichenbaum_ansicht.py
+msgid "full date"
+msgstr "celé datum"
+
+#: eichenbaum_ansicht.py
+msgid "Only the year or the full date on the shields"
+msgstr "Jen rok nebo celé datum na štítech"
+
+#: eichenbaum_ansicht.py
+msgid "Given names:"
+msgstr "Křestní jména:"
+
+#: eichenbaum_ansicht.py
+msgid "all given names"
+msgstr "všechna křestní jména"
+
+#: eichenbaum_ansicht.py
+msgid "call name"
+msgstr "volací jméno"
+
+#: eichenbaum_ansicht.py
+msgid "Show all given names or only the call name"
+msgstr "Zobrazit všechna jména nebo jen užívané jméno"
+
+#: eichenbaum_ansicht.py
+msgid "Show place of birth"
+msgstr "Zobrazit místo narození"
+
+#: eichenbaum_ansicht.py
+msgid "Place of birth below the birth date on the shields"
+msgstr "Místo narození pod datem narození na štítech"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the shields:"
+msgstr "Písmo štítků:"
+
+#: eichenbaum_ansicht.py
+msgid "Font for names and dates on the shields"
+msgstr "Písmo jmen a dat na štítech"
+
+#: eichenbaum_ansicht.py
+msgid "Trunk and growth"
+msgstr "Kmen a růst"
+
+#: eichenbaum_ansicht.py
+msgid "Growth:"
+msgstr "Růst:"
+
+#: eichenbaum_ansicht.py
+msgid "almost neat"
+msgstr "téměř pravidelný"
+
+#: eichenbaum_ansicht.py
+msgid "very gnarled"
+msgstr "velmi sukovitý"
+
+#: eichenbaum_ansicht.py
+msgid "How irregularly the trunk and branches grow"
+msgstr "Jak nepravidelně rostou kmen a větve"
+
+#: eichenbaum_ansicht.py
+msgid "First branches:"
+msgstr "První větve:"
+
+#: eichenbaum_ansicht.py
+msgid "bottom"
+msgstr "dole"
+
+#: eichenbaum_ansicht.py
+msgid "top"
+msgstr "nahoře"
+
+#: eichenbaum_ansicht.py
+msgid "How high on the trunk the first branches begin"
+msgstr "Jak vysoko na kmeni začínají první větve"
+
+#: eichenbaum_ansicht.py
+msgid "Edit trunk and roots …"
+msgstr "Upravit kmen a kořeny …"
+
+#: eichenbaum_ansicht.py
+msgid "Drag the trunk thicker or thinner with the mouse, up to the first branches. Also by right-clicking the trunk in the picture."
+msgstr "Myší rozšiřte nebo zužte kmen až k prvním větvím. Také pravým tlačítkem na kmeni v obrázku."
+
+#: eichenbaum_ansicht.py
+msgid "Tilt:"
+msgstr "Náklon:"
+
+#: eichenbaum_ansicht.py
+msgid "left"
+msgstr "vlevo"
+
+#: eichenbaum_ansicht.py
+msgid "right"
+msgstr "vpravo"
+
+#: eichenbaum_ansicht.py
+msgid "Tilts the tree slightly to the left or right"
+msgstr "Mírně nakloní strom doleva nebo doprava"
+
+#: eichenbaum_ansicht.py
+msgctxt "what to tilt"
+msgid "Tilt:"
+msgstr "Naklonit:"
+
+#: eichenbaum_ansicht.py
+msgid "whole tree"
+msgstr "celý strom"
+
+#: eichenbaum_ansicht.py
+msgid "trunk only"
+msgstr "jen kmen"
+
+#: eichenbaum_ansicht.py
+msgid "Tilt the whole tree or only the trunk up to the first row of branches"
+msgstr "Naklonit celý strom nebo jen kmen po první řadu větví"
+
+#: eichenbaum_ansicht.py
+msgid "Split trunk:"
+msgstr "Rozštípnutý kmen:"
+
+#: eichenbaum_ansicht.py
+msgid "no split"
+msgstr "bez trhliny"
+
+#: eichenbaum_ansicht.py
+msgid "deeply split"
+msgstr "hluboce rozštípnutý"
+
+#: eichenbaum_ansicht.py
+msgid "The lower trunk is split lengthwise"
+msgstr "Spodní část kmene je podélně roztržená"
+
+#: eichenbaum_ansicht.py
+msgid "Wedding ribbon size:"
+msgstr "Velikost svatební stuhy:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the ribbon with the wedding date on the trunk is"
+msgstr "Jak velká je stuha s datem svatby na kmeni"
+
+#: eichenbaum_ansicht.py
+msgid "Roots and ground"
+msgstr "Kořeny a půda"
+
+#: eichenbaum_ansicht.py
+msgid "Roots:"
+msgstr "Kořeny:"
+
+#: eichenbaum_ansicht.py
+msgid "strong and gnarled"
+msgstr "silné a sukovité"
+
+#: eichenbaum_ansicht.py
+msgid "short and stout"
+msgstr "krátké a zavalité"
+
+#: eichenbaum_ansicht.py
+msgid "wide spreading"
+msgstr "široce rozložité"
+
+#: eichenbaum_ansicht.py
+msgid "flat over the ground"
+msgstr "ploché nad zemí"
+
+#: eichenbaum_ansicht.py
+msgid "many fine roots"
+msgstr "mnoho jemných kořenů"
+
+#: eichenbaum_ansicht.py
+msgid "How the roots grow at the foot of the oak. Another shape replaces roots you have edited."
+msgstr "Jak rostou kořeny u paty dubu. Jiný tvar nahradí vlastní upravené kořeny."
+
+#: eichenbaum_ansicht.py
+msgid "Drag roots longer, widen, branch or remove them with the mouse. Also by right-clicking a root in the picture."
+msgstr "Kořeny myší prodloužit, rozšířit, rozvětvit nebo odstranit. Také pravým tlačítkem na kořen v obrázku."
+
+#: eichenbaum_ansicht.py
+msgid "Grass at the foot:"
+msgstr "Tráva u paty:"
+
+#: eichenbaum_ansicht.py
+msgctxt "grass"
+msgid "none"
+msgstr "žádná"
+
+#: eichenbaum_ansicht.py
+msgid "lush"
+msgstr "bujná"
+
+#: eichenbaum_ansicht.py
+msgid "How much grass grows at the foot of the oak"
+msgstr "Kolik trávy roste u paty dubu"
+
+#: eichenbaum_ansicht.py
+msgid "Family banner"
+msgstr "Rodový prapor"
+
+#: eichenbaum_ansicht.py
+msgid "Banner:"
+msgstr "Stuha:"
+
+#: eichenbaum_ansicht.py
+msgid "Whether the family name banner is below or above the tree"
+msgstr "Zda je prapor s příjmením pod stromem, nebo nad ním"
+
+#: eichenbaum_ansicht.py
+msgid "Banner shape:"
+msgstr "Tvar stuhy:"
+
+#: eichenbaum_ansicht.py
+msgid "A ribbon, a Japanese shape or an ornamental shield"
+msgstr "Stuha, japonský tvar nebo ozdobný štít"
+
+#: eichenbaum_ansicht.py
+msgid "Banner size:"
+msgstr "Velikost stuhy:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the title banner is, including its lettering. Can also be set by right-clicking the banner."
+msgstr "Jak velká je stuha s nadpisem včetně písma. Lze nastavit i kliknutím pravým tlačítkem na stuhu."
+
+#: eichenbaum_ansicht.py
+msgid "Banner curve:"
+msgstr "Prohnutí stuhy:"
+
+#: eichenbaum_ansicht.py
+msgid "down"
+msgstr "dolů"
+
+#: eichenbaum_ansicht.py
+msgid "up"
+msgstr "nahoru"
+
+#: eichenbaum_ansicht.py
+msgid "Arches the middle of the banner upwards or lets it sag; the text follows the curve"
+msgstr "Vyklene střed stuhy nahoru, nebo jej nechá prověsit; písmo sleduje prohnutí"
+
+#: eichenbaum_ansicht.py
+msgid "Family tree of the … family"
+msgstr "Rodokmen rodiny …"
+
+#: eichenbaum_ansicht.py
+msgid "Banner text:"
+msgstr "Text stuhy:"
+
+#: eichenbaum_ansicht.py
+msgid "Your own banner text. Leave empty for “Family tree of …”"
+msgstr "Vlastní text praporu. Ponechte prázdné pro „Rodokmen rodiny …“"
+
+#: eichenbaum_ansicht.py
+msgid "Period in the banner"
+msgstr "Období na stuze"
+
+#: eichenbaum_ansicht.py
+msgid "Shows the years from the oldest to the newest entry below the text"
+msgstr "Zobrazí pod textem roky od nejstaršího po nejmladší záznam"
+
+#: eichenbaum_ansicht.py
+msgid "Title font:"
+msgstr "Písmo nadpisu:"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the banner text"
+msgstr "Písmo textu na praporu"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the period:"
+msgstr "Písmo období:"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the years in the banner"
+msgstr "Písmo letopočtů na stuze"
+
+#: eichenbaum_ansicht.py
+msgid "Photos"
+msgstr "Fotografie"
+
+#: eichenbaum_ansicht.py
+msgid "Picture frame:"
+msgstr "Rám:"
+
+#: eichenbaum_ansicht.py
+msgid "Gold, ornate"
+msgstr "Zlatý, zdobený"
+
+#: eichenbaum_ansicht.py
+msgid "Oak wood"
+msgstr "Dubové dřevo"
+
+#: eichenbaum_ansicht.py
+msgid "Silver"
+msgstr "Stříbrný"
+
+#: eichenbaum_ansicht.py
+msgid "Plain, dark"
+msgstr "Jednoduchý, tmavý"
+
+#: eichenbaum_ansicht.py
+msgid "Oval, gold"
+msgstr "Oválný, zlatý"
+
+#: eichenbaum_ansicht.py
+msgid "No frame"
+msgstr "Bez rámu"
+
+#: eichenbaum_ansicht.py
+msgid "Frame around the photos beside the tree"
+msgstr "Rámeček kolem fotografií vedle stromu"
+
+#: eichenbaum_ansicht.py
+msgid "Blend:"
+msgstr "Prolnutí:"
+
+#: eichenbaum_ansicht.py
+msgid "sharp"
+msgstr "ostře"
+
+#: eichenbaum_ansicht.py
+msgid "soft"
+msgstr "měkce"
+
+#: eichenbaum_ansicht.py
+msgid "How softly the photo fades into the background at its edges"
+msgstr "Jak měkce fotografie na okrajích přechází do pozadí"
+
+#: eichenbaum_ansicht.py
+msgid "Position on the sheet"
+msgstr "Umístění na listu"
+
+#: eichenbaum_ansicht.py
+msgid "Tree sideways:"
+msgstr "Strom do stran:"
+
+#: eichenbaum_ansicht.py
+msgid "Moves the family tree left or right on the sheet. Also works with the mouse: grab the trunk and drag."
+msgstr "Posune rodokmen na listu doleva nebo doprava. Jde to i myší: uchopte kmen a táhněte."
+
+#: eichenbaum_ansicht.py
+msgid "Tree up or down:"
+msgstr "Strom na výšku:"
+
+#: eichenbaum_ansicht.py
+msgid "Moves the family tree down or up on the sheet"
+msgstr "Posune rodokmen na listu dolů nebo nahoru"
+
+#: eichenbaum_ansicht.py
+msgid "Free margin:"
+msgstr "Volný okraj:"
+
+#: eichenbaum_ansicht.py
+msgid "narrow"
+msgstr "úzký"
+
+#: eichenbaum_ansicht.py
+msgid "wide"
+msgstr "široký"
+
+#: eichenbaum_ansicht.py
+msgid "Additional space all around the family tree"
+msgstr "Další místo kolem rodokmenu"
+
+#: eichenbaum_ansicht.py
+msgid "Background and border"
+msgstr "Pozadí a rámeček"
+
+#: eichenbaum_ansicht.py
+msgid "Background:"
+msgstr "Pozadí:"
+
+#: eichenbaum_ansicht.py
+msgid "Area behind the tree. With “no background” it stays empty; saved as a picture (PNG) it is transparent."
+msgstr "Plocha za stromem. Při volbě „bez pozadí“ zůstane prázdná; uložená jako obrázek (PNG) je průhledná."
+
+#: eichenbaum_ansicht.py
+msgid "Background picture …"
+msgstr "Obrázek pozadí …"
+
+#: eichenbaum_ansicht.py
+msgid "Choose your own picture or photo as background, lighten it and move it. Also by right-clicking an empty spot in the picture."
+msgstr "Zvolit vlastní obrázek nebo fotografii jako pozadí, zesvětlit a posunout. Také kliknutím pravým tlačítkem na volné místo v obrázku."
+
+#: eichenbaum_ansicht.py
+msgid "Adjust background picture with the mouse …"
+msgstr "Upravit obrázek na pozadí myší …"
+
+#: eichenbaum_ansicht.py
+msgid "Grab the background picture at its corners to make it larger or smaller, or move it. Also by right-clicking an empty spot in the picture."
+msgstr "Uchopte obrázek na pozadí za rohy a zvětšete, zmenšete nebo posuňte ho. Také pravým tlačítkem na volném místě obrázku."
+
+#: eichenbaum_ansicht.py
+msgid "Picture size:"
+msgstr "Velikost obrázku:"
+
+#: eichenbaum_ansicht.py
+msgid "fills the sheet"
+msgstr "vyplní list"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the background picture, independent of the tree. If it is smaller than the sheet, its edges fade out softly. Works with photos and your own pictures."
+msgstr "Velikost obrázku na pozadí, nezávislá na stromu. Je-li menší než list, okraje se měkce rozplynou. Platí pro fotografie a vlastní obrázky."
+
+#: eichenbaum_ansicht.py
+msgid "Match colours to background:"
+msgstr "Přizpůsobit barvy pozadí:"
+
+#: eichenbaum_ansicht.py
+msgid "not at all"
+msgstr "vůbec"
+
+#: eichenbaum_ansicht.py
+msgid "strongly"
+msgstr "silně"
+
+#: eichenbaum_ansicht.py
+msgid "Leaves and wood move towards the hue and brightness of the background picture. Shields and lettering stay as they are. Only works with a background picture and not for tree styles made of just one or two tones."
+msgstr "Listí a dřevo se přiblíží odstínu a jasu obrázku na pozadí. Štíty a písmo zůstanou beze změny. Působí jen s obrázkem na pozadí a ne u stylů stromu z jednoho či dvou odstínů."
+
+#: eichenbaum_ansicht.py
+msgid "Frame"
+msgstr "Rámeček"
+
+#: eichenbaum_ansicht.py
+msgid "Decorative border around the whole picture"
+msgstr "Ozdobný rámeček kolem celého obrázku"
+
+#: eichenbaum_ansicht.py
+msgid "Images"
+msgstr "Obrázky"
+
+#: eichenbaum_ansicht.py
+msgid "File not found"
+msgstr "Soubor nenalezen"
+
+#: eichenbaum_ansicht.py
+msgid "Settings …"
+msgstr "Nastavení …"
+
+#: eichenbaum_ansicht.py
+msgid "Title, frame and blending for this photo only"
+msgstr "Název, rám a prolnutí jen pro tuto fotografii"
+
+#: eichenbaum_ansicht.py eichenbaum_wurzelpult.py
+msgid "Remove"
+msgstr "Odebrat"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Photo %d"
+msgstr "Fotografie %d"
+
+#: eichenbaum_ansicht.py
+msgid "Add photo …"
+msgstr "Přidat fotografii …"
+
+#: eichenbaum_ansicht.py
+msgid "Also works by right-clicking an empty spot in the picture. Each photo can be moved in the picture with the mouse."
+msgstr "Jde to i kliknutím pravým tlačítkem na volné místo v obrázku. Každou fotografii lze v obrázku posouvat myší."
+
+#: eichenbaum_ansicht.py
+msgid "Choose photos"
+msgstr "Vybrat fotografie"
+
+#: eichenbaum_ansicht.py
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: eichenbaum_ansicht.py
+msgid "Open"
+msgstr "Otevřít"
+
+#: eichenbaum_ansicht.py
+msgid "This photo is already in the picture."
+msgstr "Tato fotografie už v obrázku je."
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Picture: %s"
+msgstr "Obrázek: %s"
+
+#: eichenbaum_ansicht.py
+msgid "Authors of the photos used. More about them in the guide (“About …” button)."
+msgstr "Autoři použitých fotografií. Více v návodu (tlačítko „Info …“)."
+
+#: eichenbaum_ansicht.py
+msgid "Choose progenitor"
+msgstr "Vybrat praotce"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "No sons of %s are known."
+msgstr "Žádní známí synové: %s."
+
+#: eichenbaum_ansicht.py
+msgid "Name or year"
+msgstr "Jméno nebo rok"
+
+#: eichenbaum_ansicht.py
+msgid "only the last of each line"
+msgstr "jen poslední z každé linie"
+
+#: eichenbaum_ansicht.py
+msgid "Show only men with no known sons"
+msgstr "Zobrazit jen muže bez známých synů"
+
+#: eichenbaum_ansicht.py
+msgid "Name"
+msgstr "Jméno"
+
+#: eichenbaum_ansicht.py
+msgid "Birth"
+msgstr "Narození"
+
+#: eichenbaum_ansicht.py
+msgid "Death"
+msgstr "Úmrtí"
+
+#: eichenbaum_ansicht.py
+msgid "Father"
+msgstr "Otec"
+
+#: eichenbaum_ansicht.py
+msgid "Generation"
+msgstr "Generace"
+
+#: eichenbaum_ansicht.py
+msgid "An error occurred while drawing (details in the console)."
+msgstr "Při kreslení došlo k chybě (podrobnosti v konzoli)."
+
+#: eichenbaum_ansicht.py
+msgid "No family tree loaded."
+msgstr "Není otevřen žádný rodokmen."
+
+#: eichenbaum_ansicht.py
+msgid "Please choose a person."
+msgstr "Vyberte prosím osobu."
+
+#: eichenbaum_ansicht.py
+msgid "The top person does not descend from the progenitor in the male line. Please change the progenitor or the top person."
+msgstr "Koncová osoba nepochází od praotce v mužské linii. Změňte praotce nebo koncovou osobu."
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Family tree of the %s family"
+msgstr "Rodokmen rodiny %s"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "%d people, %d generations on the trunk"
+msgstr "Osob: %d, generací na kmeni: %d"
+
+#: eichenbaum_ansicht.py
+msgid "too many people, not all shown"
+msgstr "příliš mnoho osob, nejsou zobrazeny všechny"
+
+#: eichenbaum_ansicht.py
+msgid "Settings for this picture …"
+msgstr "Nastavení tohoto obrázku …"
+
+#: eichenbaum_ansicht.py
+msgid "Back to original position"
+msgstr "Zpět na původní místo"
+
+#: eichenbaum_ansicht.py
+msgid "Remove photo"
+msgstr "Odebrat fotografii"
+
+#: eichenbaum_ansicht.py
+msgid "Settings for this picture"
+msgstr "Nastavení tohoto obrázku"
+
+#: eichenbaum_ansicht.py
+msgctxt "button"
+msgid "Apply"
+msgstr "Použít"
+
+#: eichenbaum_ansicht.py
+msgid "same as all photos"
+msgstr "jako u všech fotografií"
+
+#: eichenbaum_ansicht.py
+msgid "own blending"
+msgstr "vlastní prolnutí"
+
+#: eichenbaum_ansicht.py
+msgid "Title below the photo:"
+msgstr "Název pod fotografií:"
+
+#: eichenbaum_ansicht.py
+msgid "Oval"
+msgstr "Ovál"
+
+#: eichenbaum_ansicht.py
+msgid "Teardrop"
+msgstr "Kapka"
+
+#: eichenbaum_ansicht.py
+msgid "Round"
+msgstr "Kulatý"
+
+#: eichenbaum_ansicht.py
+msgid "Pennant shield"
+msgstr "Praporcový štít"
+
+#: eichenbaum_ansicht.py
+msgid "Rectangular with point"
+msgstr "Obdélníkový s hrotem"
+
+#: eichenbaum_ansicht.py
+msgid "Lozenge"
+msgstr "Kosočtverec"
+
+#: eichenbaum_ansicht.py
+msgid "Strapwork"
+msgstr "Rolverk"
+
+#: eichenbaum_ansicht.py
+msgid "Frame with lily"
+msgstr "Rám s lilií"
+
+#: eichenbaum_ansicht.py
+msgid "Renaissance with scroll"
+msgstr "Renesanční se svitkem"
+
+#: eichenbaum_ansicht.py
+msgid "Strapwork with clasps"
+msgstr "Rolverk se sponami"
+
+#: eichenbaum_ansicht.py
+msgid "Shield with acanthus leaves"
+msgstr "Štít s akantovými listy"
+
+#: eichenbaum_ansicht.py
+msgid "Ornate lozenge with mask"
+msgstr "Zdobný kosočtverec s maskou"
+
+#: eichenbaum_ansicht.py
+msgid "Tournament shield"
+msgstr "Turnajový štít"
+
+#: eichenbaum_ansicht.py
+msgid "Hanging ends"
+msgstr "Visící konce"
+
+#: eichenbaum_ansicht.py
+msgid "Swallowtail"
+msgstr "Vlaštovčí ocas"
+
+#: eichenbaum_ansicht.py
+msgid "High arch"
+msgstr "Vysoký oblouk"
+
+#: eichenbaum_ansicht.py
+msgid "Rolled-up ends"
+msgstr "Svinuté konce"
+
+#: eichenbaum_ansicht.py
+msgid "Fluttering ends"
+msgstr "Vlající konce"
+
+#: eichenbaum_ansicht.py
+msgid "Wavy with scrolled ends"
+msgstr "Zvlněný se závitky"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese handscroll"
+msgstr "Japonský vodorovný svitek"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese hanging scroll"
+msgstr "Japonský závěsný svitek"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese curtain (noren)"
+msgstr "Japonský závěs (noren)"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese fan"
+msgstr "Japonský vějíř"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese wooden plaque (ema)"
+msgstr "Japonská dřevěná tabulka (ema)"
+
+#: eichenbaum_ansicht.py
+msgid "Banner settings"
+msgstr "Nastavení stuhy"
+
+#: eichenbaum_ansicht.py
+msgid "normal"
+msgstr "normální"
+
+#: eichenbaum_ansicht.py
+msgid "The banner can be moved in the picture with the mouse. This puts it back in its usual place."
+msgstr "Stuhu lze v obrázku posouvat myší. Zde se vrátí na své obvyklé místo."
+
+#: eichenbaum_ansicht.py
+msgid "Title size:"
+msgstr "Velikost nadpisu:"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the period:"
+msgstr "Velikost období:"
+
+#: eichenbaum_ansicht.py
+msgid "parchment"
+msgstr "pergamen"
+
+#: eichenbaum_ansicht.py
+msgid "matching the tree style"
+msgstr "podle stylu stromu"
+
+#: eichenbaum_ansicht.py
+msgid "white"
+msgstr "bílé"
+
+#: eichenbaum_ansicht.py
+msgid "no background"
+msgstr "bez pozadí"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: autumn forest"
+msgstr "Obrázek: podzimní les"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: lake in morning mist"
+msgstr "Obrázek: jezero v ranní mlze"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: valley with castle ruins"
+msgstr "Obrázek: údolí se zříceninou hradu"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: bamboo forest"
+msgstr "Obrázek: bambusový les"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: alpine lake"
+msgstr "Obrázek: alpské jezero"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: old village"
+msgstr "Obrázek: stará vesnice"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: beech forest in spring"
+msgstr "Obrázek: bukový les na jaře"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: winter landscape"
+msgstr "Obrázek: zimní krajina"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: Baltic Sea coast"
+msgstr "Obrázek: pobřeží Baltu"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: castle on the Rhine"
+msgstr "Obrázek: hrad na Rýně"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: starry night"
+msgstr "Obrázek: hvězdná noc"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: autumn valley"
+msgstr "Obrázek: podzimní údolí"
+
+#: eichenbaum_ansicht.py
+msgid "own picture"
+msgstr "vlastní obrázek"
+
+#: eichenbaum_ansicht.py
+msgid "Set background"
+msgstr "Nastavit pozadí"
+
+#: eichenbaum_ansicht.py
+msgid "Choose picture …"
+msgstr "Vybrat obrázek …"
+
+#: eichenbaum_ansicht.py
+msgid "no picture chosen yet"
+msgstr "zatím není vybrán obrázek"
+
+#: eichenbaum_ansicht.py
+msgid "Picture changed by you"
+msgstr "Vámi upravený obrázek"
+
+#: eichenbaum_ansicht.py
+msgid "This picture cannot be read. Please choose another one."
+msgstr "Tento obrázek nelze přečíst. Zvolte prosím jiný."
+
+#: eichenbaum_ansicht.py
+msgid "Choose a picture for the background"
+msgstr "Vybrat obrázek na pozadí"
+
+#: eichenbaum_ansicht.py
+msgid "Open picture folder"
+msgstr "Otevřít složku s obrázky"
+
+#: eichenbaum_ansicht.py
+msgid "Opens the folder with all background pictures. There you can edit any picture or replace it with another one of the same name. A deleted picture reverts to the original."
+msgstr "Otevře složku se všemi obrázky pozadí. Každý obrázek tam můžete upravit nebo nahradit jiným se stejným názvem. Smazaný obrázek se vrátí k originálu."
+
+#: eichenbaum_ansicht.py
+msgid "The picture folder cannot be created."
+msgstr "Složku s obrázky nelze vytvořit."
+
+#: eichenbaum_ansicht.py
+msgid "Lighten:"
+msgstr "Zesvětlit:"
+
+#: eichenbaum_ansicht.py
+msgid "Picture sideways:"
+msgstr "Obrázek do stran:"
+
+#: eichenbaum_ansicht.py
+msgid "Picture height position:"
+msgstr "Obrázek na výšku:"
+
+#: eichenbaum_ansicht.py
+msgid "Change background picture …"
+msgstr "Změnit obrázek pozadí …"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move photo · Right-click: settings for this picture"
+msgstr "Táhnout: přesunout fotografii · Pravé tlačítko: nastavení obrázku"
+
+#: eichenbaum_ansicht.py
+msgid "Click: edit person · Right-click: more options"
+msgstr "Klepnutí: upravit osobu · Pravé tlačítko: další možnosti"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move the banner · Right-click: size and appearance of the banner"
+msgstr "Tažení: posunout stuhu · Pravé tlačítko: velikost a vzhled stuhy"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move the tree · Right-click: add a photo or change the background"
+msgstr "Tažení: posunout strom · Pravé tlačítko: přidat fotografii nebo změnit pozadí"
+
+#: eichenbaum_ansicht.py
+msgid "Right-click: add a photo or change the background"
+msgstr "Pravé tlačítko: přidat fotografii nebo změnit pozadí"
+
+#: eichenbaum_ansicht.py
+msgid "Edit person …"
+msgstr "Upravit osobu …"
+
+#: eichenbaum_ansicht.py
+msgid "Use as progenitor"
+msgstr "Použít jako praotce"
+
+#: eichenbaum_ansicht.py
+msgid "Use as top person"
+msgstr "Použít jako koncovou osobu"
+
+#: eichenbaum_ansicht.py
+msgid "Make active person"
+msgstr "Nastavit jako aktivní osobu"
+
+#: eichenbaum_ansicht.py
+msgid "Save family tree"
+msgstr "Uložit rodokmen"
+
+#: eichenbaum_ansicht.py
+msgid "Save"
+msgstr "Uložit"
+
+#: eichenbaum_ansicht.py
+msgid "PDF (for printing, any size)"
+msgstr "PDF (k tisku, libovolná velikost)"
+
+#: eichenbaum_ansicht.py
+msgid "PNG image"
+msgstr "Obrázek PNG"
+
+#: eichenbaum_ansicht.py
+msgid "SVG (for further editing)"
+msgstr "SVG (k dalším úpravám)"
+
+#: eichenbaum_ansicht.py
+msgid "Large (300 dpi, for large prints)"
+msgstr "Velký (300 dpi, pro velké tisky)"
+
+#: eichenbaum_ansicht.py
+msgid "Medium (200 dpi)"
+msgstr "Střední (200 dpi)"
+
+#: eichenbaum_ansicht.py
+msgid "Small (100 dpi, for screen and e-mail)"
+msgstr "Malý (100 dpi, pro obrazovku a e-mail)"
+
+#: eichenbaum_ansicht.py
+msgid "Size:"
+msgstr "Velikost:"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Saving %s …"
+msgstr "Ukládá se %s …"
+
+#: eichenbaum_ansicht.py
+msgid "Calculating remaining time …"
+msgstr "Počítá se zbývající čas …"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "%d seconds"
+msgstr "%d sekund"
+
+#: eichenbaum_ansicht.py
+msgid "%(m)d min %(s)02d s"
+msgstr "%(m)d min %(s)02d s"
+
+#: eichenbaum_ansicht.py
+msgid "Part %(i)d of %(n)d"
+msgstr "Část %(i)d z %(n)d"
+
+#: eichenbaum_ansicht.py
+msgid "Cancelling …"
+msgstr "Ruší se …"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "About %s remaining"
+msgstr "Zbývá asi %s"
+
+#: eichenbaum_ansicht.py
+msgid "Saving cancelled"
+msgstr "Ukládání zrušeno"
+
+#: eichenbaum_ansicht.py
+msgid "Saving failed"
+msgstr "Uložení se nezdařilo"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Uloženo: %s"
+
+#: eichenbaum_bildpult.py
+msgid "Adjust background picture"
+msgstr "Upravit obrázek na pozadí"
+
+#: eichenbaum_bildpult.py
+msgid "Larger"
+msgstr "Větší"
+
+#: eichenbaum_bildpult.py
+msgid "Smaller"
+msgstr "Menší"
+
+#: eichenbaum_bildpult.py
+msgid "Fill the sheet"
+msgstr "Vyplnit list"
+
+#: eichenbaum_bildpult.py eichenbaum_wurzelpult.py
+msgctxt "button"
+msgid "Undo"
+msgstr "Zpět"
+
+#: eichenbaum_bildpult.py eichenbaum_wurzelpult.py
+msgid "Done"
+msgstr "Hotovo"
+
+#: eichenbaum_bildpult.py
+msgid "Drag a blue corner dot: picture larger or smaller. Drag inside the picture: move it. The family tree stays as it is."
+msgstr "Tažením modrého bodu v rohu se obrázek zvětší nebo zmenší. Tažením uvnitř se posune. Rodokmen zůstane beze změny."
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "c. %s"
+msgstr "kolem %s"
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "before %s"
+msgstr "před %s"
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "after %s"
+msgstr "po %s"
+
+#: eichenbaum_foto.py
+msgid "Stable Diffusion XL (AI)"
+msgstr "Stable Diffusion XL (AI)"
+
+#: eichenbaum_foto.py
+msgid "Background pictures of the family tree\n\nEach picture belongs to the tree style given in its (German) file name.\n\n- Edit: open the picture in a painting program, change it and save it\n  under the same name.\n- Replace: put your own picture here under the same name.\n  The file extension may be .jpg or .png.\n- Back to the original: delete the picture. The next time you click\n  \"Open picture folder\" the original is here again.\n\nThe family tree shows the changed picture as soon as you move the mouse\nover the tree in Gramps again. For this, \"parchment\", \"matching the tree\nstyle\" or the photo in question must be selected in the background window.\n\n\"Black and white\" and \"Lines and text only\" have a plain white background,\nso there is no picture for them.\n"
+msgstr ""
+
+#: eichenbaum_foto.py
+msgid "Please read.txt"
+msgstr ""
+
+#: eichenbaum_info.py
+msgid "Version"
+msgstr "Verze"
+
+#: eichenbaum_info.py
+msgid "Files dated"
+msgstr "Soubory ze dne"
+
+#: eichenbaum_info.py
+msgid "Authors"
+msgstr "Autoři"
+
+#: eichenbaum_info.py
+msgid "License"
+msgstr "Licence"
+
+#: eichenbaum_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), verze 2 nebo novější"
+
+#: eichenbaum_info.py
+msgid "Folder"
+msgstr "Složka"
+
+#: eichenbaum_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Soubor %s chybí."
+
+#: eichenbaum_info.py
+msgid "Close"
+msgstr "Zavřít"
+
+#: eichenbaum_info.py
+msgid "License text …"
+msgstr "Text licence …"
+
+#: eichenbaum_info.py
+msgid "Manual …"
+msgstr "Návod …"
+
+#: eichenbaum_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tento doplněk je svobodný software: smíte jej používat, šířit a upravovat. Je poskytován bez jakékoli záruky."
+
+#: eichenbaum_info.py
+msgid "About …"
+msgstr "O doplňku …"
+
+#: eichenbaum_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Zobrazit verzi, autory a licenci tohoto doplňku"
+
+#: eichenbaum_wurzelpult.py
+msgid "Click a root, then drag: green dot = move its base, large blue dot = length, small dots = bend, diamonds = width. Orange diamonds make the trunk thicker or thinner."
+msgstr "Klikněte na kořen a táhněte: zelený bod = posunout začátek, velký modrý bod = délka, malé body = ohýbat, kosočtverce = šířka. Oranžové kosočtverce kmen rozšiřují nebo zužují."
+
+#: eichenbaum_wurzelpult.py
+msgid "New root: press on the trunk where it should begin and drag to its tip with the mouse button held down. Started on a root, it becomes a branch."
+msgstr "Nový kořen: stiskněte na kmeni tam, kde má začínat, a se stisknutým tlačítkem myši táhněte až ke špičce. Začne-li na kořenu, vznikne větev."
+
+#: eichenbaum_wurzelpult.py
+msgid "Edit trunk and roots"
+msgstr "Upravit kmen a kořeny"
+
+#: eichenbaum_wurzelpult.py
+msgid "Longer"
+msgstr "Delší"
+
+#: eichenbaum_wurzelpult.py
+msgid "Shorter"
+msgstr "Kratší"
+
+#: eichenbaum_wurzelpult.py
+msgid "Wider"
+msgstr "Širší"
+
+#: eichenbaum_wurzelpult.py
+msgid "Narrower"
+msgstr "Užší"
+
+#: eichenbaum_wurzelpult.py
+msgid "Branch"
+msgstr "Větev"
+
+#: eichenbaum_wurzelpult.py
+msgid "Adds a branch to the selected root"
+msgstr "Přidá vybranému kořenu větev"
+
+#: eichenbaum_wurzelpult.py
+msgid "Removes the selected root with its branches"
+msgstr "Odstraní vybraný kořen i s větvemi"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root"
+msgstr "Nový kořen"
+
+#: eichenbaum_wurzelpult.py
+msgid "As grown"
+msgstr "Jak vyrostly"
+
+#: eichenbaum_wurzelpult.py
+msgid "Discards all your own changes to trunk and roots. “Undo” brings them back."
+msgstr "Zahodí všechny vlastní změny kmene a kořenů. „Zpět“ je vrátí."
+
+#: eichenbaum_wurzelpult.py
+msgid "Branch at this spot"
+msgstr "Větev v tomto místě"
+
+#: eichenbaum_wurzelpult.py
+msgid "Remove root"
+msgstr "Odstranit kořen"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root from here"
+msgstr "Nový kořen odsud"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root up to here"
+msgstr "Nový kořen až sem"
+
+#: eichenbaum_zeichnen.py
+#, python-format
+msgctxt "place of birth"
+msgid "in %s"
+msgstr "v %s"

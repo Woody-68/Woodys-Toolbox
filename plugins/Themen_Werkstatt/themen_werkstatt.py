@@ -58,12 +58,18 @@ import sys
 import time
 
 from gi.repository import Gdk, Gio, GLib, Gtk
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 
 # Hilfsmodule im selben Ordner (Gramps findet sie nur beim Laden des Plugins)
-from themen_werkstatt_sprache import _
 from themen_werkstatt_vorlage import TEMPLATE
 import themen_werkstatt_symbole as symbole
 from themen_werkstatt_info import info_knopf
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
 
 _LOG = logging.getLogger(".themenwerkstatt")
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -176,6 +182,61 @@ def list_themes(dirs=None):
         except OSError:
             continue
     return sorted(names, key=lambda n: (n != "Adwaita", n != "Modern", n.lower()))
+
+
+def theme_comment(name, info):
+    """Beschreibung eines Themas in der Sprache von Gramps; bei fremden und eigenen Themen die aus index.theme."""
+    known = {
+        "Modern": _(
+            "Modern GTK 3 theme for Gramps based on Adwaita"),
+        "Modern-Abendrot": _(
+            "Sunset: menu bar and selection fade from orange through pink to violet"),
+        "Modern-Archiv": _(
+            "Sepia like an archive room by lamplight, golden accent"),
+        "Modern-Bauhaus": _(
+            "Red, blue, yellow and bold black lines, no rounded corners – form follows function"),
+        "Modern-Blaupause": _(
+            "Technical drawing: white grid on blue, dashed lines; light: graph paper"),
+        "Modern-Kirchenbuch": _(
+            "Ivory with burgundy red, classic book typeface, slightly larger"),
+        "Modern-Kompakt": _(
+            "Plain, small font, tight rows – many people at a glance"),
+        "Modern-Kontrast": _(
+            "Maximum contrast, yellow selection, large clear font – especially easy to read"),
+        "Modern-Kupferstich": _(
+            "Copper and printing ink, double lines like the frame of an old engraving"),
+        "Modern-Lavendel": _(
+            "Soft violet and rosé, gentle rounded shapes"),
+        "Modern-Nacht": _(
+            "Night blue with a turquoise accent, modern narrow font"),
+        "Modern-Nordisch": _(
+            "Cool white and ice blue, clear sans-serif font, plenty of space"),
+        "Modern-Ozean": _(
+            "Deep sea: turquoise over dark teal, wave gradients, very round shapes; light: lagoon"),
+        "Modern-Pergament": _(
+            "Warm parchment with brown ink – like an old parish register"),
+        "Modern-Polarlicht": _(
+            "Northern lights: green and violet shimmer across the night sky; light: morning sky"),
+        "Modern-Raumschiff": _(
+            "Bridge of a spaceship: rounded control panels in amber and lilac on night blue; light: day shift"),
+        "Modern-Relief": _(
+            "Soft shadows instead of lines: buttons stand out, fields are pressed in (neumorphism)"),
+        "Modern-Sagenwelt": _(
+            "Fantasy chronicle: parchment, forest green and gold, ornate double frames; dark: elven forest at night"),
+        "Modern-Sakura": _(
+            "Japanese calm: white and cherry blossom pink, fine lines, plenty of room; dark: cherry blossom at night"),
+        "Modern-Schiefer": _(
+            "Neutral graphite grey with an orange accent, sober and high in contrast"),
+        "Modern-Sternensaga": _(
+            "Space saga: starry sky, golden yellow lettering and laser red; light: desert planet in sunlight"),
+        "Modern-Synthwave": _(
+            "Neon of the 80s: pink and cyan glow on midnight violet; light: vaporwave pastel"),
+        "Modern-Terminal": _(
+            "Green phosphor on black like an old mainframe; light: green-striped continuous paper"),
+        "Modern-Wald": _(
+            "Moss green and wood, friendly rounded font"),
+    }
+    return known.get(name) or info["comment"] or name
 
 
 def theme_info(name, dirs=None):
@@ -571,7 +632,7 @@ def icon_labels():
         def translate(text):
             return text
     new, edit, remove = "@Add", "@Edit", "@Remove"
-    bookmark, zoom, on_map = _("Lesezeichen"), _("Zoom"), "@Geography"
+    bookmark, zoom, on_map = _("Bookmark"), _("Zoom", "map or chart"), "@Geography"
     table = (
         ("gramps", "@Family Trees"), ("gramps-gramplet", "@Dashboard"), ("gramps-person", "@Person"),
         ("gramps-relation", "@Relationships"), ("gramps-family", "@Family"), ("gramps-pedigree", "@Charts"),
@@ -581,30 +642,30 @@ def icon_labels():
         ("gramps-attribute", "@Attribute"), ("gramps-date", "@Date"), ("gramps-date-edit", "@Date", edit),
         ("gramps-parents", "@Parents"), ("gramps-parents-add", "@Parents", new), ("gramps-parents-open", "@Parents", "@Select"),
         ("gramps-spouse", "@Spouse"), ("gramps-fanchart", "@Fan Chart"), ("gramps-fanchartdesc", "@Descendant Fan Chart"),
-        ("gramps-fanchart2way", "@2-Way Fan"), ("gramps-view", "@View"), ("gramps-tree-list", _("Liste")),
-        ("gramps-tree-group", _("Liste, gruppiert")), ("gramps-tree-select", "@Select"), ("gramps-reports", "@Reports"),
+        ("gramps-fanchart2way", "@2-Way Fan"), ("gramps-view", "@View"), ("gramps-tree-list", _("List")),
+        ("gramps-tree-group", _("List, grouped")), ("gramps-tree-select", "@Select"), ("gramps-reports", "@Reports"),
         ("gramps-tools", "@Tools"), ("gramps-addon", "@Addon Manager"), ("gramps-config", "@Configuration"),
-        ("gramps-preferences", "@Preferences"), ("gramps-merge", _("Zusammenführen")), ("gramps-lock", "@Private"),
-        ("gramps-unlock", _("Nicht vertraulich")), ("gramps-viewmedia", "@Media", "@View"), ("gramps-font", _("Schriftart")),
+        ("gramps-preferences", "@Preferences"), ("gramps-merge", _("Merge", "icon")), ("gramps-lock", "@Private"),
+        ("gramps-unlock", _("Not private")), ("gramps-viewmedia", "@Media", "@View"), ("gramps-font", _("Font")),
         ("gramps-font-color", "@Font Color"), ("gramps-font-bgcolor", "@Background Color"),
-        ("gramps-zoom-in", zoom, "+"), ("gramps-zoom-out", zoom, "−"), ("gramps-zoom-best-fit", zoom, _("Ganz zeigen")),
-        ("gramps-zoom-fit-width", zoom, _("Ganze Breite")), ("gramps-bookmark", bookmark),
+        ("gramps-zoom-in", zoom, "+"), ("gramps-zoom-out", zoom, "−"), ("gramps-zoom-best-fit", zoom, _("Show all", "zoom")),
+        ("gramps-zoom-fit-width", zoom, _("Full width")), ("gramps-bookmark", bookmark),
         ("gramps-bookmark-new", bookmark, new), ("gramps-bookmark-edit", bookmark, edit),
         ("gramps-bookmark-delete", bookmark, remove),
-        ("gramps-geo-mainmap", on_map, _("Kartennadel")), ("gramps-geo-altmap", on_map, _("Kartennadel"), "2"),
+        ("gramps-geo-mainmap", on_map, _("Map pin")), ("gramps-geo-altmap", on_map, _("Map pin"), "2"),
         ("gramps-geo-birth", on_map, "@Birth"), ("gramps-geo-death", on_map, "@Death"),
         ("gramps-geo-marriage", on_map, "@Marriage"), ("geo-show-person", on_map, "@Person"),
         ("geo-show-family", on_map, "@Family"), ("geo-show-family-down", on_map, "@Family", "↓"),
         ("geo-show-family-up", on_map, "@Family", "↑"), ("geo-show-event", on_map, "@Events"),
         ("geo-show-place", on_map, "@Places"), ("geo-place-add", "@Place", new), ("geo-place-link", "@Place", "@Link"),
-        ("list-add", new), ("gtk-edit", edit), ("list-remove", remove), ("gtk-index", "@Select", _("Liste")),
+        ("list-add", new), ("gtk-edit", edit), ("list-remove", remove), ("gtk-index", "@Select", _("List")),
         ("gtk-ok", "@OK"), ("window-close", "@Close"), ("edit-clear", "@Clear"), ("edit-undo", "@Undo"), ("edit-redo", "@Redo"),
-        ("edit-copy", _("Kopieren")), ("edit-paste", _("Einfügen")), ("edit-find", _("Suchen")),
-        ("go-home", "@Home"), ("go-previous", _("Zurück")), ("go-next", "@Forward"), ("go-up", _("Nach oben")),
-        ("go-down", _("Nach unten")), ("go-jump", "@Link", "→"), ("document-new", _("Neu")), ("document-open", _("Öffnen")),
-        ("document-save", _("Speichern")), ("document-print", _("Drucken")), ("folder", "@Folder"),
-        ("system-run", "@Run"), ("stock_link", "@Link"), ("dialog-information", _("Hinweis")), ("dialog-question", _("Frage")),
-        ("dialog-warning", "@Warning"), ("dialog-error", "@Error"), ("dialog-password", "@Private", _("Schlüssel")),
+        ("edit-copy", _("Copy")), ("edit-paste", _("Paste")), ("edit-find", _("Search", "icon")),
+        ("go-home", "@Home"), ("go-previous", _("Back")), ("go-next", "@Forward"), ("go-up", _("Up")),
+        ("go-down", _("Down")), ("go-jump", "@Link", "→"), ("document-new", _("New")), ("document-open", _("Open")),
+        ("document-save", _("Save")), ("document-print", _("Print")), ("folder", "@Folder"),
+        ("system-run", "@Run"), ("stock_link", "@Link"), ("dialog-information", _("Information")), ("dialog-question", _("Question")),
+        ("dialog-warning", "@Warning"), ("dialog-error", "@Error"), ("dialog-password", "@Private", _("Key", "icon")),
     )
     return [(name, " – ".join(translate(p[1:]) if p.startswith("@") else p for p in parts)) for name, *parts in table]
 
@@ -780,8 +841,8 @@ def write_theme(name, comment, font, radius, row, light, dark, folder=None, icon
     os.makedirs(os.path.join(folder, "gtk-3.0"), exist_ok=True)
     family, size = split_font(font or "Sans 10")
     for fname, variant, pal, label in (
-        ("gtk.css", "", light, _("helle Variante")),
-        ("gtk-dark.css", "-dark", dark, _("dunkle Variante")),
+        ("gtk.css", "", light, _("light variant")),
+        ("gtk-dark.css", "-dark", dark, _("dark variant")),
     ):
         values = dict(pal)
         values.update(name=name, desc="%s (%s)" % (comment, label), font=family, size=size,
@@ -836,7 +897,7 @@ def adapt_tags(db, dark):
         with open(backup, "w", encoding="utf-8") as handle:
             json.dump(original, handle, indent=1)
     count = 0
-    with DbTxn(_("Etikettfarben an Thema anpassen"), db) as trans:
+    with DbTxn(_("Adapt tag colours to theme"), db) as trans:
         for tag in list(db.iter_tags()):
             colour = tag.get_color()
             if not colour:
@@ -858,7 +919,7 @@ def restore_tags(db):
     with open(backup, encoding="utf-8") as handle:
         original = json.load(handle)
     count = 0
-    with DbTxn(_("Etikettfarben wiederherstellen"), db) as trans:
+    with DbTxn(_("Restore tag colours"), db) as trans:
         for handle, colour in original.items():
             tag = db.get_tag_from_handle(handle)
             if tag is not None:
@@ -961,7 +1022,7 @@ def draw_preview(cr, w, h, pal, radius=6, font=None, icons=None):
     cr.rectangle(0, 0, w, bar_h)
     cr.fill()
     x = 7
-    for word in (_("Stammbaum"), _("Bearbeiten"), _("Ansicht"), _("Hilfe")):
+    for word in (_("Family Trees", "menu"), _("Edit"), _("View", "menu"), _("Help", "menu")):
         _text(cr, x, bar_h * 0.7, word, pal["bar_fg"], small)
         x += cr.text_extents(word)[4] + 10
     # Werkzeugleiste: Knöpfe, der erste ist gewählt
@@ -1007,7 +1068,7 @@ def draw_preview(cr, w, h, pal, radius=6, font=None, icons=None):
     cr.rectangle(0, top, side_w, h - top)
     cr.fill()
     row_n = (h - top) / 6.0
-    for i, word in enumerate((_("Personen"), _("Beziehungen"), _("Familien"), _("Diagramme"), _("Ereignisse"))):
+    for i, word in enumerate((_("People"), _("Relationships"), _("Families"), _("Charts"), _("Events"))):
         y = top + 3 + i * row_n
         if i == 0:
             _round_rect(cr, 3, y, side_w - 6, row_n - 2, radius * 0.6)
@@ -1036,7 +1097,7 @@ def draw_preview(cr, w, h, pal, radius=6, font=None, icons=None):
     cr.rectangle(lx, list_top, lw, row_h)
     cr.fill()
     _text(cr, lx + 5, list_top + row_h * 0.68, _("Name"), pal["muted"], small, lw * 0.57 - 5)
-    _text(cr, lx + lw * 0.62, list_top + row_h * 0.68, _("Geburtsdatum"), pal["muted"], small)
+    _text(cr, lx + lw * 0.62, list_top + row_h * 0.68, _("Birth date"), pal["muted"], small)
     for i, (name, date) in enumerate(_SAMPLE):
         y = list_top + (i + 1) * row_h
         colour = pal["text"]
@@ -1055,7 +1116,7 @@ def draw_preview(cr, w, h, pal, radius=6, font=None, icons=None):
     tab_y = list_top + list_h + 4
     tab_h = (h - tab_y) * 0.45
     x = lx + 4
-    for i, word in enumerate((_("Ereignisse"), _("Notizen"))):
+    for i, word in enumerate((_("Events"), _("Notes"))):
         _text(cr, x, tab_y + tab_h * 0.75, word, pal["fg"] if i == 0 else pal["muted"], small)
         width = cr.text_extents(word)[4]
         if i == 0:
@@ -1071,7 +1132,7 @@ def draw_preview(cr, w, h, pal, radius=6, font=None, icons=None):
         cr.fill_preserve()
         _rgb(cr, pal["border"])
         cr.stroke()
-        _text(cr, lx + 9, field_y + field_h * 0.7, _("Taufe") + " 1801", pal["text"], small)
+        _text(cr, lx + 9, field_y + field_h * 0.7, _("Baptism") + " 1801", pal["text"], small)
 
 
 # ------------------------------------------------------------------------
@@ -1197,27 +1258,27 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         window.set_default_size(980, 680)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.notebook = Gtk.Notebook()
-        self.notebook.append_page(self._page_themes(), Gtk.Label(label=_("Themen")))
-        self.notebook.append_page(self._page_own(), Gtk.Label(label=_("Eigenes Thema")))
-        self.notebook.append_page(self._page_icons(), Gtk.Label(label=_("Symbole")))
-        self.notebook.append_page(self._page_own_icons(), Gtk.Label(label=_("Eigene Symbole")))
-        self.notebook.append_page(self._page_auto(), Gtk.Label(label=_("Automatik")))
-        self.notebook.append_page(self._page_tags(), Gtk.Label(label=_("Etikettfarben")))
+        self.notebook.append_page(self._page_themes(), Gtk.Label(label=_("Themes")))
+        self.notebook.append_page(self._page_own(), Gtk.Label(label=_("Own theme")))
+        self.notebook.append_page(self._page_icons(), Gtk.Label(label=_("Icons")))
+        self.notebook.append_page(self._page_own_icons(), Gtk.Label(label=_("Own icons")))
+        self.notebook.append_page(self._page_auto(), Gtk.Label(label=_("Automatic")))
+        self.notebook.append_page(self._page_tags(), Gtk.Label(label=_("Tag colours")))
         box.pack_start(self.notebook, True, True, 0)
         bottom = _margins(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8), 8)
         self.status = Gtk.Label(xalign=0)
         bottom.pack_start(self.status, True, True, 0)
-        close = Gtk.Button(label=_("Schließen"))
+        close = Gtk.Button(label=_("Close"))
         close.connect("clicked", lambda _b: self.close())
         bottom.pack_end(close, False, False, 0)
         bottom.pack_end(info_knopf(window, "themenwerkstatt_tool"), False, False, 0)
         box.pack_start(bottom, False, False, 0)
         window.add(box)
-        self.set_window(window, None, _("Themen-Werkstatt"))
+        self.set_window(window, None, _("Theme workshop"))
         self.show()
 
     def build_menu_names(self, obj):
-        return (_("Themen-Werkstatt"), None)
+        return (_("Theme workshop"), None)
 
     def _is_dark(self):
         return bool(self.gsettings.get_property("gtk-application-prefer-dark-theme"))
@@ -1229,15 +1290,15 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         self.dark_switch = Gtk.Switch()
         self.dark_switch.set_active(self._is_dark())
         self.dark_switch.connect("notify::active", self._dark_toggled)
-        row.pack_start(Gtk.Label(label=_("Dunkle Variante")), False, False, 0)
+        row.pack_start(Gtk.Label(label=_("Dark variant")), False, False, 0)
         row.pack_start(self.dark_switch, False, False, 0)
-        self.undo_button = Gtk.Button(label=_("Zurück zum vorherigen Thema"))
+        self.undo_button = Gtk.Button(label=_("Back to previous theme"))
         self.undo_button.set_sensitive(False)
         self.undo_button.connect("clicked", self._undo)
         row.pack_end(self.undo_button, False, False, 0)
         page.pack_start(row, False, False, 0)
-        hint = Gtk.Label(xalign=0, label=_("Klick auf eine Karte stellt das Thema sofort ein.")
-                         + "  " + _("Rechtsklick: Einstellungen › Thema und mehr"))
+        hint = Gtk.Label(xalign=0, label=_("Clicking a card applies the theme immediately.")
+                         + "  " + _("Right-click: Preferences › Theme and more"))
         page.pack_start(hint, False, False, 0)
         self.flow = Gtk.FlowBox()
         self.flow.set_selection_mode(Gtk.SelectionMode.NONE)
@@ -1265,7 +1326,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
             self.previews.append((name, preview))
             button = Gtk.Button()
             button.add(preview)
-            button.set_tooltip_text(info["comment"] or name)
+            button.set_tooltip_text(theme_comment(name, info))
             button.connect("clicked", self._choose_theme, name)
             button.connect("button-press-event", self._card_press, name)
             card.pack_start(button, False, False, 0)
@@ -1274,7 +1335,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
                 title = "✔ " + title
             label = Gtk.Label(label=title)
             card.pack_start(label, False, False, 0)
-            font = usable_font(info["font"]) if info["font"] else _("Systemschrift")
+            font = usable_font(info["font"]) if info["font"] else _("System font")
             small = Gtk.Label(label=font)
             small.get_style_context().add_class("dim-label")
             card.pack_start(small, False, False, 0)
@@ -1295,7 +1356,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
             # Werkzeug sofort nach dem Start geöffnet: Schrift selbst setzen
             _state["armed"] = True
             _theme_changed(self.gsettings, None)
-        self.status.set_text(_("Thema: %s") % name)
+        self.status.set_text(_("Theme: %s") % name)
         GLib.timeout_add(300, self._refresh_marks)
 
     # ---------------- Rechtsklick auf eine Karte ----------------
@@ -1304,10 +1365,10 @@ class WerkstattTool(tool.Tool, ManagedWindow):
             return False
         menu = Gtk.Menu()
         for text, action in (
-            (_("Einstellungen › Thema öffnen (Thema wird eingestellt)"), self._open_preferences),
-            (_("Thema einstellen"), lambda n: self._choose_theme(None, n)),
-            (_("Als Ausgangsthema für ein eigenes Thema"), self._use_as_start),
-            (_("Ordner des Themas öffnen"), self._open_theme_folder),
+            (_("Open Preferences › Theme (theme is applied)"), self._open_preferences),
+            (_("Apply theme"), lambda n: self._choose_theme(None, n)),
+            (_("Use as starting point for your own theme"), self._use_as_start),
+            (_("Open theme folder"), self._open_theme_folder),
         ):
             item = Gtk.MenuItem(label=text)
             item.connect("activate", lambda _i, a=action: a(name))
@@ -1344,7 +1405,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         if prefs is None:
             return
         if not hasattr(GrampsPreferences, "def_theme"):
-            self.status.set_text(_("Das Addon „Themes“ ist nicht installiert – die Einstellungen haben keinen Reiter „Thema“."))
+            self.status.set_text(_("The “Themes” addon is not installed – Preferences has no “Theme” tab."))
         GLib.idle_add(self._select_theme_page, prefs)
 
     @staticmethod
@@ -1395,7 +1456,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         apply_theme(name)
         GLib.timeout_add(200, apply_font, font)
         self.undo_button.set_sensitive(False)
-        self.status.set_text(_("Thema: %s") % name)
+        self.status.set_text(_("Theme: %s") % name)
         GLib.timeout_add(300, self._refresh_marks)
 
     def _dark_toggled(self, switch, _pspec):
@@ -1424,7 +1485,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
             row += 1
 
         self.own_name = Gtk.Entry()
-        self.own_name.set_text(_("Mein Thema"))
+        self.own_name.set_text(_("My theme"))
         add(_("Name"), self.own_name)
         self.own_start = Gtk.ComboBoxText()
         for name in list_themes():
@@ -1433,10 +1494,10 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         if self.own_start.get_active() < 0:
             self.own_start.set_active(0)
         self.own_start.connect("changed", self._own_from_theme)
-        add(_("Ausgangsthema"), self.own_start)
+        add(_("Starting theme"), self.own_start)
         self.own_colours = {}
-        for key, label in (("bg", _("Hintergrund")), ("base", _("Listen und Felder")), ("text", _("Schrift")),
-                           ("accent", _("Akzent / Auswahl")), ("bar", _("Menüleiste"))):
+        for key, label in (("bg", _("Background")), ("base", _("Lists and fields")), ("text", _("Text", "theme color")),
+                           ("accent", _("Accent / selection")), ("bar", _("Menu bar"))):
             button = Gtk.ColorButton()
             button.connect("color-set", lambda _b: self._own_changed())
             self.own_colours[key] = button
@@ -1445,34 +1506,34 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         self.own_radius.set_value(6)
         self.own_radius.set_size_request(200, -1)
         self.own_radius.connect("value-changed", lambda _s: self._own_changed())
-        add(_("Rundung der Ecken"), self.own_radius)
+        add(_("Corner rounding"), self.own_radius)
         self.own_row = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 12, 1)
         self.own_row.set_value(6)
-        add(_("Zeilenabstand in Listen"), self.own_row)
+        add(_("Row spacing in lists"), self.own_row)
         self.own_font = Gtk.FontButton()
         self.own_font.set_font(self.gsettings.get_property("gtk-font-name") or "Sans 10")
         self.own_font.connect("font-set", lambda _b: self._own_changed())
-        add(_("Schrift"), self.own_font)
+        add(_("Font", "own theme"), self.own_font)
         self.own_icons = Gtk.ComboBoxText()
         for icon_set in self._icon_set_names():
-            self.own_icons.append(icon_set, _("Im Stil von %s") % icon_set.replace("Modern-", ""))
-        self.own_icons.append("original", _("Originalsymbole von Gramps"))
+            self.own_icons.append(icon_set, _("In the style of %s") % icon_set.replace("Modern-", ""))
+        self.own_icons.append("original", _("Original Gramps icons"))
         self.own_icons.set_active_id(symbole.STANDARD)
         self.own_icons.connect("changed", lambda _c: self._own_changed())
-        add(_("Symbole"), self.own_icons)
-        create = Gtk.Button(label=_("Thema anlegen und einstellen"))
+        add(_("Icons"), self.own_icons)
+        create = Gtk.Button(label=_("Create and apply theme"))
         create.connect("clicked", self._own_create)
         grid.attach(create, 0, row, 2, 1)
         row += 1
         note = Gtk.Label(xalign=0, wrap=True, max_width_chars=45,
-                         label=_("Die dunkle Variante wird aus den Farben automatisch berechnet."))
+                         label=_("The dark variant is calculated automatically from the colours."))
         grid.attach(note, 0, row, 2, 1)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        right.pack_start(Gtk.Label(label=_("Hell"), xalign=0), False, False, 0)
+        right.pack_start(Gtk.Label(label=_("Light"), xalign=0), False, False, 0)
         self.own_preview = _Preview(_ADWAITA[False], 6, 420, 230)
         right.pack_start(self.own_preview, False, False, 0)
-        right.pack_start(Gtk.Label(label=_("Dunkel"), xalign=0), False, False, 0)
+        right.pack_start(Gtk.Label(label=_("Dark"), xalign=0), False, False, 0)
         self.own_preview_dark = _Preview(_ADWAITA[True], 6, 420, 230)
         right.pack_start(self.own_preview_dark, False, False, 0)
         page.pack_start(right, True, True, 0)
@@ -1513,7 +1574,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
             preview.set_palette(pal, radius, font=font, icons=icons)
 
     def _own_create(self, _button):
-        title = self.own_name.get_text().strip() or _("Mein Thema")
+        title = self.own_name.get_text().strip() or _("My theme")
         safe = re.sub(r"[^\w\-]+", "-", title, flags=re.UNICODE).strip("-")
         name = "Eigen-" + safe
         values = self._own_values()
@@ -1522,7 +1583,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
                         self.own_row.get_value(), light_palette(**values), dark_palette(**values),
                         icons=self.own_icons.get_active_id())
         except OSError as err:
-            self.status.set_text(_("Thema nicht angelegt: %s") % err)
+            self.status.set_text(_("Theme not created: %s") % err)
             return
         # GTK neu einlesen lassen, falls das Thema schon aktiv war
         if self.gsettings.get_property("gtk-theme-name") == name:
@@ -1530,7 +1591,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         apply_theme(name)
         apply_icons(name)
         GLib.idle_add(apply_font, self.own_font.get_font())
-        self.status.set_text(_("Thema „%s“ angelegt in %s") % (name, user_theme_dir()))
+        self.status.set_text(_("Theme “%s” created in %s") % (name, user_theme_dir()))
         self._refresh_marks()
 
     # ---------------- Symbole ----------------
@@ -1541,8 +1602,8 @@ class WerkstattTool(tool.Tool, ManagedWindow):
     def _page_icons(self):
         page = _margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
         page.pack_start(Gtk.Label(xalign=0, wrap=True, label=_(
-            "Zu jedem Thema gehört ein eigener Satz Symbole, der beim Themenwechsel mitwechselt. Hier lässt sich auch "
-            "ein Satz fest wählen, der dann bei jedem Thema bleibt.")), False, False, 0)
+            "Each theme has its own set of icons, which changes along with the theme. Here you can also choose "
+            "one set permanently; it then stays the same for every theme.")), False, False, 0)
         self.icon_flow = Gtk.FlowBox()
         self.icon_flow.set_selection_mode(Gtk.SelectionMode.NONE)
         self.icon_flow.set_max_children_per_line(6)
@@ -1552,7 +1613,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         scroll.add(self.icon_flow)
         page.pack_start(scroll, True, True, 0)
         page.pack_start(Gtk.Label(xalign=0, wrap=True, label=_(
-            "Bereits geöffnete Landkarten zeigen neue Kartennadeln erst nach einem Neustart von Gramps.")), False, False, 0)
+            "Maps that are already open show the new map pins only after restarting Gramps.")), False, False, 0)
         self._fill_icon_cards()
         return page
 
@@ -1563,8 +1624,8 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         theme = self.gsettings.get_property("gtk-theme-name") or "Adwaita"
         pal = theme_colours(theme, dark)
         choice = load_settings().get("symbole", "thema")
-        cards = [("thema", _("Passend zum Thema"), icon_set_for(theme, {"symbole": "thema"})),
-                 ("original", _("Originalsymbole von Gramps"), None)]
+        cards = [("thema", _("Matching the theme"), icon_set_for(theme, {"symbole": "thema"})),
+                 ("original", _("Original Gramps icons"), None)]
         cards += [(name, name.replace("Modern-", ""), name) for name in self._icon_set_names()]
         for key, title, icon_set in cards:
             card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -1582,18 +1643,18 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         data["symbole"] = key
         save_settings(data)
         apply_icons()
-        title = {"thema": _("Passend zum Thema"), "original": _("Originalsymbole von Gramps")}.get(
+        title = {"thema": _("Matching the theme"), "original": _("Original Gramps icons")}.get(
             key, key.replace("Modern-", ""))
-        self.status.set_text(_("Symbole: %s") % title)
+        self.status.set_text(_("Icons: %s") % title)
         GLib.idle_add(self._refresh_marks)
 
     # ---------------- Eigene Symbole ----------------
     def _page_own_icons(self):
         page = _margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
         page.pack_start(Gtk.Label(xalign=0, wrap=True, label=_(
-            "Eigene Bilder laden (PNG, SVG, JPG, ICO …), links ein oder mehrere Symbole wählen, rechts ein Bild anklicken "
-            "und zuordnen. Eigene Symbole gelten bei jedem Thema. Heißt eine Bilddatei wie ein Symbol "
-            "(z. B. gramps-person.png), wird sie beim Laden gleich zugeordnet.")), False, False, 0)
+            "Load your own pictures (PNG, SVG, JPG, ICO …), choose one or more icons on the left, click a "
+            "picture on the right and assign it. Own icons apply to every theme. If a picture file is named like "
+            "an icon (e.g. gramps-person.png), it is assigned right away when loading.")), False, False, 0)
         columns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         page.pack_start(columns, True, True, 0)
         # links: die Symbole von Gramps (Bild, Bezeichnung, eigener Name, zugeordnetes Bild)
@@ -1601,8 +1662,8 @@ class WerkstattTool(tool.Tool, ManagedWindow):
 
         self.symbol_store = Gtk.ListStore(GdkPixbuf.Pixbuf, str, str, str)
         self.symbol_view = Gtk.TreeView(model=self.symbol_store)
-        self.symbol_view.append_column(Gtk.TreeViewColumn(_("Jetzt"), Gtk.CellRendererPixbuf(), pixbuf=0))
-        for index, title in ((1, _("Symbol")), (3, _("Eigenes Bild")), (2, _("Dateiname"))):
+        self.symbol_view.append_column(Gtk.TreeViewColumn(_("Now"), Gtk.CellRendererPixbuf(), pixbuf=0))
+        for index, title in ((1, _("Icon")), (3, _("Own picture")), (2, _("File name"))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=index)
             column.set_resizable(True)
             self.symbol_view.append_column(column)
@@ -1626,8 +1687,8 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         scroll.set_shadow_type(Gtk.ShadowType.IN)
         scroll.add(self.picture_view)
         right.pack_start(scroll, True, True, 0)
-        for row in (((_("Bilder laden …"), self._load_pictures), (_("Bild entfernen"), self._remove_picture)),
-                    ((_("Bild den Symbolen zuordnen"), self._assign), (_("Zuordnung aufheben"), self._unassign))):
+        for row in (((_("Load pictures …"), self._load_pictures), (_("Remove picture"), self._remove_picture)),
+                    ((_("Assign picture to icons"), self._assign), (_("Remove assignment"), self._unassign))):
             line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
             for text, action in row:
                 button = Gtk.Button(label=text)
@@ -1676,12 +1737,12 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         return self.picture_store[paths[0]][1] if paths else None
 
     def _load_pictures(self, _button):
-        dialog = Gtk.FileChooserDialog(title=_("Bilder laden …"), transient_for=self.window,
+        dialog = Gtk.FileChooserDialog(title=_("Load pictures …"), transient_for=self.window,
                                        action=Gtk.FileChooserAction.OPEN)
-        dialog.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL, _("Öffnen"), Gtk.ResponseType.OK)
+        dialog.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Open"), Gtk.ResponseType.OK)
         dialog.set_select_multiple(True)
         only = Gtk.FileFilter()
-        only.set_name(_("Bilder"))
+        only.set_name(_("Images"))
         only.add_pixbuf_formats()
         dialog.add_filter(only)
         files = dialog.get_filenames() if dialog.run() == Gtk.ResponseType.OK else []
@@ -1708,25 +1769,25 @@ class WerkstattTool(tool.Tool, ManagedWindow):
             apply_icons()
         self._fill_symbol_list()
         self._fill_pictures(last)
-        text = _("%d Bilder geladen, %d davon gleich zugeordnet.") % (loaded, assigned)
+        text = _("%d pictures loaded, %d of them assigned right away.") % (loaded, assigned)
         if failed:
-            text += " " + _("Nicht lesbar: %s") % ", ".join(failed)
+            text += " " + _("Not readable: %s") % ", ".join(failed)
         self.status.set_text(text)
 
     def _assign(self, _button):
         names, fname = self._chosen_symbols(), self._chosen_picture()
         if not names or not fname:
-            self.status.set_text(_("Bitte links ein Symbol und rechts ein Bild wählen."))
+            self.status.set_text(_("Please choose an icon on the left and a picture on the right."))
             return
-        self._change_assignment(names, fname, _("Bild zugeordnet: %s") % fname)
+        self._change_assignment(names, fname, _("Picture assigned: %s") % fname)
 
     def _unassign(self, _button):
         own = own_icons()
         names = [name for name in self._chosen_symbols() if name in own]
         if not names:
-            self.status.set_text(_("Bitte links ein Symbol mit eigenem Bild wählen."))
+            self.status.set_text(_("Please choose an icon that has its own picture on the left."))
             return
-        self._change_assignment(names, None, _("Zuordnung aufgehoben."))
+        self._change_assignment(names, None, _("Assignment removed."))
 
     def _change_assignment(self, names, fname, text):
         assign_picture(names, fname)
@@ -1737,7 +1798,7 @@ class WerkstattTool(tool.Tool, ManagedWindow):
     def _remove_picture(self, _button):
         fname = self._chosen_picture()
         if not fname:
-            self.status.set_text(_("Bitte rechts ein Bild wählen."))
+            self.status.set_text(_("Please choose a picture on the right."))
             return
         try:
             remove_picture(fname)
@@ -1747,23 +1808,23 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         apply_icons()
         self._fill_symbol_list()
         self._fill_pictures()
-        self.status.set_text(_("Bild entfernt: %s") % fname)
+        self.status.set_text(_("Picture removed: %s") % fname)
 
     # ---------------- Automatik ----------------
     def _page_auto(self):
         settings = load_settings()
         page = _margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10))
-        self.font_check = Gtk.CheckButton(label=_("Beim Themenwechsel die Standardschrift des Themas einstellen"))
+        self.font_check = Gtk.CheckButton(label=_("Apply the theme's default font when switching themes"))
         self.font_check.set_active(bool(settings.get("schrift", True)))
         self.font_check.connect("toggled", self._auto_save)
         page.pack_start(self.font_check, False, False, 0)
         page.pack_start(Gtk.Separator(), False, False, 4)
-        page.pack_start(Gtk.Label(label=_("Hell/Dunkel automatisch umschalten"), xalign=0), False, False, 0)
-        self.auto_off = Gtk.RadioButton.new_with_label(None, _("Aus – ich schalte selbst um"))
+        page.pack_start(Gtk.Label(label=_("Switch light/dark automatically"), xalign=0), False, False, 0)
+        self.auto_off = Gtk.RadioButton.new_with_label(None, _("Off – I switch myself"))
         system_names = {"win32": "Windows", "darwin": "macOS", "linux": "GNOME/KDE"}
         self.auto_system = Gtk.RadioButton.new_with_label_from_widget(
-            self.auto_off, _("Wie das Betriebssystem (%s)") % system_names[_platform()])
-        self.auto_time = Gtk.RadioButton.new_with_label_from_widget(self.auto_off, _("Nach Uhrzeit"))
+            self.auto_off, _("Like the operating system (%s)") % system_names[_platform()])
+        self.auto_time = Gtk.RadioButton.new_with_label_from_widget(self.auto_off, _("By time of day"))
         for widget in (self.auto_off, self.auto_system, self.auto_time):
             page.pack_start(widget, False, False, 0)
         times = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -1772,11 +1833,11 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         self.dark_from = Gtk.SpinButton.new_with_range(0, 23, 1)
         self.light_from.set_value(int(settings.get("hell_ab", 7)))
         self.dark_from.set_value(int(settings.get("dunkel_ab", 19)))
-        times.pack_start(Gtk.Label(label=_("Hell ab")), False, False, 0)
+        times.pack_start(Gtk.Label(label=_("Light from")), False, False, 0)
         times.pack_start(self.light_from, False, False, 0)
-        times.pack_start(Gtk.Label(label=_("Uhr, dunkel ab")), False, False, 0)
+        times.pack_start(Gtk.Label(label=_("o'clock, dark from")), False, False, 0)
         times.pack_start(self.dark_from, False, False, 0)
-        times.pack_start(Gtk.Label(label=_("Uhr")), False, False, 0)
+        times.pack_start(Gtk.Label(label=_("o'clock")), False, False, 0)
         page.pack_start(times, False, False, 0)
         {"aus": self.auto_off, "system": self.auto_system, "uhrzeit": self.auto_time}.get(
             settings.get("automatik"), self.auto_off).set_active(True)
@@ -1806,24 +1867,24 @@ class WerkstattTool(tool.Tool, ManagedWindow):
     def _auto_info(self):
         system = system_prefers_dark()
         if system is None:
-            text = _("Die Einstellung des Betriebssystems ist nicht lesbar.")
+            text = _("The operating system setting cannot be read.")
         else:
-            text = _("Das Betriebssystem ist zurzeit auf „dunkel“ eingestellt.") if system else \
-                _("Das Betriebssystem ist zurzeit auf „hell“ eingestellt.")
-        self.auto_info.set_text(text + " " + _("Die Automatik prüft jede Minute."))
+            text = _("The operating system is currently set to “dark”.") if system else \
+                _("The operating system is currently set to “light”.")
+        self.auto_info.set_text(text + " " + _("The automatic mode checks every minute."))
 
     # ---------------- Etikettfarben ----------------
     def _page_tags(self):
         page = _margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
         page.pack_start(Gtk.Label(xalign=0, wrap=True, label=_(
-            "Etiketten färben die Schrift der Zeilen in den Listen. Dunkle Etikettfarben sind im dunklen "
-            "Thema kaum lesbar, helle im hellen. Hier lassen sich alle Etikettfarben passend machen – der "
-            "Farbton bleibt, nur die Helligkeit ändert sich. Die ursprünglichen Farben werden vorher gesichert.")),
+            "Tags colour the text of rows in the lists. Dark tag colours are hard to read in a dark theme, light "
+            "ones in a light theme. Here all tag colours can be adapted – the hue stays, only the brightness "
+            "changes. The original colours are saved beforehand.")),
             False, False, 0)
         self.tag_store = Gtk.ListStore(str, str, str, str)
         view = Gtk.TreeView(model=self.tag_store)
-        view.append_column(Gtk.TreeViewColumn(_("Etikett"), Gtk.CellRendererText(), text=0))
-        for index, title in ((1, _("Jetzt")), (2, _("Vorschlag"))):
+        view.append_column(Gtk.TreeViewColumn(_("Tag"), Gtk.CellRendererText(), text=0))
+        for index, title in ((1, _("Now")), (2, _("Suggestion"))):
             renderer = Gtk.CellRendererText()
             col = Gtk.TreeViewColumn(title, renderer, text=index, foreground=index, background=3)
             col.set_min_width(140)
@@ -1833,15 +1894,15 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         page.pack_start(scroll, True, True, 0)
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.tag_dark = Gtk.ComboBoxText()
-        self.tag_dark.append("hell", _("für helle Themen"))
-        self.tag_dark.append("dunkel", _("für dunkle Themen"))
+        self.tag_dark.append("hell", _("for light themes"))
+        self.tag_dark.append("dunkel", _("for dark themes"))
         self.tag_dark.set_active_id("dunkel" if self._is_dark() else "hell")
         self.tag_dark.connect("changed", lambda _c: self._tags_refresh())
         row.pack_start(self.tag_dark, False, False, 0)
-        apply = Gtk.Button(label=_("Etikettfarben anpassen"))
+        apply = Gtk.Button(label=_("Adapt tag colours"))
         apply.connect("clicked", self._tags_apply)
         row.pack_start(apply, False, False, 0)
-        self.tag_restore = Gtk.Button(label=_("Ursprüngliche Farben wiederherstellen"))
+        self.tag_restore = Gtk.Button(label=_("Restore original colours"))
         self.tag_restore.connect("clicked", self._tags_restore)
         row.pack_start(self.tag_restore, False, False, 0)
         page.pack_start(row, False, False, 0)
@@ -1869,12 +1930,12 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         if db is None or not db.is_open():
             return
         count = adapt_tags(db, self.tag_dark.get_active_id() == "dunkel")
-        self.status.set_text(_("%d Etikettfarben angepasst.") % count)
+        self.status.set_text(_("%d tag colours adapted.") % count)
         self._tags_refresh()
 
     def _tags_restore(self, _button):
         count = restore_tags(self.dbstate.db)
-        self.status.set_text(_("%d Etikettfarben wiederhergestellt.") % count)
+        self.status.set_text(_("%d tag colours restored.") % count)
         self._tags_refresh()
 
 

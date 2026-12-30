@@ -4,87 +4,87 @@
   "i": "eichenbaum_view",
   "t": 8,
   "d": "Klassisk stamtræ som en gammel eg: mandslinjen fra stamfaderen til en valgt efterkommer, søskende med partnere og efterkommere på grenene, banner med slægtsnavnet.",
-  "v": "0.3.4",
+  "v": "0.3.5",
   "g": "5.2",
   "s": 3,
   "z": "Diagramm_Eichenstammbaum.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Begivenhedskort",
   "i": "grampsmodern_eventmap",
   "t": 10,
   "d": "Kort med alle begivenheder for den aktive person (eventuelt med familien), forbundet som en livsvej.",
-  "v": "0.30.0",
+  "v": "0.31.0",
   "g": "5.2",
   "s": 3,
   "z": "Gramplet_Ereigniskarte.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Modern view",
   "i": "grampsmodern_relview",
   "t": 8,
   "d": "Relationsvisning i tre former: kort (bedsteforældre, forældre, familie, børn), netværk og en drejelig kugle med alle forbindelser. Til højre begivenheder, faddere, kilder.",
-  "v": "0.30.0",
+  "v": "0.32.0",
   "g": "5.2",
   "s": 3,
   "z": "Beziehungsansicht_Modern.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Find dublerede personer",
   "i": "kirchenbuchdoppelte",
   "t": 2,
   "d": "Søger i den åbnede Gramps-database efter dublerede personer, stiller begge personers fakta op mod hinanden og fletter dem via Gramps' dialog",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "5.2",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Kirkebogsassistent",
   "i": "kirchenbucherfassung",
   "t": 2,
   "d": "Registrerer kirkebogs-tabeller (CSV/Excel) med bogsiden som billede: dåb, vielser og dødsfald, med person- og familiesammenligning",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "5.2",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
-  "n": "Ortshierarchie",
+  "n": "Place Hierarchy",
   "i": "ortshierarchie",
   "t": 2,
-  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
-  "v": "1.34.0",
+  "d": "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, checks existing hierarchies and finds duplicate places. Existing data is not overwritten.",
+  "v": "1.36.0",
   "g": "5.2",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Temaværksted",
   "i": "themenwerkstatt_tool",
   "t": 2,
   "d": "Vælg temaer med forhåndsvisning, lav dit eget tema, lys/mørk automatisk, tilpas etiketfarver, ikoner, der passer til temaet.",
-  "v": "1.7.1",
+  "v": "1.8.0",
   "g": "5.2",
   "s": 3,
   "z": "Themen_Werkstatt.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Fadderforbindelser",
   "i": "werkzeug_patenverbindungen",
   "t": 2,
   "d": "Finder familier med samme fadder eller vidne og søger forbindelser via aner, efterkommere og ægteskaber – med spor og stamtræ.",
-  "v": "1.2.2",
+  "v": "1.3.0",
   "g": "5.2",
   "s": 3,
   "z": "Werkzeug_Patenverbindungen.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  }
 ]

@@ -1,0 +1,672 @@
+# Themen_Werkstatt for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Themen_Werkstatt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fi\n"
+
+#: themen_werkstatt.gpr.py
+msgid "Theme workshop (automatic)"
+msgstr "Teemapaja (automatiikka)"
+
+#: themen_werkstatt.gpr.py
+msgid "Applies the theme's default font when switching themes and optionally switches light/dark following the operating system or the time of day."
+msgstr "Ottaa teeman oletusfontin käyttöön teemaa vaihdettaessa ja vaihtaa halutessa vaalean ja tumman välillä käyttöjärjestelmän tai kellonajan mukaan."
+
+#: themen_werkstatt.gpr.py themen_werkstatt.py
+msgid "Theme workshop"
+msgstr "Teemapaja"
+
+#: themen_werkstatt.gpr.py
+msgid "Choose themes with preview, build your own theme, light/dark automatic, adapt tag colours, icons matching the theme."
+msgstr "Valitse teemoja esikatselulla, luo oma teema, vaalea/tumma automaattisesti, sovita tunnisteiden värit, teemaan sopivat kuvakkeet."
+
+#: themen_werkstatt.py
+msgid "Modern GTK 3 theme for Gramps based on Adwaita"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sunset: menu bar and selection fade from orange through pink to violet"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sepia like an archive room by lamplight, golden accent"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Red, blue, yellow and bold black lines, no rounded corners – form follows function"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Technical drawing: white grid on blue, dashed lines; light: graph paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Ivory with burgundy red, classic book typeface, slightly larger"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Plain, small font, tight rows – many people at a glance"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Maximum contrast, yellow selection, large clear font – especially easy to read"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Copper and printing ink, double lines like the frame of an old engraving"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft violet and rosé, gentle rounded shapes"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Night blue with a turquoise accent, modern narrow font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Cool white and ice blue, clear sans-serif font, plenty of space"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Deep sea: turquoise over dark teal, wave gradients, very round shapes; light: lagoon"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Warm parchment with brown ink – like an old parish register"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Northern lights: green and violet shimmer across the night sky; light: morning sky"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bridge of a spaceship: rounded control panels in amber and lilac on night blue; light: day shift"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft shadows instead of lines: buttons stand out, fields are pressed in (neumorphism)"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Fantasy chronicle: parchment, forest green and gold, ornate double frames; dark: elven forest at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Japanese calm: white and cherry blossom pink, fine lines, plenty of room; dark: cherry blossom at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neutral graphite grey with an orange accent, sober and high in contrast"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Space saga: starry sky, golden yellow lettering and laser red; light: desert planet in sunlight"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neon of the 80s: pink and cyan glow on midnight violet; light: vaporwave pastel"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Green phosphor on black like an old mainframe; light: green-striped continuous paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Moss green and wood, friendly rounded font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bookmark"
+msgstr "Kirjanmerkki"
+
+#: themen_werkstatt.py
+msgctxt "map or chart"
+msgid "Zoom"
+msgstr "Zoomaus"
+
+#: themen_werkstatt.py
+msgid "List"
+msgstr "Luettelo"
+
+#: themen_werkstatt.py
+msgid "List, grouped"
+msgstr "Luettelo, ryhmitelty"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Merge"
+msgstr "Yhdistä"
+
+#: themen_werkstatt.py
+msgid "Not private"
+msgstr "Ei yksityinen"
+
+#: themen_werkstatt.py
+msgid "Font"
+msgstr "Fontti"
+
+#: themen_werkstatt.py
+msgctxt "zoom"
+msgid "Show all"
+msgstr "Näytä kaikki"
+
+#: themen_werkstatt.py
+msgid "Full width"
+msgstr "Koko leveys"
+
+#: themen_werkstatt.py
+msgid "Map pin"
+msgstr "Karttaneula"
+
+#: themen_werkstatt.py
+msgid "Copy"
+msgstr "Kopioi"
+
+#: themen_werkstatt.py
+msgid "Paste"
+msgstr "Liitä"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Search"
+msgstr "Etsi"
+
+#: themen_werkstatt.py
+msgid "Back"
+msgstr "Takaisin"
+
+#: themen_werkstatt.py
+msgid "Up"
+msgstr "Ylös"
+
+#: themen_werkstatt.py
+msgid "Down"
+msgstr "Alas"
+
+#: themen_werkstatt.py
+msgid "New"
+msgstr "Uusi"
+
+#: themen_werkstatt.py
+msgid "Open"
+msgstr "Avaa"
+
+#: themen_werkstatt.py
+msgid "Save"
+msgstr "Tallenna"
+
+#: themen_werkstatt.py
+msgid "Print"
+msgstr "Tulosta"
+
+#: themen_werkstatt.py
+msgid "Information"
+msgstr "Tieto"
+
+#: themen_werkstatt.py
+msgid "Question"
+msgstr "Kysymys"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Key"
+msgstr "Avain"
+
+#: themen_werkstatt.py
+msgid "light variant"
+msgstr "vaalea versio"
+
+#: themen_werkstatt.py
+msgid "dark variant"
+msgstr "tumma versio"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours to theme"
+msgstr "Sovita tunnisteiden värit teemaan"
+
+#: themen_werkstatt.py
+msgid "Restore tag colours"
+msgstr "Palauta tunnisteiden värit"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Family Trees"
+msgstr "Sukupuut"
+
+#: themen_werkstatt.py
+msgid "Edit"
+msgstr "Muokkaa"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "View"
+msgstr "Näytä"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Help"
+msgstr "Ohje"
+
+#: themen_werkstatt.py
+msgid "People"
+msgstr "Henkilöt"
+
+#: themen_werkstatt.py
+msgid "Relationships"
+msgstr "Suhteet"
+
+#: themen_werkstatt.py
+msgid "Families"
+msgstr "Perheet"
+
+#: themen_werkstatt.py
+msgid "Charts"
+msgstr "Kaaviot"
+
+#: themen_werkstatt.py
+msgid "Events"
+msgstr "Tapahtumat"
+
+#: themen_werkstatt.py
+msgid "Name"
+msgstr "Nimi"
+
+#: themen_werkstatt.py
+msgid "Birth date"
+msgstr "Syntymäaika"
+
+#: themen_werkstatt.py
+msgid "Notes"
+msgstr "Lisätiedot"
+
+#: themen_werkstatt.py
+msgid "Baptism"
+msgstr "Kaste"
+
+#: themen_werkstatt.py
+msgid "Themes"
+msgstr "Teemat"
+
+#: themen_werkstatt.py
+msgid "Own theme"
+msgstr "Oma teema"
+
+#: themen_werkstatt.py
+msgid "Icons"
+msgstr "Kuvakkeet"
+
+#: themen_werkstatt.py
+msgid "Own icons"
+msgstr "Omat kuvakkeet"
+
+#: themen_werkstatt.py
+msgid "Automatic"
+msgstr "Automatiikka"
+
+#: themen_werkstatt.py
+msgid "Tag colours"
+msgstr "Tunnisteiden värit"
+
+#: themen_werkstatt.py themen_werkstatt_info.py
+msgid "Close"
+msgstr "Sulje"
+
+#: themen_werkstatt.py
+msgid "Dark variant"
+msgstr "Tumma versio"
+
+#: themen_werkstatt.py
+msgid "Back to previous theme"
+msgstr "Takaisin edelliseen teemaan"
+
+#: themen_werkstatt.py
+msgid "Clicking a card applies the theme immediately."
+msgstr "Kortin napsautus ottaa teeman heti käyttöön."
+
+#: themen_werkstatt.py
+msgid "Right-click: Preferences › Theme and more"
+msgstr "Oikea napsautus: Asetukset › Teema ja muuta"
+
+#: themen_werkstatt.py
+msgid "System font"
+msgstr "Järjestelmäfontti"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme: %s"
+msgstr "Teema: %s"
+
+#: themen_werkstatt.py
+msgid "Open Preferences › Theme (theme is applied)"
+msgstr "Avaa Asetukset › Teema (teema otetaan käyttöön)"
+
+#: themen_werkstatt.py
+msgid "Apply theme"
+msgstr "Ota teema käyttöön"
+
+#: themen_werkstatt.py
+msgid "Use as starting point for your own theme"
+msgstr "Oman teeman pohjaksi"
+
+#: themen_werkstatt.py
+msgid "Open theme folder"
+msgstr "Avaa teeman kansio"
+
+#: themen_werkstatt.py
+msgid "The “Themes” addon is not installed – Preferences has no “Theme” tab."
+msgstr "Lisäosaa ”Themes” ei ole asennettu – asetuksissa ei ole välilehteä ”Teema”."
+
+#: themen_werkstatt.py
+msgid "My theme"
+msgstr "Oma teema"
+
+#: themen_werkstatt.py
+msgid "Starting theme"
+msgstr "Lähtöteema"
+
+#: themen_werkstatt.py
+msgid "Background"
+msgstr "Tausta"
+
+#: themen_werkstatt.py
+msgid "Lists and fields"
+msgstr "Luettelot ja kentät"
+
+#: themen_werkstatt.py
+msgctxt "theme color"
+msgid "Text"
+msgstr "Fontti"
+
+#: themen_werkstatt.py
+msgid "Accent / selection"
+msgstr "Korostus / valinta"
+
+#: themen_werkstatt.py
+msgid "Menu bar"
+msgstr "Valikkopalkki"
+
+#: themen_werkstatt.py
+msgid "Corner rounding"
+msgstr "Kulmien pyöristys"
+
+#: themen_werkstatt.py
+msgid "Row spacing in lists"
+msgstr "Rivinväli luetteloissa"
+
+#: themen_werkstatt.py
+msgctxt "own theme"
+msgid "Font"
+msgstr "Fontti"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "In the style of %s"
+msgstr "Tyyli: %s"
+
+#: themen_werkstatt.py
+msgid "Original Gramps icons"
+msgstr "Grampsin alkuperäiset kuvakkeet"
+
+#: themen_werkstatt.py
+msgid "Create and apply theme"
+msgstr "Luo ja ota teema käyttöön"
+
+#: themen_werkstatt.py
+msgid "The dark variant is calculated automatically from the colours."
+msgstr "Tumma versio lasketaan väreistä automaattisesti."
+
+#: themen_werkstatt.py
+msgid "Light"
+msgstr "Vaalea"
+
+#: themen_werkstatt.py
+msgid "Dark"
+msgstr "Tumma"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme not created: %s"
+msgstr "Teemaa ei luotu: %s"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme “%s” created in %s"
+msgstr "Teema ”%s” luotu kansioon %s"
+
+#: themen_werkstatt.py
+msgid "Each theme has its own set of icons, which changes along with the theme. Here you can also choose one set permanently; it then stays the same for every theme."
+msgstr "Jokaisella teemalla on oma kuvakesarja, joka vaihtuu teeman mukana. Täällä voi myös valita kiinteän sarjan, joka säilyy kaikissa teemoissa."
+
+#: themen_werkstatt.py
+msgid "Maps that are already open show the new map pins only after restarting Gramps."
+msgstr "Jo avatut kartat näyttävät uudet karttaneulat vasta Grampsin uudelleenkäynnistyksen jälkeen."
+
+#: themen_werkstatt.py
+msgid "Matching the theme"
+msgstr "Teeman mukaan"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Icons: %s"
+msgstr "Kuvakkeet: %s"
+
+#: themen_werkstatt.py
+msgid "Load your own pictures (PNG, SVG, JPG, ICO …), choose one or more icons on the left, click a picture on the right and assign it. Own icons apply to every theme. If a picture file is named like an icon (e.g. gramps-person.png), it is assigned right away when loading."
+msgstr "Lataa omia kuvia (PNG, SVG, JPG, ICO …), valitse vasemmalta yksi tai useampi kuvake, napsauta oikealla kuvaa ja liitä se. Omat kuvakkeet ovat käytössä kaikissa teemoissa. Jos kuvatiedoston nimi on sama kuin kuvakkeen (esim. gramps-person.png), se liitetään heti latauksessa."
+
+#: themen_werkstatt.py
+msgid "Now"
+msgstr "Nyt"
+
+#: themen_werkstatt.py
+msgid "Icon"
+msgstr "Kuvake"
+
+#: themen_werkstatt.py
+msgid "Own picture"
+msgstr "Oma kuva"
+
+#: themen_werkstatt.py
+msgid "File name"
+msgstr "Tiedostonimi"
+
+#: themen_werkstatt.py
+msgid "Load pictures …"
+msgstr "Lataa kuvia …"
+
+#: themen_werkstatt.py
+msgid "Remove picture"
+msgstr "Poista kuva"
+
+#: themen_werkstatt.py
+msgid "Assign picture to icons"
+msgstr "Liitä kuva kuvakkeisiin"
+
+#: themen_werkstatt.py
+msgid "Remove assignment"
+msgstr "Poista liitos"
+
+#: themen_werkstatt.py
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: themen_werkstatt.py
+msgid "Images"
+msgstr "Kuvat"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d pictures loaded, %d of them assigned right away."
+msgstr "%d kuvaa ladattu, joista %d liitettiin heti."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Not readable: %s"
+msgstr "Ei luettavissa: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon on the left and a picture on the right."
+msgstr "Valitse vasemmalta kuvake ja oikealta kuva."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture assigned: %s"
+msgstr "Kuva liitetty: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon that has its own picture on the left."
+msgstr "Valitse vasemmalta kuvake, jolla on oma kuva."
+
+#: themen_werkstatt.py
+msgid "Assignment removed."
+msgstr "Liitos poistettu."
+
+#: themen_werkstatt.py
+msgid "Please choose a picture on the right."
+msgstr "Valitse oikealta kuva."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture removed: %s"
+msgstr "Kuva poistettu: %s"
+
+#: themen_werkstatt.py
+msgid "Apply the theme's default font when switching themes"
+msgstr "Ota teeman oletusfontti käyttöön teemaa vaihdettaessa"
+
+#: themen_werkstatt.py
+msgid "Switch light/dark automatically"
+msgstr "Vaihda vaalea/tumma automaattisesti"
+
+#: themen_werkstatt.py
+msgid "Off – I switch myself"
+msgstr "Pois – vaihdan itse"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Like the operating system (%s)"
+msgstr "Kuten käyttöjärjestelmä (%s)"
+
+#: themen_werkstatt.py
+msgid "By time of day"
+msgstr "Kellonajan mukaan"
+
+#: themen_werkstatt.py
+msgid "Light from"
+msgstr "Vaalea klo"
+
+#: themen_werkstatt.py
+msgid "o'clock, dark from"
+msgstr ", tumma klo"
+
+#: themen_werkstatt.py
+msgid "o'clock"
+msgstr " "
+
+#: themen_werkstatt.py
+msgid "The operating system setting cannot be read."
+msgstr "Käyttöjärjestelmän asetusta ei voi lukea."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “dark”."
+msgstr "Käyttöjärjestelmä on nyt asetettu tilaan ”tumma”."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “light”."
+msgstr "Käyttöjärjestelmä on nyt asetettu tilaan ”vaalea”."
+
+#: themen_werkstatt.py
+msgid "The automatic mode checks every minute."
+msgstr "Automatiikka tarkistaa joka minuutti."
+
+#: themen_werkstatt.py
+msgid "Tags colour the text of rows in the lists. Dark tag colours are hard to read in a dark theme, light ones in a light theme. Here all tag colours can be adapted – the hue stays, only the brightness changes. The original colours are saved beforehand."
+msgstr "Tunnisteet värittävät luetteloiden rivien tekstin. Tummat värit näkyvät huonosti tummassa teemassa, vaaleat vaaleassa. Täällä kaikki tunnisteiden värit voi sovittaa – sävy säilyy, vain kirkkaus muuttuu. Alkuperäiset värit tallennetaan ensin."
+
+#: themen_werkstatt.py
+msgid "Tag"
+msgstr "Tunniste"
+
+#: themen_werkstatt.py
+msgid "Suggestion"
+msgstr "Ehdotus"
+
+#: themen_werkstatt.py
+msgid "for light themes"
+msgstr "vaaleille teemoille"
+
+#: themen_werkstatt.py
+msgid "for dark themes"
+msgstr "tummille teemoille"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours"
+msgstr "Sovita tunnisteiden värit"
+
+#: themen_werkstatt.py
+msgid "Restore original colours"
+msgstr "Palauta alkuperäiset värit"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours adapted."
+msgstr "%d tunnisteen väriä sovitettu."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours restored."
+msgstr "%d tunnisteen väriä palautettu."
+
+#: themen_werkstatt_info.py
+msgid "Version"
+msgstr "Versio"
+
+#: themen_werkstatt_info.py
+msgid "Files dated"
+msgstr "Tiedostojen päiväys"
+
+#: themen_werkstatt_info.py
+msgid "Authors"
+msgstr "Tekijät"
+
+#: themen_werkstatt_info.py
+msgid "License"
+msgstr "Lisenssi"
+
+#: themen_werkstatt_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versio 2 tai uudempi"
+
+#: themen_werkstatt_info.py
+msgid "Folder"
+msgstr "Kansio"
+
+#: themen_werkstatt_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Tiedosto %s puuttuu."
+
+#: themen_werkstatt_info.py
+msgid "License text …"
+msgstr "Lisenssiteksti …"
+
+#: themen_werkstatt_info.py
+msgid "Manual …"
+msgstr "Ohje …"
+
+#: themen_werkstatt_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tämä liitännäinen on vapaa ohjelma: saat käyttää, jakaa ja muuttaa sitä. Sillä ei ole mitään takuuta."
+
+#: themen_werkstatt_info.py
+msgid "About …"
+msgstr "Tietoja …"
+
+#: themen_werkstatt_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Näytä tämän liitännäisen versio, tekijät ja lisenssi"

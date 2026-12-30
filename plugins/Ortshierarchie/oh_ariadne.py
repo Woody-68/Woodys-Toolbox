@@ -30,22 +30,28 @@ import re
 import subprocess
 import time
 
-from gramps.gen.const import GRAMPS_LOCALE
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceType, Url, UrlType
 
 import oh_kern as kern
 import oh_namen as namen
 import oh_wiki as wiki
 
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
 PT = PlaceType
-NAME = "Ariadne Datenbank"
+NAME = _("Ariadne Database")
 SEITE = "https://github.com/Woody-68/Woodys-Orte"
 # zweiter Name, falls das Projekt umbenannt wird
 ROH = tuple(
     "https://raw.githubusercontent.com/Woody-68/%s/main/" % n
     for n in ("Woodys-Orte", "Ariadne-Datenbank")
 )
-LIZENZ = "Ariadne Datenbank (github.com/Woody-68/Woodys-Orte), CC BY-SA 4.0"
+LIZENZ = _("Ariadne Database (github.com/Woody-68/Woodys-Orte), CC BY-SA 4.0")
 FORMAT = 1
 GRUNDLAGE = ("daten/welt.json", "daten/historische-staaten.json")  # immer dabei
 DATEI = re.compile(r"daten/([a-z0-9-]+)\.json")
@@ -77,6 +83,18 @@ for _typ, _zahl, _arten in (
 ):  # fmt: skip
     for _art in _arten.split("|"):
         ARTEN[_art] = _typ, _zahl
+        if _typ is not None:
+            kern.STAMM.setdefault(_art.casefold(), _typ)
+
+
+def _stufe(art):
+    """(Gramps-Art, Größe) einer Art; was die Liste nicht kennt („Dorf“), ordnet der Kern ein"""
+    if art in ARTEN:
+        return ARTEN[art]
+    typ = kern.STANDARD.get(art, kern.STAMM.get(art.casefold()))
+    return (typ, 5 + kern.RANG[typ]) if typ in kern.RANG else (None, 5)
+
+
 KONTINENTAL = ("Planet", "Kontinent")
 # Mal eigener Staat, mal Teil eines größeren
 WECHSELND = (4, 5)
@@ -85,7 +103,7 @@ BEZIRK = re.compile(r"^(?:Politischer )?Bezirk\s+(.+)$")
 
 def sprache():
     """Sprache von Gramps in der Schreibweise der Datenbank, etwa „de“ oder „pt-br“"""
-    wert = str(getattr(GRAMPS_LOCALE, "lang", "") or "de").split(".")[0].lower()
+    wert = str(getattr(glocale, "lang", "") or "de").split(".")[0].lower()
     if wert.startswith("pt_br"):
         return "pt-br"
     wert = wert.split("_")[0]
@@ -129,14 +147,18 @@ class Einordnung:
 
     @staticmethod
     def genauigkeit(obj, _art=None):
-        return ARTEN.get(obj.art, (None, 5))[1]
+        return _stufe(obj.art)[1]
 
     @staticmethod
     def gramps_typ(obj):
-        typ, zahl = ARTEN.get(obj.art, (None, 0))
-        if zahl in WECHSELND and typ != PT.REGION:
+        typ, zahl = _stufe(obj.art)
+        if obj.art in ARTEN and zahl in WECHSELND and typ != PT.REGION:
             typ = PT.COUNTRY if obj.oberst else PT.STATE
-        return PlaceType(typ if typ is not None else (PT.CUSTOM, obj.art))
+        if typ is None:
+            return PlaceType((PT.CUSTOM, obj.art))
+        if obj.art == "historischer Staat" or kern.STAMM.get(obj.art.casefold()) == PT.CUSTOM:
+            return PlaceType(typ)  # „Kolonie“ ist im GOV eine Siedlung
+        return kern.genaue_art(obj.art, typ)
 
 
 def _spanne(angabe):
@@ -177,7 +199,7 @@ def _gueltig(ort, feld):
 def _woher(angabe):
     """Fundstelle einer Angabe als Beleg: (Titel, Adressen)"""
     adresse = angabe.get("quelle") or ""
-    titel = "Angabe des Herausgebers"
+    titel = _("Information from the publisher")
     if "wikidata.org/" in adresse:
         titel = "Wikidata"
     elif "wikipedia.org/" in adresse:
@@ -196,7 +218,7 @@ def zeit_von(ort):
     von, bis = (str(angabe.get(f) or "")[:4].lstrip("0") for f in ("von", "bis"))
     if von and bis:
         return von if von == bis else "%s–%s" % (von, bis)
-    return "ab " + von if von else "bis " + bis if bis else ""
+    return _("from ") + von if von else _("until ") + bis if bis else ""
 
 
 def _lies_json(pfad):
@@ -206,14 +228,14 @@ def _lies_json(pfad):
 
 def _pruefe_index(index):
     if not isinstance(index, dict) or not isinstance(index.get("teile"), list):
-        raise kern.GovFehler("Die Übersicht der Ariadne Datenbank ist nicht lesbar.")
+        raise kern.GovFehler(_("The index of the Ariadne Database cannot be read."))
     if index.get("format") != FORMAT:
         raise kern.GovFehler(
-            "Die Ariadne Datenbank hat ein neues Format. Bitte das Plugin aktualisieren."
+            _("The Ariadne Database has a new format. Please update the plugin.")
         )
     for teil in index["teile"]:
         if not DATEI.fullmatch(str(teil.get("datei"))):
-            raise kern.GovFehler("Die Übersicht der Ariadne Datenbank ist fehlerhaft.")
+            raise kern.GovFehler(_("The index of the Ariadne Database is faulty."))
     return index
 
 
@@ -239,7 +261,7 @@ class AriadneQuelle:
 
     def __init__(self, ordner, holen=None):
         self.ordner = ordner
-        self.holen = holen or (lambda adresse: kern.netz_holen(adresse, "Server der " + NAME))
+        self.holen = holen or (lambda adresse: kern.netz_holen(adresse, _("server of the ") + NAME))
         self.sprache = sprache()
         self.aus = set()  # abgewählte Teile
         self.eigener = ""  # Ordner des Herausgebers, geht der Kopie vor
@@ -299,7 +321,7 @@ class AriadneQuelle:
         try:
             index = _pruefe_index(json.loads(roh))
         except ValueError:
-            raise kern.GovFehler("Die Übersicht der Ariadne Datenbank ist nicht lesbar.")
+            raise kern.GovFehler(_("The index of the Ariadne Database cannot be read."))
         neu = []
         for teil in index["teile"]:
             datei = teil["datei"]
@@ -311,8 +333,10 @@ class AriadneQuelle:
                 daten = self._hole(datei)
                 if hashlib.sha256(daten).hexdigest() != teil.get("sha256"):
                     raise kern.GovFehler(
-                        "Die Ariadne Datenbank wird gerade erneuert. In einigen Minuten "
-                        "noch einmal versuchen."
+                        _(
+                            "The Ariadne Database is being updated right now. Please try "
+                            "again in a few minutes."
+                        )
                     )
                 neu.append((datei, daten))
             name = self._sprachdatei(index, datei)
@@ -348,7 +372,7 @@ class AriadneQuelle:
                     if not teile_der_kopie(self.ordner):
                         raise kern.GovFehler(str(err))
                     self._pause = jetzt + 600
-                    hinweis = "Es gilt die Kopie vom %s. %s" % (
+                    hinweis = _("Using the copy from %s. %s") % (
                         time.strftime("%d.%m.%Y", time.localtime(self._zuletzt())), err,
                     )  # fmt: skip
         self._lies()
@@ -377,7 +401,7 @@ class AriadneQuelle:
                         _lies_json(os.path.join(basis, *name.split("/")))["namen"]
                     )
         except (OSError, ValueError, KeyError, TypeError) as err:
-            raise kern.GovFehler("Die Kopie der Ariadne Datenbank ist nicht lesbar: %s" % err)
+            raise kern.GovFehler(_("The copy of the Ariadne Database cannot be read: %s") % err)
         self.orte, self._stand, self._objekte = orte, stand, {}
         # Tag der jüngsten Änderung, zum Anzeigen
         self.datum = max((str(t.get("stand") or "") for t in index["teile"]), default="")
@@ -406,7 +430,7 @@ class AriadneQuelle:
             return self._objekte[kennung]
         ort = self.orte.get(kennung)
         if ort is None:
-            raise kern.GovFehler("fehlt in der Kopie auf dem PC")
+            raise kern.GovFehler(_("is missing from the copy on this computer"))
         obj = Ort(kennung)
         obj.vorzug = self.sprache
         obj.art = (ort.get("art") or {}).get("wert") or "Gebiet"
@@ -439,7 +463,7 @@ class AriadneQuelle:
             obj.eltern.append(eintrag)
             titel, adresse = _woher(oben)
             if enger != zeit:
-                titel += ", gekürzt auf die Zeit, in der es beide Gebiete gab"
+                titel += _(", shortened to the time when both territories existed")
             obj.quellen[eintrag] = [(titel, adresse)]
             if (ziel.get("art") or {}).get("wert") not in KONTINENTAL:
                 obj.oberst = False
@@ -550,8 +574,8 @@ class AriadneHierarchie(kern.GovHierarchie):
     """
 
     herkunft = NAME
-    wo, laut = "in der Ariadne Datenbank", "laut Ariadne Datenbank"
-    linkart = "Ariadne-Link"
+    wo, laut = _("in the Ariadne Database"), _("according to the Ariadne Database")
+    linkart = _("Ariadne link")
     vorab = False  # nichts ist vorab angehakt
     eigene_aendern = False  # Zeiträume, die schon in Gramps stehen, nur zeigen
     entfernt = False  # die Datenbank ist im Aufbau: Fehlendes heißt nicht falsch
@@ -587,5 +611,5 @@ class AriadneHierarchie(kern.GovHierarchie):
     def hinweis(self, gov_id):
         obj = self.objekte[gov_id]
         if gov_id == EIGEN:
-            return "Steht selbst nicht in der Ariadne Datenbank"
-        return "Kennung %s%s" % (gov_id, "\nbestand %s" % obj.zeit if obj.zeit else "")
+            return _("Is not in the Ariadne Database itself")
+        return _("ID %s%s") % (gov_id, _("\nexisted %s") % obj.zeit if obj.zeit else "")

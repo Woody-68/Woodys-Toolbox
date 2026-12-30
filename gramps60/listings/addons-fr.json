@@ -4,87 +4,87 @@
   "i": "eichenbaum_view",
   "t": 8,
   "d": "Arbre généalogique classique en forme de vieux chêne : lignée masculine de l’ancêtre au descendant choisi, frères et sœurs avec conjoints et descendants sur les branches, bannière au nom de famille.",
-  "v": "0.3.4",
+  "v": "0.3.5",
   "g": "6.0",
   "s": 3,
   "z": "Diagramm_Eichenstammbaum.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Carte des événements",
   "i": "grampsmodern_eventmap",
   "t": 10,
   "d": "Carte avec tous les événements de la personne active (avec la famille au choix), reliés comme un parcours de vie.",
-  "v": "0.30.0",
+  "v": "0.31.0",
   "g": "6.0",
   "s": 3,
   "z": "Gramplet_Ereigniskarte.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Modern view",
   "i": "grampsmodern_relview",
   "t": 8,
   "d": "Vue des relations en trois styles : cartes (grands-parents, parents, famille, enfants), réseau et sphère orientable avec tous les liens. À droite : événements, parrains, sources.",
-  "v": "0.30.0",
+  "v": "0.32.0",
   "g": "6.0",
   "s": 3,
   "z": "Beziehungsansicht_Modern.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Rechercher les personnes en double",
   "i": "kirchenbuchdoppelte",
   "t": 2,
   "d": "Cherche les personnes en double dans la base Gramps ouverte, compare les faits des deux et les fusionne avec la boîte de dialogue de Gramps",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "6.0",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Assistant de registres paroissiaux",
   "i": "kirchenbucherfassung",
   "t": 2,
   "d": "Saisit des tableaux de registres paroissiaux (CSV/Excel) avec la page du livre en image : baptêmes, mariages et décès, avec rapprochement des personnes et des familles",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "6.0",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
-  "n": "Ortshierarchie",
+  "n": "Place Hierarchy",
   "i": "ortshierarchie",
   "t": 2,
-  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
-  "v": "1.34.0",
+  "d": "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, checks existing hierarchies and finds duplicate places. Existing data is not overwritten.",
+  "v": "1.36.0",
   "g": "6.0",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Atelier des thèmes",
   "i": "themenwerkstatt_tool",
   "t": 2,
   "d": "Choisir des thèmes avec aperçu, créer son propre thème, clair/sombre automatique, adapter les couleurs des étiquettes, icônes assorties au thème.",
-  "v": "1.7.1",
+  "v": "1.8.0",
   "g": "6.0",
   "s": 3,
   "z": "Themen_Werkstatt.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Liens par les parrains",
   "i": "werkzeug_patenverbindungen",
   "t": 2,
   "d": "Trouve les familles ayant le même parrain ou témoin et cherche des liens entre elles par ancêtres, descendants et mariages – avec indices et arbre.",
-  "v": "1.2.2",
+  "v": "1.3.0",
   "g": "6.0",
   "s": 3,
   "z": "Werkzeug_Patenverbindungen.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  }
 ]

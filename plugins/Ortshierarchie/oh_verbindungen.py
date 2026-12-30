@@ -23,6 +23,7 @@ import time
 
 from gi.repository import GLib, Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.errors import WindowActiveError
 from gramps.gui.editors import EditPlace
 from gramps.gui.managedwindow import ManagedWindow
@@ -31,6 +32,12 @@ import oh_ansicht as ansicht
 import oh_kern as kern
 import oh_menue as menue
 from oh_diagramm import Diagramm, ins_bild
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 OFFENE = {}  # Handle: Fenster
 WENIGE, VIELE = 30, 300  # Unterorte zunächst und nach „weitere“
@@ -51,7 +58,7 @@ class Verbindungen(ManagedWindow):
         self.place, self.grenze = handle, WENIGE
         ManagedWindow.__init__(self, uistate, track, self)
         fenster = Gtk.Window()
-        self.set_window(fenster, None, "Verbindungen")
+        self.set_window(fenster, None, _("Connections"))
         self.bild = Diagramm(
             bei_ort=self._angeklickt,
             bei_doppel=self._bearbeite,
@@ -65,7 +72,7 @@ class Verbindungen(ManagedWindow):
         self.text.set_line_wrap(True)
         self.text.set_width_chars(40)
         self.text.set_max_width_chars(60)
-        self.unterorte = Gtk.CheckButton(label="Auch zugehörige kleinere Orte zeigen")
+        self.unterorte = Gtk.CheckButton(label=_("Also show smaller places belonging to it"))
         self.unterorte.set_active(True)
         self.unterorte.connect("toggled", lambda _k: self.zeichne())
         kopf = Gtk.Box(spacing=6)
@@ -73,16 +80,16 @@ class Verbindungen(ManagedWindow):
         kopf.pack_end(self.unterorte, False, False, 0)
         fuss = Gtk.Box(spacing=6)
         for text, tun in (
-            ("Ort bearbeiten …", lambda _k: self._bearbeite(self.place)),
+            (_("Edit place …"), lambda _k: self._bearbeite(self.place)),
             (
-                "In der Ortshierarchie öffnen …",
+                _("Open in Place Hierarchy …"),
                 lambda _k: menue.oeffne(self.dbstate, self.uistate, self.place),
             ),
         ):
             fuss.pack_start(self._knopf(text, tun), False, False, 0)
         for text, tun in (
-            ("Schließen", self.close),
-            ("Normale Größe", lambda _k: self.bild.alles_zeigen()),
+            (_("Close"), self.close),
+            (_("Normal size"), lambda _k: self.bild.alles_zeigen()),
             ("+", lambda _k: self.bild.vergroessern(1.2)),
             ("−", lambda _k: self.bild.vergroessern(1 / 1.2)),
         ):
@@ -116,7 +123,7 @@ class Verbindungen(ManagedWindow):
 
     def build_menu_names(self, _obj):
         # Das zweite Feld erlaubt Unterfenster (Ortseditor)
-        return ("Verbindungen", "Verbindungen")
+        return (_("Connections"), _("Connections"))
 
     def close(self, *obj):
         if self._signal is None:
@@ -143,7 +150,7 @@ class Verbindungen(ManagedWindow):
     def zeichne(self):
         place = kern.ort(self._db, self.place)
         if place is None:
-            self.bild.setze({}, [], None, "Diesen Ort gibt es nicht mehr.")
+            self.bild.setze({}, [], None, _("This place no longer exists."))
             self.text.set_text("")
             return
         knoten, kanten, oben, unten = ansicht.verbindungen(
@@ -151,13 +158,15 @@ class Verbindungen(ManagedWindow):
         )
         self.bild.setze(knoten, kanten, self.place)
         self.text.set_text(
-            "%s: %s, %s. Links stehen die zugehörigen kleineren Orte, rechts die "
-            "größeren Gebiete. Klick auf einen Kasten macht ihn zur Mitte, Doppelklick "
-            "öffnet den Ort."
+            _(
+                "%s: %s, %s. The smaller places belonging to it are on the left, the larger "
+                "territories on the right. A click on a box moves it to the center, a "
+                "double-click opens the place."
+            )
             % (
                 kern.bezeichnung(place),
-                "1 Oberort" if oben == 1 else "%d Oberorte" % oben,
-                "1 kleinerer Ort" if unten == 1 else "%d kleinere Orte" % unten,
+                _("1 enclosing place") if oben == 1 else _("%d enclosing places") % oben,
+                _("1 smaller place") if unten == 1 else _("%d smaller places") % unten,
             )
         )
         self._passe_an()

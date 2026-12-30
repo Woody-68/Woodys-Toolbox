@@ -1,0 +1,688 @@
+# Beziehungsansicht_Modern for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Beziehungsansicht_Modern\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: hu\n"
+
+#: beziehungsansicht_info.py
+msgid "Version"
+msgstr "Verzió"
+
+#: beziehungsansicht_info.py
+msgid "Files dated"
+msgstr "Fájlok dátuma"
+
+#: beziehungsansicht_info.py
+msgid "Authors"
+msgstr "Szerzők"
+
+#: beziehungsansicht_info.py
+msgid "License"
+msgstr "Licenc"
+
+#: beziehungsansicht_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), 2-es vagy újabb verzió"
+
+#: beziehungsansicht_info.py
+msgid "Folder"
+msgstr "Mappa"
+
+#: beziehungsansicht_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "A(z) %s fájl hiányzik."
+
+#: beziehungsansicht_info.py
+msgid "Close"
+msgstr "Bezárás"
+
+#: beziehungsansicht_info.py
+msgid "License text …"
+msgstr "Licenc szövege …"
+
+#: beziehungsansicht_info.py
+msgid "Manual …"
+msgstr "Útmutató …"
+
+#: beziehungsansicht_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Ez a bővítmény szabad szoftver: használhatja, megoszthatja és módosíthatja. Semmilyen garancia nem jár hozzá."
+
+#: beziehungsansicht_info.py
+msgid "About …"
+msgstr "Névjegy …"
+
+#: beziehungsansicht_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "A bővítmény verziójának, szerzőinek és licencének megjelenítése"
+
+#: beziehungsansicht_kugel.py
+#, python-format
+msgid "%d more not shown"
+msgstr "további %d nem látható"
+
+#: beziehungsansicht_leiste.py beziehungsansicht_modern.py
+msgid "No active person selected."
+msgstr "Nincs kiválasztott aktív személy."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship view in three styles: cards (grandparents, parents, family, children), network and a rotatable sphere with all connections. Events, godparents and sources on the right."
+msgstr "Kapcsolati nézet három formában: kártyák (nagyszülők, szülők, család, gyermekek), háló és forgatható gömb minden kapcsolattal. Jobbra események, keresztszülők, források."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship network and rotatable relationship sphere around the active person."
+msgstr "Kapcsolati háló és forgatható kapcsolati gömb az aktív személy körül."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Events and sources"
+msgstr "Események és források"
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Life events, godparents and witnesses, other names, attributes, associations and sources of the active person. Part of Modern view."
+msgstr "Az aktív személy életeseményei, keresztszülei és tanúi, további nevei, jellemzői, kapcsolatai és forrásai. A Modern view része."
+
+#: beziehungsansicht_modern.py
+msgid "Parish register page"
+msgstr "Anyakönyvi oldal"
+
+#: beziehungsansicht_modern.py
+msgid "Fit"
+msgstr "Igazítás"
+
+#: beziehungsansicht_modern.py
+msgid "Open with default application"
+msgstr "Megnyitás az alapértelmezett programmal"
+
+#: beziehungsansicht_modern.py
+msgid "image cannot be loaded"
+msgstr "a kép nem tölthető be"
+
+#: beziehungsansicht_modern.py
+msgid "not an image: open with default application"
+msgstr "nem kép: megnyitás az alapértelmezett programmal"
+
+#: beziehungsansicht_modern.py
+msgid "Modern Relationships"
+msgstr "Modern kapcsolatok"
+
+#: beziehungsansicht_modern.py
+msgid "Close (Esc)"
+msgstr "Bezárás (Esc)"
+
+#: beziehungsansicht_modern.py
+msgid "Close full screen and show it in Gramps again"
+msgstr "Teljes képernyő bezárása és megjelenítés újra a Grampsban"
+
+#: beziehungsansicht_modern.py
+msgid "Show full screen when opening"
+msgstr "Megnyitáskor teljes képernyőn"
+
+#: beziehungsansicht_modern.py
+msgid "Show the network and Sphere on the whole screen right away when the view opens"
+msgstr "A háló és a Sphere azonnal teljes képernyőn, amikor a nézet megnyílik"
+
+#: beziehungsansicht_modern.py
+msgid "Full screen"
+msgstr "Teljes képernyő"
+
+#: beziehungsansicht_modern.py
+msgid "Show on the whole screen (Esc closes, + and − change the size)"
+msgstr "Megjelenítés a teljes képernyőn (Esc bezár, + és − méretez)"
+
+#: beziehungsansicht_modern.py
+msgid "The picture is open in full screen."
+msgstr "A kép teljes képernyőn van megnyitva."
+
+#: beziehungsansicht_modern.py
+msgid "Show here again"
+msgstr "Megjelenítés újra itt"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Szülők hozzáadása"
+
+#: beziehungsansicht_modern.py
+msgid "unknown"
+msgstr "ismeretlen"
+
+#: beziehungsansicht_modern.py
+msgid "Grandparents"
+msgstr "Nagyszülők"
+
+#: beziehungsansicht_modern.py
+msgid "Parents"
+msgstr "Szülők"
+
+#: beziehungsansicht_modern.py
+msgid "Other parents"
+msgstr "További szülők"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings:"
+msgstr "Testvérek:"
+
+#: beziehungsansicht_modern.py
+msgid "Family"
+msgstr "Család"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add partner"
+msgstr "+ Partner hozzáadása"
+
+#: beziehungsansicht_modern.py
+msgid "+ Child"
+msgstr "+ Gyermek"
+
+#: beziehungsansicht_modern.py
+msgid "Cards"
+msgstr "Kártyák"
+
+#: beziehungsansicht_modern.py
+msgid "View 1: family as cards"
+msgstr "1. nézet: család kártyákként"
+
+#: beziehungsansicht_modern.py
+msgid "Network"
+msgstr "Háló"
+
+#: beziehungsansicht_modern.py
+msgid "View 2: relationship network around the person"
+msgstr "2. nézet: kapcsolati háló a személy körül"
+
+#: beziehungsansicht_modern.py
+msgid "View 3: relationship sphere – drag with the mouse button to rotate"
+msgstr "3. nézet: kapcsolati gömb – forgatás lenyomott egérgombbal"
+
+#: beziehungsansicht_modern.py
+msgid "Small"
+msgstr "Kicsi"
+
+#: beziehungsansicht_modern.py
+msgid "Medium"
+msgstr "Közepes"
+
+#: beziehungsansicht_modern.py
+msgid "Large"
+msgstr "Nagy"
+
+#: beziehungsansicht_modern.py
+msgid "Font and box size"
+msgstr "Betű- és dobozméret"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more siblings"
+msgstr "további %d testvér"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more ancestors"
+msgstr "további %d felmenő"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more descendants"
+msgstr "további %d leszármazott"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more connections"
+msgstr "további %d kapcsolat"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Marriage"
+msgstr "Házasság"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest"
+msgstr "Keresztszülők, tanúk, pap"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Associations"
+msgstr "Kapcsolatok"
+
+#: beziehungsansicht_modern.py
+msgid "“Godparent → Baptism” = the active person was godparent at this person's event"
+msgstr "„Keresztszülő → Keresztelő” = az aktív személy keresztszülője volt ennek a személynek"
+
+#: beziehungsansicht_modern.py
+msgid "Levels"
+msgstr "Szintek"
+
+#: beziehungsansicht_modern.py
+msgid "How many levels of connections the sphere shows (3 in front, the rest behind)"
+msgstr "Hány kapcsolati szintet mutat a gömb (elöl 3, mögötte a többi)"
+
+#: beziehungsansicht_modern.py
+msgid "Back"
+msgstr "Vissza"
+
+#: beziehungsansicht_modern.py
+msgid "Back to the previous main person of the sphere"
+msgstr "Vissza a gömb előző központi személyéhez"
+
+#: beziehungsansicht_modern.py
+msgid "Realign"
+msgstr "Igazítás"
+
+#: beziehungsansicht_modern.py
+msgid "Turn the sphere back to the person"
+msgstr "A gömb visszafordítása a személyre"
+
+#: beziehungsansicht_modern.py
+msgid "Simple"
+msgstr "Egyszerű"
+
+#: beziehungsansicht_modern.py
+msgid "Simple display for less powerful PCs: no grid, blur or photos. While rotating, the sphere switches to it automatically if needed."
+msgstr "Egyszerű megjelenítés gyengébb gépekhez: rács, elmosás és fényképek nélkül. Forgatáskor a gömb szükség esetén magától átvált rá."
+
+#: beziehungsansicht_modern.py
+msgid "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · Double-click: edit · Wheel: size"
+msgstr "Húzás: gömb forgatása · elengedés: a legelső személy beugrik · kattintás: személy előre · dupla kattintás: szerkesztés · görgő: méret"
+
+#: beziehungsansicht_modern.py
+msgid "Keys + − 0, Esc closes"
+msgstr "Billentyűk: + − 0, Esc bezár"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest, associations"
+msgstr "Keresztszülők, tanúk, pap, kapcsolatok"
+
+#: beziehungsansicht_modern.py
+msgid "Mother"
+msgstr "Anya"
+
+#: beziehungsansicht_modern.py
+msgid "Father"
+msgstr "Apa"
+
+#: beziehungsansicht_modern.py
+msgid "Uncle"
+msgstr "Nagybácsi"
+
+#: beziehungsansicht_modern.py
+msgid "Aunt"
+msgstr "Nagynéni"
+
+#: beziehungsansicht_modern.py
+msgid "Nephew"
+msgstr "Unokaöcs"
+
+#: beziehungsansicht_modern.py
+msgid "Niece"
+msgstr "Unokahúg"
+
+#: beziehungsansicht_modern.py
+msgid "Father-in-law"
+msgstr "Após"
+
+#: beziehungsansicht_modern.py
+msgid "Mother-in-law"
+msgstr "Anyós"
+
+#: beziehungsansicht_modern.py
+msgid "Son-in-law"
+msgstr "Vő"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter-in-law"
+msgstr "Meny"
+
+#: beziehungsansicht_modern.py
+msgid "Brother-in-law"
+msgstr "Sógor"
+
+#: beziehungsansicht_modern.py
+msgid "Sister-in-law"
+msgstr "Sógornő"
+
+#: beziehungsansicht_modern.py
+msgid "Cousin"
+msgstr "Unokatestvér"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Cousin"
+msgstr "Unokatestvér"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%s of %s"
+msgstr "%s / %s"
+
+#: beziehungsansicht_modern.py
+msgid "active person"
+msgstr "aktív személy"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestors"
+msgstr "Felmenők"
+
+#: beziehungsansicht_modern.py
+msgid "Descendants"
+msgstr "Leszármazottak"
+
+#: beziehungsansicht_modern.py
+msgid "Number of generations shown in the network (at most 10)"
+msgstr "A hálóban megjelenített nemzedékek száma (legfeljebb 10)"
+
+#: beziehungsansicht_modern.py
+msgid "Automatically fit the network to the visible area"
+msgstr "A háló automatikus igazítása a látható területhez"
+
+#: beziehungsansicht_modern.py
+msgid "Reset size to 100 %"
+msgstr "Méret visszaállítása 100 %-ra"
+
+#: beziehungsansicht_modern.py
+msgid "Mouse wheel: change size · drag with mouse button: move"
+msgstr "Egérgörgő: méret · lenyomott egérgombbal: mozgatás"
+
+#: beziehungsansicht_modern.py
+msgid "Choose which links the network and Sphere show"
+msgstr "Válaszd ki, mely kapcsolatokat mutasson a háló és a Sphere"
+
+#: beziehungsansicht_modern.py
+msgid "Links"
+msgstr "Kapcsolatok"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings"
+msgstr "Testvérek"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide brothers and sisters"
+msgstr "Fivérek és nővérek megjelenítése vagy elrejtése"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents"
+msgstr "Keresztszülők"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide godparents (in both directions)"
+msgstr "Keresztszülők megjelenítése vagy elrejtése (mindkét irányban)"
+
+#: beziehungsansicht_modern.py
+msgid "Witnesses"
+msgstr "Tanúk"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide marriage witnesses and other witnesses"
+msgstr "Esküvői tanúk és más tanúk megjelenítése vagy elrejtése"
+
+#: beziehungsansicht_modern.py
+msgid "Others"
+msgstr "Egyebek"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide priest, midwife, other roles and associations"
+msgstr "Pap, bába, más szerepek és kapcsolások megjelenítése vagy elrejtése"
+
+#: beziehungsansicht_modern.py
+msgid "Grandfather"
+msgstr "Nagyapa"
+
+#: beziehungsansicht_modern.py
+msgid "Grandmother"
+msgstr "Nagyanya"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandfather"
+msgstr "Dédapa"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandmother"
+msgstr "Dédanya"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandfather"
+msgstr "Ükapa"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandmother"
+msgstr "Ükanya"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestor"
+msgstr "Felmenő"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Ancestor"
+msgstr "Felmenő"
+
+#: beziehungsansicht_modern.py
+msgid "Grandson"
+msgstr "Unoka"
+
+#: beziehungsansicht_modern.py
+msgid "Granddaughter"
+msgstr "Unoka"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandson"
+msgstr "Dédunoka"
+
+#: beziehungsansicht_modern.py
+msgid "Great-granddaughter"
+msgstr "Dédunoka"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandson"
+msgstr "Ükunoka"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-granddaughter"
+msgstr "Ükunoka"
+
+#: beziehungsansicht_modern.py
+msgid "Descendant"
+msgstr "Leszármazott"
+
+#: beziehungsansicht_modern.py
+msgid "associated"
+msgstr "kapcsolódó"
+
+#: beziehungsansicht_modern.py
+msgid "Sister"
+msgstr "Lánytestvér"
+
+#: beziehungsansicht_modern.py
+msgid "Brother"
+msgstr "Fiútestvér"
+
+#: beziehungsansicht_modern.py
+msgid "Sibling"
+msgstr "Testvér"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter"
+msgstr "Lány"
+
+#: beziehungsansicht_modern.py
+msgid "Son"
+msgstr "Fiú"
+
+#: beziehungsansicht_modern.py
+msgid "Child"
+msgstr "Gyermek"
+
+#: beziehungsansicht_modern.py
+msgid "Wife"
+msgstr "Feleség"
+
+#: beziehungsansicht_modern.py
+msgid "Husband"
+msgstr "Férj"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Partner"
+msgstr "Partner"
+
+#: beziehungsansicht_modern.py
+msgid "Life events"
+msgstr "Életesemények"
+
+#: beziehungsansicht_modern.py
+msgid "Participants in own events"
+msgstr "Résztvevők a saját eseményeken"
+
+#: beziehungsansicht_modern.py
+msgid "Involved in events of others"
+msgstr "Részvétel mások eseményein"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Other names"
+msgstr "További nevek"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Names tab)"
+msgstr "Dupla kattintás: személy szerkesztése (Nevek lap)"
+
+#: beziehungsansicht_modern.py
+msgid "Attributes"
+msgstr "Jellemzők"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Attributes tab)"
+msgstr "Dupla kattintás: személy szerkesztése (Jellemzők lap)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Associations tab)"
+msgstr "Dupla kattintás: személy szerkesztése (Kapcsolatok lap)"
+
+#: beziehungsansicht_modern.py
+msgid "Associated by others"
+msgstr "Mások által kapcsolva"
+
+#: beziehungsansicht_modern.py
+msgid "Sources"
+msgstr "Források"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit citation"
+msgstr "Dupla kattintás: hivatkozás szerkesztése"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Notes %d"
+msgstr "Jegyzetek %d"
+
+#: beziehungsansicht_modern.py
+msgid "Notes"
+msgstr "Jegyzetek"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Media %d"
+msgstr "Média %d"
+
+#: beziehungsansicht_modern.py
+msgid "Gallery"
+msgstr "Galéria"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Citations %d"
+msgstr "Hivatkozások %d"
+
+#: beziehungsansicht_modern.py
+msgid "Source Citations"
+msgstr "Forráshivatkozások"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Double-click: edit person (%s tab)"
+msgstr "Dupla kattintás: személy szerkesztése (%s lap)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit event"
+msgstr "Dupla kattintás: esemény szerkesztése"
+
+#: beziehungsansicht_modern.py
+msgid "Show parish register page"
+msgstr "Anyakönyvi oldal megjelenítése"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "and %d more – click to show all"
+msgstr "és további %d – kattintson az összeshez"
+
+#: beziehungsansicht_modern.py
+msgid "Click: show all entries"
+msgstr "Kattintás: minden bejegyzés"
+
+#: beziehungsansicht_modern.py
+msgid "Source"
+msgstr "Forrás"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit family"
+msgstr "Dupla kattintás: család szerkesztése"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit"
+msgstr "Kattintás: középre · dupla kattintás: szerkesztés"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Kattintás: középre · dupla kattintás: személy szerkesztése"
+
+#: beziehungsansicht_modern.py
+msgid "Edit person …"
+msgstr "Személy szerkesztése …"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections of this person …"
+msgstr "E személy keresztszülői kapcsolatai …"
+
+#: beziehungsansicht_modern.py
+msgid "This person was never a godparent or witness"
+msgstr "Ez a személy sehol sem volt keresztszülő vagy tanú"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center (active person)"
+msgstr "Középre (aktív személy)"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections"
+msgstr "Keresztszülői kapcsolatok"
+
+#: beziehungsansicht_modern.py
+msgid "The tool “Godparent connections” is not installed. It is part of Woodys-Toolbox (folder Werkzeug_Patenverbindungen)."
+msgstr "A „Keresztszülői kapcsolatok” eszköz nincs telepítve. A Woodys-Toolbox része (Werkzeug_Patenverbindungen mappa)."
+
+#: beziehungsansicht_modern.py
+msgid "Network diagram"
+msgstr "Hálódiagram"
+
+#: beziehungsansicht_modern.py
+msgid "Show in Gramps"
+msgstr "Megjelenítés a Grampsban"
+
+#: beziehungsansicht_modern.py
+msgid "Switch to the relationship view and show this person's network there"
+msgstr "Váltás a kapcsolatnézetre, és a személy hálójának megjelenítése ott"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center"
+msgstr "Középre"
+
+#: beziehungsansicht_referenzen.py
+msgid "Open network diagram"
+msgstr "Hálódiagram megnyitása"
+
+#: beziehungsansicht_referenzen.py
+#, python-format
+msgid "Open network diagram of %s"
+msgstr "Hálódiagram megnyitása: %s"

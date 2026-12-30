@@ -28,9 +28,17 @@ Titel steht. Alle Seiten haben die offizielle MediaWiki-Schnittstelle.
 import re
 import urllib.parse
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
 import oh_kern as kern
 import oh_namen as namen_modul
 import oh_wiki as wiki
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 WIKIPEDIA = wiki.WIKIPEDIA
 GENWIKI = wiki.Seite(
@@ -42,11 +50,11 @@ WIKISOURCE = wiki.Seite(
 ZUERST = (WIKIPEDIA, GENWIKI)  # werden immer durchsucht
 WEITERE = (WIKISOURCE,)
 
-UEBER_ORT = "über den Ort"
-UEBER_GEBIET = "Gebiet, nennt den Ort"
-GLEICHER_NAME = "gleicher Name"
-ERWAEHNT = "erwähnt den Ort"
-KI = "Übersicht mit KI"  # kopiert aus Google, steht nicht in der Fundliste
+UEBER_ORT = _("about the place")
+UEBER_GEBIET = _("territory, mentions the place")
+GLEICHER_NAME = _("same name")
+ERWAEHNT = _("mentions the place")
+KI = _("AI overview")  # kopiert aus Google, steht nicht in der Fundliste
 RANG = (UEBER_ORT, UEBER_GEBIET, GLEICHER_NAME, ERWAEHNT)
 
 GEBIET_TITEL = re.compile(
@@ -176,7 +184,7 @@ class Suche:
                 if not ort_da():
                     merke(self._frage(seite, namen[0], zusatz, namen), bool(zusatz))
             if seite is WIKIPEDIA and not ort_da():
-                self.melden("%s: Orte namens %s" % (seite.name, namen[0]))
+                self.melden(_("%s: places named %s") % (seite.name, namen[0]))
                 for titel, text in self.quellen[seite].treffer(namen[0]):
                     if titel not in funde or funde[titel].art == ERWAEHNT:
                         funde[titel] = Fund(seite, titel, GLEICHER_NAME, text)
@@ -236,11 +244,11 @@ def lies_gebiet(artikel, namen):
         "\n".join(z for z in text.splitlines() if z.strip() and z[0] not in "=*:|{!")
     )
     name = re.sub(r"\s*\([^)]*\)$", "", artikel.titel)
-    fundstelle = "Artikel „%s“ nennt den Ort: „…%s…“ " % (artikel.titel, zeile)
+    fundstelle = _("Article “%s” mentions the place: “…%s…” ") % (artikel.titel, zeile)
     if beleg:
-        fundstelle += "Jahre aus: „%s“" % beleg
+        fundstelle += _("Years from: “%s”") % beleg
     else:
-        fundstelle += "ACHTUNG, die Jahre fehlen. Bitte vor dem Anhaken eintragen."
+        fundstelle += _("ATTENTION, the years are missing. Please enter them before checking this.")
     teil = wiki.Abschnitt(von, bis, [name], fundstelle, False)
     teil.artikel = artikel
     return [teil]
@@ -337,6 +345,6 @@ def lies_ki(artikel):
             text = fund.fundstelle
             if kopf and not re.search(r"\d{4}", kopf.group(1)) and kopf.group(1) not in text:
                 text = "%s: … %s" % (kopf.group(1), text)
-            fund.fundstelle = "ACHTUNG, von einer KI geschrieben, bitte nachprüfen: " + text
+            fund.fundstelle = _("ATTENTION, written by an AI, please verify: ") + text
             ergebnis.append(fund)
     return ergebnis

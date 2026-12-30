@@ -1,11 +1,12 @@
-Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.30.0
+Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.32.0
 (Windows, Linux, macOS)
 
 Ordner:   Beziehungsansicht_Modern
-Dateien:  beziehungsansicht_modern.py      die Ansicht (Karten, Netz, rechte Spalte)
+Dateien:  beziehungsansicht_modern.py      die Ansicht (Karten, Netz)
+          beziehungsansicht_leiste.py      Gramplet "Ereignisse und Quellen"
           beziehungsansicht_kugel.py       Darstellung 3: die Kugel
           beziehungsansicht_buehne.py      Großansicht über den ganzen Bildschirm
-          beziehungsansicht_sprache.py     Übersetzungen (16 Sprachen)
+          po, locale                       Übersetzungen (16 Sprachen)
           beziehungsansicht_modern.gpr.py  Anmeldung bei Gramps
           einstellungen.json               entsteht beim ersten Gebrauch
 In Gramps: Navigator "Beziehungen", Menü Ansicht > "Modern view"
@@ -15,6 +16,21 @@ In Gramps: Navigator "Beziehungen", Menü Ansicht > "Modern view"
 Das Aussehen von Gramps verändert dieses Plugin nicht.
 
 DREI DARSTELLUNGEN – oben rechts umschalten: Karten | Netz | Sphere
+
+EREIGNISSE UND QUELLEN RECHTS, EREIGNISKARTE UNTEN (neu in 0.32)
+Lebensereignisse, Paten, Zeugen, Quellen, Kirchenbuchseiten und die übrigen
+Angaben stehen jetzt im Gramplet "Ereignisse und Quellen" in der rechten
+Leiste von Gramps, neben anderen Gramplets. Die Karten bekommen den ganzen
+Platz links davon. Die Landkarte ("Ereigniskarte", eigenes Plugin) liegt in
+der unteren Leiste.
+Beim ersten Öffnen richtet die Ansicht beides einmalig ein, auch wenn die
+Leisten schon benutzt waren: Lag die Ereigniskarte rechts, zieht sie nach
+unten um. Andere Gramplets bleiben, wo sie sind. Schließt man danach eines
+der beiden, kommt es nicht von selbst wieder.
+Wieder holen: kleiner Pfeil oben rechts in der Leiste > Ein Gramplet hinzufügen.
+Leiste nicht zu sehen: Menü Ansicht > Seitenleiste (rechts) bzw. Fußleiste (unten).
+Die Trennlinien zwischen Ansicht und Leisten lassen sich mit der Maus ziehen.
+Das Gramplet gibt es auch in anderen Ansichten mit Personen.
 
 GROSSANSICHT ÜBER DEN GANZEN BILDSCHIRM (NETZ UND SPHERE)
 Öffnet man Netz oder Sphere, erscheinen sie gleich über den ganzen
@@ -48,8 +64,9 @@ Netz und Kugel gibt es auch als eigene Ansicht "Sphere" in der Kategorie
 "Diagramme" (neben Stammbaum, Fächerdiagramm …). Unter "Beziehungen"
 erreicht man die Kugel über Modern view, Knopf "Sphere".
 Oben rechts umschalten: Sphere | Netz. Die Wahl merkt sich Sphere getrennt
-von der Beziehungsansicht. Bedienung wie unten beschrieben; die rechte
-Spalte mit Ereignissen, Paten und Quellen ist auch hier dabei.
+von der Beziehungsansicht. Bedienung wie unten beschrieben. Rechts steht
+eine Spalte mit Ereignissen, Paten und Quellen, außer die rechte Leiste
+zeigt das Gramplet "Ereignisse und Quellen" schon.
 Öffnen: Navigator "Diagramme", dann Menü Ansicht >
 "Sphere" oder das Symbol in der Werkzeugleiste.
 Wechselt man zwischen den Ansichten, prüft die Kugel beim Zurückkommen,
@@ -133,7 +150,7 @@ Linien: grau = Familie, rosa = Ehe, gestrichelt = Paten, Zeugen,
 Pfarrer, Verknüpfungen. Paten usw. werden nur in den vorderen Stufen
 gesucht, sonst würde die Kugel unübersichtlich. Höchstens 220 Personen;
 was darüber hinausgeht, steht unten links ("N weitere nicht gezeigt").
-Wird eine Person zur Hauptperson, folgt ganz Gramps (rechte Spalte,
+Wird eine Person zur Hauptperson, folgt ganz Gramps (Leisten,
 andere Ansichten).
 Trauzeugen, Paten, Zeugen: Wer Trauzeuge bei einer Heirat war, ist mit
 beiden Brautleuten verbunden (gestrichelte Linie). Holt man den
@@ -166,7 +183,7 @@ Bedienung der Beziehungsansicht
 - Rechtsklick auf eine Karte: Menü
 - Doppelklick auf die Heiratsangabe: Familieneditor
 - gestrichelte Karten: Eltern, Partner oder Kind hinzufügen
-- rechte Spalte, Doppelklick:
+- Ereignisse und Quellen (rechte Leiste), Doppelklick:
     Lebensereignis / vorderer Teil "Taufe · Pate" -> Ereigniseditor
     Name -> Personeneditor dieser Person (einfacher Klick: zur Mitte)
     Quelle -> Fundstelleneditor
@@ -185,12 +202,12 @@ Sprachen
 Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Tschechisch,
 Italienisch, Spanisch, Schwedisch, Dänisch, Norwegisch, Finnisch,
 Isländisch, Portugiesisch, Ungarisch, Slowenisch – nach der Spracheinstellung von Gramps. Andere Sprachen
-erhalten Englisch. Texte: beziehungsansicht_sprache.py.
+erhalten Englisch. Texte: Ordner po.
 
 Ereigniskarte
 Das Gramplet "Ereigniskarte" ist jetzt ein eigenes Plugin (Ordner
 Gramplet_Ereigniskarte). Diese Ansicht setzt es beim ersten Öffnen
-automatisch in die untere Leiste (Merker: ereigniskarte_eingerichtet.txt).
+automatisch in die untere Leiste (siehe oben).
 
 Info: Der Knopf „Info …“ (oben neben den Darstellungen) zeigt Version, Autoren
 und Lizenz dieses Plugins.

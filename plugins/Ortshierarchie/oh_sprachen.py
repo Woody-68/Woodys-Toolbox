@@ -19,6 +19,14 @@
 #
 """In welchen Sprachen Ortsnamen nach Gramps übernommen werden (ohne GTK)."""
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
 ISO = {
     "deu": "de", "ger": "de", "eng": "en", "fra": "fr", "fre": "fr", "pol": "pl",
     "ces": "cs", "cze": "cs", "nld": "nl", "dut": "nl", "dan": "da", "lat": "la",
@@ -28,13 +36,13 @@ ISO = {
 }  # fmt: skip
 ANDERE, OHNE = "andere", "ohne"
 SPRACHEN = (
-    ("de", "Deutsch"), ("nds", "Plattdeutsch"), ("la", "Latein"), ("cs", "Tschechisch"),
-    ("pl", "Polnisch"), ("sk", "Slowakisch"), ("hu", "Ungarisch"), ("sl", "Slowenisch"),
-    ("hr", "Kroatisch"), ("ro", "Rumänisch"), ("fr", "Französisch"), ("lb", "Luxemburgisch"),
-    ("nl", "Niederländisch"), ("it", "Italienisch"), ("en", "Englisch"), ("es", "Spanisch"),
-    ("da", "Dänisch"), ("sv", "Schwedisch"), ("lt", "Litauisch"), ("lv", "Lettisch"),
-    ("et", "Estnisch"), ("ru", "Russisch"), ("uk", "Ukrainisch"),
-    (ANDERE, "Alle anderen Sprachen"), (OHNE, "Ohne Sprachangabe"),
+    ("de", _("German")), ("nds", _("Low German")), ("la", _("Latin")), ("cs", _("Czech")),
+    ("pl", _("Polish")), ("sk", _("Slovak")), ("hu", _("Hungarian")), ("sl", _("Slovenian")),
+    ("hr", _("Croatian")), ("ro", _("Romanian")), ("fr", _("French")), ("lb", _("Luxembourgish")),
+    ("nl", _("Dutch")), ("it", _("Italian")), ("en", _("English")), ("es", _("Spanish")),
+    ("da", _("Danish")), ("sv", _("Swedish")), ("lt", _("Lithuanian")), ("lv", _("Latvian")),
+    ("et", _("Estonian")), ("ru", _("Russian")), ("uk", _("Ukrainian")),
+    (ANDERE, _("All other languages")), (OHNE, _("No language given")),
 )  # fmt: skip
 BEKANNT = [k for k, _name in SPRACHEN]
 AUS = set()  # abgewählte Sprachen (Einstellung)

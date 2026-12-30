@@ -1,0 +1,105 @@
+# Gramplet_Ereigniskarte for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Gramplet_Ereigniskarte\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: cs\n"
+
+#: ereigniskarte_info.py
+msgid "Version"
+msgstr "Verze"
+
+#: ereigniskarte_info.py
+msgid "Files dated"
+msgstr "Soubory ze dne"
+
+#: ereigniskarte_info.py
+msgid "Authors"
+msgstr "Autoři"
+
+#: ereigniskarte_info.py
+msgid "License"
+msgstr "Licence"
+
+#: ereigniskarte_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), verze 2 nebo novější"
+
+#: ereigniskarte_info.py
+msgid "Folder"
+msgstr "Složka"
+
+#: ereigniskarte_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Soubor %s chybí."
+
+#: ereigniskarte_info.py
+msgid "Close"
+msgstr "Zavřít"
+
+#: ereigniskarte_info.py
+msgid "License text …"
+msgstr "Text licence …"
+
+#: ereigniskarte_info.py
+msgid "Manual …"
+msgstr "Návod …"
+
+#: ereigniskarte_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tento doplněk je svobodný software: smíte jej používat, šířit a upravovat. Je poskytován bez jakékoli záruky."
+
+#: ereigniskarte_info.py
+msgid "About …"
+msgstr "O doplňku …"
+
+#: ereigniskarte_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Zobrazit verzi, autory a licenci tohoto doplňku"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Event map"
+msgstr "Mapa událostí"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Map with all events of the active person (optionally with family), connected as a life path."
+msgstr "Mapa se všemi událostmi aktivní osoby (volitelně s rodinou), propojenými jako životní cesta."
+
+#: gramplet_ereigniskarte.py
+msgid "The map library (osmgpsmap) is not installed.\nIt is part of the Gramps Geography view."
+msgstr "Knihovna map (osmgpsmap) není nainstalována.\nPatří k pohledu Geografie v Gramps."
+
+#: gramplet_ereigniskarte.py
+msgid "Include family"
+msgstr "Zahrnout rodinu"
+
+#: gramplet_ereigniskarte.py
+msgctxt "event map"
+msgid "Show all events"
+msgstr "Zobrazit všechny události"
+
+#: gramplet_ereigniskarte.py
+msgid "Zoom the map so that all events are visible"
+msgstr "Nastavit mapu tak, aby byly vidět všechny události"
+
+#: gramplet_ereigniskarte.py
+msgid "No active person."
+msgstr "Žádná aktivní osoba."
+
+#: gramplet_ereigniskarte.py
+msgid "(no coordinates)"
+msgstr "(bez souřadnic)"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d events on the map"
+msgstr "Události na mapě: %d"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d without coordinates"
+msgstr "bez souřadnic: %d"

@@ -35,12 +35,18 @@ import traceback
 import cairo
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.errors import WindowActiveError
 from gramps.gen.lib import Person
 from gramps.gui.views.bookmarks import PersonBookmarks
 from gramps.gui.views.navigationview import NavigationView
 
-from eichenbaum_sprache import _  # noqa: E402
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
+
 import eichenbaum_daten as daten  # noqa: E402
 import eichenbaum_zeichnen as zeichnen  # noqa: E402
 # Alle Zeichendateien gleich hier laden: Gramps kennt den Plugin-Ordner nur
@@ -298,10 +304,8 @@ class EichenbaumView(NavigationView):
     bildpult = None                # Bedienleiste „Hintergrundbild anpassen“
 
     def __init__(self, pdata, dbstate, uistate, nav_group=0):
-        titel = _("Stammbaum (Ansicht)")     # gleicher Name wie in der .gpr.py
-        if titel == "Stammbaum (Ansicht)":
-            titel = "Stammbaum"
-        NavigationView.__init__(self, titel, pdata, dbstate,
+        # gleicher Name wie in der .gpr.py
+        NavigationView.__init__(self, _("Family tree"), pdata, dbstate,
                                 uistate, PersonBookmarks, nav_group)
         self.dbstate = dbstate
         self.uistate = uistate
@@ -438,14 +442,14 @@ class EichenbaumView(NavigationView):
         leiste.set_border_width(6)
         box.pack_start(leiste, False, False, 0)
 
-        leiste.pack_start(Gtk.Label(label=_("Stammvater:")), False, False, 0)
+        leiste.pack_start(Gtk.Label(label=_("Progenitor:")), False, False, 0)
         self.knopf_start = Gtk.Button(label="…")
         self.knopf_start.set_tooltip_text(
-            _("Ältester Vorfahr unten am Stamm. Klicken, um eine andere Person zu wählen."))
+            _("Oldest ancestor at the foot of the trunk. Click to choose another person."))
         self.knopf_start.connect("clicked", self._stammvater_waehlen)
         leiste.pack_start(self.knopf_start, False, False, 0)
 
-        leiste.pack_start(Gtk.Label(label=_("Endperson:")), False, False, 0)
+        leiste.pack_start(Gtk.Label(label=_("Top person:")), False, False, 0)
         self.knopf_ende = Gtk.Button()
         self.name_ende = Gtk.Label(label="…")
         innen = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -453,52 +457,52 @@ class EichenbaumView(NavigationView):
         innen.pack_start(Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.BUTTON), False, False, 0)
         self.knopf_ende.add(innen)
         self.knopf_ende.set_tooltip_text(
-            _("Oben am Stamm. Klicken, um einen anderen Nachkommen im Mannesstamm zu wählen."))
+            _("At the top of the trunk. Click to choose another descendant in the male line."))
         self.knopf_ende.connect("clicked", self._ende_menue)
         leiste.pack_start(self.knopf_ende, False, False, 0)
         aktiv = Gtk.Button.new_from_icon_name("go-jump", Gtk.IconSize.BUTTON)
         aktiv.set_tooltip_text(
-            _("Die aktive Person als Endperson nehmen (Stammvater wird gesucht)"))
+            _("Use the active person as the top person (the progenitor is looked up)"))
         aktiv.connect("clicked", self._aktive_person)
         leiste.pack_start(aktiv, False, False, 0)
 
         leiste.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL),
                           False, False, 4)
-        leiste.pack_start(Gtk.Label(label=_("Äste:")), False, False, 0)
+        leiste.pack_start(Gtk.Label(label=_("Branches:")), False, False, 0)
         self.spin_ast = Gtk.SpinButton.new_with_range(1, 10, 1)
         self.spin_ast.set_value(self.werte["ast_generationen"])
         self.spin_ast.set_tooltip_text(
-            _("Generationen auf den Ästen: 1 = nur Geschwister, 2 = mit ihren Kindern, 3 = mit Enkeln …"))
+            _("Generations on the branches: 1 = siblings only, 2 = with their children, 3 = with grandchildren …"))
         self.spin_ast.connect("value-changed", self._spin, "ast_generationen")
         leiste.pack_start(self.spin_ast, False, False, 0)
-        leiste.pack_start(Gtk.Label(label=_("Krone:")), False, False, 0)
+        leiste.pack_start(Gtk.Label(label=_("Crown:")), False, False, 0)
         self.spin_krone = Gtk.SpinButton.new_with_range(0, 10, 1)
         self.spin_krone.set_value(self.werte["krone_generationen"])
         self.spin_krone.set_tooltip_text(
-            _("Generationen der Nachkommen der Endperson oben in der Krone"))
+            _("Generations of descendants of the top person in the crown"))
         self.spin_krone.connect("value-changed", self._spin, "krone_generationen")
         leiste.pack_start(self.spin_krone, False, False, 0)
 
-        leiste.pack_start(Gtk.Label(label=_("Baumart:")), False, False, 0)
+        leiste.pack_start(Gtk.Label(label=_("Tree style:")), False, False, 0)
         arten = Gtk.ComboBoxText()
-        for key, name in (("eiche", _("Eiche, naturgetreu")),
-                          ("eiche_gemalt", _("Gemalte Eiche")),
-                          ("kirsche", _("Japanische Kirsche")),
-                          ("kiefer", _("Kiefer auf dem Fels")),
-                          ("bambus", _("Bambus")),
-                          ("schwarzweiss", _("Schwarz-Weiß, Umrisse")),
-                          ("linien", _("Nur Linien und Text")),
-                          ("tusche", _("Japanische Tusche")),
-                          ("kupferstich", _("Kupferstich")),
-                          ("aquarell", _("Aquarell")),
-                          ("scherenschnitt", _("Scherenschnitt")),
-                          ("sepia", _("Alte Fotografie"))):
+        for key, name in (("eiche", _("Oak, lifelike")),
+                          ("eiche_gemalt", _("Painted oak")),
+                          ("kirsche", _("Japanese cherry")),
+                          ("kiefer", _("Pine on the rock")),
+                          ("bambus", _("Bamboo")),
+                          ("schwarzweiss", _("Black and white, outlines")),
+                          ("linien", _("Lines and text only")),
+                          ("tusche", _("Japanese ink")),
+                          ("kupferstich", _("Copperplate engraving")),
+                          ("aquarell", _("Watercolour")),
+                          ("scherenschnitt", _("Paper cut-out")),
+                          ("sepia", _("Old photograph"))):
             arten.append(key, name)
         if not arten.set_active_id(self.werte.get("baumart") or "eiche"):
             self.werte["baumart"] = "eiche"
             arten.set_active_id("eiche")
-        arten.set_tooltip_text(_("Wie der Baum gemalt ist. Jede Baumart merkt sich ihre "
-                                 "eigenen Einstellungen aus dem Reiter Gestaltung."))
+        arten.set_tooltip_text(_("How the tree is painted. Each tree style remembers its own settings from the "
+                                 "Design tab."))
         arten.connect("changed", self._baumart)
         # das Mausrad soll die Baumart nicht aus Versehen wechseln
         arten.connect("scroll-event", lambda *_a: True)
@@ -514,20 +518,20 @@ class EichenbaumView(NavigationView):
         self._zeige_nachweis()
         leiste.pack_start(self.nachweis, False, False, 0)
 
-        self.knopf_gestaltung = Gtk.MenuButton(label=_("Gestaltung"))
+        self.knopf_gestaltung = Gtk.MenuButton(label=_("Appearance"))
         self.knopf_gestaltung.set_popover(self._gestaltung())
         leiste.pack_start(self.knopf_gestaltung, False, False, 4)
 
         rechts = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        for icon, tip, fn in (("zoom-out", _("Verkleinern"), lambda b: self._zoom_um(1 / 1.25)),
-                              ("zoom-in", _("Vergrößern"), lambda b: self._zoom_um(1.25)),
-                              ("zoom-fit-best", _("Einpassen"), lambda b: self._einpassen())):
+        for icon, tip, fn in (("zoom-out", _("Zoom out"), lambda b: self._zoom_um(1 / 1.25)),
+                              ("zoom-in", _("Zoom in"), lambda b: self._zoom_um(1.25)),
+                              ("zoom-fit-best", _("Fit"), lambda b: self._einpassen())):
             b = Gtk.Button.new_from_icon_name(icon, Gtk.IconSize.BUTTON)
             b.set_tooltip_text(tip)
             b.connect("clicked", fn)
             rechts.pack_start(b, False, False, 0)
-        spei = Gtk.Button(label=_("Speichern …"))
-        spei.set_tooltip_text(_("Als Bild (PNG), PDF oder SVG speichern – zum Drucken als Poster"))
+        spei = Gtk.Button(label=_("Save …"))
+        spei.set_tooltip_text(_("Save as image (PNG), PDF or SVG – for printing as a poster"))
         spei.connect("clicked", self._speichern)
         rechts.pack_start(spei, False, False, 6)
         rechts.pack_start(info_knopf(lambda: self.uistate.window, "eichenbaum_view"), False, False, 0)
@@ -668,73 +672,73 @@ class EichenbaumView(NavigationView):
             return fb
 
         # --- Wer steht im Baum -------------------------------------------
-        ueberschrift(_("Personen im Baum"))
-        haken(_("Töchter zeigen"), "toechter",
-              _("Ohne Haken zeigt der Baum nur die männlichen Nachkommen"))
-        haken(_("Kinder der Töchter zeigen"), "toechter_kinder",
-              _("Zeigt auch die Kinder der Töchter. Die Generationen bekommen dann doppelten Abstand"))
-        haken(_("Ehepartner zeigen"), "partner",
-              _("Zeigt neben jeder Person auch ihren Ehepartner"))
-        haken(_("Geschwister gleichmäßig links und rechts verteilen"), "ausgeglichen",
-              _("Ohne Haken stehen ältere Geschwister links, jüngere rechts"))
+        ueberschrift(_("People in the tree"))
+        haken(_("Show daughters"), "toechter",
+              _("Unticked, the tree shows male descendants only"))
+        haken(_("Show daughters' children"), "toechter_kinder",
+              _("Also shows the daughters' children. The generations are then spaced twice as far apart"))
+        haken(_("Show spouses"), "partner",
+              _("Shows each person's spouse beside them"))
+        haken(_("Spread siblings evenly to the left and right"), "ausgeglichen",
+              _("Unticked, older siblings are on the left, younger ones on the right"))
 
         # Reihenfolge wie am Baum von oben nach unten (Wunsch des Nutzers),
         # danach alles, was um ihn herum liegt
         # --- Krone, Laub und Eicheln -------------------------------------
-        ueberschrift(_("Krone, Laub und Eicheln"))
-        auswahl(_("Spitze des Baums:"), "krone_form",
-                (("rund", _("rund gewölbt")), ("hoch", _("hoch und schlank")),
-                 ("breit", _("breit ausladend")), ("licht", _("licht, wenige Triebe"))),
-                _("Form der Triebe an der Spitze des Baums"))
-        schieber(_("Höhe der Spitze:"), "krone_hoehe", 0.5, 2.0, 0.05,
-                 ((0.5, _("niedrig")), (1, ""), (2.0, _("hoch"))),
-                 _("Wie weit die Triebe an der Spitze nach oben reichen"), 2)
-        auswahl(_("Laub:"), "laub", ((0, _("kein Laub")), (1, _("wenig")),
-                                      (2, _("mittel")), (3, _("dicht"))),
-                _("Wie dicht die Eichenblätter wachsen"))
-        auswahl(_("Jahreszeit:"), "jahreszeit", (("sommer", _("Sommer")),
-                                                  ("herbst", _("Herbst"))),
-                _("Sommer: grünes Laub, Herbst: buntes Laub"))
-        schieber(_("Größe der Blätter:"), "blatt_groesse", 0.5, 1.8, 0.05,
-                 ((0.5, _("klein")), (1, ""), (1.8, _("groß"))),
-                 _("Wie groß die Eichenblätter gezeichnet werden"), 2)
-        schieber(_("Eicheln:"), "eicheln", 0, 3, 0.1,
-                 ((0, _("keine")), (3, _("sehr viele"))),
-                 _("Wie viele Eicheln am Baum hängen, einzeln und in Gruppen"), 1)
-        schieber(_("Größe der Eicheln:"), "eichel_groesse", 0.5, 2.5, 0.05,
-                 ((0.5, _("klein")), (1, ""), (2.5, _("groß"))),
-                 _("Wie groß die Eicheln gezeichnet werden"), 2)
+        ueberschrift(_("Crown, leaves and acorns"))
+        auswahl(_("Tree top:"), "krone_form",
+                (("rund", _("rounded")), ("hoch", _("tall and slender")),
+                 ("breit", _("wide and spreading")), ("licht", _("sparse, few shoots"))),
+                _("Shape of the shoots at the top of the tree"))
+        schieber(_("Height of the top:"), "krone_hoehe", 0.5, 2.0, 0.05,
+                 ((0.5, _("low")), (1, ""), (2.0, _("high"))),
+                 _("How far the shoots at the top reach upwards"), 2)
+        auswahl(_("Foliage:"), "laub", ((0, _("no foliage")), (1, _("sparse")),
+                                      (2, _("medium")), (3, _("dense"))),
+                _("How densely the oak leaves grow"))
+        auswahl(_("Season:"), "jahreszeit", (("sommer", _("summer")),
+                                                  ("herbst", _("autumn"))),
+                _("Summer: green leaves, autumn: coloured leaves"))
+        schieber(_("Leaf size:"), "blatt_groesse", 0.5, 1.8, 0.05,
+                 ((0.5, _("small")), (1, ""), (1.8, _("large"))),
+                 _("How large the oak leaves are drawn"), 2)
+        schieber(_("Acorns:"), "eicheln", 0, 3, 0.1,
+                 ((0, _("none", "acorns")), (3, _("very many"))),
+                 _("How many acorns hang on the tree, singly and in clusters"), 1)
+        schieber(_("Acorn size:"), "eichel_groesse", 0.5, 2.5, 0.05,
+                 ((0.5, _("small")), (1, ""), (2.5, _("large"))),
+                 _("How large the acorns are drawn"), 2)
 
         # --- Schilder mit den Namen --------------------------------------
-        ueberschrift(_("Schilder"))
-        form = auswahl(_("Schildform:"), "form", (("schild", _("Wappenschild")),
-                                            ("wappen", _("Ritterschild")),
-                                            ("pergament", _("Pergament (eingerollt)")),
-                                            ("rolle", _("Alte Schriftrolle")),
-                                            ("karte", _("Karte"))),
-                _("Form und Farbe der Schilder mit den Namen"))
-        nur = _("Gilt für die Schildform „Ritterschild“")
+        ueberschrift(_("Shields"))
+        form = auswahl(_("Shield shape:"), "form", (("schild", _("coat-of-arms shield")),
+                                            ("wappen", _("Knight's shield")),
+                                            ("pergament", _("parchment (rolled)")),
+                                            ("rolle", _("Old scroll")),
+                                            ("karte", _("card"))),
+                _("Shape and colour of the name shields"))
+        nur = _("Applies to the shield shape “Knight's shield”")
         wappen = [
-            auswahl(_("Wappenfarbe:"), "wappen_farbe",
-                    (("rot", _("rot")), ("weinrot", _("weinrot")), ("dunkelblau", _("dunkelblau")),
-                     ("tannengruen", _("tannengrün")), ("schwarz", _("schwarz")),
-                     ("purpur", _("purpur")), ("rostrot", _("rostrot")),
-                     ("graublau", _("graublau")), ("silbergrau", _("silbergrau")),
-                     ("ocker", _("ocker"))), nur),
-            auswahl(_("Wappenmuster:"), "wappen_muster",
-                    (("balken", _("mit Querbalken")), ("haupt", _("farbiges Oberteil")),
-                     ("frei", _("ohne Muster")), ("schraeg", _("Schrägbalken")),
-                     ("sparren", _("Sparren")), ("gespalten", _("senkrecht geteilt")),
-                     ("geviert", _("vier Felder")), ("eichenlaub", _("mit Eichenlaub"))), nur),
-            auswahl(_("Schildumriss:"), "wappen_umriss",
-                    (("klassisch", _("klassisch")), ("spitz", _("spitz")),
-                     ("halbrund", _("unten rund")), ("geschweift", _("geschweift")))
+            auswahl(_("Shield colour:"), "wappen_farbe",
+                    (("rot", _("red")), ("weinrot", _("wine red")), ("dunkelblau", _("dark blue")),
+                     ("tannengruen", _("fir green")), ("schwarz", _("black")),
+                     ("purpur", _("purple")), ("rostrot", _("rust red")),
+                     ("graublau", _("grey-blue")), ("silbergrau", _("silver grey")),
+                     ("ocker", _("ochre"))), nur),
+            auswahl(_("Shield pattern:"), "wappen_muster",
+                    (("balken", _("with crossbar")), ("haupt", _("coloured top")),
+                     ("frei", _("no pattern")), ("schraeg", _("diagonal bar")),
+                     ("sparren", _("chevron")), ("gespalten", _("divided vertically")),
+                     ("geviert", _("four fields")), ("eichenlaub", _("with oak leaves"))), nur),
+            auswahl(_("Shield outline:"), "wappen_umriss",
+                    (("klassisch", _("classic")), ("spitz", _("pointed")),
+                     ("halbrund", _("rounded base")), ("geschweift", _("curved")))
                     + self._zierschilde(), nur)]
 
         def benennen(*_a):
             """Selbst gestaltet: der Eintrag nennt Farbe, Muster und Umriss."""
             wahl = [c.get_active_id() for c in wappen]
-            text = _("Ritterschild")
+            text = _("Knight's shield")
             if tuple(wahl) != WAPPEN_GRUND:
                 teile = [c.get_active_text() for c in wappen]
                 text += ": " + ", ".join(teile[:2] + (teile[2:] if wahl[2] != "klassisch" else []))
@@ -742,7 +746,7 @@ class EichenbaumView(NavigationView):
                 if eintrag[1] == "wappen":
                     eintrag[0] = text
             form.set_tooltip_text(text if form.get_active_id() == "wappen" else
-                                  _("Form und Farbe der Schilder mit den Namen"))
+                                  _("Shape and colour of the name shields"))
         for c in wappen + [form]:
             c.connect("changed", benennen)
         for zelle in form.get_cells():           # lange Namen verbreitern das Fenster nicht
@@ -753,146 +757,144 @@ class EichenbaumView(NavigationView):
         bunt = self.werte.get("baumart") != "schwarzweiss"
         nur_wenn(form, lambda: form.get_active_id() == "wappen" and bunt, wappen[:1])
         nur_wenn(form, lambda: form.get_active_id() == "wappen", wappen[1:])
-        schieber(_("Größe der Schilder:"), "schild_groesse", 0.6, 1.8, 0.05,
-                 ((0.6, _("klein")), (1, ""), (1.8, _("groß"))),
-                 _("Wie groß die Schilder der Personen sind, samt Schrift. Die Abstände im Baum "
-                   "wachsen mit."), 2)
-        auswahl(_("Daten:"), "datum", (("jahr", _("nur Jahr")), ("voll", _("volles Datum"))),
-                _("Nur das Jahr oder das ganze Datum auf den Schildern"))
-        auswahl(_("Vornamen:"), "vornamen", (("alle", _("alle Vornamen")),
-                                              ("ruf", _("Rufname"))),
-                _("Alle Vornamen oder nur den Rufnamen zeigen"))
-        haken(_("Geburtsort anzeigen"), "geburtsort",
-              _("Geburtsort unter dem Geburtsdatum auf den Schildern"))
-        schrift(_("Schrift der Schilde:"), "schrift",
-                _("Schriftart für Namen und Daten auf den Schildern"))
+        schieber(_("Size of the shields:"), "schild_groesse", 0.6, 1.8, 0.05,
+                 ((0.6, _("small")), (1, ""), (1.8, _("large"))),
+                 _("How large the shields of the people are, including the text. The spacing in the tree grows "
+                   "with them."), 2)
+        auswahl(_("Dates:"), "datum", (("jahr", _("year only")), ("voll", _("full date"))),
+                _("Only the year or the full date on the shields"))
+        auswahl(_("Given names:"), "vornamen", (("alle", _("all given names")),
+                                              ("ruf", _("call name"))),
+                _("Show all given names or only the call name"))
+        haken(_("Show place of birth"), "geburtsort",
+              _("Place of birth below the birth date on the shields"))
+        schrift(_("Font of the shields:"), "schrift",
+                _("Font for names and dates on the shields"))
 
         # --- Stamm und Wuchs ---------------------------------------------
-        ueberschrift(_("Stamm und Wuchs"))
-        schieber(_("Wuchs:"), "knorrig", 0, 2, 0.1,
-                 ((0, _("fast akkurat")), (2, _("sehr knorrig"))),
-                 _("Wie unregelmäßig Stamm und Äste wachsen"), 1)
-        schieber(_("Erste Äste:"), "ast_start", 0, 12, 0.1,
-                 ((0, _("unten")), (12, _("oben"))),
-                 _("Wie hoch am Stamm die ersten Äste beginnen"), 1)
-        dicker = Gtk.Button(label=_("Stamm und Wurzeln bearbeiten …"))
+        ueberschrift(_("Trunk and growth"))
+        schieber(_("Growth:"), "knorrig", 0, 2, 0.1,
+                 ((0, _("almost neat")), (2, _("very gnarled"))),
+                 _("How irregularly the trunk and branches grow"), 1)
+        schieber(_("First branches:"), "ast_start", 0, 12, 0.1,
+                 ((0, _("bottom")), (12, _("top"))),
+                 _("How high on the trunk the first branches begin"), 1)
+        dicker = Gtk.Button(label=_("Edit trunk and roots …"))
         dicker.connect("clicked", lambda _b: self.pult.oeffnen())
-        neu("", dicker, _("Den Stamm bis zu den ersten Ästen mit der Maus dicker oder dünner ziehen. "
-                          "Auch mit einem Rechtsklick auf den Stamm im Bild."))
-        schieber(_("Neigung:"), "neigung", -15, 15, 1,
-                 ((-15, _("links")), (0, ""), (15, _("rechts"))),
-                 _("Neigt den Baum leicht nach links oder rechts"), 0)
-        auswahl(_("Neigen:"), "neigen", (("baum", _("ganzer Baum")),
-                                          ("stamm", _("nur der Stamm"))),
-                _("Ganzer Baum oder nur der Stamm bis zur ersten Astreihe wird geneigt"))
-        schieber(_("Stamm gespalten:"), "spalt", 0, 1, 0.02,
-                 ((0, _("kein Spalt")), (1, _("tief gespalten"))),
-                 _("Der untere Stamm ist der Länge nach aufgerissen"), 2)
-        schieber(_("Größe des Hochzeitsbands:"), "band_groesse", 0.6, 2.5, 0.05,
-                 ((0.6, _("klein")), (1, ""), (2.5, _("groß"))),
-                 _("Wie groß das Band mit dem Hochzeitsdatum am Stamm ist"), 2)
+        neu("", dicker, _("Drag the trunk thicker or thinner with the mouse, up to the first branches. Also by "
+                          "right-clicking the trunk in the picture."))
+        schieber(_("Tilt:"), "neigung", -15, 15, 1,
+                 ((-15, _("left")), (0, ""), (15, _("right"))),
+                 _("Tilts the tree slightly to the left or right"), 0)
+        auswahl(_("Tilt:", "what to tilt"), "neigen", (("baum", _("whole tree")),
+                                          ("stamm", _("trunk only"))),
+                _("Tilt the whole tree or only the trunk up to the first row of branches"))
+        schieber(_("Split trunk:"), "spalt", 0, 1, 0.02,
+                 ((0, _("no split")), (1, _("deeply split"))),
+                 _("The lower trunk is split lengthwise"), 2)
+        schieber(_("Wedding ribbon size:"), "band_groesse", 0.6, 2.5, 0.05,
+                 ((0.6, _("small")), (1, ""), (2.5, _("large"))),
+                 _("How large the ribbon with the wedding date on the trunk is"), 2)
 
         # --- Wurzeln und Boden -------------------------------------------
-        ueberschrift(_("Wurzeln und Boden"))
-        auswahl(_("Wurzeln:"), "wurzel_form",
-                (("kraeftig", _("kräftig und knorrig")), ("gedrungen", _("kurz und gedrungen")),
-                 ("ausladend", _("weit ausladend")), ("flach", _("flach über dem Boden")),
-                 ("fein", _("viele feine Wurzeln"))),
-                _("Wie die Wurzeln am Fuß der Eiche wachsen. Eine andere Form ersetzt "
-                  "selbst bearbeitete Wurzeln."))
-        eigene = Gtk.Button(label=_("Stamm und Wurzeln bearbeiten …"))
+        ueberschrift(_("Roots and ground"))
+        auswahl(_("Roots:"), "wurzel_form",
+                (("kraeftig", _("strong and gnarled")), ("gedrungen", _("short and stout")),
+                 ("ausladend", _("wide spreading")), ("flach", _("flat over the ground")),
+                 ("fein", _("many fine roots"))),
+                _("How the roots grow at the foot of the oak. Another shape replaces roots you have edited."))
+        eigene = Gtk.Button(label=_("Edit trunk and roots …"))
         eigene.connect("clicked", lambda _b: self.pult.oeffnen())
-        neu("", eigene, _("Wurzeln mit der Maus länger ziehen, breiter machen, verzweigen oder entfernen. "
-                          "Auch mit einem Rechtsklick auf eine Wurzel im Bild."))
-        schieber(_("Gras am Fuß:"), "gras", 0, 2, 0.1,
-                 ((0, _("kein")), (2, _("üppig"))),
-                 _("Wie viel Gras am Fuß der Eiche wächst"), 1)
+        neu("", eigene, _("Drag roots longer, widen, branch or remove them with the mouse. Also by right-clicking "
+                          "a root in the picture."))
+        schieber(_("Grass at the foot:"), "gras", 0, 2, 0.1,
+                 ((0, _("none", "grass")), (2, _("lush"))),
+                 _("How much grass grows at the foot of the oak"), 1)
 
         # --- Banner ------------------------------------------------------
-        ueberschrift(_("Familienbanner"))
-        auswahl(_("Banner:"), "banner_pos", (("unten", _("unten")), ("oben", _("oben"))),
-                _("Ob das Banner mit dem Familiennamen unter oder über dem Baum steht"))
-        band = auswahl(_("Bannerform:"), "banner_form", self._bannerformen(),
-                _("Ein Band, eine japanische Form oder ein Zierschild"))
-        schieber(_("Größe des Banners:"), "banner_groesse", 0.4, 2.5, 0.05,
-                 ((0.4, _("klein")), (1, ""), (2.5, _("groß"))),
-                 _("Wie groß das Banner mit der Überschrift ist, samt Schrift. "
-                   "Auch mit einem Rechtsklick auf das Banner einstellbar."), 2)
-        biegung = schieber(_("Biegung des Banners:"), "banner_biegung", -1, 1, 0.05,
-                 ((-1, _("nach unten")), (0, ""), (1, _("nach oben"))),
-                 _("Wölbt die Mitte des Banners nach oben oder lässt sie nach unten durchhängen; "
-                   "die Schrift folgt der Biegung"), 2)
+        ueberschrift(_("Family banner"))
+        auswahl(_("Banner:"), "banner_pos", (("unten", _("bottom")), ("oben", _("top"))),
+                _("Whether the family name banner is below or above the tree"))
+        band = auswahl(_("Banner shape:"), "banner_form", self._bannerformen(),
+                _("A ribbon, a Japanese shape or an ornamental shield"))
+        schieber(_("Banner size:"), "banner_groesse", 0.4, 2.5, 0.05,
+                 ((0.4, _("small")), (1, ""), (2.5, _("large"))),
+                 _("How large the title banner is, including its lettering. Can also be set by right-clicking the "
+                   "banner."), 2)
+        biegung = schieber(_("Banner curve:"), "banner_biegung", -1, 1, 0.05,
+                 ((-1, _("down")), (0, ""), (1, _("up"))),
+                 _("Arches the middle of the banner upwards or lets it sag; the text follows the curve"), 2)
         eintrag = Gtk.Entry()
         eintrag.set_text(self.werte["banner_text"])
-        eintrag.set_placeholder_text(_("Stammbaum der Familie …"))
+        eintrag.set_placeholder_text(_("Family tree of the … family"))
         eintrag.set_width_chars(28)
         eintrag.connect("activate", lambda w: self._setze("banner_text", w.get_text()))
         eintrag.connect("focus-out-event",
                         lambda w, e: self._setze("banner_text", w.get_text()) and False)
-        neu(_("Banner-Text:"), eintrag,
-            _("Eigener Text im Banner. Leer lassen für „Stammbaum der Familie …“"))
+        neu(_("Banner text:"), eintrag,
+            _("Your own banner text. Leave empty for “Family tree of …”"))
         nur_wenn(band, lambda: not eichenbaum_kartusche.ist_tafel(band.get_active_id() or ""), [biegung])
-        jahre = haken(_("Zeitraum im Banner"), "zeitraum",
-              _("Zeigt unter dem Text die Jahre vom ältesten bis zum jüngsten Eintrag"))
-        schrift(_("Schrift der Überschrift:"), "schrift_banner", _("Schriftart des Textes im Banner"))
-        unten = schrift(_("Schrift des Zeitraums:"), "schrift_banner_unter",
-                        _("Schriftart der Jahreszahlen im Banner"))
+        jahre = haken(_("Period in the banner"), "zeitraum",
+              _("Shows the years from the oldest to the newest entry below the text"))
+        schrift(_("Title font:"), "schrift_banner", _("Font of the banner text"))
+        unten = schrift(_("Font of the period:"), "schrift_banner_unter",
+                        _("Font of the years in the banner"))
         nur_wenn(jahre, jahre.get_active, [unten])
 
         # --- Fotos -------------------------------------------------------
-        ueberschrift(_("Fotos"))
+        ueberschrift(_("Photos"))
         self._foto_liste = Gtk.Grid(column_spacing=6, row_spacing=4)
         self._foto_liste.set_margin_start(12)
         grid.attach(self._foto_liste, 0, zeile[0], 2, 1)
         zeile[0] += 1
         self._foto_liste_fuellen()
-        auswahl(_("Bilderrahmen:"), "foto_rahmen",
-                (("gold", _("Gold, verziert")), ("holz", _("Eichenholz")),
-                 ("silber", _("Silber")), ("schwarz", _("Schlicht, dunkel")),
-                 ("oval", _("Oval, Gold")), ("keiner", _("Kein Rahmen"))),
-                _("Rahmen um die Fotos neben dem Baum"))
-        schieber(_("Überblenden:"), "foto_blende", 0, 2, 0.05,
-                 ((0, _("scharf")), (2, _("weich"))),
-                 _("Wie weich das Foto zu den Seiten hin in den Hintergrund übergeht"), 2)
+        auswahl(_("Picture frame:"), "foto_rahmen",
+                (("gold", _("Gold, ornate")), ("holz", _("Oak wood")),
+                 ("silber", _("Silver")), ("schwarz", _("Plain, dark")),
+                 ("oval", _("Oval, gold")), ("keiner", _("No frame"))),
+                _("Frame around the photos beside the tree"))
+        schieber(_("Blend:"), "foto_blende", 0, 2, 0.05,
+                 ((0, _("sharp")), (2, _("soft"))),
+                 _("How softly the photo fades into the background at its edges"), 2)
 
         # --- Platz auf dem Blatt -----------------------------------------
-        ueberschrift(_("Platz auf dem Blatt"))
-        schieber(_("Baum seitlich:"), "blatt_x", -1, 1, 0.05,
-                 ((-1, _("links")), (0, ""), (1, _("rechts"))),
-                 _("Rückt den Stammbaum auf dem Blatt nach links oder rechts. "
-                   "Geht auch mit der Maus: den Stamm anfassen und ziehen."), 2)
-        schieber(_("Baum in der Höhe:"), "blatt_y", -1, 1, 0.05,
-                 ((-1, _("unten")), (0, ""), (1, _("oben"))),
-                 _("Rückt den Stammbaum auf dem Blatt nach unten oder oben"), 2)
-        schieber(_("Freier Rand:"), "blatt_rand", 0, 1, 0.05,
-                 ((0, _("schmal")), (1, _("breit"))),
-                 _("Zusätzlicher Platz rings um den Stammbaum"), 2)
+        ueberschrift(_("Position on the sheet"))
+        schieber(_("Tree sideways:"), "blatt_x", -1, 1, 0.05,
+                 ((-1, _("left")), (0, ""), (1, _("right"))),
+                 _("Moves the family tree left or right on the sheet. Also works with the mouse: grab the trunk "
+                   "and drag."), 2)
+        schieber(_("Tree up or down:"), "blatt_y", -1, 1, 0.05,
+                 ((-1, _("bottom")), (0, ""), (1, _("top"))),
+                 _("Moves the family tree down or up on the sheet"), 2)
+        schieber(_("Free margin:"), "blatt_rand", 0, 1, 0.05,
+                 ((0, _("narrow")), (1, _("wide"))),
+                 _("Additional space all around the family tree"), 2)
 
         # --- Hintergrund -------------------------------------------------
-        ueberschrift(_("Hintergrund und Rahmen"))
-        grund = auswahl(_("Hintergrund:"), "hintergrund", self._hintergruende(),
-                _("Fläche hinter dem Baum. Bei „kein Hintergrund“ bleibt sie leer; als Bild (PNG) "
-                  "gespeichert ist sie durchsichtig."))
-        wechseln = Gtk.Button(label=_("Hintergrundbild …"))
+        ueberschrift(_("Background and border"))
+        grund = auswahl(_("Background:"), "hintergrund", self._hintergruende(),
+                _("Area behind the tree. With “no background” it stays empty; saved as a picture (PNG) it is "
+                  "transparent."))
+        wechseln = Gtk.Button(label=_("Background picture …"))
         wechseln.connect("clicked", lambda _b: self._hintergrund_einstellungen())
-        neu("", wechseln, _("Eigenes Bild oder Foto als Hintergrund wählen, aufhellen und verschieben. "
-                            "Auch mit einem Rechtsklick auf eine freie Stelle im Bild."))
-        ziehen = Gtk.Button(label=_("Hintergrundbild mit der Maus anpassen …"))
+        neu("", wechseln, _("Choose your own picture or photo as background, lighten it and move it. Also by "
+                            "right-clicking an empty spot in the picture."))
+        ziehen = Gtk.Button(label=_("Adjust background picture with the mouse …"))
         ziehen.connect("clicked", lambda _b: self._bild_anpassen())
-        neu("", ziehen, _("Das Hintergrundbild an den Ecken anpacken und größer oder kleiner ziehen oder "
-                          "verschieben. Auch mit einem Rechtsklick auf eine freie Stelle im Bild."))
-        schieber(_("Bildgröße:"), "hintergrund_groesse", 0.2, 3, 0.05,
-                 ((0.2, _("klein")), (1, _("füllt das Blatt")), (3, _("groß"))),
-                 _("Größe des Hintergrundbildes, unabhängig vom Baum. Ist es kleiner als das Blatt, "
-                   "läuft es am Rand weich aus. Wirkt bei Fotos und eigenen Bildern."), 2)
-        angleichen = schieber(_("Farben an Hintergrund anpassen:"), "angleichen", 0, 1, 0.05,
-                 ((0, _("gar nicht")), (1, _("stark"))),
-                 _("Laub und Holz nähern sich dem Farbton und der Helligkeit des Hintergrundbildes an. "
-                   "Schilder und Schrift bleiben, wie sie sind. Wirkt nur mit einem Hintergrundbild und "
-                   "nicht bei Baumarten, die nur aus ein, zwei Farbtönen bestehen."), 2)
+        neu("", ziehen, _("Grab the background picture at its corners to make it larger or smaller, or move it. "
+                          "Also by right-clicking an empty spot in the picture."))
+        schieber(_("Picture size:"), "hintergrund_groesse", 0.2, 3, 0.05,
+                 ((0.2, _("small")), (1, _("fills the sheet")), (3, _("large"))),
+                 _("Size of the background picture, independent of the tree. If it is smaller than the sheet, its "
+                   "edges fade out softly. Works with photos and your own pictures."), 2)
+        angleichen = schieber(_("Match colours to background:"), "angleichen", 0, 1, 0.05,
+                 ((0, _("not at all")), (1, _("strongly"))),
+                 _("Leaves and wood move towards the hue and brightness of the background picture. Shields and "
+                   "lettering stay as they are. Only works with a background picture and not for tree styles made "
+                   "of just one or two tones."), 2)
         farbig = (self.werte.get("baumart") or "eiche") in zeichnen.eichenbaum_kunst.ANGLEICHBAR
         nur_wenn(grund, lambda: farbig and grund.get_active_id() not in ("weiss", "keiner"), [angleichen])
-        haken(_("Rahmen"), "rahmen", _("Zierrahmen um das ganze Bild"))
+        haken(_("Frame"), "rahmen", _("Decorative border around the whole picture"))
         # Mausrad über Reglern und Auswahllisten: nur blättern, nichts verstellen
         def rad(_w, ev):
             adj = rollen.get_vadjustment()
@@ -917,7 +919,7 @@ class EichenbaumView(NavigationView):
     @staticmethod
     def _bilderfilter():
         f = Gtk.FileFilter()
-        f.set_name(_("Bilder"))
+        f.set_name(_("Images"))
         for muster in ("*.jpg", "*.jpeg", "*.png", "*.tif", "*.tiff", "*.bmp", "*.gif", "*.webp",
                        "*.JPG", "*.JPEG", "*.PNG", "*.TIF", "*.TIFF"):
             f.add_pattern(muster)
@@ -933,34 +935,34 @@ class EichenbaumView(NavigationView):
         n = 0
         for n, pfad in enumerate(self.werte.get("fotos") or [], 1):
             da = os.path.isfile(pfad)
-            name = Gtk.Label(label=os.path.basename(pfad) if da else _("Datei nicht gefunden"), xalign=0)
+            name = Gtk.Label(label=os.path.basename(pfad) if da else _("File not found"), xalign=0)
             name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
             name.set_width_chars(16)
             name.set_max_width_chars(16)
             name.set_hexpand(True)
             name.set_tooltip_text(pfad)
-            ein = Gtk.Button(label=_("Einstellungen …"))
+            ein = Gtk.Button(label=_("Settings …"))
             ein.set_sensitive(da)
-            ein.set_tooltip_text(_("Titel, Rahmen und Überblenden nur für dieses Foto"))
+            ein.set_tooltip_text(_("Title, frame and blending for this photo only"))
             ein.connect("clicked", lambda _b, p=pfad: self._foto_einstellen(p))
-            weg = Gtk.Button(label=_("Entfernen"))
+            weg = Gtk.Button(label=_("Remove"))
             weg.connect("clicked", lambda _b, p=pfad: self._foto_entfernen(p))
-            for spalte, w in enumerate((Gtk.Label(label=_("Foto %d") % n + ":", xalign=0), name, ein, weg)):
+            for spalte, w in enumerate((Gtk.Label(label=_("Photo %d") % n + ":", xalign=0), name, ein, weg)):
                 liste.attach(w, spalte, n - 1, 1, 1)
-        dazu = Gtk.Button(label=_("Foto hinzufügen …"))
-        dazu.set_tooltip_text(_("Geht auch mit einem Rechtsklick auf eine freie Stelle im Bild. "
-                                "Jedes Foto lässt sich im Bild mit der Maus verschieben."))
+        dazu = Gtk.Button(label=_("Add photo …"))
+        dazu.set_tooltip_text(_("Also works by right-clicking an empty spot in the picture. Each photo can be "
+                                "moved in the picture with the mouse."))
         dazu.connect("clicked", lambda _b: self._fotos_hinzufuegen())
         liste.attach(dazu, 0, n, 4, 1)
         liste.show_all()
         return False
 
     def _fotos_auswahl(self):
-        dlg = Gtk.FileChooserDialog(title=_("Fotos auswählen"),
+        dlg = Gtk.FileChooserDialog(title=_("Choose photos"),
                                     parent=self.uistate.window,
                                     action=Gtk.FileChooserAction.OPEN)
-        dlg.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL,
-                        _("Öffnen"), Gtk.ResponseType.OK)
+        dlg.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL,
+                        _("Open"), Gtk.ResponseType.OK)
         dlg.set_select_multiple(True)
         dlg.add_filter(self._bilderfilter())
         antwort = dlg.run()
@@ -975,7 +977,7 @@ class EichenbaumView(NavigationView):
         dazu = [p for p in dict.fromkeys(gewaehlt) if p not in liste]
         if gewaehlt and not dazu:
             from gramps.gui.dialog import OkDialog
-            OkDialog(_("Dieses Foto ist schon im Bild."), parent=self.uistate.window)
+            OkDialog(_("This photo is already in the picture."), parent=self.uistate.window)
         if not dazu:
             return
         info = dict(self.werte.get("foto_info") or {})
@@ -1061,9 +1063,9 @@ class EichenbaumView(NavigationView):
         fotos = eichenbaum_foto.nachweis(self.werte.get("baumart") or "eiche", self.werte.get("hintergrund"))
         if fotos:
             self.nachweis.set_markup("<small>%s</small>" % GLib.markup_escape_text(
-                "\n".join([_("Bild: %s") % fotos[0]] + list(fotos[1:]))))
-            self.nachweis.set_tooltip_text(_("Urheber der verwendeten Fotos. Mehr dazu steht in der "
-                                             "Anleitung (Knopf „Info …“)."))
+                "\n".join([_("Picture: %s") % fotos[0]] + list(fotos[1:]))))
+            self.nachweis.set_tooltip_text(_("Authors of the photos used. More about them in the guide (“About …” "
+                                             "button)."))
         self.nachweis.set_visible(bool(fotos))
 
     def _baumart(self, wahl):
@@ -1103,7 +1105,7 @@ class EichenbaumView(NavigationView):
 
     def _stammvater_waehlen(self, _knopf):
         from gramps.gui.selectors import SelectorFactory
-        sel = SelectorFactory("Person")(self.dbstate, self.uistate, [], _("Stammvater wählen"))
+        sel = SelectorFactory("Person")(self.dbstate, self.uistate, [], _("Choose progenitor"))
         person = sel.run()
         if person:
             self._setze_passend("stammvater", person)
@@ -1168,16 +1170,16 @@ class EichenbaumView(NavigationView):
         box.set_border_width(8)
         klappe.add(box)
         if not liste:
-            box.pack_start(Gtk.Label(label=_("Von %s sind keine Söhne bekannt.") % name(start)),
+            box.pack_start(Gtk.Label(label=_("No sons of %s are known.") % name(start)),
                            False, False, 0)
             box.show_all()
             return klappe
         zeile = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         suche = Gtk.SearchEntry()
-        suche.set_placeholder_text(_("Name oder Jahr"))
+        suche.set_placeholder_text(_("Name or year"))
         zeile.pack_start(suche, True, True, 0)
-        letzte = Gtk.CheckButton(label=_("nur die Letzten jeder Linie"))
-        letzte.set_tooltip_text(_("Nur Männer zeigen, von denen keine Söhne bekannt sind"))
+        letzte = Gtk.CheckButton(label=_("only the last of each line"))
+        letzte.set_tooltip_text(_("Show only men with no known sons"))
         zeile.pack_start(letzte, False, False, 0)
         box.pack_start(zeile, False, False, 0)
 
@@ -1200,8 +1202,8 @@ class EichenbaumView(NavigationView):
         tabelle = Gtk.TreeView(model=sortiert)
         tabelle.set_enable_search(False)
         for titel, spalte, ordnung, breit in ((_("Name"), 2, 2, True),
-                                              (_("Geburt"), 3, 7, False), (_("Tod"), 4, None, False),
-                                              (_("Vater"), 5, 5, True), (_("Generation"), 1, 1, False)):
+                                              (_("Birth"), 3, 7, False), (_("Death"), 4, None, False),
+                                              (_("Father"), 5, 5, True), (_("Generation"), 1, 1, False)):
             r = Gtk.CellRendererText()
             if breit:
                 r.set_property("ellipsize", Pango.EllipsizeMode.END)
@@ -1313,7 +1315,7 @@ class EichenbaumView(NavigationView):
         except Exception:
             LOG.error("Stammbaum", exc_info=True)
             self.plan = None
-            self.meldung = _("Beim Zeichnen ist ein Fehler aufgetreten (Einzelheiten in der Konsole).")
+            self.meldung = _("An error occurred while drawing (details in the console).")
         finally:
             self._baut = False
         if einpassen is None:
@@ -1377,13 +1379,13 @@ class EichenbaumView(NavigationView):
         self._schwebe = None
         self.meldung = ""
         if db is None or not db.is_open():
-            self.meldung = _("Kein Stammbaum geöffnet.")
+            self.meldung = _("No family tree loaded.")
             self._knoepfe(None, None)
             return
         w = self.werte
         ende = self._person_id(w.get("endperson")) or self.get_active()
         if not ende:
-            self.meldung = _("Bitte eine Person wählen.")
+            self.meldung = _("Please choose a person.")
             self._knoepfe(None, None)
             return
         start = self._person_id(w.get("stammvater"))
@@ -1407,8 +1409,8 @@ class EichenbaumView(NavigationView):
             stamm, info = daten.baue_baum(quelle, start, ende, einst)
         except daten.Fehler:
             self.info.set_text("")
-            self.meldung = _("Die Endperson stammt nicht in männlicher Linie vom Stammvater ab. "
-                             "Bitte Stammvater oder Endperson ändern.")
+            self.meldung = _("The top person does not descend from the progenitor in the male line. Please change "
+                             "the progenitor or the top person.")
             return
         self._baum = (schluessel, stamm, info)
         self._fertig_aufbauen(stamm, info)
@@ -1417,7 +1419,7 @@ class EichenbaumView(NavigationView):
         w = self.werte
         sv = stamm[0].mensch
         familie = sv.nachname
-        titel = w["banner_text"].strip() or (_("Stammbaum der Familie %s") % familie)
+        titel = w["banner_text"].strip() or (_("Family tree of the %s family") % familie)
         unter = ""
         if w["zeitraum"]:
             jahre = [k.mensch.jahr for k in stamm if k.mensch.jahr]
@@ -1455,9 +1457,9 @@ class EichenbaumView(NavigationView):
             schild_groesse=float(w["schild_groesse"]),
             knorrig=float(w["knorrig"]))
         self.plan = zeichnen.anordnen(stamm, self.stil)
-        text = _("%d Personen, %d Generationen am Stamm") % (info["personen"], len(stamm))
+        text = _("%d people, %d generations on the trunk") % (info["personen"], len(stamm))
         if info["gekappt"]:
-            text += " – " + _("zu viele Personen, nicht alle gezeigt")
+            text += " – " + _("too many people, not all shown")
         self.info.set_text(text)
 
     def _knoepfe(self, start, ende):
@@ -1835,7 +1837,7 @@ class EichenbaumView(NavigationView):
         """Meldung statt Baum, bis wieder etwas geändert wird."""
         self.plan = None
         self._auftrag = None
-        self.meldung = _("Beim Zeichnen ist ein Fehler aufgetreten (Einzelheiten in der Konsole).")
+        self.meldung = _("An error occurred while drawing (details in the console).")
         GLib.idle_add(lambda: self.flaeche.queue_draw() and False)
 
     def _zeichne_ansicht(self, widget, cr):
@@ -1943,12 +1945,12 @@ class EichenbaumView(NavigationView):
     def _foto_menue(self, ev, i):
         f = self.plan.fotos[i]
         menu = Gtk.Menu()
-        kopf = Gtk.MenuItem(label=_("Foto %d") % f["nummer"])
+        kopf = Gtk.MenuItem(label=_("Photo %d") % f["nummer"])
         kopf.set_sensitive(False)
         menu.append(kopf)
-        for text, fn in ((_("Einstellungen dieses Bildes …"), lambda *_a: self._foto_einstellungen(i)),
-                         (_("Zurück an den Ausgangsplatz"), lambda *_a: self._foto_zurueck(i)),
-                         (_("Foto entfernen"), lambda *_a: self._foto_entfernen(f["pfad"]))):
+        for text, fn in ((_("Settings for this picture …"), lambda *_a: self._foto_einstellungen(i)),
+                         (_("Back to original position"), lambda *_a: self._foto_zurueck(i)),
+                         (_("Remove photo"), lambda *_a: self._foto_entfernen(f["pfad"]))):
             item = Gtk.MenuItem(label=text)
             item.connect("activate", fn)
             menu.append(item)
@@ -1959,10 +1961,10 @@ class EichenbaumView(NavigationView):
     def _foto_einstellungen(self, i):
         """Titel, Rahmen und Überblenden nur für dieses eine Foto."""
         f = self.plan.fotos[i]
-        dlg = Gtk.Dialog(title="%s – %s" % (_("Foto %d") % f["nummer"], _("Einstellungen dieses Bildes")),
+        dlg = Gtk.Dialog(title="%s – %s" % (_("Photo %d") % f["nummer"], _("Settings for this picture")),
                          transient_for=self.uistate.window, modal=True)
-        dlg.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL,
-                        _("Übernehmen"), Gtk.ResponseType.OK)
+        dlg.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL,
+                        _("Apply", "button"), Gtk.ResponseType.OK)
         dlg.set_default_response(Gtk.ResponseType.OK)
         grid = Gtk.Grid(column_spacing=10, row_spacing=8)
         grid.set_border_width(12)
@@ -1974,27 +1976,27 @@ class EichenbaumView(NavigationView):
         eingabe.set_width_chars(36)
         # Rahmen: „wie bei allen Fotos“ oder eine eigene Art
         combo = Gtk.ComboBoxText()
-        combo.append("", _("wie bei allen Fotos"))
-        for wert, name in (("gold", _("Gold, verziert")), ("holz", _("Eichenholz")),
-                           ("silber", _("Silber")), ("schwarz", _("Schlicht, dunkel")),
-                           ("oval", _("Oval, Gold")), ("keiner", _("Kein Rahmen"))):
+        combo.append("", _("same as all photos"))
+        for wert, name in (("gold", _("Gold, ornate")), ("holz", _("Oak wood")),
+                           ("silber", _("Silver")), ("schwarz", _("Plain, dark")),
+                           ("oval", _("Oval, gold")), ("keiner", _("No frame"))):
             combo.append(wert, name)
         combo.set_active_id(f.get("rahmen") or "")
         # Überblenden
-        eigen = Gtk.CheckButton(label=_("eigenes Überblenden"))
+        eigen = Gtk.CheckButton(label=_("own blending"))
         blende = f.get("blende")
         eigen.set_active(blende is not None)
         regler = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 2, 0.05)
         regler.set_value(float(blende if blende is not None else self.werte.get("foto_blende", 0.5)))
         regler.set_draw_value(False)
         regler.set_size_request(220, -1)
-        regler.add_mark(0, Gtk.PositionType.BOTTOM, _("scharf"))
-        regler.add_mark(2, Gtk.PositionType.BOTTOM, _("weich"))
+        regler.add_mark(0, Gtk.PositionType.BOTTOM, _("sharp"))
+        regler.add_mark(2, Gtk.PositionType.BOTTOM, _("soft"))
         regler.set_sensitive(eigen.get_active())
         eigen.connect("toggled", lambda w: regler.set_sensitive(w.get_active()))
-        for zeile, (text, widget) in enumerate(((_("Titel unter dem Foto:"), eingabe),
-                                                (_("Bilderrahmen:"), combo),
-                                                (_("Überblenden:"), eigen),
+        for zeile, (text, widget) in enumerate(((_("Title below the photo:"), eingabe),
+                                                (_("Picture frame:"), combo),
+                                                (_("Blend:"), eigen),
                                                 ("", regler))):
             lab = Gtk.Label(label=text, xalign=0)
             grid.attach(lab, 0, zeile, 1, 1)
@@ -2020,47 +2022,47 @@ class EichenbaumView(NavigationView):
     def _zierschilde():
         """Die alten Schildformen aus eichenbaum_kartusche mit ihren Namen."""
         return (("oval", _("Oval")),
-                ("tropfen", _("Tropfen")),
-                ("rund", _("Rund")),
-                ("dachschild", _("Wimpelschild")),
-                ("rechteckig", _("Rechteckig mit Spitze")),
-                ("raute", _("Raute")),
-                ("rollwerk", _("Rollwerk")),
-                ("rahmen", _("Rahmen mit Lilie")),
-                ("renaissance", _("Renaissance mit Rolle")),
-                ("spangen", _("Rollwerk mit Spangen")),
-                ("akanthus", _("Schild mit Akanthusblättern")),
-                ("zierraute", _("Zierraute mit Maske")),
-                ("turnier", _("Turnierschild")))
+                ("tropfen", _("Teardrop")),
+                ("rund", _("Round")),
+                ("dachschild", _("Pennant shield")),
+                ("rechteckig", _("Rectangular with point")),
+                ("raute", _("Lozenge")),
+                ("rollwerk", _("Strapwork")),
+                ("rahmen", _("Frame with lily")),
+                ("renaissance", _("Renaissance with scroll")),
+                ("spangen", _("Strapwork with clasps")),
+                ("akanthus", _("Shield with acanthus leaves")),
+                ("zierraute", _("Ornate lozenge with mask")),
+                ("turnier", _("Tournament shield")))
 
     @staticmethod
     def _bannerformen():
-        return (("haengend", _("Hängende Enden")),
-                ("schwalbe", _("Schwalbenschwanz")),
-                ("bogen", _("Hoher Bogen")),
-                ("rollen", _("Eingerollte Enden")),
-                ("flatternd", _("Flatternde Enden")),
-                ("welle", _("Geschwungen mit Schnecken")),
-                ("jp_querrolle", _("Japanische Querrolle")),
-                ("jp_haengerolle", _("Japanische Hängerolle")),
-                ("jp_vorhang", _("Japanischer Vorhang (Noren)")),
-                ("jp_faecher", _("Japanischer Fächer")),
-                ("jp_holztafel", _("Japanische Holztafel (Ema)"))) + EichenbaumView._zierschilde()
+        return (("haengend", _("Hanging ends")),
+                ("schwalbe", _("Swallowtail")),
+                ("bogen", _("High arch")),
+                ("rollen", _("Rolled-up ends")),
+                ("flatternd", _("Fluttering ends")),
+                ("welle", _("Wavy with scrolled ends")),
+                ("jp_querrolle", _("Japanese handscroll")),
+                ("jp_haengerolle", _("Japanese hanging scroll")),
+                ("jp_vorhang", _("Japanese curtain (noren)")),
+                ("jp_faecher", _("Japanese fan")),
+                ("jp_holztafel", _("Japanese wooden plaque (ema)"))) + EichenbaumView._zierschilde()
 
     def _banner_fenster(self):
         """Fenster mit allen Einstellungen des Banners.
         Liefert (Fenster, Funktion für die gewählten Werte)."""
         w = self.werte
-        dlg = Gtk.Dialog(title=_("Einstellungen des Banners"),
+        dlg = Gtk.Dialog(title=_("Banner settings"),
                          transient_for=self.uistate.window, modal=True)
-        dlg.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL,
-                        _("Übernehmen"), Gtk.ResponseType.OK)
+        dlg.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL,
+                        _("Apply", "button"), Gtk.ResponseType.OK)
         dlg.set_default_response(Gtk.ResponseType.OK)
         grid = Gtk.Grid(column_spacing=10, row_spacing=8)
         grid.set_border_width(12)
         dlg.get_content_area().add(grid)
 
-        def groesse(key, von, bis, null=1, namen=(_("klein"), _("groß"))):
+        def groesse(key, von, bis, null=1, namen=(_("small"), _("large"))):
             sc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, von, bis, 0.05)
             sc.set_value(float(w[key]))
             sc.set_draw_value(False)
@@ -2069,7 +2071,7 @@ class EichenbaumView(NavigationView):
                 sc.add_mark(wert, Gtk.PositionType.BOTTOM, name)
             return sc
         regler = groesse("banner_groesse", 0.4, 2.5)
-        biegung = groesse("banner_biegung", -1, 1, 0, (_("nach unten"), _("nach oben")))
+        biegung = groesse("banner_biegung", -1, 1, 0, (_("down"), _("up")))
         titel_gr = groesse("banner_titel_groesse", 0.5, 1.8)
         unter_gr = groesse("banner_unter_groesse", 0.5, 2.2)
         titel_art = self._schriftknopf(w["schrift_banner"])
@@ -2083,7 +2085,7 @@ class EichenbaumView(NavigationView):
         titel_art.connect("font-set", titel_gewaehlt)
         eingabe = Gtk.Entry()
         eingabe.set_text(w["banner_text"])
-        eingabe.set_placeholder_text(_("Stammbaum der Familie …"))
+        eingabe.set_placeholder_text(_("Family tree of the … family"))
         eingabe.set_activates_default(True)
         form = Gtk.ComboBoxText()
         for wert, name in self._bannerformen():
@@ -2095,10 +2097,10 @@ class EichenbaumView(NavigationView):
         form.connect("changed", biegsam)
         biegsam()
         lage = Gtk.ComboBoxText()
-        for wert, name in (("unten", _("unten")), ("oben", _("oben"))):
+        for wert, name in (("unten", _("bottom")), ("oben", _("top"))):
             lage.append(wert, name)
         lage.set_active_id(w["banner_pos"])
-        jahre = Gtk.CheckButton(label=_("Zeitraum im Banner"))
+        jahre = Gtk.CheckButton(label=_("Period in the banner"))
         jahre.set_active(bool(w["zeitraum"]))
 
         def jahre_da(*_a):
@@ -2106,9 +2108,9 @@ class EichenbaumView(NavigationView):
                 widget.set_sensitive(jahre.get_active())
         jahre.connect("toggled", jahre_da)
         jahre_da()
-        heim = Gtk.Button(label=_("Zurück an den Ausgangsplatz"))
-        heim.set_tooltip_text(_("Das Banner lässt sich im Bild mit der Maus verschieben. "
-                                "Hier kommt es wieder an seinen üblichen Platz."))
+        heim = Gtk.Button(label=_("Back to original position"))
+        heim.set_tooltip_text(_("The banner can be moved in the picture with the mouse. This puts it back in its "
+                                "usual place."))
         heim.set_sensitive(bool(w["banner_x"] or w["banner_y"]))
         zurueck = []
 
@@ -2116,17 +2118,17 @@ class EichenbaumView(NavigationView):
             zurueck.append(True)
             knopf.set_sensitive(False)
         heim.connect("clicked", heim_holen)
-        for zeile, (text, widget) in enumerate(((_("Größe des Banners:"), regler),
-                                                (_("Banner-Text:"), eingabe),
-                                                (_("Bannerform:"), form),
-                                                (_("Biegung des Banners:"), biegung),
+        for zeile, (text, widget) in enumerate(((_("Banner size:"), regler),
+                                                (_("Banner text:"), eingabe),
+                                                (_("Banner shape:"), form),
+                                                (_("Banner curve:"), biegung),
                                                 (_("Banner:"), lage),
                                                 ("", heim),
-                                                (_("Schrift der Überschrift:"), titel_art),
-                                                (_("Größe der Überschrift:"), titel_gr),
+                                                (_("Title font:"), titel_art),
+                                                (_("Title size:"), titel_gr),
                                                 ("", jahre),
-                                                (_("Schrift des Zeitraums:"), unter_art),
-                                                (_("Größe des Zeitraums:"), unter_gr))):
+                                                (_("Font of the period:"), unter_art),
+                                                (_("Size of the period:"), unter_gr))):
             grid.attach(Gtk.Label(label=text, xalign=0), 0, zeile, 1, 1)
             grid.attach(widget, 1, zeile, 1, 1)
         regler.grab_focus()
@@ -2165,32 +2167,32 @@ class EichenbaumView(NavigationView):
     def _hintergruende(self, mit_bild=False):
         """Auswahl der Hintergründe; das eigene Bild nur, wenn es eines gibt."""
         eiche = (self.werte.get("baumart") or "eiche") in ("eiche", "eiche_gemalt")
-        paare = [("pergament", _("Pergament") if eiche else _("passend zur Baumart")),
-                 ("weiss", _("weiß")), ("keiner", _("kein Hintergrund")),
-                 ("foto_herbstwald.jpg", _("Bild: Herbstwald")),
-                 ("foto_see.jpg", _("Bild: See im Morgennebel")),
-                 ("foto_burg.jpg", _("Bild: Tal mit Burgruine")),
-                 ("foto_bambus.jpg", _("Bild: Bambuswald")),
-                 ("foto_alpen.jpg", _("Bild: Alpensee")),
-                 ("foto_dorf.jpg", _("Bild: Altes Dorf")),
-                 ("foto_buchenwald.jpg", _("Bild: Buchenwald im Frühling")),
-                 ("foto_winter.jpg", _("Bild: Winterlandschaft")),
-                 ("foto_kueste.jpg", _("Bild: Ostseeküste")),
-                 ("foto_rhein.jpg", _("Bild: Burg am Rhein")),
-                 ("foto_sterne.jpg", _("Bild: Sternennacht")),
-                 ("foto_herbst.jpg", _("Bild: Herbsttal"))]
+        paare = [("pergament", _("parchment") if eiche else _("matching the tree style")),
+                 ("weiss", _("white")), ("keiner", _("no background")),
+                 ("foto_herbstwald.jpg", _("Picture: autumn forest")),
+                 ("foto_see.jpg", _("Picture: lake in morning mist")),
+                 ("foto_burg.jpg", _("Picture: valley with castle ruins")),
+                 ("foto_bambus.jpg", _("Picture: bamboo forest")),
+                 ("foto_alpen.jpg", _("Picture: alpine lake")),
+                 ("foto_dorf.jpg", _("Picture: old village")),
+                 ("foto_buchenwald.jpg", _("Picture: beech forest in spring")),
+                 ("foto_winter.jpg", _("Picture: winter landscape")),
+                 ("foto_kueste.jpg", _("Picture: Baltic Sea coast")),
+                 ("foto_rhein.jpg", _("Picture: castle on the Rhine")),
+                 ("foto_sterne.jpg", _("Picture: starry night")),
+                 ("foto_herbst.jpg", _("Picture: autumn valley"))]
         if mit_bild or self.werte.get("hintergrund_bild"):
-            paare.append(("bild", _("eigenes Bild")))
+            paare.append(("bild", _("own picture")))
         return paare
 
     def _hintergrund_fenster(self):
         """Fenster zum Wechseln des Hintergrunds.
         Liefert (Fenster, Funktion für die gewählten Werte, Bild setzen)."""
         w = self.werte
-        dlg = Gtk.Dialog(title=_("Hintergrund einstellen"),
+        dlg = Gtk.Dialog(title=_("Set background"),
                          transient_for=self.uistate.window, modal=True)
-        dlg.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL,
-                        _("Übernehmen"), Gtk.ResponseType.OK)
+        dlg.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL,
+                        _("Apply", "button"), Gtk.ResponseType.OK)
         dlg.set_default_response(Gtk.ResponseType.OK)
         grid = Gtk.Grid(column_spacing=10, row_spacing=8)
         grid.set_border_width(12)
@@ -2199,7 +2201,7 @@ class EichenbaumView(NavigationView):
         for wert, name in self._hintergruende(True):
             art.append(wert, name)
         art.set_active_id(w["hintergrund"])
-        waehlen = Gtk.Button(label=_("Bild auswählen …"))
+        waehlen = Gtk.Button(label=_("Choose picture …"))
         hinweis = Gtk.Label(xalign=0)
         hinweis.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
         hinweis.set_max_width_chars(40)
@@ -2210,10 +2212,10 @@ class EichenbaumView(NavigationView):
         eigen = w["hintergrund"] == "bild"
         hoch = w["hintergrund_hoch"] if w["hintergrund_hoch"] is not None else w["hintergrund_lage"] if eigen else 1.0
         for wert_, von, bis, marken in (
-                (w["hintergrund_hell"], 0, 0.8, ((0, _("gar nicht")), (0.8, _("stark")))),
-                (w["hintergrund_groesse"], 0.2, 3, ((0.2, _("klein")), (1, _("füllt das Blatt")), (3, _("groß")))),
-                (w["hintergrund_lage"], 0, 1, ((0, _("links")), (1, _("rechts")))),
-                (hoch, 0, 1, ((0, _("oben")), (1, _("unten"))))):
+                (w["hintergrund_hell"], 0, 0.8, ((0, _("not at all")), (0.8, _("strongly")))),
+                (w["hintergrund_groesse"], 0.2, 3, ((0.2, _("small")), (1, _("fills the sheet")), (3, _("large")))),
+                (w["hintergrund_lage"], 0, 1, ((0, _("left")), (1, _("right")))),
+                (hoch, 0, 1, ((0, _("top")), (1, _("bottom"))))):
             sc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, von, bis, 0.05)
             sc.set_value(float(wert_))
             sc.set_draw_value(False)
@@ -2232,8 +2234,8 @@ class EichenbaumView(NavigationView):
             geaendert = eichenbaum_foto.ersatz(vorlage)
             datei = pfad[0] if wahl == "bild" else geaendert or eichenbaum_foto.original(vorlage) or ""
             hinweis.set_text(os.path.basename(pfad[0]) if wahl == "bild" and pfad[0]
-                             else _("noch kein Bild ausgewählt") if wahl == "bild"
-                             else _("Von Ihnen geändertes Bild") if geaendert else "")
+                             else _("no picture chosen yet") if wahl == "bild"
+                             else _("Picture changed by you") if geaendert else "")
             bild = None
             if datei:
                 try:
@@ -2241,7 +2243,7 @@ class EichenbaumView(NavigationView):
                     bild = bild.apply_embedded_orientation() or bild
                 except GLib.Error:
                     bild = None
-                    hinweis.set_text(_("Dieses Bild lässt sich nicht lesen. Bitte ein anderes wählen."))
+                    hinweis.set_text(_("This picture cannot be read. Please choose another one."))
             vorschau.set_from_pixbuf(bild)
             for sc in regler:
                 sc.set_sensitive(bild is not None and (wahl != "pergament" or bool(geaendert or eichenbaum_foto.original(vorlage))))
@@ -2253,9 +2255,9 @@ class EichenbaumView(NavigationView):
             zeigen()
 
         def datei_waehlen(_b):
-            wahl = Gtk.FileChooserDialog(title=_("Bild für den Hintergrund auswählen"), parent=dlg,
+            wahl = Gtk.FileChooserDialog(title=_("Choose a picture for the background"), parent=dlg,
                                          action=Gtk.FileChooserAction.OPEN)
-            wahl.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL, _("Öffnen"), Gtk.ResponseType.OK)
+            wahl.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Open"), Gtk.ResponseType.OK)
             wahl.add_filter(self._bilderfilter())
             if pfad[0] and os.path.isdir(os.path.dirname(pfad[0])):
                 wahl.set_current_folder(os.path.dirname(pfad[0]))
@@ -2264,25 +2266,25 @@ class EichenbaumView(NavigationView):
             if datei:
                 nimm(datei)
         waehlen.connect("clicked", datei_waehlen)
-        ordner = Gtk.Button(label=_("Bilderordner öffnen"))
-        ordner.set_tooltip_text(_("Öffnet den Ordner mit allen Hintergrundbildern. Dort können Sie jedes Bild "
-                                  "bearbeiten oder durch ein anderes mit demselben Namen ersetzen. "
-                                  "Ein gelöschtes Bild wird wieder zum Original."))
+        ordner = Gtk.Button(label=_("Open picture folder"))
+        ordner.set_tooltip_text(_("Opens the folder with all background pictures. There you can edit any picture "
+                                  "or replace it with another one of the same name. A deleted picture reverts to "
+                                  "the original."))
 
         def ordner_oeffnen(_b):
             try:
                 ziel = eichenbaum_foto.bilder_anlegen()
             except OSError:
-                hinweis.set_text(_("Der Bilderordner lässt sich nicht anlegen."))
+                hinweis.set_text(_("The picture folder cannot be created."))
                 return
             from gramps.gui.utils import open_file_with_default_application
             open_file_with_default_application(ziel, self.uistate)
         ordner.connect("clicked", ordner_oeffnen)
         art.connect("changed", zeigen)
-        for zeile, (text, widget) in enumerate(((_("Hintergrund:"), art), ("", waehlen), ("", ordner),
-                                                ("", vorschau), ("", hinweis), (_("Aufhellen:"), regler[0]),
-                                                (_("Bildgröße:"), regler[1]),
-                                                (_("Bild seitlich:"), regler[2]), (_("Bild in der Höhe:"), regler[3]))):
+        for zeile, (text, widget) in enumerate(((_("Background:"), art), ("", waehlen), ("", ordner),
+                                                ("", vorschau), ("", hinweis), (_("Lighten:"), regler[0]),
+                                                (_("Picture size:"), regler[1]),
+                                                (_("Picture sideways:"), regler[2]), (_("Picture height position:"), regler[3]))):
             grid.attach(Gtk.Label(label=text, xalign=0), 0, zeile, 1, 1)
             grid.attach(widget, 1, zeile, 1, 1)
         zeigen()
@@ -2314,12 +2316,12 @@ class EichenbaumView(NavigationView):
     def _hintergrund_menue(self, ev, px, py):
         """Rechtsklick auf eine freie Stelle."""
         menu = Gtk.Menu()
-        eintraege = [(_("Foto hinzufügen …"), lambda: self._fotos_hinzufuegen((px, py))),
-                     (_("Hintergrundbild wechseln …"), self._hintergrund_einstellungen)]
+        eintraege = [(_("Add photo …"), lambda: self._fotos_hinzufuegen((px, py))),
+                     (_("Change background picture …"), self._hintergrund_einstellungen)]
         if self.bildpult is not None and self.bildpult.moeglich():
-            eintraege.append((_("Hintergrundbild mit der Maus anpassen …"), self.bildpult.oeffnen))
+            eintraege.append((_("Adjust background picture with the mouse …"), self.bildpult.oeffnen))
         if self.pult is not None and self.pult.moeglich():
-            wurzeln = (_("Stamm und Wurzeln bearbeiten …"), lambda: self.pult.oeffnen((px, py)))
+            wurzeln = (_("Edit trunk and roots …"), lambda: self.pult.oeffnen((px, py)))
             eintraege.insert(0 if zeichnen.treffer_stamm(self.plan, px, py) else len(eintraege), wurzeln)
         for text, fn in eintraege:
             item = Gtk.MenuItem(label=text)
@@ -2367,21 +2369,21 @@ class EichenbaumView(NavigationView):
         px, py = self._plan_punkt(x, y)
         foto = zeichnen.treffer_foto(self.plan, px, py)
         if foto is not None:
-            tooltip.set_text(_("Foto %d") % self.plan.fotos[foto]["nummer"] + "\n"
-                             + _("Ziehen: Foto verschieben · Rechtsklick: Einstellungen dieses Bildes"))
+            tooltip.set_text(_("Photo %d") % self.plan.fotos[foto]["nummer"] + "\n"
+                             + _("Drag: move photo · Right-click: settings for this picture"))
             return True
         if self._schwebe:
-            tooltip.set_text(_("Klicken: Person bearbeiten · Rechtsklick: weitere Möglichkeiten"))
+            tooltip.set_text(_("Click: edit person · Right-click: more options"))
             return True
         if zeichnen.treffer_banner(self.plan, px, py):
-            tooltip.set_text(_("Ziehen: Banner verschieben · Rechtsklick: Größe und Aussehen des Banners"))
+            tooltip.set_text(_("Drag: move the banner · Right-click: size and appearance of the banner"))
             return True
         x0, y0, x1, y1 = self.plan.bbox
         if x0 <= px <= x1 and y0 <= py <= y1:
             if self._ganz_sichtbar() or zeichnen.treffer_stamm(self.plan, px, py):
-                tooltip.set_text(_("Ziehen: Stammbaum verschieben · Rechtsklick: Foto hinzufügen oder Hintergrund wechseln"))
+                tooltip.set_text(_("Drag: move the tree · Right-click: add a photo or change the background"))
             else:
-                tooltip.set_text(_("Rechtsklick: Foto hinzufügen oder Hintergrund wechseln"))
+                tooltip.set_text(_("Right-click: add a photo or change the background"))
             return True
         return False
 
@@ -2564,10 +2566,10 @@ class EichenbaumView(NavigationView):
 
     def _menue(self, ev, mensch):
         menu = Gtk.Menu()
-        for text, fn in ((_("Person bearbeiten …"), lambda *_a: self._bearbeiten(mensch.handle)),
-                         (_("Als Stammvater nehmen"), lambda *_a: self._setze_person("stammvater", mensch)),
-                         (_("Als Endperson nehmen"), lambda *_a: self._setze_person("endperson", mensch)),
-                         (_("Zur aktiven Person machen"), lambda *_a: self.change_active(mensch.handle))):
+        for text, fn in ((_("Edit person …"), lambda *_a: self._bearbeiten(mensch.handle)),
+                         (_("Use as progenitor"), lambda *_a: self._setze_person("stammvater", mensch)),
+                         (_("Use as top person"), lambda *_a: self._setze_person("endperson", mensch)),
+                         (_("Make active person"), lambda *_a: self.change_active(mensch.handle))):
             item = Gtk.MenuItem(label=text)
             item.connect("activate", fn)
             menu.append(item)
@@ -2596,27 +2598,27 @@ class EichenbaumView(NavigationView):
     def _speichern(self, _knopf):
         if self.plan is None:
             return
-        dlg = Gtk.FileChooserDialog(title=_("Stammbaum speichern"),
+        dlg = Gtk.FileChooserDialog(title=_("Save family tree"),
                                     parent=self.uistate.window,
                                     action=Gtk.FileChooserAction.SAVE)
-        dlg.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL,
-                        _("Speichern"), Gtk.ResponseType.OK)
+        dlg.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL,
+                        _("Save"), Gtk.ResponseType.OK)
         dlg.set_do_overwrite_confirmation(True)
         filter_ = {}
-        for endung, name in (("pdf", _("PDF (zum Drucken, beliebig groß)")),
-                             ("png", _("PNG-Bild")),
-                             ("svg", _("SVG (zum Weiterbearbeiten)"))):
+        for endung, name in (("pdf", _("PDF (for printing, any size)")),
+                             ("png", _("PNG image")),
+                             ("svg", _("SVG (for further editing)"))):
             f = Gtk.FileFilter()
             f.set_name(name)
             f.add_pattern("*." + endung)
             dlg.add_filter(f)
             filter_[f] = endung
         # Größe: Auflösung für PDF und PNG
-        groessen = (("gross", _("Groß (300 dpi, für große Drucke)"), 300.0),
-                    ("mittel", _("Mittel (200 dpi)"), 200.0),
-                    ("klein", _("Klein (100 dpi, für Bildschirm und E-Mail)"), 100.0))
+        groessen = (("gross", _("Large (300 dpi, for large prints)"), 300.0),
+                    ("mittel", _("Medium (200 dpi)"), 200.0),
+                    ("klein", _("Small (100 dpi, for screen and e-mail)"), 100.0))
         zusatz = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        zusatz.pack_start(Gtk.Label(label=_("Größe:")), False, False, 0)
+        zusatz.pack_start(Gtk.Label(label=_("Size:")), False, False, 0)
         wahl = Gtk.ComboBoxText()
         for key, text, _dpi in groessen:
             wahl.append(key, text)
@@ -2627,7 +2629,7 @@ class EichenbaumView(NavigationView):
         zusatz.show_all()
         dlg.set_extra_widget(zusatz)
         familie = self.stil.familienname if self.stil else ""
-        dlg.set_current_name(("Stammbaum %s.pdf" % familie).replace("  ", " "))
+        dlg.set_current_name(("%s %s.pdf" % (_("Family tree"), familie)).replace("  ", " "))
         if self.werte.get("ordner") and os.path.isdir(self.werte["ordner"]):
             dlg.set_current_folder(self.werte["ordner"])
         if dlg.run() == Gtk.ResponseType.OK:
@@ -2653,18 +2655,18 @@ class EichenbaumView(NavigationView):
         """Speichert im Hintergrund und zeigt Fortschritt und Restzeit."""
         import threading
         import time
-        fenster = Gtk.Dialog(title=_("Stammbaum speichern"),
+        fenster = Gtk.Dialog(title=_("Save family tree"),
                              transient_for=self.uistate.window, modal=True)
-        fenster.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
+        fenster.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         box = fenster.get_content_area()
         box.set_spacing(8)
         box.set_border_width(14)
-        kopf = Gtk.Label(label=_("Speichere %s …") % os.path.basename(pfad))
+        kopf = Gtk.Label(label=_("Saving %s …") % os.path.basename(pfad))
         kopf.set_xalign(0)
         balken = Gtk.ProgressBar()
         balken.set_show_text(True)
         balken.set_size_request(420, -1)
-        rest = Gtk.Label(label=_("Restzeit wird berechnet …"))
+        rest = Gtk.Label(label=_("Calculating remaining time …"))
         rest.set_xalign(0)
         for w in (kopf, balken, rest):
             box.pack_start(w, False, False, 0)
@@ -2673,19 +2675,19 @@ class EichenbaumView(NavigationView):
         def zeit_text(sek):
             sek = int(round(sek))
             if sek < 60:
-                return _("%d Sekunden") % max(1, sek)
-            return _("%(m)d Min. %(s)02d s") % {"m": sek // 60, "s": sek % 60}
+                return _("%d seconds") % max(1, sek)
+            return _("%(m)d min %(s)02d s") % {"m": sek // 60, "s": sek % 60}
 
         def anzeigen(i, n):
             if zustand["fertig"]:
                 return False
             balken.set_fraction(i / max(1, n))
-            balken.set_text(_("Teil %(i)d von %(n)d") % {"i": min(i + 1, n), "n": n})
+            balken.set_text(_("Part %(i)d of %(n)d") % {"i": min(i + 1, n), "n": n})
             if zustand["abbruch"]:
-                rest.set_text(_("Wird abgebrochen …"))
+                rest.set_text(_("Cancelling …"))
             elif i > 0:
                 vergangen = time.time() - zustand["start"]
-                rest.set_text(_("Noch etwa %s") % zeit_text(vergangen / i * (n - i)))
+                rest.set_text(_("About %s remaining") % zeit_text(vergangen / i * (n - i)))
             return False
 
         def melde(i, n):
@@ -2700,13 +2702,13 @@ class EichenbaumView(NavigationView):
                     os.remove(pfad)
                 except OSError:
                     pass
-                self.info.set_text(_("Speichern abgebrochen"))
+                self.info.set_text(_("Saving cancelled"))
             elif fehler is not None:
                 from gramps.gui.dialog import ErrorDialog
-                ErrorDialog(_("Speichern fehlgeschlagen"), str(fehler),
+                ErrorDialog(_("Saving failed"), str(fehler),
                             parent=self.uistate.window)
             else:
-                self.info.set_text(_("Gespeichert: %s") % pfad)
+                self.info.set_text(_("Saved: %s") % pfad)
             return False
 
         def arbeit():
@@ -2723,7 +2725,7 @@ class EichenbaumView(NavigationView):
 
         def antwort(_d, _r):
             zustand["abbruch"] = True
-            rest.set_text(_("Wird abgebrochen …"))
+            rest.set_text(_("Cancelling …"))
 
         fenster.connect("response", antwort)
         fenster.connect("delete-event", lambda *_a: True)

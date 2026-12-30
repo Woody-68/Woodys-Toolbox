@@ -29,6 +29,14 @@ from bisect import bisect_right, insort
 
 from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
 SPALT = 22  # waagerechter Abstand zwischen den Spalten
 LUFT = 10  # senkrechter Abstand
 RAND = 14
@@ -125,7 +133,7 @@ def _hoehen(spalte, wunsch, hoehe):
             wert, zahl = bloecke.pop()
             wert2, zahl2 = bloecke[-1]
             bloecke[-1] = [(wert * zahl + wert2 * zahl2) / (zahl + zahl2), zahl + zahl2]
-    werte = [wert for wert, zahl in bloecke for _ in range(zahl)]
+    werte = [wert for wert, zahl in bloecke for _nr in range(zahl)]
     return {k: w + v for k, w, v in zip(spalte, werte, versatz)}
 
 
@@ -138,7 +146,7 @@ def anordnen(knoten, kanten, wurzel):
     ebene, rueck = _ebenen(knoten, [k[:2] for k in kanten], wurzel)
     breite = {("k", k): g[0] for k, g in knoten.items()}
     hoehe = {("k", k): g[1] for k, g in knoten.items()}
-    spalten = [[] for _ in range(2 * max(ebene.values()) + 1)]
+    spalten = [[] for _nr in range(2 * max(ebene.values()) + 1)]
     rechts = {("k", k): [] for k in knoten}
     links = {("k", k): [] for k in knoten}
     ketten = []
@@ -718,9 +726,9 @@ class Diagramm:
             cr.set_source_rgb(*farben["neu"])
             cr.set_line_width(4)
             cr.stroke()
-        titel = "„%s“" % self.knoten[self._griff[0]].titel
+        titel = _("“%s”") % self.knoten[self._griff[0]].titel
         if ziel is not None:
-            titel += "\nzusammenführen mit „%s“" % self.knoten[ziel].titel
+            titel += _("\nmerge with “%s”") % self.knoten[ziel].titel
         layout = self._schrift(titel, 230, fett=True)
         b, h = layout.get_pixel_size()
         x, y = self._zug[0] / self.zoom + 12, self._zug[1] / self.zoom + 12

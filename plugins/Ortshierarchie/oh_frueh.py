@@ -37,6 +37,7 @@ import struct
 import sys
 import urllib.parse
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceType, Url, UrlType
 from gramps.gen.utils.place import conv_lat_lon
 
@@ -46,13 +47,21 @@ from oh_luecke import (
     KURZ, _aussen, _innen, _mache_vorrang, _ohne, _schnitt, _stoert, _vereint, zeit,
 )  # fmt: skip
 
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
 LETZTES, UEBERSEE = 1850, 1950  # wo die Karte erst spät beginnt, reicht sie bis 1950
 QUELLE = "Cliopatria 0.2.2 (Seshat Global History Databank)"
 ADRESSE = kern.FRUEH_ADRESSE
 NENNUNG = (
-    "Geschichtskarte: Cliopatria 0.2.2, Seshat Global History Databank, J. S. Bennett u. a. "
-    "(2025), Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Gekürzt auf die Jahre "
-    "1 bis 1950, Grenzen vereinfacht, Namen deutsch nach Wikidata."
+    _(
+        "Historical map: Cliopatria 0.2.2, Seshat Global History Databank, J. S. Bennett et "
+        "al. (2025), license CC BY 4.0 (creativecommons.org/licenses/by/4.0). Shortened to "
+        "the years 1 to 1950, borders simplified, names in German based on Wikidata."
+    )
 )
 REICH, KRONE = "Heiliges Römisches Reich", 962  # die Karte rechnet es ab 922
 KURZZEIT = 6 * kern.JAHR  # kürzere Herrschaft war oft nur eine Besetzung
@@ -225,7 +234,7 @@ class _Einordnung:
 class KartenHierarchie:
     """Gleiche Schnittstelle wie GovHierarchie, damit `Planer` sie versteht."""
 
-    herkunft = "Geschichtskarte"
+    herkunft = _("Historical map")
     wurzel = "ort"
     haupt, weitere, vollstaendig, fehlend = None, {}, False, {}
     einordnung = _Einordnung()
@@ -330,7 +339,7 @@ def bezugsorte(db, wurzel):
 
 
 def _staat(db, handle):
-    return int(kern.ort(db, handle).get_type()) == PlaceType.COUNTRY
+    return kern.grund(kern.ort(db, handle).get_type()) == PlaceType.COUNTRY
 
 
 def _mitte(von, bis):
@@ -387,19 +396,19 @@ class Suche:
 
     def _selbst(self):
         """„Königreich Böhmen“ auf der Karte kann der gewählte Ort selbst sein"""
-        rang = kern.RANG.get(int(self.ort.get_type()))
+        rang = kern.RANG.get(kern.grund(self.ort.get_type()))
         if rang is not None and rang > 5:
             return  # Stadt oder Dorf, das nur so heißt wie das Land
         namen = kern.ortsnamen(self.ort)
         for titel in self.treffer:
             if titel != self.hier.wurzel and kern.norm(titel) in namen:
-                self.treffer[titel] = kern.Treffer(self.handle, kern.SICHER, "gewählter Ort")
+                self.treffer[titel] = kern.Treffer(self.handle, kern.SICHER, _("chosen place"))
 
     def _umbenannt(self, getrennt):
         """„Herzogtum Böhmen“ kann der gewählte Ort unter früherem Namen sein: erst fragen"""
         import oh_umbenannt as umbenannt  # braucht selbst die Karte
 
-        rang = kern.RANG.get(int(self.ort.get_type()))
+        rang = kern.RANG.get(kern.grund(self.ort.get_type()))
         if rang is not None and rang > 5:
             return
         eigene = [n.get_value() for n in self.ort.get_all_names() if n.get_value()]
@@ -415,7 +424,7 @@ class Suche:
             if wechsel and (not anderer or kern.trennbar(self.db, self.handle, anderer)):
                 self.umbenannt[titel] = wechsel
                 self.treffer[titel] = kern.Treffer(
-                    None, kern.MEHRDEUTIG, "vielleicht nur umbenannt",
+                    None, kern.MEHRDEUTIG, _("perhaps only renamed"),
                     [anderer] if anderer else [],
                 )  # fmt: skip
 
@@ -429,13 +438,13 @@ class Suche:
             return
         belegt = {t.handle for t in self.treffer.values() if t.handle}
         for place in self.db.iter_places():
-            rang = kern.RANG.get(int(place.get_type()))
+            rang = kern.RANG.get(kern.grund(place.get_type()))
             if place.handle in belegt or (rang is not None and rang > 5):
                 continue
             for name in kern.ortsnamen(place):
                 if name in offen:
                     self.treffer[offen.pop(name)] = kern.Treffer(
-                        place.handle, kern.PRUEFEN, "gleicher Name, andere Art"
+                        place.handle, kern.PRUEFEN, _("same name, different type")
                     )
                     belegt.add(place.handle)
                     break
@@ -481,56 +490,59 @@ class Suche:
         gruende = []
         darueber = list(dict.fromkeys(a.oben for a in teile if a.oben and a.oben != ziel))
         if darueber:
-            gruende.append("Gehörte zum Reich darüber: %s." % ", ".join(darueber))
+            gruende.append(_("Belonged to the realm above: %s.") % ", ".join(darueber))
         if weg:
             jetzt = kern.ort(db, weg[0]).get_name().get_value()
             if treffer.handle is None or weg[-1] != treffer.handle:
                 kette = [kern.ort(db, h).get_name().get_value() for h in weg]
-                gruende.append("In Gramps steht für diese Zeit: %s." % " → ".join(kette))
+                gruende.append(_("Gramps has for this period: %s.") % " → ".join(kette))
             if any(
                 _stoert(kern.wirksam(r.get_date_object()), teil)
                 for r in kern.ort(db, handle).get_placeref_list()
             ):
-                gruende.append("„%s“ wird in dieser Zeit ausgespart." % jetzt)
+                gruende.append(_("“%s” is left out in this period.") % jetzt)
         if not all(a.innen for a in teile):
             gruende.append(
-                "Achtung: Der Ort liegt auf der Karte knapp neben diesem Gebiet."
+                _("Caution: On the map the place lies just next to this territory.")
             )
         elif min(a.weit for a in teile) < NAH:
             gruende.append(
-                "Achtung: Auf der Karte sind es zeitweise nur etwa %d km bis zur Grenze "
-                "oder Küste." % max(1, round(min(a.weit for a in teile)))
+                _("Caution: On the map it is at times only about %d km to the border or coast.") % max(1, round(min(a.weit for a in teile)))
             )
         if teil[1] - teil[0] < KURZZEIT:
-            gruende.append("Nur wenige Jahre, vielleicht war es nur eine Besetzung.")
+            gruende.append(_("Only a few years, perhaps it was just an occupation."))
         tun = _mache_vorrang(
-            ziel, teil, [_url(ADRESSE, "Quelle für die frühe Zeit: " + QUELLE)]
+            ziel, teil, [_url(ADRESSE, _("Source for the early period: ") + QUELLE)]
         )
         if self.planer.unklar(ziel) in self.umbenannt:
             tun = None
             gruende.append(
-                "Nicht auswählbar: „%s“ ist vielleicht „%s“ selbst und hieß nur anders. "
-                "Bitte zuerst auf „Klären …“ klicken." % (self.planer.unklar(ziel), name)
+                _(
+                    "Cannot be selected: “%s” is perhaps “%s” itself under a different name. "
+                    "Please click “Clarify …” first."
+                ) % (self.planer.unklar(ziel), name)
             )
         elif self.planer.offen(ziel):
             tun = None
             gruende.append(
-                "Nicht auswählbar: In Gramps gibt es mehrere gleichnamige Orte dazu. "
-                "Bitte zuerst rechts auf „Klären …“ klicken."
+                _(
+                    "Cannot be selected: there are several places of the same name for this "
+                    "in Gramps. Please first click “Clarify …” on the right."
+                )
             )
         elif treffer.handle:
-            gruende.append("In Gramps: %s." % kern.bezeichnung(kern.ort(db, treffer.handle)))
+            gruende.append(_("In Gramps: %s.") % kern.bezeichnung(kern.ort(db, treffer.handle)))
             if treffer.guete == kern.PRUEFEN:
-                gruende.append("Bitte prüfen, ob das derselbe Ort ist.")
+                gruende.append(_("Please check whether this is the same place."))
         else:
-            gruende.append("Wird neu angelegt.")
+            gruende.append(_("Will be created."))
         text = "%s  →  %s,  %s" % (name, ziel, zeit(teil))
         self._dazu(handle, text, gruende, tun, self.hier.adresse(ziel), bool(weg))
         neu = self.vorschlaege[-1]
         neu.unklar = self.planer.unklar(ziel)
         neu.ziel, neu.ziel_name, neu.teil = ziel, ziel, teil
         neu.achtung = treffer.guete == kern.PRUEFEN or any(
-            g.startswith(("Achtung", "Nur wenige Jahre")) for g in gruende
+            g.startswith((_("Caution"), _("Only a few years"))) for g in gruende
         )
 
     raster = staticmethod(_raster)
@@ -545,28 +557,30 @@ class Suche:
         gruende, links = list(gruende), []
         if stufe is not None:
             if stufe.satz:
-                gruende.insert(0, "%s: „%s“." % (stufe.herkunft(), stufe.satz[:400].rstrip(". ")))
+                gruende.insert(0, _("%s: “%s”.") % (stufe.herkunft(), stufe.satz[:400].rstrip(". ")))
             if stufe.hinweis:
                 gruende.append(stufe.hinweis)
             fundstelle = stufenmodul.adresse(stufe.artikel)
             if fundstelle:
-                links = [_url(fundstelle, "Fundstelle für „%s“: %s" % (titel, stufe.herkunft()))]
+                links = [_url(fundstelle, _("Reference for “%s”: %s") % (titel, stufe.herkunft()))]
         aendert = any(
             _stoert(kern.wirksam(r.get_date_object()), teil)
             for r in kern.ort(db, handle).get_placeref_list()
         )
         if aendert:
-            gruende.append("Deine jetzigen Oberorte mit Datum werden in dieser Zeit ausgespart.")
+            gruende.append(_(
+                "Your current enclosing places with dates are left out in this period."
+            ))
         tun = _mache_vorrang(ziel, teil, links)
         if self.planer.offen(ziel):
             tun = None
-            gruende.append("Nicht auswählbar: Bitte zuerst rechts auf „Klären …“ klicken.")
+            gruende.append(_("Cannot be selected: please first click “Clarify …” on the right."))
         elif treffer.handle:
-            gruende.append("In Gramps: %s." % kern.bezeichnung(kern.ort(db, treffer.handle)))
+            gruende.append(_("In Gramps: %s.") % kern.bezeichnung(kern.ort(db, treffer.handle)))
             if treffer.guete == kern.PRUEFEN:
-                gruende.append("Bitte prüfen, ob das derselbe Ort ist.")
+                gruende.append(_("Please check whether this is the same place."))
         else:
-            gruende.append("Wird neu angelegt.")
+            gruende.append(_("Will be created."))
         self._dazu(
             handle, "%s  →  %s,  %s" % (name, titel, zeit(teil)), gruende, tun,
             stufenmodul.adresse(stufe.artikel) if stufe else self.hier.adresse(ziel), aendert,
@@ -579,7 +593,7 @@ class Suche:
 
     def _dazu(self, handle, text, gruende, tun, adresse, aendert):
         aktion = kern.Aktion(
-            handle, kern.bezeichnung(kern.ort(self.db, handle)), "Oberort ergänzen", "",
+            handle, kern.bezeichnung(kern.ort(self.db, handle)), _("Add enclosing place"), "",
             text, False, tun,
         )  # fmt: skip
         self.vorschlaege.append(
@@ -624,13 +638,13 @@ class Suche:
     def eigener(self, handle):
         """Selbst gewählten Oberort für Zeiten ohne Karte vorschlagen; Fehler oder None"""
         if handle == self.handle or self.handle in kern.vorfahren(self.db, handle):
-            return "Dieser Ort liegt selbst in „%s“." % self.name
+            return _("This place itself lies in “%s”.") % self.name
         name = kern.ort(self.db, handle).get_name().get_value()
         self.planer.treffer.setdefault(handle, kern.Treffer(handle, kern.SICHER, ""))
         for teil in self.leer:
             self._dazu(
                 self.handle, "%s  →  %s,  %s" % (self.name, name, zeit(teil)),
-                ["Von dir gewählt, ohne Fundstelle."], _mache_vorrang(handle, teil), None,
+                [_("Chosen by you, without a reference.")], _mache_vorrang(handle, teil), None,
                 False,
             )  # fmt: skip
             neu = self.vorschlaege[-1]

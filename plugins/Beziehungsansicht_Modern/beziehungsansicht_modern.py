@@ -29,13 +29,15 @@
 #               Paten, Zeugen, Verknüpfungen)
 #   3. Kugel  – alle Verbindungen auf einer drehbaren Kugel
 #               (beziehungsansicht_kugel.py)
-# Rechts: Lebensereignisse, Beteiligte, Quellen, Medien …
+# Lebensereignisse, Beteiligte, Quellen, Medien … zeigt das Gramplet
+# "Ereignisse und Quellen" (beziehungsansicht_leiste.py) in der rechten Leiste.
+# Nur Netz und Kugel zeichnen dafür eine eigene Spalte, wenn es dort fehlt.
 #
 # Das Aussehen von Gramps verändert dieses Plugin nicht. Die Stile unten
 # gelten nur für die eigenen Elemente der Ansicht (Klassen "mrv-...").
 # Das Gramplet "Ereigniskarte" ist ein eigenes Plugin (Ordner
-# Gramplet_Ereigniskarte); diese Ansicht fügt es beim ersten Start in die
-# untere Leiste ein.
+# Gramplet_Ereigniskarte); diese Ansicht legt beide Gramplets beim ersten
+# Start einmalig in ihre Leisten (_ensure_bars).
 #
 
 import html
@@ -55,8 +57,18 @@ from gramps.gen.utils.db import get_birth_or_fallback, get_death_or_fallback
 from gramps.gui.editors import EditCitation, EditEvent, EditFamily, EditPerson
 from gramps.plugins.view.relview import RelationshipView
 
-# Übersetzungen (Deutsch ist die Grundsprache, Tabellen in beziehungsansicht_sprache.py)
-from beziehungsansicht_sprache import _  # noqa: E402
+# Übersetzungen: Texte stehen englisch im Programm, Deutsch und die übrigen Sprachen in po/
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
+
+
+def N_(text):
+    """Text nur zum Übersetzen vormerken; übersetzt wird erst beim Anzeigen."""
+    return text
+
 from beziehungsansicht_kugel import KugelNetz  # noqa: E402
 from beziehungsansicht_buehne import Buehne, fills_screen, key_action, monitor_geometry  # noqa: E402
 from beziehungsansicht_info import info_knopf  # noqa: E402
@@ -154,7 +166,20 @@ _NET_GENERATIONS_DOWN = 1
 _EVENTMAP_ID = "grampsmodern_eventmap"
 _EVENTMAP_FLAG = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "ereigniskarte_eingerichtet.txt"
-)
+)   # bis 0.30: Ereigniskarte war schon einmal eingefügt (wird nur noch gelesen)
+
+# Personendaten als Gramplet in der rechten Leiste (beziehungsansicht_leiste.py)
+_INFO_ID = "beziehungsansicht_personendaten"
+# Einstellung "leisten_stand": welche einmalige Umstellung der Leisten schon lief
+_BARS_VERSION = 1
+# So hoch wird die untere Leiste, wenn die Ereigniskarte neu hineinkommt
+_MAP_ROOM = 320
+# Breite der eigenen Spalte neben Netz und Kugel
+_INFO_WIDTH = {"klein": 290, "gross": 400}
+
+
+def _info_width():
+    return _INFO_WIDTH.get(_load_settings().get("groesse"), 330)
 
 # ------------------------------------------------------------------------
 #
@@ -419,7 +444,7 @@ class _ScanViewer:
         self.pixbuf = None
         self.drag = None
         title = "%s %s" % (str(event.get_type()), get_date(event))
-        self.window = Gtk.Window(title=_("Kirchenbuchseite") + " – " + title)
+        self.window = Gtk.Window(title=_("Parish register page") + " – " + title)
         parent = getattr(uistate, "window", None)
         if parent is not None:
             self.window.set_transient_for(parent)
@@ -436,9 +461,9 @@ class _ScanViewer:
         self.next.connect("clicked", lambda _b: self._show(self.index + 1))
         self.info = Gtk.Label(xalign=0)
         self.info.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
-        fit = Gtk.Button(label=_("Einpassen"))
+        fit = Gtk.Button(label=_("Fit"))
         fit.connect("clicked", lambda _b: self._fit())
-        extern = Gtk.Button(label=_("Mit Standardprogramm öffnen"))
+        extern = Gtk.Button(label=_("Open with default application"))
         extern.connect("clicked", lambda _b: self._open_external())
         for widget in (self.prev, self.next):
             bar.pack_start(widget, False, False, 0)
@@ -495,9 +520,9 @@ class _ScanViewer:
                 self.pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 3000, 3000, True)
                 self.pixbuf = self.pixbuf.apply_embedded_orientation() or self.pixbuf
             except Exception as err:
-                text += "  –  " + _("Bild nicht ladbar") + " (%s)" % err
+                text += "  –  " + _("image cannot be loaded") + " (%s)" % err
         elif media is not None:
-            text += "  –  " + _("kein Bild: mit Standardprogramm öffnen")
+            text += "  –  " + _("not an image: open with default application")
         if len(self.refs) > 1:
             text = "%d / %d   %s" % (self.index + 1, len(self.refs), text)
         self.info.set_text(text)
@@ -750,7 +775,7 @@ class ModernRelationshipView(RelationshipView):
     _MODES = ("karten", "netz", "kugel")
     _MODE_KEY = "modus"
     _MODE_DEFAULT = "karten"
-    _TITLE = "Moderne Beziehungen"
+    _TITLE = N_("Modern Relationships")
     _PLUGIN_ID = "grampsmodern_relview"
 
     def __init__(self, pdata, dbstate, uistate, nav_group=0):
@@ -785,22 +810,27 @@ class ModernRelationshipView(RelationshipView):
         _install_css()
 
     # --------------------------------------------------------------------
-    # Gramplet "Ereigniskarte" automatisch in der unteren Leiste
+    # Leisten: Personendaten rechts, Ereigniskarte unten
     # --------------------------------------------------------------------
+    _INFO_DEFAULT = True    # Personendaten gehören von Haus aus in die rechte Leiste
+
     def get_default_gramplets(self):
         """Standard-Gramplets beim ersten Öffnen dieser Ansicht."""
         try:
             side, bottom = RelationshipView.get_default_gramplets(self)
         except Exception:
             side, bottom = (), ()
-        bottom = tuple(bottom)
+        side, bottom = tuple(side), tuple(bottom)
+        if self._INFO_DEFAULT and _INFO_ID not in side:
+            side = (_INFO_ID,) + side
         if _EVENTMAP_ID not in bottom:
             bottom = bottom + (_EVENTMAP_ID,)
-        return (tuple(side), bottom)
+        return (side, bottom)
 
     def set_active(self):
         RelationshipView.set_active(self)
-        self._ensure_eventmap()
+        self._ensure_bars()
+        self._watch_sidebar()
         if self._mode == "kugel":
             GLib.idle_add(self._sphere_check)
         if self._mode in ("netz", "kugel"):
@@ -834,10 +864,10 @@ class ModernRelationshipView(RelationshipView):
         if self._stage is not None or parent is None or not handle:
             return False
         texts = {
-            "close": "✕ " + _("Schließen (Esc)"),
-            "close_tip": _("Großansicht schließen und wieder in Gramps zeigen"),
-            "auto": _("Beim Öffnen groß zeigen"),
-            "auto_tip": _("Netz und Sphere beim Öffnen der Ansicht gleich über den ganzen Bildschirm zeigen"),
+            "close": "✕ " + _("Close (Esc)"),
+            "close_tip": _("Close full screen and show it in Gramps again"),
+            "auto": _("Show full screen when opening"),
+            "auto_tip": _("Show the network and Sphere on the whole screen right away when the view opens"),
         }
         stage = Buehne(parent, self._stage_key, lambda: self._stage_closed(stage), texts,
                        auto=_load_settings().get("grossansicht", True),
@@ -894,8 +924,8 @@ class ModernRelationshipView(RelationshipView):
 
     def _stage_button(self):
         """Knopf „Großansicht“ über Netz und Sphere (nur in Gramps selbst)."""
-        button = Gtk.Button(label="⛶ " + _("Großansicht"))
-        button.set_tooltip_text(_("Über den ganzen Bildschirm zeigen (Esc schließt, + und − ändern die Größe)"))
+        button = Gtk.Button(label="⛶ " + _("Full screen"))
+        button.set_tooltip_text(_("Show on the whole screen (Esc closes, + and − change the size)"))
         button.connect("clicked", self._open_stage)
         return button
 
@@ -904,9 +934,9 @@ class ModernRelationshipView(RelationshipView):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         box.set_margin_top(24)
         label = Gtk.Label()
-        label.set_markup(_muted(_esc(_("Das Bild ist in der Großansicht über den ganzen Bildschirm geöffnet."))))
+        label.set_markup(_muted(_esc(_("The picture is open in full screen."))))
         box.pack_start(label, False, False, 0)
-        back = Gtk.Button(label=_("Wieder hier zeigen"))
+        back = Gtk.Button(label=_("Show here again"))
         back.set_halign(Gtk.Align.CENTER)
         back.connect("clicked", lambda _b: self._stage.close() if self._stage is not None else None)
         box.pack_start(back, False, False, 0)
@@ -929,22 +959,114 @@ class ModernRelationshipView(RelationshipView):
             sphere.refresh()
         return False
 
-    def _ensure_eventmap(self):
-        """Fügt die Ereigniskarte einmalig hinzu, auch wenn die untere
-        Leiste dieser Ansicht schon eingerichtet war. Entfernt man sie
-        danach von Hand, kommt sie nicht wieder."""
-        if os.path.exists(_EVENTMAP_FLAG):
+    def _ensure_bars(self):
+        """Richtet die Leisten einmalig ein, auch wenn sie schon gespeichert
+        waren: Personendaten nach rechts, Ereigniskarte nach unten. Andere
+        Gramplets bleiben. Schließt man danach eines, kommt es nicht wieder."""
+        if (getattr(self, "_bars_ready", False)
+                or _load_settings().get("leisten_stand", 0) >= _BARS_VERSION):
             return
-        bar = getattr(self, "bottombar", None)
-        if bar is None:
+        side, bottom = getattr(self, "sidebar", None), getattr(self, "bottombar", None)
+        if side is None or bottom is None:
             return
         try:
-            if not bar.has_gramplet(_EVENTMAP_ID):
-                bar.add_gramplet(_EVENTMAP_ID)
-            with open(_EVENTMAP_FLAG, "w", encoding="utf-8") as handle:
-                handle.write("Ereigniskarte wurde eingerichtet.\n")
+            map_right = side.has_gramplet(_EVENTMAP_ID)
+            map_new = not bottom.has_gramplet(_EVENTMAP_ID) or not os.path.exists(bottom.configfile)
+            # früher eingefügt und inzwischen geschlossen: nicht wieder aufdrängen
+            if map_right or not os.path.exists(_EVENTMAP_FLAG):
+                if not bottom.has_gramplet(_EVENTMAP_ID):
+                    bottom.add_gramplet(_EVENTMAP_ID)
+            if not side.has_gramplet(_INFO_ID):
+                side.add_gramplet(_INFO_ID)
+            if map_right and bottom.has_gramplet(_EVENTMAP_ID):
+                side.remove_gramplet(_EVENTMAP_ID)
+            self._bars_ready = True         # gemerkt wird es in on_delete
+            side.set_active()
+            bottom.set_active()
+            # Die Spalte war immer zu sehen: eine ausgeblendete Leiste einmal zeigen
+            GLib.idle_add(self._show_bar, side, "Sidebar")
+            if map_right:
+                GLib.idle_add(self._show_bar, bottom, "Bottombar")
+            if map_new and bottom.has_gramplet(_EVENTMAP_ID):
+                self._give_map_room(bottom.get_parent())
         except Exception as err:
-            _LOG.warning("Beziehungsansicht Modern: Ereigniskarte nicht eingefügt (%s)", err)
+            _LOG.warning("Beziehungsansicht Modern: Leisten nicht eingerichtet (%s)", err)
+
+    @staticmethod
+    def _give_map_room(paned):
+        """Untere Leiste einmalig so hoch ziehen, dass die Landkarte zu sehen
+        ist (von sich aus öffnet Gramps sie nur ein paar Zeilen hoch)."""
+        if paned is None:
+            return
+
+        def adjust():
+            height = paned.get_allocated_height()
+            if height - paned.get_position() < _MAP_ROOM:
+                paned.set_position(max(int(height * 0.55), height - _MAP_ROOM))
+            return False
+
+        def drawn(widget, _ctx):            # erst jetzt steht die Höhe fest
+            widget.disconnect(handler)
+            GLib.idle_add(adjust)
+            return False
+
+        handler = paned.connect("draw", drawn)
+        paned.queue_draw()
+
+    def on_delete(self):
+        """Gramps wird beendet und speichert die Leisten: erst jetzt gilt die
+        Umstellung als erledigt (nach einem Absturz läuft sie noch einmal)."""
+        RelationshipView.on_delete(self)
+        if getattr(self, "_bars_ready", False):
+            _save_settings(leisten_stand=_BARS_VERSION)
+
+    def _show_bar(self, bar, action_name):
+        """Leiste einblenden, der Haken im Menü Ansicht folgt."""
+        if not bar.get_property("visible"):
+            bar.show()
+            try:
+                action = self.uimanager.get_action(self.action_group, action_name)
+                action.set_state(GLib.Variant.new_boolean(True))
+            except Exception as err:
+                _LOG.debug("Haken für %s nicht gesetzt (%s)", action_name, err)
+        return False
+
+    def _info_gramplet(self):
+        """Das Gramplet mit den Personendaten in der sichtbaren rechten Leiste, sonst None."""
+        bar = getattr(self, "sidebar", None)
+        if bar is None or not bar.get_property("visible"):
+            return None
+        for page in list(bar.get_children()) + list(bar.detached_gramplets):
+            if getattr(page, "gname", None) == _INFO_ID:
+                return page
+        return None
+
+    def _has_column(self):
+        """Eigene Spalte zeichnen? Nie bei den Karten; neben Netz und Kugel
+        nur, wenn die Leiste die Personendaten nicht schon zeigt."""
+        return self._mode in ("netz", "kugel") and self._info_gramplet() is None
+
+    def _watch_sidebar(self):
+        """Personendaten in der Leiste geöffnet, geschlossen oder Leiste
+        ausgeblendet: Spalte neben Netz und Kugel anpassen."""
+        bar = getattr(self, "sidebar", None)
+        if bar is None or getattr(self, "_sidebar_watched", None) is bar:
+            return
+        self._sidebar_watched = bar
+        for signal in ("page-added", "page-removed", "show", "hide"):
+            bar.connect(signal, lambda *_a: GLib.idle_add(self._sidebar_changed))
+
+    def _sidebar_changed(self):
+        if (getattr(self, "active", False) and self.old_handle
+                and self._has_column() != getattr(self, "_column_drawn", None)):
+            self._refit()
+        return False
+
+    def _update_info(self):
+        """Personendaten in der Leiste neu zeichnen (Größe oder Thema geändert)."""
+        page = self._info_gramplet()
+        if page is not None and getattr(page, "pui", None) is not None:
+            page.pui.update()
 
     # --------------------------------------------------------------------
     # Hauptmethode: wird von RelationshipView.change_person aufgerufen
@@ -976,7 +1098,7 @@ class ModernRelationshipView(RelationshipView):
             self.uimanager.set_actions_sensitive(self.family_action, False)
             self.uimanager.set_actions_sensitive(self.order_action, False)
             hint = Gtk.Label()
-            hint.set_markup(_muted(_("Keine aktive Person ausgewählt.")))
+            hint.set_markup(_muted(_("No active person selected.")))
             hint.set_margin_top(24)
             self.vbox.pack_start(hint, False, False, 0)
             self.vbox.show_all()
@@ -1025,10 +1147,11 @@ class ModernRelationshipView(RelationshipView):
             columns.get_style_context().add_class(size["css"])
             self.header.get_style_context().add_class(size["css"])
 
-        info = self._draw_info(person)
-        info.set_size_request({"klein": 290, "gross": 400}.get(
-            _load_settings().get("groesse"), 330), -1)
-        columns.pack_start(info, False, False, 0)
+        self._column_drawn = self._has_column()
+        if self._column_drawn:
+            info = self._draw_info(person)
+            info.set_size_request(_info_width(), -1)
+            columns.pack_start(info, False, False, 0)
 
         self.child = columns
         self.vbox.pack_start(columns, False, False, 0)
@@ -1131,16 +1254,16 @@ class ModernRelationshipView(RelationshipView):
                     widget = self._person_card(gp)
                 elif parent is not None:
                     widget = self._add_card(
-                        _("+ Eltern hinzufügen"),
+                        _("+ Add parents"),
                         self._add_parents_for,
                         parent.get_handle(),
                     )
                 else:
-                    widget = self._empty_card(_("unbekannt"))
+                    widget = self._empty_card(_("unknown"))
                 grid.attach(widget, col, 0, 1, 1)
                 col += 1
 
-        content.pack_start(self._section(_("Großeltern")), False, False, 0)
+        content.pack_start(self._section(_("Grandparents")), False, False, 0)
         content.pack_start(grid, False, False, 0)
 
     # --------------------------------------------------------------------
@@ -1150,10 +1273,10 @@ class ModernRelationshipView(RelationshipView):
         db = self.dbstate.db
         handles = person.get_parent_family_handle_list()
         if not handles:
-            content.pack_start(self._section(_("Eltern")), False, False, 0)
+            content.pack_start(self._section(_("Parents")), False, False, 0)
             content.pack_start(
                 self._add_card(
-                    _("+ Eltern hinzufügen"),
+                    _("+ Add parents"),
                     self._add_parents_for,
                     person.get_handle(),
                 ),
@@ -1169,9 +1292,9 @@ class ModernRelationshipView(RelationshipView):
             family = _safe_get(db, "family", fam_handle)
             if family is None:
                 continue
-            label = _("Eltern") + "  ·  " + family.get_gramps_id()
+            label = _("Parents") + "  ·  " + family.get_gramps_id()
             if fam_handle != main:
-                label = _("Weitere Eltern") + "  ·  " + family.get_gramps_id()
+                label = _("Other parents") + "  ·  " + family.get_gramps_id()
             content.pack_start(self._section(label), False, False, 0)
             content.pack_start(
                 self._couple_row(
@@ -1193,7 +1316,7 @@ class ModernRelationshipView(RelationshipView):
                     row.set_selection_mode(Gtk.SelectionMode.NONE)
                     row.set_max_children_per_line(12)
                     lead = Gtk.Label()
-                    lead.set_markup(_muted(_("Geschwister:")))
+                    lead.set_markup(_muted(_("Siblings:")))
                     row.add(lead)
                     for sib in siblings:
                         row.add(self._person_link(sib))
@@ -1206,10 +1329,10 @@ class ModernRelationshipView(RelationshipView):
         db = self.dbstate.db
         handles = person.get_family_handle_list()
         if not handles:
-            content.pack_start(self._section(_("Familie")), False, False, 0)
+            content.pack_start(self._section(_("Family")), False, False, 0)
             content.pack_start(
                 self._add_card(
-                    _("+ Partner hinzufügen"),
+                    _("+ Add partner"),
                     self._add_spouse_for,
                     person.get_handle(),
                 ),
@@ -1224,7 +1347,7 @@ class ModernRelationshipView(RelationshipView):
             if family is None:
                 continue
             content.pack_start(
-                self._section(_("Familie") + "  ·  " + family.get_gramps_id()),
+                self._section(_("Family") + "  ·  " + family.get_gramps_id()),
                 False,
                 False,
                 0,
@@ -1251,7 +1374,7 @@ class ModernRelationshipView(RelationshipView):
             for ref in family.get_child_ref_list():
                 kids.add(self._person_card(ref.ref))
             kids.add(
-                self._add_card(_("+ Kind"), self._edit_family, family.get_handle())
+                self._add_card(_("+ Child"), self._edit_family, family.get_handle())
             )
             content.pack_start(kids, False, False, 0)
 
@@ -1262,9 +1385,9 @@ class ModernRelationshipView(RelationshipView):
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
         box.get_style_context().add_class("linked")
         choices = {
-            "karten": (_("Karten"), _("Ansicht 1: Familie als Karten")),
-            "netz": (_("Netz"), _("Ansicht 2: Beziehungsnetz um die Person")),
-            "kugel": ("Sphere", _("Ansicht 3: Beziehungskugel – mit gedrückter Maustaste drehen")),
+            "karten": (_("Cards"), _("View 1: family as cards")),
+            "netz": (_("Network"), _("View 2: relationship network around the person")),
+            "kugel": ("Sphere", _("View 3: relationship sphere – drag with the mouse button to rotate")),
         }
         first = None
         buttons = []
@@ -1291,11 +1414,11 @@ class ModernRelationshipView(RelationshipView):
     def _size_switch(self):
         combo = Gtk.ComboBoxText()
         keys = ["klein", "mittel", "gross"]
-        for key, text in zip(keys, (_("Klein"), _("Mittel"), _("Groß"))):
+        for key, text in zip(keys, (_("Small"), _("Medium"), _("Large"))):
             combo.append(key, text)
         current = _load_settings().get("groesse", "mittel")
         combo.set_active(keys.index(current) if current in keys else 1)
-        combo.set_tooltip_text(_("Schrift- und Kästchengröße"))
+        combo.set_tooltip_text(_("Font and box size"))
         combo.set_valign(Gtk.Align.CENTER)
         combo.connect("changed", self._size_changed)
         return combo
@@ -1305,6 +1428,7 @@ class ModernRelationshipView(RelationshipView):
         if not key:
             return
         _save_settings(groesse=key)
+        self._update_info()
         handle = self.old_handle
         self.old_handle = None
         GLib.idle_add(lambda: self._change_person(handle) and False)
@@ -1385,8 +1509,9 @@ class ModernRelationshipView(RelationshipView):
             height = scroller.get_allocated_height()
         if width < 300 or height < 250:
             return 1000, 650
-        info = {"klein": 290, "gross": 400}.get(_load_settings().get("groesse"), 330)
-        width -= info + 16 + 24          # rechte Spalte, Abstände, Rollbalken
+        if self._has_column():
+            width -= _info_width() + 16  # rechte Spalte mit Abstand
+        width -= 24                      # Rollbalken, Ränder
         height -= 44 + 34 + 24           # Zeile über dem Netz, Legende, Ränder
         return max(300, width), max(250, height)
 
@@ -1429,6 +1554,7 @@ class ModernRelationshipView(RelationshipView):
     def _theme_changed(self):
         if getattr(self, "old_handle", None):
             self._refit()
+            self._update_info()
         return False
 
     def _refit(self):
@@ -1692,13 +1818,13 @@ class ModernRelationshipView(RelationshipView):
 
         more = []
         if more_sib:
-            more.append(_("%d weitere Geschwister") % more_sib)
+            more.append(_("%d more siblings") % more_sib)
         if hidden_anc:
-            more.append(_("%d weitere Vorfahren") % hidden_anc)
+            more.append(_("%d more ancestors") % hidden_anc)
         if hidden[0]:
-            more.append(_("%d weitere Nachkommen") % hidden[0])
+            more.append(_("%d more descendants") % hidden[0])
         if link_total > len(links):
-            more.append(_("%d weitere Verbindungen") % (link_total - len(links)))
+            more.append(_("%d more connections") % (link_total - len(links)))
         legend = Gtk.Label(xalign=0)
         legend.set_markup(
             _muted(
@@ -1706,14 +1832,14 @@ class ModernRelationshipView(RelationshipView):
                 "<span foreground=\"%s\">- - -</span> %s    "
                 "<span foreground=\"%s\">- - -</span> %s    %s%s"
                 % (
-                    _esc(_("Familie")),
+                    _esc(_("Family")),
                     _FEMALE,
-                    _esc(_("Ehe")),
+                    _esc(_("Marriage", "relationship view")),
                     _ROLE_COLOR,
-                    _esc(_("Paten, Zeugen, Pfarrer")),
+                    _esc(_("Godparents, witnesses, priest")),
                     _ASSOC_COLOR,
-                    _esc(_("Verknüpfungen")),
-                    _esc(_("„Pate → Taufe“ = aktive Person war Pate bei dieser Person")),
+                    _esc(_("Associations", "relationship view")),
+                    _esc(_("“Godparent → Baptism” = the active person was godparent at this person's event")),
                     ("    · " + _esc(", ".join(more))) if more else "",
                 )
             )
@@ -1741,28 +1867,28 @@ class ModernRelationshipView(RelationshipView):
         sphere.set_size_request(width, height)
 
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        label = Gtk.Label(label=_("Stufen"))
+        label = Gtk.Label(label=_("Levels"))
         controls.pack_start(label, False, False, 0)
         combo = Gtk.ComboBoxText()
         for value in range(3, 9):
             combo.append(str(value), str(value))
         combo.set_active_id(str(depth))
-        combo.set_tooltip_text(_("Wie viele Verbindungsstufen die Kugel zeigt (vorn 3, dahinter der Rest)"))
+        combo.set_tooltip_text(_("How many levels of connections the sphere shows (3 in front, the rest behind)"))
         combo.connect("changed", self._sphere_depth_changed)
         controls.pack_start(combo, False, False, 0)
-        back = Gtk.Button(label="◀ " + _("Zurück"))
-        back.set_tooltip_text(_("Zur vorherigen Hauptperson der Kugel"))
+        back = Gtk.Button(label="◀ " + _("Back"))
+        back.set_tooltip_text(_("Back to the previous main person of the sphere"))
         back.connect("clicked", lambda _b: sphere.back())
         controls.pack_start(back, False, False, 0)
-        align = Gtk.Button(label=_("Ausrichten"))
-        align.set_tooltip_text(_("Kugel wieder auf die Person ausrichten"))
+        align = Gtk.Button(label=_("Realign"))
+        align.set_tooltip_text(_("Turn the sphere back to the person"))
         align.connect("clicked", lambda _b: sphere.realign())
         controls.pack_start(align, False, False, 0)
-        simple = Gtk.CheckButton(label=_("Einfach"))
+        simple = Gtk.CheckButton(label=_("Simple"))
         simple.set_active(sphere.simple)
         simple.set_tooltip_text(_(
-            "Einfache Darstellung für schwächere PCs: ohne Gitter, Unschärfe und Fotos. "
-            "Beim Drehen schaltet die Kugel bei Bedarf von selbst darauf um."))
+            "Simple display for less powerful PCs: no grid, blur or photos. While rotating, the sphere "
+            "switches to it automatically if needed."))
         simple.connect("toggled", self._sphere_simple_toggled)
         controls.pack_start(simple, False, False, 8)
         controls.pack_start(self._link_switches(self._links_changed_sphere, live=True), False, False, 0)
@@ -1770,9 +1896,9 @@ class ModernRelationshipView(RelationshipView):
             controls.pack_start(self._stage_button(), False, False, 0)
         tip = Gtk.Label()
         tip.set_markup(_muted(_esc(_(
-            "Ziehen: Kugel drehen · Loslassen: vorderste Person rastet ein · "
-            "Klick: Person nach vorn · Doppelklick: bearbeiten · Mausrad: Größe")
-            + ("  ·  " + _("Tasten + − 0, Esc schließt") if self._stage is not None else ""))))
+            "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · "
+            "Double-click: edit · Wheel: size")
+            + ("  ·  " + _("Keys + − 0, Esc closes") if self._stage is not None else ""))))
         tip.set_ellipsize(Pango.EllipsizeMode.END)
         controls.pack_start(tip, True, True, 0)
 
@@ -1783,8 +1909,8 @@ class ModernRelationshipView(RelationshipView):
         legend.set_markup(_muted(
             "—— %s    <span foreground=\"%s\">——</span> %s    "
             "<span foreground=\"%s\">- - -</span> %s"
-            % (_esc(_("Familie")), _FEMALE, _esc(_("Ehe")), _ROLE_COLOR,
-               _esc(_("Paten, Zeugen, Pfarrer, Verknüpfungen")))))
+            % (_esc(_("Family")), _FEMALE, _esc(_("Marriage", "relationship view")), _ROLE_COLOR,
+               _esc(_("Godparents, witnesses, priest, associations")))))
         outer.pack_start(legend, False, False, 0)
         sphere.show_person(person.get_handle(), depth=depth)
         GLib.idle_add(self._watch_resize)
@@ -1878,7 +2004,7 @@ class ModernRelationshipView(RelationshipView):
                 if parent:
                     other = _safe_get(db, "person", parent)
                     female = other is not None and other.get_gender() == Person.FEMALE
-                    out.append((parent, "parent", _("Mutter") if female else _("Vater")))
+                    out.append((parent, "parent", _("Mother") if female else _("Father")))
             if "geschwister" not in _hidden_links():
                 for ref in family.get_child_ref_list():
                     if ref.ref != handle:
@@ -1978,18 +2104,18 @@ class ModernRelationshipView(RelationshipView):
         if all(kind == "child" for kind in kinds):
             return self._desc_caption(len(path), handle)
         pairs = {
-            ("parent", "sibling"): (_("Onkel"), _("Tante")),
-            ("sibling", "child"): (_("Neffe"), _("Nichte")),
-            ("spouse", "parent"): (_("Schwiegervater"), _("Schwiegermutter")),
-            ("child", "spouse"): (_("Schwiegersohn"), _("Schwiegertochter")),
-            ("spouse", "sibling"): (_("Schwager"), _("Schwägerin")),
-            ("sibling", "spouse"): (_("Schwager"), _("Schwägerin")),
-            ("parent", "sibling", "child"): (_("Cousin"), _("Cousine")),
+            ("parent", "sibling"): (_("Uncle"), _("Aunt")),
+            ("sibling", "child"): (_("Nephew"), _("Niece")),
+            ("spouse", "parent"): (_("Father-in-law"), _("Mother-in-law")),
+            ("child", "spouse"): (_("Son-in-law"), _("Daughter-in-law")),
+            ("spouse", "sibling"): (_("Brother-in-law"), _("Sister-in-law")),
+            ("sibling", "spouse"): (_("Brother-in-law"), _("Sister-in-law")),
+            ("parent", "sibling", "child"): (_("Cousin"), _("Cousin", "female")),
         }
         pair = pairs.get(tuple(kinds))
         if pair:
             return pair[1] if female else pair[0]
-        return _("%s von %s") % (path[-1][2], self.kugel_beschriftung(path[:-1]))
+        return _("%s of %s") % (path[-1][2], self.kugel_beschriftung(path[:-1]))
 
     def kugel_aktivieren(self, handle):
         if handle != self.get_active():
@@ -2162,7 +2288,7 @@ class ModernRelationshipView(RelationshipView):
         node_w, node_h = self._CARD, self._NODE_H
         base = self._ROW * 1.15
         arc = math.radians(140)
-        labels = {("me",): (me, _("aktive Person"), True)}
+        labels = {("me",): (me, _("active person"), True)}
         edges = []
 
         # Nachkommen: Winkel aus der Blattposition im Baum
@@ -2584,25 +2710,25 @@ class ModernRelationshipView(RelationshipView):
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         up, down = self._net_generations()
         for text, key, first, value in (
-            (_("Vorfahren"), "netz_vorfahren", 1, up),
-            (_("Nachkommen"), "netz_nachkommen", 0, down),
+            (_("Ancestors"), "netz_vorfahren", 1, up),
+            (_("Descendants"), "netz_nachkommen", 0, down),
         ):
             box.pack_start(Gtk.Label(label=text), False, False, 0)
             combo = Gtk.ComboBoxText()
             for number in range(first, self._MAX_GENERATIONS + 1):
                 combo.append(str(number), str(number))
             combo.set_active_id(str(value))
-            combo.set_tooltip_text(_("So viele Generationen zeigt das Netz (höchstens 10)"))
+            combo.set_tooltip_text(_("Number of generations shown in the network (at most 10)"))
             combo.connect("changed", self._net_generations_changed, key)
             box.pack_start(combo, False, False, 0)
         box.pack_start(self._link_switches(self._links_changed_net, live=False), False, False, 8)
-        fit = Gtk.Button(label=_("Einpassen"))
-        fit.set_tooltip_text(_("Netz automatisch an den sichtbaren Bereich anpassen"))
+        fit = Gtk.Button(label=_("Fit"))
+        fit.set_tooltip_text(_("Automatically fit the network to the visible area"))
         fit.set_sensitive(not self._fit_mode())
         fit.connect("clicked", self._fit_now)
         box.pack_start(fit, False, False, 12)
         reset = Gtk.Button(label="100 %")
-        reset.set_tooltip_text(_("Größe zurücksetzen auf 100 %"))
+        reset.set_tooltip_text(_("Reset size to 100 %"))
         reset.connect("clicked", self._zoom_reset)
         box.pack_start(reset, False, False, 0)
         current = Gtk.Label()
@@ -2612,8 +2738,8 @@ class ModernRelationshipView(RelationshipView):
             box.pack_start(self._stage_button(), False, False, 4)
         tip = Gtk.Label()
         tip.set_markup(
-            _muted(_("Mausrad: Größe ändern · mit gedrückter Maustaste verschieben")
-                   + ("  ·  " + _("Tasten + − 0, Esc schließt") if self._stage is not None else ""))
+            _muted(_("Mouse wheel: change size · drag with mouse button: move")
+                   + ("  ·  " + _("Keys + − 0, Esc closes") if self._stage is not None else ""))
         )
         box.pack_start(tip, False, False, 0)
         return box
@@ -2624,7 +2750,7 @@ class ModernRelationshipView(RelationshipView):
         beim Schließen des Menüs, weil das Netz die ganze Ansicht samt Menü neu aufbaut."""
         hidden = _hidden_links()
         button = Gtk.MenuButton()
-        button.set_tooltip_text(_("Wählen, welche Verbindungen Netz und Sphere zeigen"))
+        button.set_tooltip_text(_("Choose which links the network and Sphere show"))
         caption = Gtk.Label()
         inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         inner.pack_start(caption, False, False, 0)
@@ -2633,7 +2759,7 @@ class ModernRelationshipView(RelationshipView):
 
         def show_count():
             shown = len(_LINK_GROUPS) - len(_hidden_links())
-            text = _("Verbindungen")
+            text = _("Links")
             caption.set_text(text if shown == len(_LINK_GROUPS) else "%s (%d/%d)" % (text, shown, len(_LINK_GROUPS)))
 
         show_count()
@@ -2642,12 +2768,10 @@ class ModernRelationshipView(RelationshipView):
         column.set_border_width(8)
         pending = []
         for group, text, tip in (
-            # "Verbindungen|…": eigener Übersetzungsschlüssel, weil "Geschwister" allein auch für eine
-            # einzelne Person steht (englisch "Sibling"); im Menü ist die Mehrzahl gemeint
-            ("geschwister", _("Verbindungen|Geschwister").split("|")[-1], _("Brüder und Schwestern zeigen oder ausblenden")),
-            ("paten", _("Paten"), _("Paten und Patinnen zeigen oder ausblenden (in beide Richtungen)")),
-            ("zeugen", _("Zeugen"), _("Trauzeugen und andere Zeugen zeigen oder ausblenden")),
-            ("weitere", _("Weitere"), _("Pfarrer, Hebamme, andere Rollen und Verknüpfungen zeigen oder ausblenden")),
+            ("geschwister", _("Siblings"), _("Show or hide brothers and sisters")),
+            ("paten", _("Godparents"), _("Show or hide godparents (in both directions)")),
+            ("zeugen", _("Witnesses"), _("Show or hide marriage witnesses and other witnesses")),
+            ("weitere", _("Others"), _("Show or hide priest, midwife, other roles and associations")),
         ):
             check = Gtk.CheckButton(label=text)
             check.set_active(group not in hidden)
@@ -2708,15 +2832,15 @@ class ModernRelationshipView(RelationshipView):
     def _anc_caption(self, level, index):
         male = index % 2 == 0
         names = {
-            1: (_("Vater"), _("Mutter")),
-            2: (_("Großvater"), _("Großmutter")),
-            3: (_("Urgroßvater"), _("Urgroßmutter")),
-            4: (_("Ururgroßvater"), _("Ururgroßmutter")),
+            1: (_("Father"), _("Mother")),
+            2: (_("Grandfather"), _("Grandmother")),
+            3: (_("Great-grandfather"), _("Great-grandmother")),
+            4: (_("2x great-grandfather"), _("2x great-grandmother")),
         }
         if level > 4:
             # ab der 5. Reihe "3× Urgroßvater", "4× Urgroßvater" …
             return "%d× %s" % (level - 2, names[3][0] if male else names[3][1])
-        pair = names.get(level, (_("Vorfahr"), _("Vorfahrin")))
+        pair = names.get(level, (_("Ancestor"), _("Ancestor", "female")))
         return pair[0] if male else pair[1]
 
     def _desc_caption(self, depth, handle):
@@ -2725,14 +2849,14 @@ class ModernRelationshipView(RelationshipView):
         person = _safe_get(self.dbstate.db, "person", handle)
         female = person is not None and person.get_gender() == Person.FEMALE
         names = {
-            2: (_("Enkel"), _("Enkelin")),
-            3: (_("Urenkel"), _("Urenkelin")),
-            4: (_("Ururenkel"), _("Ururenkelin")),
+            2: (_("Grandson"), _("Granddaughter")),
+            3: (_("Great-grandson"), _("Great-granddaughter")),
+            4: (_("2x great-grandson"), _("2x great-granddaughter")),
         }
         if depth > 4:
             # ab der 5. Reihe "3× Urenkel", "4× Urenkel" …
             return "%d× %s" % (depth - 2, names[3][1] if female else names[3][0])
-        pair = names.get(depth, (_("Nachkomme"), _("Nachkomme")))
+        pair = names.get(depth, (_("Descendant"), _("Descendant")))
         return pair[1] if female else pair[0]
 
     def _connections(self, person, limit):
@@ -2762,10 +2886,10 @@ class ModernRelationshipView(RelationshipView):
             for role, handle in self._participants(event, exclude=me):
                 add(handle, "%s · %s" % (role, str(event.get_type())), "role", role)
         for ref in person.get_person_ref_list():
-            relation = ref.get_relation() or _("verknüpft")
+            relation = ref.get_relation() or _("associated")
             add(ref.ref, relation, "assoc", relation)
         for handle, relation in self._associations_in(person):
-            relation = relation or _("verknüpft")
+            relation = relation or _("associated")
             add(handle, "%s ←" % relation, "assoc", relation + " ←")
         if {"paten", "zeugen", "weitere"} <= hidden:
             total_roles, roles = 0, []              # alle Rollen ausgeblendet: gar nicht erst suchen
@@ -2819,10 +2943,10 @@ class ModernRelationshipView(RelationshipView):
         female = person is not None and person.get_gender() == Person.FEMALE
         male = person is not None and person.get_gender() == Person.MALE
         if kind == "sib":
-            return _("Schwester") if female else _("Bruder") if male else _("Geschwister")
+            return _("Sister") if female else _("Brother") if male else _("Sibling")
         if kind == "child":
-            return _("Tochter") if female else _("Sohn") if male else _("Kind")
-        return _("Ehefrau") if female else _("Ehemann") if male else _("Partner")
+            return _("Daughter") if female else _("Son") if male else _("Child")
+        return _("Wife") if female else _("Husband") if male else _("Partner", "relationship view")
 
     def _draw_lines(self, area, ctx, lines):
         color = area.get_style_context().get_color(Gtk.StateFlags.NORMAL)
@@ -2877,7 +3001,7 @@ class ModernRelationshipView(RelationshipView):
         ctx.restore()
 
     # --------------------------------------------------------------------
-    # rechte Spalte: Personendaten
+    # Personendaten: Gramplet in der rechten Leiste bzw. Spalte neben Netz und Kugel
     # --------------------------------------------------------------------
     def _draw_info(self, person):
         db = self.dbstate.db
@@ -2887,7 +3011,7 @@ class ModernRelationshipView(RelationshipView):
 
         # Lebensereignisse
         if own_events:
-            panel, body = self._panel(_("Lebensereignisse"))
+            panel, body = self._panel(_("Life events"))
             for event in own_events:
                 body.pack_start(self._event_row(event), False, False, 0)
             column.pack_start(panel, False, False, 0)
@@ -2898,7 +3022,7 @@ class ModernRelationshipView(RelationshipView):
             for role, other in self._participants(event, exclude=person.get_handle()):
                 others.append((event, role, other))
         if others:
-            panel, body = self._panel(_("Beteiligte an eigenen Ereignissen"))
+            panel, body = self._panel(_("Participants in own events"))
             for event, role, other in others:
                 body.pack_start(
                     self._link_row(
@@ -2916,7 +3040,7 @@ class ModernRelationshipView(RelationshipView):
         )
         if total:
             panel, body = self._panel(
-                _("Beteiligt bei anderen") + "  (%d)" % total
+                _("Involved in events of others") + "  (%d)" % total
             )
             for role, event, main in roles:
                 text = "%s · %s %s" % (role, str(event.get_type()), get_date(event))
@@ -2945,7 +3069,7 @@ class ModernRelationshipView(RelationshipView):
         # Namensvarianten
         names = person.get_alternate_names()
         if names:
-            panel, body = self._panel(_("Weitere Namen"))
+            panel, body = self._panel(_("Other names", "relationship view"))
             for name in names:
                 body.pack_start(
                     self._clickable(
@@ -2954,7 +3078,7 @@ class ModernRelationshipView(RelationshipView):
                             _esc(str(name.get_type())),
                         ),
                         self._edit_active,
-                        _("Doppelklick: Person bearbeiten (Reiter Namen)"),
+                        _("Double-click: edit person (Names tab)"),
                     ),
                     False,
                     False,
@@ -2965,7 +3089,7 @@ class ModernRelationshipView(RelationshipView):
         # Attribute
         attributes = person.get_attribute_list()
         if attributes:
-            panel, body = self._panel(_("Attribute"))
+            panel, body = self._panel(_("Attributes"))
             for attr in attributes:
                 body.pack_start(
                     self._clickable(
@@ -2973,7 +3097,7 @@ class ModernRelationshipView(RelationshipView):
                             _esc(attr.get_value()), _esc(str(attr.get_type()))
                         ),
                         self._edit_active,
-                        _("Doppelklick: Person bearbeiten (Reiter Attribute)"),
+                        _("Double-click: edit person (Attributes tab)"),
                     ),
                     False,
                     False,
@@ -2984,14 +3108,14 @@ class ModernRelationshipView(RelationshipView):
         # Verknüpfungen (Associations)
         assoc = person.get_person_ref_list()
         if assoc:
-            panel, body = self._panel(_("Verknüpfungen"))
+            panel, body = self._panel(_("Associations", "relationship view"))
             for ref in assoc:
                 body.pack_start(
                     self._link_row(
-                        ref.get_relation() or _("verknüpft"),
+                        ref.get_relation() or _("associated"),
                         ref.ref,
                         lead_action=self._edit_active,
-                        lead_tip=_("Doppelklick: Person bearbeiten (Reiter Verknüpfungen)"),
+                        lead_tip=_("Double-click: edit person (Associations tab)"),
                     ),
                     False,
                     False,
@@ -3002,24 +3126,24 @@ class ModernRelationshipView(RelationshipView):
         # Verknüpfungen anderer zu dieser Person
         incoming = self._associations_in(person)
         if incoming:
-            panel, body = self._panel(_("Verknüpft von anderen"))
+            panel, body = self._panel(_("Associated by others"))
             for handle, relation in incoming:
                 body.pack_start(
-                    self._link_row(relation or _("verknüpft"), handle), False, False, 0
+                    self._link_row(relation or _("associated"), handle), False, False, 0
                 )
             column.pack_start(panel, False, False, 0)
 
         # Quellen
         sources = self._sources(person, own_events)
         if sources:
-            panel, body = self._panel(_("Quellen") + "  (%d)" % len(sources))
+            panel, body = self._panel(_("Sources") + "  (%d)" % len(sources))
             limit = len(sources) if "sources" in self._expanded else 8
             for title, page, cit_handle in sources[:limit]:
                 body.pack_start(
                     self._clickable(
                         self._text_row(_esc(title), _esc(page)),
                         lambda h=cit_handle: self._edit_citation(h),
-                        _("Doppelklick: Fundstelle bearbeiten"),
+                        _("Double-click: edit citation"),
                     ),
                     False,
                     False,
@@ -3034,9 +3158,9 @@ class ModernRelationshipView(RelationshipView):
         # Zähler
         counts = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         for text, tab in (
-            (_("Notizen %d") % len(person.get_note_list()), _("Notizen")),
-            (_("Medien %d") % len(person.get_media_list()), _("Galerie")),
-            (_("Fundstellen %d") % len(person.get_citation_list()), _("Quellenangaben")),
+            (_("Notes %d") % len(person.get_note_list()), _("Notes")),
+            (_("Media %d") % len(person.get_media_list()), _("Gallery")),
+            (_("Citations %d") % len(person.get_citation_list()), _("Source Citations")),
         ):
             label = Gtk.Label()
             label.set_markup(_muted(_esc(text)))
@@ -3044,7 +3168,7 @@ class ModernRelationshipView(RelationshipView):
                 self._clickable(
                     label,
                     self._edit_active,
-                    _("Doppelklick: Person bearbeiten (Reiter %s)") % tab,
+                    _("Double-click: edit person (%s tab)") % tab,
                 ),
                 False,
                 False,
@@ -3078,7 +3202,7 @@ class ModernRelationshipView(RelationshipView):
         if extra:
             text += "\n    " + _muted(_esc(" · ".join(extra)))
         label.set_markup(text)
-        tip = [_("Doppelklick: Ereignis bearbeiten")]
+        tip = [_("Double-click: edit event")]
         tip.extend(p for _t, p in self._event_sources(event) if p)
         clickable = self._event_clickable(label, event, "\n".join(tip))
         media = event.get_media_list()
@@ -3091,7 +3215,7 @@ class ModernRelationshipView(RelationshipView):
         button.set_relief(Gtk.ReliefStyle.NONE)
         button.set_valign(Gtk.Align.START)
         button.set_tooltip_text(
-            _("Kirchenbuchseite anzeigen") + (" (%d)" % len(media) if len(media) > 1 else "")
+            _("Show parish register page") + (" (%d)" % len(media) if len(media) > 1 else "")
         )
         button.connect("clicked", lambda _b: _ScanViewer(self.dbstate, self.uistate, event))
         row.pack_start(button, False, False, 0)
@@ -3103,7 +3227,7 @@ class ModernRelationshipView(RelationshipView):
         return self._clickable(
             widget,
             lambda: self._edit_event(handle),
-            tooltip or _("Doppelklick: Ereignis bearbeiten"),
+            tooltip or _("Double-click: edit event"),
         )
 
     def _clickable(self, widget, on_double=None, tooltip=None, on_single=None):
@@ -3135,10 +3259,10 @@ class ModernRelationshipView(RelationshipView):
     def _more_row(self, key, count):
         """ "und N weitere" – ein Klick zeigt alle Einträge."""
         label = Gtk.Label(xalign=0)
-        label.set_markup(_muted(_("und %d weitere – anklicken für alle") % count))
+        label.set_markup(_muted(_("and %d more – click to show all") % count))
         return self._clickable(
             label,
-            tooltip=_("Klick: alle Einträge zeigen"),
+            tooltip=_("Click: show all entries"),
             on_single=lambda: self._expand(key),
         )
 
@@ -3172,7 +3296,7 @@ class ModernRelationshipView(RelationshipView):
         return row
 
     # --------------------------------------------------------------------
-    # Daten für die rechte Spalte
+    # Daten dafür
     # --------------------------------------------------------------------
     def _own_events(self, person):
         """Eigene Ereignisse und Familienereignisse (Heirat), nach Datum."""
@@ -3292,7 +3416,7 @@ class ModernRelationshipView(RelationshipView):
                 continue
             source = _safe_get(db, "source", citation.get_reference_handle())
             item = (
-                source.get_title() if source is not None else _("Quelle"),
+                source.get_title() if source is not None else _("Source"),
                 citation.get_page(),
             )
             if item not in [entry[:2] for entry in seen]:
@@ -3403,7 +3527,7 @@ class ModernRelationshipView(RelationshipView):
                 card = self._person_card(handle, active=(handle == highlight))
             else:
                 card = self._add_card(
-                    _("+ Partner hinzufügen"),
+                    _("+ Add partner"),
                     self._edit_family,
                     family.get_handle(),
                 )
@@ -3450,7 +3574,7 @@ class ModernRelationshipView(RelationshipView):
 
         box = Gtk.EventBox()
         box.add(label)
-        box.set_tooltip_text(_("Doppelklick: Familie bearbeiten"))
+        box.set_tooltip_text(_("Double-click: edit family"))
         box.connect(
             "button-press-event", self._family_press, family.get_handle()
         )
@@ -3472,7 +3596,7 @@ class ModernRelationshipView(RelationshipView):
         name = Gtk.Label(xalign=0)
         name.set_ellipsize(Pango.EllipsizeMode.END)
         if person is None:
-            name.set_text(_("unbekannt"))
+            name.set_text(_("unknown"))
             button.add(name)
             return button
 
@@ -3550,7 +3674,7 @@ class ModernRelationshipView(RelationshipView):
             % (
                 name_displayer.display(person),
                 person.get_gramps_id(),
-                _("Klick: zur Mitte · Doppelklick: bearbeiten"),
+                _("Click: move to center · Double-click: edit"),
             )
         )
         button.connect("button-press-event", self._person_press, handle)
@@ -3571,7 +3695,7 @@ class ModernRelationshipView(RelationshipView):
                 text += " " + _muted(birth)
             label.set_markup(text)
         button.add(label)
-        button.set_tooltip_text(_("Klick: zur Mitte · Doppelklick: Person bearbeiten"))
+        button.set_tooltip_text(_("Click: move to center · Double-click: edit person"))
         button.connect("button-press-event", self._person_press, handle)
         return button
 
@@ -3687,25 +3811,25 @@ class ModernRelationshipView(RelationshipView):
 
     def _popup(self, event, handle):
         menu = Gtk.Menu()
-        item = Gtk.MenuItem(label=_("Person bearbeiten …"))
+        item = Gtk.MenuItem(label=_("Edit person …"))
         item.connect("activate", lambda _i: self._edit_person(handle))
         menu.append(item)
         item = Gtk.MenuItem(label=self._mitte_text())
         item.connect("activate", lambda _i: self.change_active(handle))
         menu.append(item)
         menu.append(Gtk.SeparatorMenuItem())
-        item = Gtk.MenuItem(label=_("Patenverbindungen dieser Person …"))
+        item = Gtk.MenuItem(label=_("Godparent connections of this person …"))
         item.connect("activate", lambda _i: self._open_paten(handle))
         if not self._has_sponsor_role(handle):
             item.set_sensitive(False)
-            item.set_tooltip_text(_("Diese Person war nirgends Pate oder Zeuge"))
+            item.set_tooltip_text(_("This person was never a godparent or witness"))
         menu.append(item)
         menu.show_all()
         menu.attach_to_widget(self.vbox, None)
         menu.popup_at_pointer(event)
 
     def _mitte_text(self):
-        return _("Zur Mitte (aktive Person)")
+        return _("Move to center (active person)")
 
     def _has_sponsor_role(self, handle):
         """War die Person bei einem Ereignis anderer Pate, Zeuge o. ä.?"""
@@ -3732,9 +3856,9 @@ class ModernRelationshipView(RelationshipView):
         if module is None or not hasattr(module, "open_for"):
             from gramps.gui.dialog import OkDialog
 
-            OkDialog(_("Patenverbindungen"),
-                     _("Das Werkzeug „Patenverbindungen“ ist nicht installiert. "
-                       "Es gehört zu Woodys-Toolbox (Ordner Werkzeug_Patenverbindungen)."),
+            OkDialog(_("Godparent connections"),
+                     _("The tool “Godparent connections” is not installed. It is part of Woodys-Toolbox "
+                       "(folder Werkzeug_Patenverbindungen)."),
                      parent=self.uistate.window)
             return
         module.open_for(self.dbstate, self.uistate, handle)
@@ -3816,8 +3940,11 @@ class SphereView(ModernRelationshipView):
     _TITLE = "Sphere"
     _PLUGIN_ID = "beziehungsansicht_sphere"
 
-    def _ensure_eventmap(self):
-        # die Ereigniskarte wird nur in der Beziehungsansicht automatisch eingefügt
+    # Die Leisten richtet nur die Beziehungsansicht ein; hier bleibt die eigene
+    # Spalte, außer man legt das Gramplet selbst in die Leiste.
+    _INFO_DEFAULT = False
+
+    def _ensure_bars(self):
         return
 
 
@@ -3948,7 +4075,7 @@ class NetzFenster(ModernRelationshipView):
             self.vbox.remove(child)
         self.old_handle = self._person = handle
         self.window.set_title("%s – %s [%s]" % (
-            _("Netzdiagramm"), name_displayer.display(person), person.get_gramps_id()))
+            _("Network diagram"), name_displayer.display(person), person.get_gramps_id()))
         content = self._draw_network(person)
         content.get_style_context().add_class("mrv-view")
         self.vbox.pack_start(content, False, False, 0)
@@ -3956,8 +4083,8 @@ class NetzFenster(ModernRelationshipView):
 
     def _stage_button(self):
         """Statt „Großansicht“: das Netz wie bisher in Gramps zeigen."""
-        button = Gtk.Button(label=_("In Gramps zeigen"))
-        button.set_tooltip_text(_("Zur Beziehungsansicht wechseln und das Netz dieser Person dort zeigen"))
+        button = Gtk.Button(label=_("Show in Gramps"))
+        button.set_tooltip_text(_("Switch to the relationship view and show this person's network there"))
         button.connect("clicked", self._nach_gramps)
         return button
 
@@ -3969,7 +4096,7 @@ class NetzFenster(ModernRelationshipView):
             parent.present()
 
     def _mitte_text(self):
-        return _("Zur Mitte")
+        return _("Move to center")
 
     # ------------------------------------------------------------ Ereignisse
     def _geaendert(self, *_args):

@@ -1,0 +1,688 @@
+# Beziehungsansicht_Modern for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Beziehungsansicht_Modern\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: is\n"
+
+#: beziehungsansicht_info.py
+msgid "Version"
+msgstr "Útgáfa"
+
+#: beziehungsansicht_info.py
+msgid "Files dated"
+msgstr "Skrár frá"
+
+#: beziehungsansicht_info.py
+msgid "Authors"
+msgstr "Höfundar"
+
+#: beziehungsansicht_info.py
+msgid "License"
+msgstr "Leyfi"
+
+#: beziehungsansicht_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), útgáfa 2 eða nýrri"
+
+#: beziehungsansicht_info.py
+msgid "Folder"
+msgstr "Mappa"
+
+#: beziehungsansicht_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Skrána %s vantar."
+
+#: beziehungsansicht_info.py
+msgid "Close"
+msgstr "Loka"
+
+#: beziehungsansicht_info.py
+msgid "License text …"
+msgstr "Leyfistexti …"
+
+#: beziehungsansicht_info.py
+msgid "Manual …"
+msgstr "Leiðbeiningar …"
+
+#: beziehungsansicht_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Þessi viðbót er frjáls hugbúnaður: þú mátt nota hana, deila henni og breyta. Henni fylgir engin ábyrgð."
+
+#: beziehungsansicht_info.py
+msgid "About …"
+msgstr "Um viðbótina …"
+
+#: beziehungsansicht_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Sýna útgáfu, höfunda og leyfi þessarar viðbótar"
+
+#: beziehungsansicht_kugel.py
+#, python-format
+msgid "%d more not shown"
+msgstr "%d til viðbótar ekki sýnd"
+
+#: beziehungsansicht_leiste.py beziehungsansicht_modern.py
+msgid "No active person selected."
+msgstr "Enginn virkur einstaklingur valinn."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship view in three styles: cards (grandparents, parents, family, children), network and a rotatable sphere with all connections. Events, godparents and sources on the right."
+msgstr "Tengslasýn í þremur myndum: spjöld (afi og amma, foreldrar, fjölskylda, börn), net og snúanleg kúla með öllum tengslum. Til hægri atburðir, guðforeldrar, heimildir."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship network and rotatable relationship sphere around the active person."
+msgstr "Tengslanet og snúanleg tengslakúla umhverfis virka einstaklinginn."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Events and sources"
+msgstr "Atburðir og heimildir"
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Life events, godparents and witnesses, other names, attributes, associations and sources of the active person. Part of Modern view."
+msgstr "Æviatburðir, guðforeldrar og vottar, önnur nöfn, eigindi, tengsl og heimildir virka einstaklingsins. Hluti af Modern view."
+
+#: beziehungsansicht_modern.py
+msgid "Parish register page"
+msgstr "Síða í kirkjubók"
+
+#: beziehungsansicht_modern.py
+msgid "Fit"
+msgstr "Laga að"
+
+#: beziehungsansicht_modern.py
+msgid "Open with default application"
+msgstr "Opna með sjálfgefnu forriti"
+
+#: beziehungsansicht_modern.py
+msgid "image cannot be loaded"
+msgstr "ekki hægt að hlaða mynd"
+
+#: beziehungsansicht_modern.py
+msgid "not an image: open with default application"
+msgstr "ekki mynd: opna með sjálfgefnu forriti"
+
+#: beziehungsansicht_modern.py
+msgid "Modern Relationships"
+msgstr "Nútímaleg tengsl"
+
+#: beziehungsansicht_modern.py
+msgid "Close (Esc)"
+msgstr "Loka (Esc)"
+
+#: beziehungsansicht_modern.py
+msgid "Close full screen and show it in Gramps again"
+msgstr "Loka öllum skjánum og sýna aftur í Gramps"
+
+#: beziehungsansicht_modern.py
+msgid "Show full screen when opening"
+msgstr "Sýna á öllum skjánum við opnun"
+
+#: beziehungsansicht_modern.py
+msgid "Show the network and Sphere on the whole screen right away when the view opens"
+msgstr "Sýna netið og Sphere strax á öllum skjánum þegar sýnin opnast"
+
+#: beziehungsansicht_modern.py
+msgid "Full screen"
+msgstr "Allur skjárinn"
+
+#: beziehungsansicht_modern.py
+msgid "Show on the whole screen (Esc closes, + and − change the size)"
+msgstr "Sýna á öllum skjánum (Esc lokar, + og − breyta stærðinni)"
+
+#: beziehungsansicht_modern.py
+msgid "The picture is open in full screen."
+msgstr "Myndin er opin á öllum skjánum."
+
+#: beziehungsansicht_modern.py
+msgid "Show here again"
+msgstr "Sýna hér aftur"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Bæta við foreldrum"
+
+#: beziehungsansicht_modern.py
+msgid "unknown"
+msgstr "óþekkt"
+
+#: beziehungsansicht_modern.py
+msgid "Grandparents"
+msgstr "Afi og amma"
+
+#: beziehungsansicht_modern.py
+msgid "Parents"
+msgstr "Foreldrar"
+
+#: beziehungsansicht_modern.py
+msgid "Other parents"
+msgstr "Aðrir foreldrar"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings:"
+msgstr "Systkini:"
+
+#: beziehungsansicht_modern.py
+msgid "Family"
+msgstr "Fjölskylda"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add partner"
+msgstr "+ Bæta við maka"
+
+#: beziehungsansicht_modern.py
+msgid "+ Child"
+msgstr "+ Barn"
+
+#: beziehungsansicht_modern.py
+msgid "Cards"
+msgstr "Spjöld"
+
+#: beziehungsansicht_modern.py
+msgid "View 1: family as cards"
+msgstr "Sýn 1: fjölskyldan sem spjöld"
+
+#: beziehungsansicht_modern.py
+msgid "Network"
+msgstr "Net"
+
+#: beziehungsansicht_modern.py
+msgid "View 2: relationship network around the person"
+msgstr "Sýn 2: tengslanet umhverfis einstaklinginn"
+
+#: beziehungsansicht_modern.py
+msgid "View 3: relationship sphere – drag with the mouse button to rotate"
+msgstr "Sýn 3: tengslakúla – snúðu með músarhnappinn niðri"
+
+#: beziehungsansicht_modern.py
+msgid "Small"
+msgstr "Lítil"
+
+#: beziehungsansicht_modern.py
+msgid "Medium"
+msgstr "Miðlungs"
+
+#: beziehungsansicht_modern.py
+msgid "Large"
+msgstr "Stór"
+
+#: beziehungsansicht_modern.py
+msgid "Font and box size"
+msgstr "Stærð leturs og reita"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more siblings"
+msgstr "%d systkini til viðbótar"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more ancestors"
+msgstr "%d forfeður til viðbótar"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more descendants"
+msgstr "%d afkomendur til viðbótar"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more connections"
+msgstr "%d tengsl til viðbótar"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Marriage"
+msgstr "Hjónaband"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest"
+msgstr "Guðforeldrar, vottar, prestur"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Associations"
+msgstr "Tengingar"
+
+#: beziehungsansicht_modern.py
+msgid "“Godparent → Baptism” = the active person was godparent at this person's event"
+msgstr "„Guðforeldri → Skírn“ = virki einstaklingurinn var guðforeldri þessa einstaklings"
+
+#: beziehungsansicht_modern.py
+msgid "Levels"
+msgstr "Þrep"
+
+#: beziehungsansicht_modern.py
+msgid "How many levels of connections the sphere shows (3 in front, the rest behind)"
+msgstr "Hversu mörg tengslaþrep kúlan sýnir (3 fremst, hin fyrir aftan)"
+
+#: beziehungsansicht_modern.py
+msgid "Back"
+msgstr "Til baka"
+
+#: beziehungsansicht_modern.py
+msgid "Back to the previous main person of the sphere"
+msgstr "Aftur að fyrri aðalpersónu kúlunnar"
+
+#: beziehungsansicht_modern.py
+msgid "Realign"
+msgstr "Rétta af"
+
+#: beziehungsansicht_modern.py
+msgid "Turn the sphere back to the person"
+msgstr "Snúa kúlunni aftur að einstaklingnum"
+
+#: beziehungsansicht_modern.py
+msgid "Simple"
+msgstr "Einfalt"
+
+#: beziehungsansicht_modern.py
+msgid "Simple display for less powerful PCs: no grid, blur or photos. While rotating, the sphere switches to it automatically if needed."
+msgstr "Einföld sýn fyrir veikari tölvur: án nets, móðu og mynda. Þegar snúið er skiptir kúlan sjálf yfir í hana ef þarf."
+
+#: beziehungsansicht_modern.py
+msgid "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · Double-click: edit · Wheel: size"
+msgstr "Draga: snúa kúlu · Sleppa: fremsti einstaklingur festist · Smella: einstaklingur fram · Tvísmella: breyta · Hjól: stærð"
+
+#: beziehungsansicht_modern.py
+msgid "Keys + − 0, Esc closes"
+msgstr "Lyklar + − 0, Esc lokar"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest, associations"
+msgstr "Guðforeldrar, vottar, prestur, tengingar"
+
+#: beziehungsansicht_modern.py
+msgid "Mother"
+msgstr "Móðir"
+
+#: beziehungsansicht_modern.py
+msgid "Father"
+msgstr "Faðir"
+
+#: beziehungsansicht_modern.py
+msgid "Uncle"
+msgstr "Föðurbróðir/móðurbróðir"
+
+#: beziehungsansicht_modern.py
+msgid "Aunt"
+msgstr "Föðursystir/móðursystir"
+
+#: beziehungsansicht_modern.py
+msgid "Nephew"
+msgstr "Bróðursonur/systursonur"
+
+#: beziehungsansicht_modern.py
+msgid "Niece"
+msgstr "Bróðurdóttir/systurdóttir"
+
+#: beziehungsansicht_modern.py
+msgid "Father-in-law"
+msgstr "Tengdafaðir"
+
+#: beziehungsansicht_modern.py
+msgid "Mother-in-law"
+msgstr "Tengdamóðir"
+
+#: beziehungsansicht_modern.py
+msgid "Son-in-law"
+msgstr "Tengdasonur"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter-in-law"
+msgstr "Tengdadóttir"
+
+#: beziehungsansicht_modern.py
+msgid "Brother-in-law"
+msgstr "Mágur"
+
+#: beziehungsansicht_modern.py
+msgid "Sister-in-law"
+msgstr "Mágkona"
+
+#: beziehungsansicht_modern.py
+msgid "Cousin"
+msgstr "Frændi"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Cousin"
+msgstr "Frænka"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%s of %s"
+msgstr "%s – %s"
+
+#: beziehungsansicht_modern.py
+msgid "active person"
+msgstr "virkur einstaklingur"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestors"
+msgstr "Forfeður"
+
+#: beziehungsansicht_modern.py
+msgid "Descendants"
+msgstr "Afkomendur"
+
+#: beziehungsansicht_modern.py
+msgid "Number of generations shown in the network (at most 10)"
+msgstr "Fjöldi kynslóða sem netið sýnir (mest 10)"
+
+#: beziehungsansicht_modern.py
+msgid "Automatically fit the network to the visible area"
+msgstr "Laga netið sjálfkrafa að sýnilega svæðinu"
+
+#: beziehungsansicht_modern.py
+msgid "Reset size to 100 %"
+msgstr "Endurstilla stærð á 100 %"
+
+#: beziehungsansicht_modern.py
+msgid "Mouse wheel: change size · drag with mouse button: move"
+msgstr "Músarhjól: breyta stærð · draga með músarhnappi: færa"
+
+#: beziehungsansicht_modern.py
+msgid "Choose which links the network and Sphere show"
+msgstr "Veldu hvaða tengsl netið og Sphere sýna"
+
+#: beziehungsansicht_modern.py
+msgid "Links"
+msgstr "Tengsl"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings"
+msgstr "Systkini"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide brothers and sisters"
+msgstr "Sýna eða fela bræður og systur"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents"
+msgstr "Guðforeldrar"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide godparents (in both directions)"
+msgstr "Sýna eða fela guðforeldra (í báðar áttir)"
+
+#: beziehungsansicht_modern.py
+msgid "Witnesses"
+msgstr "Vottar"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide marriage witnesses and other witnesses"
+msgstr "Sýna eða fela svaramenn og aðra votta"
+
+#: beziehungsansicht_modern.py
+msgid "Others"
+msgstr "Annað"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide priest, midwife, other roles and associations"
+msgstr "Sýna eða fela prest, ljósmóður, önnur hlutverk og tengingar"
+
+#: beziehungsansicht_modern.py
+msgid "Grandfather"
+msgstr "Afi"
+
+#: beziehungsansicht_modern.py
+msgid "Grandmother"
+msgstr "Amma"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandfather"
+msgstr "Langafi"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandmother"
+msgstr "Langamma"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandfather"
+msgstr "Langalangafi"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandmother"
+msgstr "Langalangamma"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestor"
+msgstr "Forfaðir"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Ancestor"
+msgstr "Formóðir"
+
+#: beziehungsansicht_modern.py
+msgid "Grandson"
+msgstr "Barnabarn"
+
+#: beziehungsansicht_modern.py
+msgid "Granddaughter"
+msgstr "Barnabarn"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandson"
+msgstr "Barnabarnabarn"
+
+#: beziehungsansicht_modern.py
+msgid "Great-granddaughter"
+msgstr "Barnabarnabarn"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandson"
+msgstr "Barnabarnabarnabarn"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-granddaughter"
+msgstr "Barnabarnabarnabarn"
+
+#: beziehungsansicht_modern.py
+msgid "Descendant"
+msgstr "Afkomandi"
+
+#: beziehungsansicht_modern.py
+msgid "associated"
+msgstr "tengdur"
+
+#: beziehungsansicht_modern.py
+msgid "Sister"
+msgstr "Systir"
+
+#: beziehungsansicht_modern.py
+msgid "Brother"
+msgstr "Bróðir"
+
+#: beziehungsansicht_modern.py
+msgid "Sibling"
+msgstr "Systkini"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter"
+msgstr "Dóttir"
+
+#: beziehungsansicht_modern.py
+msgid "Son"
+msgstr "Sonur"
+
+#: beziehungsansicht_modern.py
+msgid "Child"
+msgstr "Barn"
+
+#: beziehungsansicht_modern.py
+msgid "Wife"
+msgstr "Eiginkona"
+
+#: beziehungsansicht_modern.py
+msgid "Husband"
+msgstr "Eiginmaður"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Partner"
+msgstr "Maki"
+
+#: beziehungsansicht_modern.py
+msgid "Life events"
+msgstr "Lífsatburðir"
+
+#: beziehungsansicht_modern.py
+msgid "Participants in own events"
+msgstr "Þátttakendur í eigin atburðum"
+
+#: beziehungsansicht_modern.py
+msgid "Involved in events of others"
+msgstr "Þátttakandi hjá öðrum"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Other names"
+msgstr "Önnur nöfn"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Names tab)"
+msgstr "Tvísmella: breyta einstaklingi (flipinn Nöfn)"
+
+#: beziehungsansicht_modern.py
+msgid "Attributes"
+msgstr "Eiginleikar"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Attributes tab)"
+msgstr "Tvísmella: breyta einstaklingi (flipinn Eiginleikar)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Associations tab)"
+msgstr "Tvísmella: breyta einstaklingi (flipinn Tengingar)"
+
+#: beziehungsansicht_modern.py
+msgid "Associated by others"
+msgstr "Tengdur af öðrum"
+
+#: beziehungsansicht_modern.py
+msgid "Sources"
+msgstr "Heimildir"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit citation"
+msgstr "Tvísmella: breyta tilvísun"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Notes %d"
+msgstr "Athugasemdir %d"
+
+#: beziehungsansicht_modern.py
+msgid "Notes"
+msgstr "Athugasemdir"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Media %d"
+msgstr "Miðlar %d"
+
+#: beziehungsansicht_modern.py
+msgid "Gallery"
+msgstr "Myndasafn"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Citations %d"
+msgstr "Tilvísanir %d"
+
+#: beziehungsansicht_modern.py
+msgid "Source Citations"
+msgstr "Heimildatilvísanir"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Double-click: edit person (%s tab)"
+msgstr "Tvísmella: breyta einstaklingi (flipinn %s)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit event"
+msgstr "Tvísmella: breyta atburði"
+
+#: beziehungsansicht_modern.py
+msgid "Show parish register page"
+msgstr "Sýna síðu í kirkjubók"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "and %d more – click to show all"
+msgstr "og %d til viðbótar – smelltu fyrir allt"
+
+#: beziehungsansicht_modern.py
+msgid "Click: show all entries"
+msgstr "Smella: sýna allar færslur"
+
+#: beziehungsansicht_modern.py
+msgid "Source"
+msgstr "Heimild"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit family"
+msgstr "Tvísmella: breyta fjölskyldu"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit"
+msgstr "Smella: á miðju · Tvísmella: breyta"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Smella: á miðju · Tvísmella: breyta einstaklingi"
+
+#: beziehungsansicht_modern.py
+msgid "Edit person …"
+msgstr "Breyta einstaklingi …"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections of this person …"
+msgstr "Guðforeldratengsl þessa einstaklings …"
+
+#: beziehungsansicht_modern.py
+msgid "This person was never a godparent or witness"
+msgstr "Þessi einstaklingur var aldrei guðforeldri eða vottur"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center (active person)"
+msgstr "Á miðju (virkur einstaklingur)"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections"
+msgstr "Tengsl um guðforeldra"
+
+#: beziehungsansicht_modern.py
+msgid "The tool “Godparent connections” is not installed. It is part of Woodys-Toolbox (folder Werkzeug_Patenverbindungen)."
+msgstr "Verkfærið „Tengsl um guðforeldra“ er ekki uppsett. Það tilheyrir Woodys-Toolbox (mappa Werkzeug_Patenverbindungen)."
+
+#: beziehungsansicht_modern.py
+msgid "Network diagram"
+msgstr "Netrit"
+
+#: beziehungsansicht_modern.py
+msgid "Show in Gramps"
+msgstr "Sýna í Gramps"
+
+#: beziehungsansicht_modern.py
+msgid "Switch to the relationship view and show this person's network there"
+msgstr "Skipta yfir í tengslasýn og sýna net þessa einstaklings þar"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center"
+msgstr "Í miðju"
+
+#: beziehungsansicht_referenzen.py
+msgid "Open network diagram"
+msgstr "Opna netrit"
+
+#: beziehungsansicht_referenzen.py
+#, python-format
+msgid "Open network diagram of %s"
+msgstr "Opna netrit: %s"

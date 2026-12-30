@@ -1,0 +1,434 @@
+# Werkzeug_Patenverbindungen for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Werkzeug_Patenverbindungen\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nl\n"
+
+#: patenverbindungen_info.py
+msgid "Version"
+msgstr "Versie"
+
+#: patenverbindungen_info.py
+msgid "Files dated"
+msgstr "Bestanden van"
+
+#: patenverbindungen_info.py
+msgid "Authors"
+msgstr "Auteurs"
+
+#: patenverbindungen_info.py
+msgid "License"
+msgstr "Licentie"
+
+#: patenverbindungen_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versie 2 of later"
+
+#: patenverbindungen_info.py
+msgid "Folder"
+msgstr "Map"
+
+#: patenverbindungen_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Het bestand %s ontbreekt."
+
+#: patenverbindungen_info.py werkzeug_patenverbindungen.py
+msgid "Close"
+msgstr "Sluiten"
+
+#: patenverbindungen_info.py
+msgid "License text …"
+msgstr "Licentietekst …"
+
+#: patenverbindungen_info.py
+msgid "Manual …"
+msgstr "Handleiding …"
+
+#: patenverbindungen_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Deze plug-in is vrije software: u mag hem gebruiken, delen en wijzigen. Er wordt geen enkele garantie gegeven."
+
+#: patenverbindungen_info.py
+msgid "About …"
+msgstr "Info …"
+
+#: patenverbindungen_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Versie, auteurs en licentie van deze plug-in tonen"
+
+#: werkzeug_patenverbindungen.gpr.py werkzeug_patenverbindungen.py
+msgid "Godparent connections"
+msgstr "Peetoudersverbanden"
+
+#: werkzeug_patenverbindungen.gpr.py
+msgid "Finds families sharing a godparent or witness and searches connections between them via ancestors, descendants and marriages – with hints and a tree."
+msgstr "Vindt gezinnen met dezelfde peetouder of getuige en zoekt verbanden via voorouders, nakomelingen en huwelijken – met aanwijzingen en stamboom."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching godparents"
+msgstr "Peetouders zoeken"
+
+#: werkzeug_patenverbindungen.py
+msgid "child of"
+msgstr "kind van"
+
+#: werkzeug_patenverbindungen.py
+msgid "parent of"
+msgstr "ouder van"
+
+#: werkzeug_patenverbindungen.py
+msgid "married to"
+msgstr "gehuwd met"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Blood relatives: %s (steps: %d)"
+msgstr "Bloedverwant: %s (stappen: %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "related"
+msgstr "verwant"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Related by marriage (steps: %d)"
+msgstr "Aangetrouwd (stappen: %d, ook via huwelijken)"
+
+#: werkzeug_patenverbindungen.py
+msgid "no connection found"
+msgstr "geen verbinding gevonden"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent is connected to family %s: %s"
+msgstr "Peetouder is verbonden met gezin %s: %s"
+
+#: werkzeug_patenverbindungen.py
+msgid "Mother"
+msgstr "Moeder"
+
+#: werkzeug_patenverbindungen.py
+msgid "Father"
+msgstr "Vader"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent %s has the name %s like %s %s in family %s – perhaps siblings or uncle/aunt."
+msgstr "Peetouder %s heet %s net als %s %s in gezin %s – misschien broer/zus of oom/tante."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps siblings."
+msgstr "Zelfde naam %s: %s – misschien broer en zus."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps related."
+msgstr "Zelfde naam %s: %s – misschien verwant."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Similar sounding names %s / %s: %s – spelling variants?"
+msgstr "Gelijkklinkende namen %s / %s: %s – spellingsvarianten?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Common places: %s – neighbors or relatives in the place?"
+msgstr "Gemeenschappelijke plaatsen: %s – buren of verwanten ter plaatse?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) about the same age as %s – siblings or cousins possible."
+msgstr "Peetouder (*%d) ongeveer even oud als %s – broers/zussen of neven mogelijk."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) a generation older than %s – uncle/aunt or grandparent possible."
+msgstr "Peetouder (*%d) een generatie ouder dan %s – oom/tante of grootouder mogelijk."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family A) was %s at family B."
+msgstr "%s (gezin A) was zelf %s bij gezin B."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family B) was %s at family A."
+msgstr "%s (gezin B) was zelf %s bij gezin A."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was also godparent/witness for both families."
+msgstr "Ook %s was bij beide gezinnen peetouder/getuige."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid " (look for a baptism around %d)"
+msgstr " (doop rond %d zoeken)"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Parents of %s (family %s) are not recorded%s."
+msgstr "Ouders van %s (gezin %s) zijn niet ingevoerd%s."
+
+#: werkzeug_patenverbindungen.py
+msgid "Hints"
+msgstr "Aanwijzingen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: note"
+msgstr "Peetoudersverbanden: notitie"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: tag"
+msgstr "Peetoudersverbanden: label"
+
+#: werkzeug_patenverbindungen.py
+msgid "Collecting godparenthoods"
+msgstr "Peetouderschappen verzamelen"
+
+#: werkzeug_patenverbindungen.py
+msgid "no family of their own"
+msgstr "zonder eigen gezin"
+
+#: werkzeug_patenverbindungen.py
+msgid "no year"
+msgstr "zonder jaar"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "No person selected"
+msgstr "Geen persoon gekozen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Active person"
+msgstr "Actieve persoon"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose person …"
+msgstr "Persoon kiezen …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Role"
+msgstr "Rol"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparents and witnesses"
+msgstr "Peetouders en getuigen"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparents only"
+msgstr "alleen peetouders"
+
+#: werkzeug_patenverbindungen.py
+msgid "witnesses only"
+msgstr "alleen getuigen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search depth"
+msgstr "Zoekdiepte"
+
+#: werkzeug_patenverbindungen.py
+msgid "Maximum number of steps (parents, children, marriages) in a connection"
+msgstr "Hoeveel stappen (ouders, kinderen, huwelijken) een verbinding maximaal mag hebben"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search all godparents"
+msgstr "Alle peetouders doorzoeken"
+
+#: werkzeug_patenverbindungen.py
+msgid "Lists everyone who was godparent or witness for at least two families"
+msgstr "Toont iedereen die bij minstens twee gezinnen peetouder of getuige was"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent / witness"
+msgstr "Peetouder / getuige"
+
+#: werkzeug_patenverbindungen.py
+msgid "Families"
+msgstr "Gezinnen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family A"
+msgstr "Gezin A"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family B"
+msgstr "Gezin B"
+
+#: werkzeug_patenverbindungen.py
+msgid "Connection"
+msgstr "Verbinding"
+
+#: werkzeug_patenverbindungen.py
+msgid "Note on the godparent"
+msgstr "Notitie bij peetouder"
+
+#: werkzeug_patenverbindungen.py
+msgid "Saves the connection and hints for this pair as a research note on the godparent"
+msgstr "Slaat verbinding en aanwijzingen van dit paar op als notitie (onderzoek) bij de peetouder"
+
+#: werkzeug_patenverbindungen.py
+msgid "Tag families"
+msgstr "Gezinnen labelen"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Adds the tag “%s” to both families and the godparent"
+msgstr "Zet het label „%s” op beide gezinnen en de peetouder"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent link"
+msgstr "Peetouderverband"
+
+#: werkzeug_patenverbindungen.py
+msgid "One godparent or witness"
+msgstr "Eén peetouder of getuige"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent network of a place"
+msgstr "Peetoudernetwerk van een plaats"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save as image …"
+msgstr "Opslaan als afbeelding …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose godparent or witness"
+msgstr "Peetouder of getuige kiezen"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d people were godparent or witness for at least two families."
+msgstr "%d personen waren bij minstens twee gezinnen peetouder of getuige."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was godparent/witness for only %d family(ies) – at least two are needed to compare."
+msgstr "%s was slechts bij %d gezin(nen) peetouder/getuige – er zijn er minstens twee nodig."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching connections"
+msgstr "Verbindingen zoeken"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Families: %d, pairs: %d, connected: %d."
+msgstr "Gezinnen: %d, paren: %d, waarvan verbonden: %d."
+
+#: werkzeug_patenverbindungen.py
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save"
+msgstr "Opslaan"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Opgeslagen: %s"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note added to %s."
+msgstr "Notitie toegevoegd bij %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note updated for %s."
+msgstr "Notitie bij %s bijgewerkt."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Tag “%s” added to %d objects."
+msgstr "Label „%s” op %d objecten gezet."
+
+#: werkzeug_patenverbindungen.py
+msgid "Place"
+msgstr "Plaats"
+
+#: werkzeug_patenverbindungen.py
+msgid "Enclosed places (hamlets, farms, church …) are included"
+msgstr "Onderliggende plaatsen (gehuchten, hoeven, kerk …) tellen mee"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "from"
+msgstr "van"
+
+#: werkzeug_patenverbindungen.py
+msgid "to"
+msgstr "tot"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual only"
+msgstr "alleen wederzijds"
+
+#: werkzeug_patenverbindungen.py
+msgid "Only families that provided godparents or witnesses for each other"
+msgstr "Alleen gezinnen die elkaar peetouders of getuigen leverden"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "Reload"
+msgstr "Opnieuw inlezen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Reads all godparenthoods and witnesses again from the database"
+msgstr "Leest alle peetouderschappen en getuigen opnieuw uit de database"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparent from this family"
+msgstr "peetouder uit dit gezin"
+
+#: werkzeug_patenverbindungen.py
+msgid "Wedding witness"
+msgstr "Huwelijksgetuige"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual"
+msgstr "wederzijds"
+
+#: werkzeug_patenverbindungen.py
+msgid "person without own family"
+msgstr "persoon zonder eigen gezin"
+
+#: werkzeug_patenverbindungen.py
+msgid "Click: highlight family · double-click: edit"
+msgstr "Klik: gezin markeren · dubbelklik: bewerken"
+
+#: werkzeug_patenverbindungen.py
+msgid "Year"
+msgstr "Jaar"
+
+#: werkzeug_patenverbindungen.py
+msgid "from family"
+msgstr "uit gezin"
+
+#: werkzeug_patenverbindungen.py
+msgid "for family"
+msgstr "bij gezin"
+
+#: werkzeug_patenverbindungen.py
+msgid "Double-click opens the event"
+msgstr "Dubbelklik opent de gebeurtenis"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "all places (%d)"
+msgstr "alle plaatsen (%d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "No godparents or witnesses between different families found."
+msgstr "Geen peetouders of getuigen tussen verschillende gezinnen gevonden."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d families, %d connections, %d of them mutual."
+msgstr "%d gezinnen, %d verbindingen, waarvan %d wederzijds."

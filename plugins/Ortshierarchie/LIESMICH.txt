@@ -1,7 +1,8 @@
-Ortshierarchie (Version 1.34.0)
+Ortshierarchie (Version 1.36.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
-Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch.
+Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch, in anderen
+Sprachen auf Englisch (Einstellung von Gramps).
 
 WICHTIG: Vor dem Benutzen den Stammbaum sichern. Das Werkzeug ändert Orte
 und kann doppelte Orte zusammenführen. Es wird nur geändert, was angehakt ist.
@@ -17,6 +18,24 @@ groß wie sein Inhalt, höchstens 85 % des Bildschirms. Ziehst du es selbst, ble
 Zuerst oben den Ort wählen. Mit "Auswahl in Gramps folgen" wechselt das Fenster
 mit, wenn du in Gramps einen anderen Ort anklickst. Solange noch etwas zum
 Übernehmen angehakt ist, wartet es und bietet "Wechseln zu: ..." an. Dann:
+
+Neuen Ort suchen
+  "Neuen Ort suchen ..." oben im Fenster findet einen Ort, der noch nicht in Gramps steht,
+  im GOV und in Ariadne. Denselben Knopf ("Ort suchen ...") gibt es beim Bearbeiten eines
+  Ereignisses neben dem Ortsfeld, solange dort noch kein Ort steht. Gleichnamige Orte aus
+  Gramps stehen in der Liste zuerst, damit nichts doppelt entsteht. Danach siehst du die
+  Oberorte als Flussdiagramm, wählst sie mit den Haken aus und legst den Ort mit "Ort anlegen"
+  an. Aus Ariadne ist nichts vorab angehakt. Im Ereignis ist der Ort dann schon eingetragen;
+  das Ereignis speicherst du wie immer mit OK.
+
+Jeden Ort im Flussdiagramm suchen
+  Klick auf einen Kasten, "Diesen Ort suchen in: GOV / Ariadne / Wikipedia und Webseiten".
+  Das Fenster wechselt zu diesem Ort und sucht. "Zurück zu ..." oben führt wieder zurück.
+
+Genaue Art des Ortes
+  Neue Orte bekommen die Art, wie die Quelle sie nennt: "Landkreis", "Regierungsbezirk",
+  "Königreich". Bei vorhandenen Orten steht die genauere Art als Vorschlag dabei. Vorab
+  angehakt ist er nur, wenn in Gramps noch keine Art steht.
 
 Aus GOV aufbauen
   "Im GOV suchen" findet den Ort nach Namen; den richtigen Treffer anklicken. Danach
@@ -126,6 +145,26 @@ Aus Ariadne aufbauen
   "Mehr", "Jetzt nach neuen Daten sehen". Welche Teile geladen werden, steht in den
   Einstellungen im Reiter "Ariadne".
 
+Aus Textdatei
+  Liest Orte mit Zeitraum und Zugehörigkeit aus einer Liste, die du selbst schreibst, im
+  Editor oder in Excel (als CSV speichern oder Zellen kopieren und "Kopierten Text nehmen").
+  "So muss die Datei aussehen ..." erklärt die Spalten und speichert eine Musterdatei:
+    Ort;Art;Gehört zu;Von;Bis;Breite;Länge;Weiterer Name;Quelle
+    Musterdorf;Dorf;Musterbezirk > Musterland;1850;1938;48,8;16,0;;Ortschronik, Seite 12
+  Nötig ist nur der Ort. Leere Angaben bleiben offen, geraten wird nichts. Zeilen, die nicht
+  zu lesen sind (etwa "um 1850"), bleiben weg und stehen unter "Hinweise zur Datei".
+  1. "Textdatei wählen ...". Steht der gewählte Ort in der Datei, wird er gleich verglichen,
+     sonst wählst du ihn aus einer Liste. Sie sagt auch, was es in Gramps schon gibt.
+  2. Die beiden Flussdiagramme zeigen oben Gramps und unten die Datei. Nichts wird entfernt,
+     und ein Datum, das schon in Gramps steht, ist nie vorab angehakt.
+  3. "Angehaktes übernehmen", dann "Nächster Ort". Fehlt ein Ort in Gramps, zeigt ein Fenster
+     ihn mit seinen Oberorten, "Ort anlegen" trägt ihn ein.
+  Bei gleichnamigen Orten fragt das Plugin nach. Oder du schreibst die Art oder die Kennung aus
+  Gramps dazu: "Znaim (Bezirk)", "Znaim [P0012]". Die Quelle kommt als Notiz an den Ort, eine
+  Internetadresse als Link.
+  "Dorf > Bezirk > Land" mit 1850 und 1938 sagt über Bezirk und Land nur, dass es in dieser Zeit
+  so war. Ein Eintrag, der in Gramps schon weiter reicht, wird dadurch nicht gekürzt.
+
 Buch oder Text auswerten (für den Herausgeber der Ariadne Datenbank)
   "Buch oder Text auswerten ..." im Reiter "Aus Ariadne aufbauen" liest die Geschichte eines
   Ortes und trägt ein, was du annimmst. In Gramps ändert sich dabei nichts.
@@ -143,6 +182,16 @@ Buch oder Text auswerten (für den Herausgeber der Ariadne Datenbank)
      Quelle in die Datenbank auf deinem PC. Hochgeladen wird nichts.
   Die Datenbank ist öffentlich: Schreib kurz und mit eigenen Worten, nichts über lebende
   Personen. Wörtlich abgeschriebene Sätze nimmt das Plugin nicht an.
+
+Aus Gramps in Ariadne eintragen (für den Herausgeber der Ariadne Datenbank)
+  "Aus Gramps in Ariadne eintragen ..." im Reiter "Aus Ariadne aufbauen" zeigt den gewählten
+  Ort mit seinen Oberorten, auf Wunsch auch die Orte darin. Du hakst einzeln an, was in die
+  Datenbank soll: den Ort, Namen, Oberorte, Lage. Ein neuer Oberort kommt von selbst mit.
+  Bei "vermutlich" oder "mehrere möglich" legt "Zuordnung wählen ..." fest, welcher Ort in
+  Ariadne gemeint ist. Als Quelle gilt die Quellenangabe des Ortes in Gramps, sonst das
+  Feld unten. Ohne den Haken "selbst geprüft" steht alles als "ungeprüft" da, Widersprüche
+  immer. Vorhandenes in Ariadne ändert sich nie, dein Stammbaum auch nicht. Hochgeladen wird
+  nichts. Private Orte, Straßen und Häuser bleiben weg.
 
 Die Flussdiagramme
   Oben: so steht der Ort jetzt in Gramps, mit allen Oberorten und Jahren.
@@ -178,6 +227,7 @@ Die Flussdiagramme
     aus dem GOV, vorab angehakt ist nichts. Du kannst den Oberort auch selbst wählen und
     die Jahre eintragen, die Art des Ortes ändern oder "Das ist der oberste Ort"
     anklicken. Dann verschwindet der Hinweis und bleibt weg.
+    Bei allen anderen Orten heißt der Knopf "Hier gehört kein Oberort hin".
   - Steht an einem Kasten "gleichnamige Orte", öffnet ein Klick darauf ein Fenster (oben
     über den Knopf "Verschmelzen oder nicht ..."). Es zeigt die Orte nebeneinander und
     sagt, was für oder gegen denselben Ort spricht. Du wählst, welcher bleibt und was

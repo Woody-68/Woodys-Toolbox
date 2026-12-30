@@ -45,18 +45,19 @@ except Exception:
 register(
     TOOL,
     id="ortshierarchie",
-    name="Ortshierarchie",
-    description=(
-        "Baut zu einem Ort die zeitlich richtige Hierarchie aus GOV, Wikipedia und Ariadne auf, "
-        "prüft vorhandene Hierarchien und findet doppelte Orte. "
-        "Vorhandene Daten werden nicht überschrieben."
+    name=_("Place Hierarchy"),
+    description=_(
+        "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, "
+        "checks existing hierarchies and finds duplicate places. "
+        "Existing data is not overwritten."
     ),
-    version="1.34.0",
+    version="1.36.0",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="ortshierarchie.py",
     authors=["Stefan Fleischmann", "Claude (Anthropic)"],
     authors_email=[""],
+    help_url="https://gramps.discourse.group/t/10442",
     category=_oh_kategorie,
     toolclass="Ortshierarchie",
     optionclass="OrtshierarchieOptions",
@@ -67,13 +68,14 @@ register(
 register(
     GENERAL,
     id="ortshierarchie_menue",
-    name="Ortshierarchie (Rechtsklick-Menü)",
-    description="Startet die Ortshierarchie mit einem Rechtsklick auf einen Ort.",
-    version="1.34.0",
+    name=_("Place Hierarchy (context menu)"),
+    description=_("Starts Place Hierarchy with a right-click on a place."),
+    version="1.36.0",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="oh_menue.py",
     authors=["Stefan Fleischmann", "Claude (Anthropic)"],
     authors_email=[""],
+    help_url="https://gramps.discourse.group/t/10442",
     load_on_reg=True,
 )

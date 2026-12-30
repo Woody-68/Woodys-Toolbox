@@ -32,7 +32,13 @@ import cairo
 from gi.repository import GLib, Gtk, Pango
 
 import eichenbaum_foto as foto
-from eichenbaum_sprache import _
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
 
 KLEIN, GROSS = 0.2, 3.0                  # wie der Regler „Bildgröße“
 
@@ -58,24 +64,24 @@ class BildPult:
         box.set_border_width(6)
         reihe = Gtk.Box(spacing=4)
         titel = Gtk.Label()
-        titel.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("Hintergrundbild anpassen")))
+        titel.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("Adjust background picture")))
         reihe.pack_start(titel, False, False, 6)
-        for text, fn in ((_("Größer"), lambda: self.mal(1.1)), (_("Kleiner"), lambda: self.mal(1 / 1.1)),
-                         (_("Füllt das Blatt"), self.fuellen)):
+        for text, fn in ((_("Larger"), lambda: self.mal(1.1)), (_("Smaller"), lambda: self.mal(1 / 1.1)),
+                         (_("Fill the sheet"), self.fuellen)):
             b = Gtk.Button(label=text)
             b.connect("clicked", lambda _b, f=fn: f())
             reihe.pack_start(b, False, False, 0)
-        self.knopf_zurueck = Gtk.Button(label=_("Rückgängig"))
+        self.knopf_zurueck = Gtk.Button(label=_("Undo", "button"))
         self.knopf_zurueck.connect("clicked", lambda _b: self.zurueck())
         reihe.pack_start(self.knopf_zurueck, False, False, 0)
-        fertig = Gtk.Button(label=_("Fertig"))
+        fertig = Gtk.Button(label=_("Done"))
         fertig.get_style_context().add_class("suggested-action")
         fertig.connect("clicked", lambda _b: self.schliessen())
         reihe.pack_end(fertig, False, False, 0)
         box.pack_start(reihe, False, False, 0)
         hilfe = Gtk.Label(xalign=0, label=_(
-            "An einem blauen Eckpunkt ziehen: Bild größer oder kleiner. In der Fläche ziehen: Bild verschieben. "
-            "Der Stammbaum bleibt dabei, wie er ist."))
+            "Drag a blue corner dot: picture larger or smaller. Drag inside the picture: move it. The family tree "
+            "stays as it is."))
         hilfe.set_ellipsize(Pango.EllipsizeMode.END)
         hilfe.set_tooltip_text(hilfe.get_text())
         hilfe.set_margin_start(6)

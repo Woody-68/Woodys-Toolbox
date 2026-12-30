@@ -27,9 +27,16 @@ GOV keinen Oberort, geht es eine Stufe zurück: Wozu gehörte der Ort darunter?
 import datetime
 import math
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceRef
 
 import oh_kern as kern
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 IMMER = (-math.inf, math.inf)
 KURZ = 31  # Reste unter einem Monat stammen von ungenauen Jahresangaben
@@ -71,7 +78,7 @@ def _vereint(liste):
 
 def zeit(teil):
     if teil == IMMER:
-        return "immer"
+        return _("always")
     text = kern.kurz_datum(kern.als_datum(*_aussen(teil)))
     von, _strich, bis = text.partition("–")
     return von if von == bis else text
@@ -256,7 +263,7 @@ class Suche:
             for treffer in self.treffer.values():
                 if treffer.handle == handle:
                     treffer.handle, treffer.guete = None, kern.NEU
-            self.treffer[kennung] = kern.Treffer(handle, kern.SICHER, "von dir gewählt")
+            self.treffer[kennung] = kern.Treffer(handle, kern.SICHER, _("chosen by you"))
 
     def _kennung(self, handle, darunter):
         """GOV-Kennung zu einem Gramps-Ort auf dem Weg, notfalls nachfragen."""
@@ -280,10 +287,10 @@ class Suche:
             if worte and len(passend) == 1:
                 kennung = passend.pop()
                 self.schritte.append(
-                    "„%s“ ist im GOV vermutlich „%s“. Bitte prüfen."
+                    _("“%s” is probably “%s” in GOV. Please check.")
                     % (self._name(handle), self.hier.objekte[kennung].hauptname()[0])
                 )
-                self.treffer[kennung] = kern.Treffer(handle, kern.PRUEFEN, "Name ähnlich")
+                self.treffer[kennung] = kern.Treffer(handle, kern.PRUEFEN, _("Similar name"))
                 return kennung
         kennung = kennung or self.waehle(place)
         if kennung:
@@ -319,7 +326,7 @@ class Suche:
             kennung = kennungen[handle]
             if not kennung:
                 self.schritte.append(
-                    "„%s“ ist im GOV nicht zugeordnet." % self._name(handle)
+                    _("“%s” is not assigned in GOV.") % self._name(handle)
                 )
                 oben = kennung
                 continue
@@ -353,18 +360,18 @@ class Suche:
             if self._anlegen(stufe, handle, kennung, ziel, teil, genannt, frei):
                 vergeben.append(teil)
         if stufe:
-            text = "Eine Stufe zurück, zu „%s“: " % name
+            text = _("One step back, to “%s”: ") % name
         else:
-            text = "Gesucht bei „%s“: " % name
+            text = _("Searched for “%s”: ") % name
         if fehlte:
-            text += "Laut GOV gab es diesen Ort %s nicht. " % zeiten(fehlte)
+            text += _("According to GOV this place did not exist %s. ") % zeiten(fehlte)
         if funde:
-            text += "%d %s gefunden." % (
-                len(funde), "Vorschlag" if len(funde) == 1 else "Vorschläge",
+            text += _("%d %s found.") % (
+                len(funde), _("suggestion") if len(funde) == 1 else _("suggestions"),
             )  # fmt: skip
         else:
-            text += "Das GOV nennt für diese Zeit keinen%s Oberort." % (
-                " anderen" if stufe else ""
+            text += _("GOV gives no%s enclosing place for this period.") % (
+                _(" other") if stufe else ""
             )
         self.schritte.append(text)
         rest = _ohne(offen, [t for _z, t, _g in funde])
@@ -375,10 +382,12 @@ class Suche:
         db, treffer = self.db, self.treffer[ziel]
         place, obj = kern.ort(db, handle), self.hier.objekte[ziel]
         gruende = [
-            "Das GOV nennt genau diese Zuordnung mit Jahren."
+            _("GOV gives exactly this assignment with years.")
             if genannt
-            else "Das GOV nennt die Zuordnung ohne vollständige Jahre. Der Zeitraum "
-            "stammt daraus, wann es „%s“ gab (%s)."
+            else _(
+                "GOV gives the assignment without complete years. The period is derived from "
+                "when “%s” existed (%s)."
+            )
             % (obj.hauptname()[0], zeiten(bestehen(obj)))
         ]
         eigene = [
@@ -388,36 +397,38 @@ class Suche:
         ]
         for ref in eigene:
             gruende.append(
-                "Dafür wird deine Angabe „%s, %s“ in dieser Zeit ausgespart."
+                _("For this your entry “%s, %s” is left out in this period.")
                 % (self._name(ref.ref), kern.kurz_datum(ref.get_date_object()))
             )
         sicher = self.treffer[kennung].guete in (kern.SICHER, kern.WAHRSCHEINLICH)
         an = genannt and frei and not stufe and not eigene and sicher
         an = an and not self.nur_hier  # oberste Orte: nichts vorab anhaken
         if treffer.handle:
-            gruende.append("In Gramps: %s." % kern.bezeichnung(kern.ort(db, treffer.handle)))
+            gruende.append(_("In Gramps: %s.") % kern.bezeichnung(kern.ort(db, treffer.handle)))
             if treffer.guete == kern.PRUEFEN:
-                gruende.append("Bitte prüfen, ob das derselbe Ort ist.")
+                gruende.append(_("Please check whether this is the same place."))
                 an = False
         aussen = _aussen(teil)
         for beleg in self.hier.belege(kennung, ziel, *aussen):
-            gruende.append("Quelle laut GOV: %s." % beleg.titel.rstrip("."))
+            gruende.append(_("Source according to GOV: %s.") % beleg.titel.rstrip("."))
         links = self.planer._quellenlinks(kennung, ziel, *aussen)
         tun = _mache_vorrang(ziel, teil, links)
         if self.planer.offen(ziel):
             an, tun = False, None
             gruende.append(
-                "Nicht auswählbar: In Gramps gibt es mehrere gleichnamige Orte dazu. "
-                "Bitte zuerst rechts auf „Klären …“ klicken."
+                _(
+                    "Cannot be selected: there are several places of the same name for this "
+                    "in Gramps. Please first click “Clarify …” on the right."
+                )
             )
         elif not treffer.handle:
-            gruende.append("Wird neu angelegt.")
+            gruende.append(_("Will be created."))
         jahr, kette = self._kette(ziel, teil)
         text = "%s  →  %s,  %s" % (self._name(handle), kette[0], zeit(teil))
         if len(kette) > 1:
-            gruende.insert(0, "Weiter oben (%s): %s." % (jahr, " → ".join(kette[1:])))
+            gruende.insert(0, _("Further up (%s): %s.") % (jahr, " → ".join(kette[1:])))
         aktion = kern.Aktion(
-            handle, kern.bezeichnung(place), "Oberort ergänzen", "", text, an, tun
+            handle, kern.bezeichnung(place), _("Add enclosing place"), "", text, an, tun
         )
         self.vorschlaege.append(
             Vorschlag(handle, text, " ".join(gruende), aktion, kennung)
@@ -429,19 +440,19 @@ class Suche:
         """Selbst gewählten Oberort für die offene Zeit vorschlagen; Fehlertext oder None"""
         db, unten = self.db, self.unten
         if handle == unten or unten in kern.vorfahren(db, handle):
-            return "Dieser Ort liegt selbst in „%s“." % self._name(unten)
+            return _("This place itself lies in “%s”.") % self._name(unten)
         self.planer.treffer.setdefault(handle, kern.Treffer(handle, kern.SICHER, ""))
         place = kern.ort(db, unten)
         for teil in self.rest:
-            grund = "Von dir gewählt, ohne Fundstelle."
+            grund = _("Chosen by you, without a reference.")
             for ref in place.get_placeref_list():
                 if _stoert(kern.wirksam(ref.get_date_object()), teil):
-                    grund += " Deine Angabe „%s, %s“ wird in dieser Zeit ausgespart." % (
+                    grund += _(" Your entry “%s, %s” is left out in this period.") % (
                         self._name(ref.ref), kern.kurz_datum(ref.get_date_object()),
                     )  # fmt: skip
             text = "%s  →  %s,  %s" % (self._name(unten), self._name(handle), zeit(teil))
             aktion = kern.Aktion(
-                unten, kern.bezeichnung(place), "Oberort ergänzen", "", text, True,
+                unten, kern.bezeichnung(place), _("Add enclosing place"), "", text, True,
                 _mache_vorrang(handle, teil),
             )  # fmt: skip
             self.vorschlaege.append(Vorschlag(unten, text, grund, aktion, None))
@@ -469,7 +480,7 @@ class Suche:
 
     def _hinweis(self, offen):
         """Was es damals gab, ausdrücklich ohne eine Zuordnung zu behaupten."""
-        self.schritte.append("Ohne Vorschlag bleibt: %s." % zeiten(offen))
+        self.schritte.append(_("Still without a suggestion: %s.") % zeiten(offen))
         eigene = {k for k, t in self.treffer.items() if t.handle in self.weg}
         damals = []
         for kennung in self.hier.leisten:
@@ -482,8 +493,10 @@ class Suche:
             )
         if damals:
             self.schritte.append(
-                "Diese Gebiete aus der späteren Hierarchie gab es damals schon oder noch: "
-                "%s. Ob der Ort dazugehörte, sagt das GOV nicht." % ", ".join(damals[:5])
+                _(
+                    "These territories from the later hierarchy already or still existed at "
+                    "that time: %s. GOV does not say whether the place belonged to them."
+                ) % ", ".join(damals[:5])
             )
 
     # --- Namen
@@ -498,7 +511,7 @@ class Suche:
             darunter = kennung
         if not kennung:
             self.schritte.append(
-                "„%s“ ist im GOV nicht zugeordnet." % self._name(self.ort)
+                _("“%s” is not assigned in GOV.") % self._name(self.ort)
             )
             return self.luecke
         place, offen = kern.ort(self.db, self.ort), self.luecke
@@ -506,8 +519,7 @@ class Suche:
         namen = kern.sprachen.erlaubte(alle)
         if alle and not namen:
             self.schritte.append(
-                "Das GOV nennt Namen nur in Sprachen, die in den Einstellungen nicht "
-                "angehakt sind."
+                _("GOV gives names only in languages that are not checked in the settings.")
             )
         namen = [n for n in namen if n[1] in ("deu", "ger")] or namen
         for name, sprache, von, bis in sorted(
@@ -515,25 +527,25 @@ class Suche:
         ):
             genannt = (von, bis) != (None, None)
             for teil in _schnitt([_innen(von, bis)], offen):
-                text = "Name „%s“,  %s" % (name, zeit(teil))
+                text = _("Name “%s”,  %s") % (name, zeit(teil))
                 eintrag = kern._ortsname((name, sprache, *_aussen(teil)))
                 aktion = kern.Aktion(
-                    self.ort, kern.bezeichnung(place), "Weiterer Name", "", text,
+                    self.ort, kern.bezeichnung(place), _("Additional name"), "", text,
                     genannt, kern.Planer._mache_name(eintrag),
                 )  # fmt: skip
                 grund = (
-                    "Das GOV nennt den Namen für diese Zeit."
+                    _("GOV gives the name for this period.")
                     if genannt
-                    else "Das GOV nennt den Namen ohne Jahre."
+                    else _("GOV gives the name without years.")
                 )
                 self.vorschlaege.append(Vorschlag(self.ort, text, grund, aktion, kennung))
                 offen = _ohne(offen, [teil])
         self.schritte.append(
-            "Gesucht wurde ein Name von „%s“ für %s."
+            _("Looking for a name of “%s” for %s.")
             % (self._name(self.ort), zeiten(self.luecke))
         )
         if offen:
-            self.schritte.append("Ohne Vorschlag bleibt: %s." % zeiten(offen))
+            self.schritte.append(_("Still without a suggestion: %s.") % zeiten(offen))
         return offen
 
     def ausfuehren(self):

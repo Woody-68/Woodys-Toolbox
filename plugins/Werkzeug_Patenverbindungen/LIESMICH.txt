@@ -1,9 +1,9 @@
-Werkzeug Patenverbindungen – für Gramps 5.2, 6.0 und 6.1 – Version 1.2.2
+Werkzeug Patenverbindungen – für Gramps 5.2, 6.0 und 6.1 – Version 1.3.0
 (Windows, Linux, macOS · 16 Sprachen nach der Spracheinstellung von Gramps)
 
 Ordner:   Werkzeug_Patenverbindungen
 Dateien:  werkzeug_patenverbindungen.py      das Werkzeug
-          patenverbindungen_sprache.py       Übersetzungen
+          po, locale                       Übersetzungen (16 Sprachen)
           werkzeug_patenverbindungen.gpr.py  Anmeldung bei Gramps
 In Gramps: Werkzeuge > Woodys Toolbox > "Patenverbindungen"
 

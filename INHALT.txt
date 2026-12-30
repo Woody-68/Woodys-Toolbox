@@ -24,8 +24,11 @@ oder andere Schäden durch ihre Verwendung übernommen.
                             |   "Modern view"
                             |   Drei Darstellungen der Familie:
                             |   Karten, Netz und die drehbare Kugel.
-                            |   Rechts Ereignisse, Paten, Quellen,
-                            |   Kirchenbuchseiten.
+                            |   Ereignisse, Paten, Quellen und
+                            |   Kirchenbuchseiten stehen im Gramplet
+                            |   "Ereignisse und Quellen" in der
+                            |   rechten Leiste, die Ereigniskarte
+                            |   liegt unten.
                             | Diagramme > Ansicht "Sphere"
                             |   Netz und Kugel als eigene Ansicht.
                             |   Menü "Verbindungen": Geschwister,

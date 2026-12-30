@@ -95,54 +95,122 @@ from gramps.gen.mime import get_type
 from gramps.gui.managedwindow import ManagedWindow
 from gramps.gui.plug import tool
 
-UEBERSETZTE_SPRACHEN = ("de", "en", "es", "fr", "it", "sv", "da", "nb", "fi", "nl", "pt", "pl", "cs", "is", "hu", "sl")
-# Gramps-Sprachen, die auf eine mitgelieferte Übersetzung verweisen (Norwegisch: Bokmål):
-SPRACH_ALIASE = {"no": "nb", "nn": "nb"}
+# Übersetzungen wie bei den offiziellen Gramps-Erweiterungen: englischer Text im Code, alle Sprachen (auch Deutsch) in
+# po/<sprache>-local.po und locale/<sprache>/LC_MESSAGES/addon.mo. Fehlt eine Sprache, erscheint Englisch.
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 
-def _make_translator():
-    """Übersetzungen aus locale/<sprache>/LC_MESSAGES/addon.mo neben dieser Datei.
-    Die Originaltexte sind deutsch. Spricht Gramps eine Sprache, die hier nicht übersetzt ist
-    (z. B. Polnisch), wird Englisch genommen. Fehlt die Übersetzungsdatei, bleibt der deutsche Text."""
-    try:
-        language = (getattr(glocale, "language", None) or ["en"])[0] or "en"
-        short = str(language).replace("-", "_").split("_")[0].lower()
-        if short in SPRACH_ALIASE:
-            translator = glocale.get_addon_translator(__file__, languages=[SPRACH_ALIASE[short]])
-        elif short in UEBERSETZTE_SPRACHEN or short == "c":
-            translator = glocale.get_addon_translator(__file__)
-        else:
-            translator = glocale.get_addon_translator(__file__, languages=["en"])
-        gettext_function = translator.gettext
-    except Exception:
-        return lambda text: text
-
-    def translate(text):
-        if not text or not text.strip():
-            return text
-        return gettext_function(text)
-    return translate
-
-
-_ = _make_translator()
-
-
-def _N(text):
+def N_(text):
     """Markiert einen Text als übersetzbar, ohne ihn jetzt zu übersetzen (Übersetzung später mit _())."""
     return text
 
 
-HINT_PREFIX = _("Hinweis")
-# Texte, die erst bei der Anzeige übersetzt werden:
-_NOCH_ZU_UEBERSETZEN = (_N("Doppelt"), _N("Quellen-Konflikt"), _N("Ehe unklar"), _N("Paten"), _N("Kind"),
-                        _N("Vater"), _N("Mutter"), _N("Pate 1"), _N("Pate 2"), _N("Pate 3"), _N("Pate 4"),
-                        _N("Taufe"), _N("Heirat"), _N("Sterbefall"))
+HINT_PREFIX = _("Note", "church book")
+# Gespeicherte und verglichene Werte bleiben deutsch (Einstellungen, Tabellenspalten, Merklisten); nur ihre Anzeige wird
+# übersetzt: shown_text("Vater") -> Father.
+SHOWN = {
+    "Doppelt": N_("Duplicate"),
+    "Quellen-Konflikt": N_("Source conflict"),
+    "Ehe unklar": N_("Marriage unclear"),
+    "Paten": N_("Godparents"),
+    "Kind": N_("Child"),
+    "Vater": N_("Father"),
+    "Mutter": N_("Mother"),
+    "Vater des Vaters": N_("Father's father"),
+    "Mutter des Vaters": N_("Father's mother"),
+    "Vater der Mutter": N_("Mother's father"),
+    "Mutter der Mutter": N_("Mother's mother"),
+    "Bräutigam": N_("Groom"),
+    "Braut": N_("Bride"),
+    "Vater des Bräutigams": N_("Father of the groom"),
+    "Mutter des Bräutigams": N_("Mother of the groom"),
+    "Vater der Mutter des Bräutigams": N_("Father of the groom's mother"),
+    "Mutter der Mutter des Bräutigams": N_("Mother of the groom's mother"),
+    "Vater der Braut": N_("Father of the bride"),
+    "Mutter der Braut": N_("Mother of the bride"),
+    "Vater der Mutter der Braut": N_("Father of the bride's mother"),
+    "Mutter der Mutter der Braut": N_("Mother of the bride's mother"),
+    "Verstorbene/r": N_("Deceased"),
+    "Ehepartner": N_("Spouse or partner"),
+    "Vater des Verstorbenen": N_("Father of the deceased"),
+    "Mutter des Verstorbenen": N_("Mother of the deceased"),
+    "Familie": N_("Family"),
+    "ausschließen": N_("exclude"),
+    "zu prüfen": N_("to review"),
+    "Bonus/Abzug": N_("Bonus/deduction"),
+    "Bonus": N_("Bonus"),
+    "Abzug": N_("Deduction"),
+    "Standard": N_("Standard"),
+    "Eigen": N_("Own"),
+    "Täufling": N_("Baptized child"),
+    "Umfang": N_("Extent of matching"),
+    "Bedingung": N_("Condition"),
+    "Hinweis": N_("Hint"),
+    "Schwellen": N_("Thresholds"),
+    "Voraussetzung": N_("Precondition"),
+    "Bonus / Abzug": N_("Bonus / deduction"),
+    "Abzug / Hinweis": N_("Deduction / hint"),
+    "Abzug, bei großer Abweichung ausschließen": N_("Deduction, exclude if the difference is large"),
+    "erweitert den Vergleich": N_("extends the comparison"),
+    "nie vorwählen": N_("never preselect"),
+    "lockert die Pate-Schritte": N_("relaxes the godparent steps"),
+    "zu prüfen / Hinweis": N_("to review / hint"),
+    "Zeile überspringen": N_("skip row"),
+    "zu prüfen / ausschließen": N_("to review / exclude"),
+    "Ehefrau von": N_("wife of"),
+    "Ehemann von": N_("husband of"),
+    "Mutter von": N_("mother of"),
+    "Vater von": N_("father of"),
+    "Sohn von": N_("son of"),
+    "Tochter von": N_("daughter of"),
+    "Kind von": N_("child of"),
+    "Taufen": N_("Baptisms"),
+    "Heiraten": N_("Marriages"),
+    "Sterbefälle": N_("Deaths"),
+    "Markierungen neu": N_("Tags new"),
+    "Orte neu": N_("Places new"),
+    "Medien neu": N_("Media new"),
+    "Ereignisse": N_("Events"),
+    "Zeilen übersprungen, Quellenangabe an vorhandenen Einträgen ergänzt": N_("Rows skipped, citation added to existing entries"),
+    "Personen verbunden (Abgleich)": N_("Persons linked (matching)"),
+    "Personen wiederverwendet (Import-ID)": N_("Persons reused (Import-ID)"),
+    "Personen neu": N_("New persons"),
+    "Personen neu (Pfarrer/Hebammen)": N_("Persons new (priests/midwives)"),
+    "Familien neu": N_("Families new"),
+    "Paten-Ehepaare": N_("Godparent couples"),
+    "Paten-Eltern/Kind": N_("Godparents: parent/child"),
+    "Quellenangaben": N_("Source citations"),
+    "Zeilen übersprungen (Kind schon vorhanden)": N_("Rows skipped (child already exists)"),
+    "Quellen-Konflikte": N_("Source conflicts"),
+    "Geburten übersprungen (Person hat schon eine)": N_("Births skipped (person already has one)"),
+    "Zeilen übersprungen (Heirat schon vorhanden)": N_("Rows skipped (marriage already exists)"),
+    "Sterbeereignisse übersprungen (Person hat schon eines)": N_("Death events skipped (person already has one)"),
+    "Zeilen übersprungen (Sterbefall schon vorhanden)": N_("Rows skipped (death already exists)"),
+    "Quellen neu": N_("Sources new"),
+    "Aufbewahrungsorte neu": N_("Repositories new"),
+}
+
+
+def shown_text(value):
+    """Anzeigetext zu einem gespeicherten deutschen Wert; Unbekanntes bleibt, wie es ist."""
+    match = re.match(r"Etikett '(.*)': (Personen|Familien)$", value or "")
+    if match:
+        return (_("Tag '%s': persons") if match.group(2) == "Personen" else _("Tag '%s': families")) % match.group(1)
+    match = re.match(r"(Pate|Zeuge) (\d+)$", value or "")
+    if match:
+        return (_("Godparent %d") if match.group(1) == "Pate" else _("Witness %d")) % int(match.group(2))
+    return _(SHOWN[value]) if value in SHOWN else value
+
 
 # ---------------------------------------------------------------------------
 # Einstellungen (bei Bedarf ändern)
 # ---------------------------------------------------------------------------
-PLUGIN_VERSION = "0.46.1"      # gleich der Version in der .gpr.py
-PLUGIN_STAND = "29.12.2026 - Häuserbuch einlesen steht nicht mehr als eigener Eintrag unter Woodys Toolbox; zu öffnen nur noch im Kirchenbuch Assistenten (Knopf 'Häuserbuch …', Auswahl beim Start oder über 'CSV / Excel öffnen'); 29.12.2026 - Häuserbuch einlesen gehört jetzt zum Assistenten: Knopf 'Häuserbuch …', dritte Auswahl beim Start und eigener Menüeintrag; es genügt eine einzige Excel-Datei, und ein Häuserbuch wird beim Öffnen von selbst erkannt; wird jetzt auch in Gramps 6.1 für Windows geladen (dessen Versionsangabe beginnt mit AIO64, das wurde falsch gelesen); 29.12.2026 - Seitenbilder kommen beim Schreiben in den Medienordner von Gramps, je Quelle in einen eigenen Ordner mit ihrem Namen (bisher blieben sie am ausgewählten Ort, bei einer PDF im Ordner daneben); Gramps speichert sie mit kurzem Pfad, so lässt sich der Medienordner später verschieben; Seitenbilder, die schon in Gramps stehen, bleiben, wo sie sind; 25.12.2026 - läuft jetzt auch in Gramps 5.2 (geprüft mit 5.2.4); 22.12.2026 - Info-Fenster mit Version, Autoren, Lizenz und Ordner, dazu Lizenztext und Änderungen auf Knopfdruck; jetzt auch im Kirchenbuch Assistenten unter Einstellungen (bisher nur in Doppelte Personen suchen); 18.12.2026 - Doppelte Personen suchen, Stammbaum zweier Personen: Paten zeigen im Vergleichsbild jetzt ihre eigenen Eltern, Großeltern, Ehepartner und Kinder (bisher die Paten-Ansicht mit den Patenkindern; Patenkinder weiter über Rechtsklick 'Paten-Ansicht'); nach dem Verschmelzen im Stammbaum bleibt die Liste an ihrer Stelle, auch wenn danach gleiche Ehepartner, Eltern oder Großeltern mitverschmolzen werden; Fehler beim Nachführen der Liste stehen im Protokoll; 18.12.2026 - Doppelte Personen suchen und Abgleich: alle Begründungen werden jetzt übersetzt (Ehepartner, Paten, Jahr, Alter, Ort, Großeltern, Vater/Mutter/Pate ✓/✗); in englischem Gramps standen dort noch deutsche Wörter; 18.12.2026 - Lizenz GPL 2 oder später, Urheber Stefan Fleischmann, mitentwickelt mit Claude (Anthropic); Lizenztext in COPYING; 17.12.2026 - Beim Schließen (und beim Öffnen einer anderen Tabelle) fragt der Assistent nach, wenn die Auswahl aus den Abgleichen noch nicht gespeichert ist; öffnete man direkt eine zweite Tabelle, galt die Abgleich-Auswahl der vorigen weiter: behoben; 17.12.2026 - Der Arbeitsstand wird alle zwei Minuten von selbst gesichert (im Hintergrund, nur bei Änderungen); nach einem Absturz bietet der Assistent ihn beim nächsten Start an; Arbeitsstand öffnen zeigt den Fortschritt; 17.12.2026 - Personen-Abgleich etwa sechsmal, Suche nach doppelten Personen etwa fünfmal so schnell (Namensvergleiche und gelesene Einträge werden gemerkt), gleich gute Treffer stehen immer in derselben Reihenfolge; Seitenbild: Beteiligte ohne Ereignis haben es jetzt über die Quellenangabe statt in der Galerie, wo es als Foto der Person erschien; 17.12.2026 - Das Seitenbild wird mit den Ereignissen aller Beteiligten der Zeile geteilt (ein Medienobjekt je Seite, keine doppelten Bilder); Beteiligte ohne Ereignis bekommen es in ihre Galerie, Pfarrer und Hebamme nicht; 17.12.2026 - PDF-Dateien lassen sich unter Windows jetzt direkt als Seitenbilder öffnen ('PDF öffnen …'), ohne sie vorher zu exportieren; der Seiten-Versatz begann bei -999 statt bei 0: behoben; 17.12.2026 - Nach 'Prüfen' führt das Fenster 'Vornamensvarianten prüfen' zu jedem auffälligen Eintrag: springt in der Tabelle zur Zelle, zeigt das Seitenbild, mit Bearbeiten, Löschen und 'Stimmt so'; 17.12.2026 - Nach dem Öffnen einer Tabelle fehlten die Knöpfe für Abgleichen und Schreiben und die Statuszeile: behoben; 17.12.2026 - Prüfen: der Hinweis auf eine fremde Vornamensvariante nennt Kirchenbuch, Seite und Nummer, damit man im Original nachsehen und die Tabelle korrigieren kann; 17.12.2026 - Vergleich: eine Vornamensvariante, die ein ganz anderer Name ist (Simon mit Variante Joseph), zählt nicht mehr und wird beim Prüfen gemeldet; unbekannte Ehepartner und Eltern (N N) sind kein Widerspruch mehr; 17.12.2026 - Treffer prüfen: Vormerken und Verwerfen ohne Neuaufbau des Vergleichs, grüne Zeile zeigt, was vorgemerkt wurde; schon vorgemerkte Treffer sind gekennzeichnet; 17.12.2026 - Auch der Kirchenbuch Assistent steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Doppelte Personen suchen steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Fit für Gramps 6.1: die Registrierung liest die laufende Gramps-Version (läuft unter 6.0 und 6.1); die Einstellungsdateien (kirchenbuch_*.json) werden beim ersten Start einmalig aus dem Ordner einer älteren Gramps-Version übernommen, falls Gramps dort getrennte Ordner führt; neue Sprachen: Isländisch, Ungarisch, Slowenisch (insgesamt 15 Übersetzungen); der Übersetzer der Registrierung kennt jetzt alle Sprachen (Nynorsk wird auf Bokmål umgeleitet); 16.12.2026 - Stammbaum: schnellerer Neuaufbau nach dem Verschmelzen (Personenverzeichnis wird nur noch einmal gelesen und danach nachgeführt); Wohnorte nach Datum absteigend; mehrere Personen auf einmal verschmelzen (Strg + Klick im Stammbaum, Haken je Treffer in der Ähnlichkeitsansicht, Übersicht mit Hauptperson, automatisch mit Sicherung); neue Vor- und Nachnamen samt Varianten aus eingelesenen Tabellen werden zur Übernahme in die Namenslisten angeboten; 15.12.2026 - Neue Sprachen: Niederländisch, Portugiesisch, Polnisch, Tschechisch; Rückfrage vor wiederholtem Personen-/Familien-Abgleich; weitere Sprachen: Schwedisch, Dänisch, Norwegisch (Bokmål), Finnisch; .ods-Tabellen (OpenOffice/LibreOffice) lesbar; Excel-Blätter nicht mehr vorgewählt; Abgleich-Umfang einzeln wählbar (Familien, Eltern, Großeltern, Paten, Brautleute) mit Knopf 'Alle Filter aus' für 1-zu-1-Übernahme. Davor (12.12.2026) - Blatt-Reiter: Enthält eine Tabelle Zeilen aus mehreren Excel-Blättern (Spalte 'Blatt'), erscheint über der Tabelle eine Reiterleiste: 'Alle Blätter' und je ein Reiter pro Blatt; jedes Blatt hat seine eigenen Seitenbilder (Ordner/PDF, Seiten je Bild, Versatz, Zusatzbilder), beim Schreiben nach Gramps bekommt jede Zeile das Bild ihres Blatts; die Suche nach gleichen Personen und Familien läuft weiter über alle Blätter; der Arbeitsstand merkt sich die Bilder je Blatt. Davor (12.12.2026) - Mehrere Quellen in einer Tabelle (z. B. mehrere Excel-Blätter): jede Zeile kommt in die Quelle aus ihren Spalten 'Quelle: Titel/Buch', mit eigenem Etikett je Quelle. Davor (12.12.2026) - Große Tabellen (mehrere Excel-Blätter, 300+ Spalten) frieren nicht mehr ein: die Zählung in der Statuszeile und die Suche nach der Quelle lesen nicht mehr jede Zelle der Tabelle (Zählung wird bis zur nächsten Änderung gemerkt). Davor (11.12.2026) - Startfenster: 'CSV/Excel-Datei importieren'; beim Öffnen einer Excel-Mappe zeigt ein Fenster den Fortschritt mit geschätzter Restzeit (Lesen, Tabelle aufbauen), das Lesen lässt sich abbrechen, die Spaltenbreiten werden schneller berechnet. Davor (11.12.2026) - Excel-Arbeitsmappen (.xlsx/.xlsm) lesen: mehrere Blätter wählen und untereinander zusammenfassen, Kopfzeile automatisch erkennen (auch nicht in Zeile 1), Angaben über der Kopfzeile (Quelle, Ort, Religion) als Spalten ergänzen; die Excel-Datei bleibt unverändert. Davor (10.12.2026): Doppelte Personen suchen, strengere und genauere Regeln: Geschwister gleichen Namens werden nicht mehr als Dublette gemeldet (außer gleiches Geburtsjahr), Tod vor späteren Ereignissen, kleinere Jahres-Toleranz, nur der Name = höchstens 50 %, Eltern-Widerspruch zieht mehr ab, alle Vorfahren und Nachkommen sind nie Dubletten, Frauen mit Mädchen- und Ehenamen werden gefunden, gleiche Kinder werden mit angeboten; Sicherheit: Sicherung der Datenbank vor großen Verschmelzungen, Hauptperson nach Datenmenge, gleiche Ereignisse nach dem Verschmelzen zusammenführen, Diagnose-Bericht, übergangene Fehler werden gemerkt; Bedienung: Quote erklären, Regeln einstellbar (Jahres-Toleranz, Mädchenname, Sicherung, Schnellmodus), Schnellmodus prüft nur neue oder geänderte Personen; 10.12.2026 (früher) - Doppelte Personen suchen: gleiche Ehepartner, Eltern und Großeltern (auch die des Ehepartners) werden nach dem Verschmelzen von selbst angeboten, auch beim Ziehen im Stammbaum; Stammbaum zweier Personen: nach dem Verschmelzen bleibt das ursprüngliche Bild (Fenster, Ansicht, Zoom, Ausschnitt) erhalten; Stammbaum: Knopf und Rechtsklick 'Person in Gramps öffnen'; Personen-Ansicht bei zwei Ehen: jedes Kind hängt nur an seinem eigenen Elternpaar; Stammbaum zweier Personen: kein Absturz mehr bei 'Alle Verbindungen zurücknehmen', Stammbaum speichern geht; Namensvettern: der Hinweis nennt die Gramps-IDs/Zeilen, alle Namensvettern stehen in Zu prüfen; Datei-Dialoge (Arbeitsstand, CSV, Seitenbilder, PDF, Listen, Stammbaum) beginnen im zuletzt benutzten Ordner und schlagen Dateinamen vor; 09.12.2026 - Doppelte Personen suchen: mehrere Zeilen markieren (Umschalt/Strg) und alle auf einmal verschmelzen, mit Übersicht, Wahl der Hauptperson, Angebot für gleiche Ehepartner/Eltern/Großeltern und doppelte Familien; Stammbaum beider: Paten und Zeugen gestrichelt unter der Person; Doppelte Personen suchen: Ergebnis wird pro Datenbank gespeichert (Letzte Suche laden); Treffer prüfen: Kinder auch bei Personen nur als Anzeige; Zu prüfen: Einträge, bei denen die Personen schon verschmolzen oder gleich sind, verschwinden von selbst; Vorschläge und Auswahlen auf verschmolzene Personen werden umgelenkt oder entfernt; Fehlersuche der Seitenbildzuordnung: nach dem Zurückblättern wird vorwärts Seite für Seite die Seitenzahl angeklickt und eingetippt, bis 5 Seiten hintereinander stimmen, danach weiter mit den Stichproben; Eingabezeile für die Seitenzahl ist wieder sichtbar; 08.12.2026 - Neue Vor- und Nachnamen werden bei der Eingabe automatisch in die Namenslisten aufgenommen; Tabelle: Tab springt in die nächste Zelle derselben Zeile; Doppelte Personen suchen: Liste bleibt nach dem Verschmelzen erhalten; Treffer prüfen: Kinder bei Familien nur als Anzeige (zählen nicht als Abweichung); 07.12.2026 - Fehlersuche bei der halbautomatischen Seitenbildzuordnung (Seitenzahlen stimmen nicht mehr), Zusatzbilder wie '95 b'; Treffer prüfen: Schreibweise, Paarliste, Gleiche Person vormerken, richtiger Stammbaum; Stammbaum: Großelternlinien getrennt"
+PLUGIN_VERSION = "0.47.0"      # gleich der Version in der .gpr.py
+PLUGIN_STAND = "30.12.2026 - Übersetzungen jetzt wie bei den offiziellen Gramps-Erweiterungen: Englisch im Programm, Deutsch und 14 weitere Sprachen als Übersetzung; Fenster 'Häuserbuch einlesen', Erklärungen der Spaltenziele und Wirkung der Kriterien lassen sich jetzt auch übersetzen; Knopf 'Hilfe' in Gramps führt zum Forumsthema; 29.12.2026 - Häuserbuch einlesen steht nicht mehr als eigener Eintrag unter Woodys Toolbox; zu öffnen nur noch im Kirchenbuch Assistenten (Knopf 'Häuserbuch …', Auswahl beim Start oder über 'CSV / Excel öffnen'); 29.12.2026 - Häuserbuch einlesen gehört jetzt zum Assistenten: Knopf 'Häuserbuch …', dritte Auswahl beim Start und eigener Menüeintrag; es genügt eine einzige Excel-Datei, und ein Häuserbuch wird beim Öffnen von selbst erkannt; wird jetzt auch in Gramps 6.1 für Windows geladen (dessen Versionsangabe beginnt mit AIO64, das wurde falsch gelesen); 29.12.2026 - Seitenbilder kommen beim Schreiben in den Medienordner von Gramps, je Quelle in einen eigenen Ordner mit ihrem Namen (bisher blieben sie am ausgewählten Ort, bei einer PDF im Ordner daneben); Gramps speichert sie mit kurzem Pfad, so lässt sich der Medienordner später verschieben; Seitenbilder, die schon in Gramps stehen, bleiben, wo sie sind; 25.12.2026 - läuft jetzt auch in Gramps 5.2 (geprüft mit 5.2.4); 22.12.2026 - Info-Fenster mit Version, Autoren, Lizenz und Ordner, dazu Lizenztext und Änderungen auf Knopfdruck; jetzt auch im Kirchenbuch Assistenten unter Einstellungen (bisher nur in Doppelte Personen suchen); 18.12.2026 - Doppelte Personen suchen, Stammbaum zweier Personen: Paten zeigen im Vergleichsbild jetzt ihre eigenen Eltern, Großeltern, Ehepartner und Kinder (bisher die Paten-Ansicht mit den Patenkindern; Patenkinder weiter über Rechtsklick 'Paten-Ansicht'); nach dem Verschmelzen im Stammbaum bleibt die Liste an ihrer Stelle, auch wenn danach gleiche Ehepartner, Eltern oder Großeltern mitverschmolzen werden; Fehler beim Nachführen der Liste stehen im Protokoll; 18.12.2026 - Doppelte Personen suchen und Abgleich: alle Begründungen werden jetzt übersetzt (Ehepartner, Paten, Jahr, Alter, Ort, Großeltern, Vater/Mutter/Pate ✓/✗); in englischem Gramps standen dort noch deutsche Wörter; 18.12.2026 - Lizenz GPL 2 oder später, Urheber Stefan Fleischmann, mitentwickelt mit Claude (Anthropic); Lizenztext in COPYING; 17.12.2026 - Beim Schließen (und beim Öffnen einer anderen Tabelle) fragt der Assistent nach, wenn die Auswahl aus den Abgleichen noch nicht gespeichert ist; öffnete man direkt eine zweite Tabelle, galt die Abgleich-Auswahl der vorigen weiter: behoben; 17.12.2026 - Der Arbeitsstand wird alle zwei Minuten von selbst gesichert (im Hintergrund, nur bei Änderungen); nach einem Absturz bietet der Assistent ihn beim nächsten Start an; Arbeitsstand öffnen zeigt den Fortschritt; 17.12.2026 - Personen-Abgleich etwa sechsmal, Suche nach doppelten Personen etwa fünfmal so schnell (Namensvergleiche und gelesene Einträge werden gemerkt), gleich gute Treffer stehen immer in derselben Reihenfolge; Seitenbild: Beteiligte ohne Ereignis haben es jetzt über die Quellenangabe statt in der Galerie, wo es als Foto der Person erschien; 17.12.2026 - Das Seitenbild wird mit den Ereignissen aller Beteiligten der Zeile geteilt (ein Medienobjekt je Seite, keine doppelten Bilder); Beteiligte ohne Ereignis bekommen es in ihre Galerie, Pfarrer und Hebamme nicht; 17.12.2026 - PDF-Dateien lassen sich unter Windows jetzt direkt als Seitenbilder öffnen ('PDF öffnen …'), ohne sie vorher zu exportieren; der Seiten-Versatz begann bei -999 statt bei 0: behoben; 17.12.2026 - Nach 'Prüfen' führt das Fenster 'Vornamensvarianten prüfen' zu jedem auffälligen Eintrag: springt in der Tabelle zur Zelle, zeigt das Seitenbild, mit Bearbeiten, Löschen und 'Stimmt so'; 17.12.2026 - Nach dem Öffnen einer Tabelle fehlten die Knöpfe für Abgleichen und Schreiben und die Statuszeile: behoben; 17.12.2026 - Prüfen: der Hinweis auf eine fremde Vornamensvariante nennt Kirchenbuch, Seite und Nummer, damit man im Original nachsehen und die Tabelle korrigieren kann; 17.12.2026 - Vergleich: eine Vornamensvariante, die ein ganz anderer Name ist (Simon mit Variante Joseph), zählt nicht mehr und wird beim Prüfen gemeldet; unbekannte Ehepartner und Eltern (N N) sind kein Widerspruch mehr; 17.12.2026 - Treffer prüfen: Vormerken und Verwerfen ohne Neuaufbau des Vergleichs, grüne Zeile zeigt, was vorgemerkt wurde; schon vorgemerkte Treffer sind gekennzeichnet; 17.12.2026 - Auch der Kirchenbuch Assistent steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Doppelte Personen suchen steht jetzt unter Werkzeuge im Untermenü Woodys Toolbox; 16.12.2026 - Fit für Gramps 6.1: die Registrierung liest die laufende Gramps-Version (läuft unter 6.0 und 6.1); die Einstellungsdateien (kirchenbuch_*.json) werden beim ersten Start einmalig aus dem Ordner einer älteren Gramps-Version übernommen, falls Gramps dort getrennte Ordner führt; neue Sprachen: Isländisch, Ungarisch, Slowenisch (insgesamt 15 Übersetzungen); der Übersetzer der Registrierung kennt jetzt alle Sprachen (Nynorsk wird auf Bokmål umgeleitet); 16.12.2026 - Stammbaum: schnellerer Neuaufbau nach dem Verschmelzen (Personenverzeichnis wird nur noch einmal gelesen und danach nachgeführt); Wohnorte nach Datum absteigend; mehrere Personen auf einmal verschmelzen (Strg + Klick im Stammbaum, Haken je Treffer in der Ähnlichkeitsansicht, Übersicht mit Hauptperson, automatisch mit Sicherung); neue Vor- und Nachnamen samt Varianten aus eingelesenen Tabellen werden zur Übernahme in die Namenslisten angeboten; 15.12.2026 - Neue Sprachen: Niederländisch, Portugiesisch, Polnisch, Tschechisch; Rückfrage vor wiederholtem Personen-/Familien-Abgleich; weitere Sprachen: Schwedisch, Dänisch, Norwegisch (Bokmål), Finnisch; .ods-Tabellen (OpenOffice/LibreOffice) lesbar; Excel-Blätter nicht mehr vorgewählt; Abgleich-Umfang einzeln wählbar (Familien, Eltern, Großeltern, Paten, Brautleute) mit Knopf 'Alle Filter aus' für 1-zu-1-Übernahme. Davor (12.12.2026) - Blatt-Reiter: Enthält eine Tabelle Zeilen aus mehreren Excel-Blättern (Spalte 'Blatt'), erscheint über der Tabelle eine Reiterleiste: 'Alle Blätter' und je ein Reiter pro Blatt; jedes Blatt hat seine eigenen Seitenbilder (Ordner/PDF, Seiten je Bild, Versatz, Zusatzbilder), beim Schreiben nach Gramps bekommt jede Zeile das Bild ihres Blatts; die Suche nach gleichen Personen und Familien läuft weiter über alle Blätter; der Arbeitsstand merkt sich die Bilder je Blatt. Davor (12.12.2026) - Mehrere Quellen in einer Tabelle (z. B. mehrere Excel-Blätter): jede Zeile kommt in die Quelle aus ihren Spalten 'Quelle: Titel/Buch', mit eigenem Etikett je Quelle. Davor (12.12.2026) - Große Tabellen (mehrere Excel-Blätter, 300+ Spalten) frieren nicht mehr ein: die Zählung in der Statuszeile und die Suche nach der Quelle lesen nicht mehr jede Zelle der Tabelle (Zählung wird bis zur nächsten Änderung gemerkt). Davor (11.12.2026) - Startfenster: 'CSV/Excel-Datei importieren'; beim Öffnen einer Excel-Mappe zeigt ein Fenster den Fortschritt mit geschätzter Restzeit (Lesen, Tabelle aufbauen), das Lesen lässt sich abbrechen, die Spaltenbreiten werden schneller berechnet. Davor (11.12.2026) - Excel-Arbeitsmappen (.xlsx/.xlsm) lesen: mehrere Blätter wählen und untereinander zusammenfassen, Kopfzeile automatisch erkennen (auch nicht in Zeile 1), Angaben über der Kopfzeile (Quelle, Ort, Religion) als Spalten ergänzen; die Excel-Datei bleibt unverändert. Davor (10.12.2026): Doppelte Personen suchen, strengere und genauere Regeln: Geschwister gleichen Namens werden nicht mehr als Dublette gemeldet (außer gleiches Geburtsjahr), Tod vor späteren Ereignissen, kleinere Jahres-Toleranz, nur der Name = höchstens 50 %, Eltern-Widerspruch zieht mehr ab, alle Vorfahren und Nachkommen sind nie Dubletten, Frauen mit Mädchen- und Ehenamen werden gefunden, gleiche Kinder werden mit angeboten; Sicherheit: Sicherung der Datenbank vor großen Verschmelzungen, Hauptperson nach Datenmenge, gleiche Ereignisse nach dem Verschmelzen zusammenführen, Diagnose-Bericht, übergangene Fehler werden gemerkt; Bedienung: Quote erklären, Regeln einstellbar (Jahres-Toleranz, Mädchenname, Sicherung, Schnellmodus), Schnellmodus prüft nur neue oder geänderte Personen; 10.12.2026 (früher) - Doppelte Personen suchen: gleiche Ehepartner, Eltern und Großeltern (auch die des Ehepartners) werden nach dem Verschmelzen von selbst angeboten, auch beim Ziehen im Stammbaum; Stammbaum zweier Personen: nach dem Verschmelzen bleibt das ursprüngliche Bild (Fenster, Ansicht, Zoom, Ausschnitt) erhalten; Stammbaum: Knopf und Rechtsklick 'Person in Gramps öffnen'; Personen-Ansicht bei zwei Ehen: jedes Kind hängt nur an seinem eigenen Elternpaar; Stammbaum zweier Personen: kein Absturz mehr bei 'Alle Verbindungen zurücknehmen', Stammbaum speichern geht; Namensvettern: der Hinweis nennt die Gramps-IDs/Zeilen, alle Namensvettern stehen in Zu prüfen; Datei-Dialoge (Arbeitsstand, CSV, Seitenbilder, PDF, Listen, Stammbaum) beginnen im zuletzt benutzten Ordner und schlagen Dateinamen vor; 09.12.2026 - Doppelte Personen suchen: mehrere Zeilen markieren (Umschalt/Strg) und alle auf einmal verschmelzen, mit Übersicht, Wahl der Hauptperson, Angebot für gleiche Ehepartner/Eltern/Großeltern und doppelte Familien; Stammbaum beider: Paten und Zeugen gestrichelt unter der Person; Doppelte Personen suchen: Ergebnis wird pro Datenbank gespeichert (Letzte Suche laden); Treffer prüfen: Kinder auch bei Personen nur als Anzeige; Zu prüfen: Einträge, bei denen die Personen schon verschmolzen oder gleich sind, verschwinden von selbst; Vorschläge und Auswahlen auf verschmolzene Personen werden umgelenkt oder entfernt; Fehlersuche der Seitenbildzuordnung: nach dem Zurückblättern wird vorwärts Seite für Seite die Seitenzahl angeklickt und eingetippt, bis 5 Seiten hintereinander stimmen, danach weiter mit den Stichproben; Eingabezeile für die Seitenzahl ist wieder sichtbar; 08.12.2026 - Neue Vor- und Nachnamen werden bei der Eingabe automatisch in die Namenslisten aufgenommen; Tabelle: Tab springt in die nächste Zelle derselben Zeile; Doppelte Personen suchen: Liste bleibt nach dem Verschmelzen erhalten; Treffer prüfen: Kinder bei Familien nur als Anzeige (zählen nicht als Abweichung); 07.12.2026 - Fehlersuche bei der halbautomatischen Seitenbildzuordnung (Seitenzahlen stimmen nicht mehr), Zusatzbilder wie '95 b'; Treffer prüfen: Schreibweise, Paarliste, Gleiche Person vormerken, richtiger Stammbaum; Stammbaum: Großelternlinien getrennt"
 REMARK_EVENT = "Bemerkung"      # eigener Ereignistyp für die Bemerkung zur Person
 TRANSCRIPT_EVENT = "Transkription"   # eigener Ereignistyp: Wortlaut des Originaleintrags (zusätzlich zur Notiz)
 TRANSCRIPT_AS_EVENT = True
@@ -269,14 +337,14 @@ def make_date(day, month, year, julian, warn, what):
         d = None
     if y is None:
         if (m or d) and warn is not None:
-            warn.append(_("%s: Datum ohne Jahr wird ignoriert") % what)
+            warn.append(_("%s: date without a year is ignored") % what)
         return None
     if m is not None and not 1 <= m <= 12:
-        warn.append(_("%s: ungültiger Monat '%s'") % (what, clean(month)))
+        warn.append(_("%s: invalid month '%s'") % (what, clean(month)))
         m = None
         d = None
     if d is not None and not 1 <= d <= 31:
-        warn.append(_("%s: ungültiger Tag '%s'") % (what, clean(day)))
+        warn.append(_("%s: invalid day '%s'") % (what, clean(day)))
         d = None
     if m is None:
         d = None
@@ -297,7 +365,7 @@ def make_date(day, month, year, julian, warn, what):
             note_error('make_date')
             continue
         if (day_try, month_try) != (d or 0, m or 0):
-            warn.append(_("%s: ungültiges Datum %s.%s.%s, nur der gültige Teil wird übernommen")
+            warn.append(_("%s: invalid date %s.%s.%s, only the valid part is used")
                         % (what, d or "?", m or "?", y))
         return date
     return None
@@ -337,9 +405,9 @@ def read_person(row, prefix, default_gender, warn, what):
     if not (first or surname):
         return None
     if not variant_fits(first, first_var):
-        warn.append(_("%s: Die Vornamensvariante '%s' ist ein anderer Name als '%s'. Beim Vergleichen wird sie nicht "
-                      "beachtet, in Gramps aber als weiterer Name eingetragen. Bitte im Original (%s) nachsehen und "
-                      "die Tabelle korrigieren.") % (what, first_var, first, source_place(row)))
+        warn.append(_("%s: The first name variant '%s' is a different name from '%s'. It is ignored when comparing, "
+                      "but entered in Gramps as an additional name. Please check the original (%s) and correct the "
+                      "table.") % (what, first_var, first, source_place(row)))
 
     age = g("Alter")
     if not age:
@@ -794,12 +862,12 @@ def parse_god_relations(godparents, warn):
             ref = by_slot.get(ref_slot)
             label = "Pate %d" % spec["slot"]
             if ref is None or ref_slot == spec["slot"]:
-                warn.append(_("%s: Bemerkung '%s' verweist auf Pate %d, der in dieser Zeile fehlt")
+                warn.append(_("%s: note '%s' refers to godparent %d, who is missing in this row")
                             % (label, match.group(0), ref_slot))
                 continue
             holder_gender = Person.FEMALE if kind in ("wife", "mother", "daughter") else Person.MALE
             if spec["gender"] not in (Person.UNKNOWN, holder_gender):
-                warn.append(_("%s: Bemerkung '%s' passt nicht zum angegebenen Geschlecht")
+                warn.append(_("%s: note '%s' does not fit the given gender")
                             % (label, match.group(0)))
                 continue
             spec["gender"] = holder_gender
@@ -836,14 +904,14 @@ def parse_row(row, number):
         page = "Interne Nr. %s" % intern
     else:
         page = "Zeile %d" % number
-        warn.append(_("keine Seite/Nr. angegeben, Quellenangabe lautet '%s'") % page)
+        warn.append(_("no page/no. given, the source citation reads '%s'") % page)
 
     original = str(row.get("Quelle: Text des Originaleintrages", "") or "")
     original = original.replace("\xa0", " ").strip()
 
     child = read_person(row, "Kind", Person.UNKNOWN, warn, "Kind")
     if child is None:
-        return None, [_("Zeile %d: kein Name des Kindes, Zeile wird übersprungen") % number]
+        return None, [_("Row %d: no name of the child, row is skipped") % number]
 
     people = {"child": child}
     people["father"] = read_person(row, "Vater", Person.MALE, warn, "Vater")
@@ -883,7 +951,7 @@ def parse_row(row, number):
         "note": v("Taufe: Zusatzbemerkung"),
     }
     if baptism["date"] is None:
-        warn.append(_("Taufe ohne verwertbares Datum"))
+        warn.append(_("Baptism without a usable date"))
 
     birth_date = make_date(v("Geburt: Tag"), v("Geburt: Monat"), v("Geburt: Jahr"),
                            False, warn, "Geburt")
@@ -974,14 +1042,14 @@ def parse_heirat_row(row, number):
         page = "Interne Nr. %s" % intern
     else:
         page = "Zeile %d" % number
-        warn.append(_("keine Seite/Nr. angegeben, Quellenangabe lautet '%s'") % page)
+        warn.append(_("no page/no. given, the source citation reads '%s'") % page)
     original = str(row.get("Quelle: Text des Originaleintrages", "") or "").replace("\xa0", " ").strip()
 
     people = {}
     for key, prefix, gender in HEIRAT_PEOPLE:
         people[key] = read_person(row, prefix, gender, warn, prefix)
     if not people["groom"] and not people["bride"]:
-        return None, [_("Zeile %d: weder Bräutigam noch Braut angegeben, Zeile wird übersprungen") % number]
+        return None, [_("Row %d: neither groom nor bride given, row is skipped") % number]
     groom, bride = people["groom"], people["bride"]
     pair = " und ".join(x["label"] for x in (groom, bride) if x)
     for key in people:
@@ -1013,10 +1081,10 @@ def parse_heirat_row(row, number):
         "ks": v("Heirat: K/S"),
     }
     if marriage["date"] is None:
-        warn.append(_("Heirat ohne verwertbares Datum"))
+        warn.append(_("Marriage without a usable date"))
     parsed = {
         "kind": "heirat", "number": number,
-        "page": _("%s [Zeile %d]") % (page, number), "cit_page": page, "intern": intern, "original": original,
+        "page": _("%s [row %d]") % (page, number), "cit_page": page, "intern": intern, "original": original,
         "people": people, "godparents": witnesses, "god_relations": [],
         "baptism": marriage, "marriage": marriage,
         "birth": {"date": None, "time": "", "place": "", "hebamme": "", "stillborn": False, "note": "",
@@ -1058,7 +1126,7 @@ def parse_tod_row(row, number):
         page = "Interne Nr. %s" % intern
     else:
         page = "Zeile %d" % number
-        warn.append(_("keine Seite/Nr. angegeben, Quellenangabe lautet '%s'") % page)
+        warn.append(_("no page/no. given, the source citation reads '%s'") % page)
     original = str(row.get("Quelle: Text des Originaleintrages", "") or "").replace("\xa0", " ").strip()
 
     people = {}
@@ -1067,7 +1135,7 @@ def parse_tod_row(row, number):
         fill_gender_from_name(people[key])
     dead = people["dead"]
     if not dead:
-        return None, [_("Zeile %d: keine verstorbene Person angegeben, Zeile wird übersprungen") % number]
+        return None, [_("Row %d: no deceased person given, row is skipped") % number]
     label = dead["label"]
     for key, spec in people.items():
         if spec:
@@ -1109,10 +1177,10 @@ def parse_tod_row(row, number):
     burial["present"] = bool(burial["date"] or burial["place"] or burial["friedhof"]
                              or burial["pfarrer"] or burial["note"] or burial["time"])
     if death["date"] is None and burial["date"] is None:
-        warn.append(_("weder Todes- noch Beerdigungsdatum verwertbar"))
+        warn.append(_("neither a death nor a burial date is usable"))
     parsed = {
         "kind": "tod", "number": number,
-        "page": _("%s [Zeile %d]") % (page, number), "cit_page": page, "intern": intern, "original": original,
+        "page": _("%s [row %d]") % (page, number), "cit_page": page, "intern": intern, "original": original,
         "people": people, "godparents": witnesses, "god_relations": [],
         "baptism": death, "death": death, "burial": burial,
         "birth": {"date": None, "time": "", "place": "", "hebamme": "", "stillborn": False, "note": "",
@@ -1171,7 +1239,7 @@ def read_table(path):
         except UnicodeDecodeError:
             continue
     if text is None:
-        raise ValueError(_("Datei konnte nicht gelesen werden (Kodierung)"))
+        raise ValueError(_("The file could not be read (encoding)"))
     first_line = text.splitlines()[0] if text else ""
     delimiter = max(("\t", ";", ","), key=first_line.count)
     reader = csv.reader(io.StringIO(text), delimiter=delimiter)
@@ -1205,7 +1273,7 @@ def read_raw_table(path):
         except UnicodeDecodeError:
             continue
     if text is None:
-        raise ValueError(_("Datei konnte nicht gelesen werden (Kodierung)"))
+        raise ValueError(_("The file could not be read (encoding)"))
     first_line = text.splitlines()[0] if text else ""
     delimiter = max(("\t", ";", ","), key=first_line.count)
     rows = list(csv.reader(io.StringIO(text), delimiter=delimiter))
@@ -1450,11 +1518,11 @@ def read_xlsx(path, progress=None):
     try:
         archive = zipfile.ZipFile(path)
     except zipfile.BadZipFile:
-        raise ValueError(_("Das ist keine Excel-Arbeitsmappe im Format .xlsx (Datei beschädigt oder ein anderes Format)."))
+        raise ValueError(_("This is not an Excel workbook in .xlsx format (the file is damaged or in another format)."))
     with archive:
         names = set(archive.namelist())
         if "xl/workbook.xml" not in names:
-            raise ValueError(_("Das ist keine Excel-Arbeitsmappe im Format .xlsx."))
+            raise ValueError(_("This is not an Excel workbook in .xlsx format."))
         try:
             styles = xlsx_date_styles(archive.open("xl/styles.xml")) if "xl/styles.xml" in names else {}
             workbook = ET.parse(archive.open("xl/workbook.xml")).getroot()
@@ -1486,17 +1554,17 @@ def read_xlsx(path, progress=None):
                 return report
 
             if progress is not None:
-                progress(0.0, _("Texte der Arbeitsmappe"))
+                progress(0.0, _("Texts of the workbook"))
             shared = []
             if "xl/sharedStrings.xml" in names:
-                shared = xlsx_shared_strings(XlsxCountingStream(archive.open("xl/sharedStrings.xml"), count(_("Texte der Arbeitsmappe"))))
+                shared = xlsx_shared_strings(XlsxCountingStream(archive.open("xl/sharedStrings.xml"), count(_("Texts of the workbook"))))
             sheets = []
             for number, (name, hidden, inner) in enumerate(parts, 1):
-                label = _("Blatt '%s' (%d von %d)") % (name, number, len(parts))
+                label = _("Sheet '%s' (%d of %d)") % (name, number, len(parts))
                 rows = xlsx_sheet_rows(XlsxCountingStream(archive.open(inner), count(label)), shared, styles, epoch1904)
                 sheets.append({"name": name, "hidden": hidden, "rows": rows})
         except (ET.ParseError, KeyError, zipfile.BadZipFile) as err:
-            raise ValueError(_("Die Excel-Arbeitsmappe konnte nicht gelesen werden (%s).") % err)
+            raise ValueError(_("The Excel workbook could not be read (%s).") % err)
     return sheets
 
 
@@ -1577,9 +1645,11 @@ def read_ods(path, progress=None):
             try:
                 archive = zipfile.ZipFile(path)
             except zipfile.BadZipFile:
-                raise ValueError(_("Das ist keine OpenDocument-Tabelle (.ods; Datei beschädigt oder ein anderes Format)."))
+                raise ValueError(_("This is not an OpenDocument spreadsheet (.ods; the file is damaged or has "
+                                   "another format)."))
             if "content.xml" not in archive.namelist():
-                raise ValueError(_("Das ist keine OpenDocument-Tabelle (.ods; Datei beschädigt oder ein anderes Format)."))
+                raise ValueError(_("This is not an OpenDocument spreadsheet (.ods; the file is damaged or has "
+                                   "another format)."))
             stream, size = archive.open("content.xml"), max(1, archive.getinfo("content.xml").file_size)
         done = [0]
         current = [""]
@@ -1601,7 +1671,7 @@ def read_ods(path, progress=None):
                     if depth == 1:
                         name = element.get(ODS_TABLE + "name") or "Blatt%d" % (len(sheets) + 1)
                         hidden = (element.get(ODS_TABLE + "style-name") or "") in hidden_styles
-                        current[0] = _("Blatt '%s' wird gelesen") % name
+                        current[0] = _("Reading sheet '%s'") % name
                         rows, pending = [], 0
                         report(0)                          # Blattname sofort anzeigen (auch bei kleinen Dateien)
                 elif tag == ODS_TABLE + "table-row" and depth == 1:
@@ -1642,9 +1712,9 @@ def read_ods(path, progress=None):
                 depth -= 1
                 element.clear()
     except ET.ParseError as err:
-        raise ValueError(_("Die OpenDocument-Tabelle konnte nicht gelesen werden (%s).") % err)
+        raise ValueError(_("The OpenDocument spreadsheet could not be read (%s).") % err)
     except (KeyError, zipfile.BadZipFile) as err:
-        raise ValueError(_("Die OpenDocument-Tabelle konnte nicht gelesen werden (%s).") % err)
+        raise ValueError(_("The OpenDocument spreadsheet could not be read (%s).") % err)
     finally:
         if archive is not None:
             archive.close()
@@ -1696,7 +1766,7 @@ def xlsx_sheet_table(rows, header_row):
     head += [""] * (width - len(head))
     body = [(row + [""] * width)[:width] for row in body]
     keep = [i for i in range(width) if head[i] or any(clean(row[i]) for row in body)]
-    header = [head[i] or _("Spalte %s") % xlsx_column_letters(i) for i in keep]
+    header = [head[i] or _("Column %s") % xlsx_column_letters(i) for i in keep]
     return header, [[row[i] for i in keep] for row in body]
 
 
@@ -1775,13 +1845,13 @@ def xlsx_combine(parts):
             local[name.lower()] += 1
             position.append(index[(name.lower(), local[name.lower()])])
         if len(set(position)) != len(index) or position != list(range(len(index))):
-            notes.append(_("Blatt '%s' hat andere Spalten; sie wurden nach ihrer Überschrift zugeordnet.") % sheet_name)
+            notes.append(_("Sheet '%s' has different columns; they were matched by their headings.") % sheet_name)
         for row in rows:
             line = [""] * len(header)
             for column, value in zip(position, row):
                 line[column] = value
             body.append(line + [sheet_name])
-    label = _("Blatt") if _("Blatt").lower() not in {name.lower() for name in header} else _("Excel-Blatt")
+    label = _("Sheet") if _("Sheet").lower() not in {name.lower() for name in header} else _("Excel sheet")
     return header + [label], body, notes
 
 
@@ -1798,16 +1868,15 @@ def table_encoding_hint(encoding, header, rows):
             for word in re.findall(r"\S*[^\W\d_]\?[^\W\d_]\S*", str(cell)):
                 lost.setdefault(word.strip(".,;:()"), 0)
                 lost[word.strip(".,;:()")] += 1
-    lines = [_("HINWEIS: Die Datei ist nicht als 'CSV UTF-8' gespeichert, sondern in der Windows-Kodierung "
-             "(%s).") % encoding,
-             _("Zeichen, die diese Kodierung nicht kennt (z. B. č, ř, ň, ł, ő), hat Excel beim Speichern durch "
-             "ein '?' ersetzt. Sie lassen sich aus dieser Datei nicht wiederherstellen.")]
+    lines = [_("NOTE: The file is not saved as 'CSV UTF-8' but in the Windows encoding (%s).") % encoding,
+             _("Characters this encoding does not know (e.g. č, ř, ň, ł, ő) were replaced by a '?' when Excel saved "
+               "the file. They cannot be restored from this file.")]
     if lost:
         examples = ", ".join(sorted(lost, key=lambda w: -lost[w])[:5])
-        lines.append(_("In dieser Datei stehen %d verschiedene Wörter mit einem '?' mitten im Wort, z. B. %s.")
+        lines.append(_("This file contains %d different words with a '?' in the middle of the word, e.g. %s.")
                      % (len(lost), examples))
-    lines.append(_("So geht es richtig: In Excel 'Speichern unter' > Dateityp 'CSV UTF-8 (durch Trennzeichen "
-                 "getrennt)' wählen und die Datei erneut einlesen."))
+    lines.append(_("The correct way: in Excel choose 'Save As' > file type 'CSV UTF-8 (comma delimited)' and read "
+                   "the file in again."))
     return lines
 
 
@@ -1863,8 +1932,7 @@ class PageImageStore:
         self.new = Counter()             # Ordner -> neu abgelegte Bilder
         self.used = []                   # Ordner in der Reihenfolge der Benutzung
         if self.base and not os.path.isdir(self.base):
-            log(_("Der Medienordner von Gramps (%s) ist nicht erreichbar. Die Seitenbilder bleiben an ihrem "
-                  "bisherigen Ort.") % self.base)
+            log(_("The Gramps media folder (%s) cannot be reached. The page images stay where they are.") % self.base)
             self.base = ""
 
     def file(self, source, number, title):
@@ -1881,8 +1949,7 @@ class PageImageStore:
         try:
             target, new = self._pdf(source, number, folder) if source.pdf_path else self._copy(old, folder)
         except OSError as err:
-            self.log(_("Die Seitenbilder können nicht in den Medienordner von Gramps gelegt werden (%s). Sie bleiben "
-                       "an ihrem bisherigen Ort.") % err)
+            self.log(_("The page images cannot be placed in the Gramps media folder (%s). They stay where they are.") % err)
             self.base = ""
             return source.page_file(number)
         self.done[key] = target
@@ -1925,7 +1992,7 @@ class PageImageStore:
 
     def report(self):
         for folder in self.used:
-            self.log(_("Seitenbilder im Medienordner von Gramps: %s (%d neu abgelegt).") % (folder, self.new[folder]))
+            self.log(_("Page images in the Gramps media folder: %s (%d newly added).") % (folder, self.new[folder]))
 
 
 def column_groups(header):
@@ -1946,14 +2013,14 @@ def load_poppler():
         gi.require_version("Poppler", "0.18")
         from gi.repository import Poppler
     except (ValueError, ImportError):
-        raise RuntimeError(_("Poppler ist in dieser Gramps-Installation nicht vorhanden"))
+        raise RuntimeError(_("Poppler is not available in this Gramps installation"))
     # Die Typbeschreibung kann vorhanden sein, die Programmbibliothek (DLL) aber fehlen.
     # Ein Probeaufruf mit einer nicht existierenden Datei zeigt das zuverlässig.
     try:
         Poppler.Document.new_from_file("file:///nicht-vorhanden.pdf", None)
     except Exception as err:
         if "Could not locate" in str(err) or "nicht gefunden" in str(err):
-            raise RuntimeError(_("Die Poppler-Bibliothek (DLL) fehlt in dieser Gramps-Installation"))
+            raise RuntimeError(_("The Poppler library (DLL) is missing in this Gramps installation"))
     return Poppler
 
 
@@ -1984,7 +2051,7 @@ class WindowsPdfHelper:
     def _start(self):
         command = self.command()
         if command is None:
-            raise RuntimeError(_("Der PDF-Leser von Windows ist hier nicht verfügbar"))
+            raise RuntimeError(_("The Windows PDF reader is not available here"))
         self.path = ""
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -2009,7 +2076,7 @@ class WindowsPdfHelper:
         fields = line.decode("utf-8", "replace").strip().split("\t")
         if not line:
             self.stop()
-            raise RuntimeError(_("Der PDF-Leser von Windows antwortet nicht"))
+            raise RuntimeError(_("The Windows PDF reader is not responding"))
         if fields[0] != "OK":
             raise RuntimeError(" ".join(fields[1:]).strip() or "?")
         return fields[1:]
@@ -2298,11 +2365,11 @@ def format_duration(seconds):
     """Grobe Dauer für die Anzeige: '45 Sek.', '7 Min.', '1 Std. 20 Min.'. Es wird aufgerundet."""
     seconds = max(1, int(seconds + 0.999))
     if seconds < 60:
-        return _("%d Sek.") % (((seconds + 4) // 5) * 5)
+        return _("%d sec") % (((seconds + 4) // 5) * 5)
     minutes = (seconds + 59) // 60
     if minutes < 60:
-        return _("%d Min.") % minutes
-    return _("%d Std. %d Min.") % (minutes // 60, minutes % 60)
+        return _("%d min") % minutes
+    return _("%d h %d min") % (minutes // 60, minutes % 60)
 
 
 def progress_eta(local, now=None):
@@ -2326,7 +2393,7 @@ def progress_eta(local, now=None):
     if local <= f0 or now <= t0:
         return ""
     remaining = (1.0 - local) * (now - t0) / (local - f0)
-    return _("noch etwa %s") % format_duration(remaining)
+    return _("about %s left") % format_duration(remaining)
 
 
 def progress_tick(detail=None, fraction=None):
@@ -2421,7 +2488,7 @@ class BusyDialog:
         self.old_hook = None
 
     def __enter__(self):
-        win = Gtk.Window(title=_("Bitte warten"))
+        win = Gtk.Window(title=_("Please wait"))
         if self.parent is not None:
             win.set_transient_for(self.parent)
         win.set_modal(True)
@@ -2441,14 +2508,15 @@ class BusyDialog:
         self.detail.set_ellipsize(Pango.EllipsizeMode.END)
         self.detail.set_max_width_chars(60)
         box.pack_start(self.detail, False, False, 0)
-        hint = Gtk.Label(label=_("Bei großen Beständen kann das einige Minuten dauern. "
-                                 "Bitte solange nicht im Programm klicken."))
+        hint = Gtk.Label(label=_("With large databases this can take a few minutes. Please do not click in the "
+                                 "program meanwhile."))
         hint.set_xalign(0)
         hint.set_line_wrap(True)
         box.pack_start(hint, False, False, 0)
         if self.cancellable:
-            self.cancel_button = Gtk.Button(label=_("Abbrechen"))
-            self.cancel_button.set_tooltip_text(self.cancel_tip or _("Bricht die Suche ab. Bisherige Ergebnisse bleiben unverändert."))
+            self.cancel_button = Gtk.Button(label=_("Cancel"))
+            self.cancel_button.set_tooltip_text(self.cancel_tip or _("Cancels the search. Existing results stay "
+                                                                     "unchanged."))
             self.cancel_button.connect("clicked", self._on_cancel)
             row = Gtk.Box(spacing=6)
             row.pack_end(self.cancel_button, False, False, 0)
@@ -2474,7 +2542,7 @@ class BusyDialog:
         self.cancelled = True
         if self.cancel_button is not None:
             self.cancel_button.set_sensitive(False)
-            self.cancel_button.set_label(_("Wird abgebrochen ..."))
+            self.cancel_button.set_label(_("Canceling ..."))
 
     @staticmethod
     def _pump():
@@ -2533,13 +2601,13 @@ TREE_COLORS = {
     "db": ((0.81, 0.89, 0.97), (0.25, 0.47, 0.75)),        # mit vorhandener Person in Gramps verbunden
     "ctx": ((0.93, 0.93, 0.93), (0.62, 0.62, 0.62)),       # nur Umfeld aus Gramps
 }
-TREE_TEXTS = {"new": _("neu aus der Tabelle"), "merged": _("mehrfach in der Tabelle (zusammengeführt)"),
-              "db": _("mit Person in Gramps verbunden"), "ctx": _("nur Umfeld aus Gramps"),
-              "sat": _("gestrichelt: Paten / Zeugen"),
-              "origin": _("F = Familien-Abgleich, P = Personen-Abgleich"),
-              "outlier": _("rot: Ausreißer - Pate/Zeuge kommt nur einmal vor, die übrigen wiederholen sich")}
+TREE_TEXTS = {"new": _("new from the table"), "merged": _("several times in the table (merged)"),
+              "db": _("linked to a person in Gramps"), "ctx": _("context from Gramps only"),
+              "sat": _("dashed: godparents / witnesses"),
+              "origin": _("F = family matching, P = person matching"),
+              "outlier": _("red: outlier - godparent/witness appears only once, the others repeat")}
 TREE_BADGE_COLORS = {"F": (0.10, 0.45, 0.50), "P": (0.50, 0.25, 0.60), "FP": (0.30, 0.35, 0.55)}
-TREE_ORIGIN_TEXT = {"F": lambda: _("Familien-Abgleich"), "P": lambda: _("Personen-Abgleich")}
+TREE_ORIGIN_TEXT = {"F": lambda: _("Family matching"), "P": lambda: _("Person matching")}
 TREE_TARGETS_FOR = {"taufe": ("child",), "heirat": ("groom", "bride"), "tod": ("dead",)}
 
 
@@ -2654,29 +2722,29 @@ def tree_table_events(parsed, key, spec, kind):
 
     if kind == "taufe" and key == "child":
         birth, bap = parsed.get("birth") or {}, parsed.get("baptism") or {}
-        add(_("Geburt"), birth.get("date"), birth.get("place", ""))
-        add(_("Taufe"), bap.get("date"), bap.get("place", ""))
+        add(_("Birth"), birth.get("date"), birth.get("place", ""))
+        add(_("Baptism"), bap.get("date"), bap.get("place", ""))
     elif kind == "heirat" and key in ("groom", "bride"):
         marriage = parsed.get("marriage") or {}
-        add(_("Heirat"), marriage.get("date"), marriage.get("place", ""))
+        add(_("Marriage"), marriage.get("date"), marriage.get("place", ""))
     elif kind == "tod" and key == "dead":
         death, burial = parsed.get("death") or {}, parsed.get("burial") or {}
-        add(_("Tod"), death.get("date"), death.get("place", ""))
+        add(_("Death"), death.get("date"), death.get("place", ""))
         if burial.get("present", True):
-            add(_("Beerdigung"), burial.get("date"), burial.get("place", ""))
+            add(_("Burial"), burial.get("date"), burial.get("place", ""))
     if spec.get("birth_date") or spec.get("birth_place"):
-        add(_("Geburt"), spec.get("birth_date"), spec.get("birth_place", ""))
+        add(_("Birth"), spec.get("birth_date"), spec.get("birth_place", ""))
     # wie beim Schreiben: ohne eigenes Datum gilt das Datum des Eintrags (Taufe, Heirat, Tod)
     try:
         fallback = row_record_date(parsed) if FALLBACK_TO_RECORD_DATE else None
     except Exception:
         fallback = None
     if spec.get("occ"):
-        add(_("Beruf"), spec.get("occ_date") or fallback, spec.get("occ_place", ""), spec["occ"])
+        add(_("Occupation"), spec.get("occ_date") or fallback, spec.get("occ_place", ""), spec["occ"])
     if spec.get("res_place"):
-        add(_("Wohnort"), spec.get("res_date") or fallback, spec["res_place"], event_kind="residence")
+        add(_("Residence"), spec.get("res_date") or fallback, spec["res_place"], event_kind="residence")
     if spec.get("age"):
-        add(_("Alter"), None, "", clean(spec["age"]))
+        add(_("Age"), None, "", clean(spec["age"]))
     return out
 
 
@@ -2956,7 +3024,7 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
         role_at[(parsed["page"], key)] = role
         number_of[parsed["page"]] = parsed["number"]
         for pair in tree_table_events(parsed, key, spec, row_kind(parsed)):
-            entry = tree_event_entry(pair, _("Zeile %s") % parsed["number"])
+            entry = tree_event_entry(pair, _("Row %s") % parsed["number"])
             if entry not in node["events"]:
                 if spec.get("main_person") and node["positions"] and len(node["positions"]) > 1:
                     node["events"].insert(0, entry)      # Hauptperson: ihre Ereignisse stehen oben
@@ -2967,7 +3035,7 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
             if year and mark_year:
                 mark = TREE_YEAR_MARK[key]
                 if key == "child" and not (parsed.get("birth") or {}).get("date"):
-                    mark = _("get.")            # nur das Taufjahr ist bekannt
+                    mark = _("bapt.")            # nur das Taufjahr ist bekannt
                 node["years"] = "%s %d" % (mark, year)
             elif spec.get("age"):
                 node["years"] = clean(spec["age"])
@@ -3031,7 +3099,7 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
             if first is None:
                 continue
             second = None
-            left = _("Zeile %s") % number_of[page] + " " + role_at[start]
+            left = _("Row %s") % number_of[page] + " " + role_at[start]
             if cand[0] == "db":
                 label, _years, gid, _gender = tree_db_info(db, cand[1])
                 right = "Gramps %s %s" % (gid, label)
@@ -3040,7 +3108,7 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
                 second = pos_node.get(end)
                 if second is None:
                     continue
-                right = _("Zeile %s") % number_of[cand[1]] + " " + role_at[end]
+                right = _("Row %s") % number_of[cand[1]] + " " + role_at[end]
             entry = {"scope": letter, "key": dkey, "text": "%s ↔ %s  (%s)" % (left, right, TREE_ORIGIN_TEXT[letter]())}
             for member in {first, second} - {None}:
                 nodes[member]["decisions"].append(entry)
@@ -3085,7 +3153,7 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
                     parent_edges.add((partner_id, child_id))
             if len(children) > TREE_MAX_CHILDREN:
                 notes.setdefault(nid, []).append(
-                    _("%d weitere Kinder aus Gramps nicht gezeichnet") % (len(children) - TREE_MAX_CHILDREN))
+                    _("%d more children from Gramps not drawn") % (len(children) - TREE_MAX_CHILDREN))
 
     # Gruppen = zusammenhängende Teile über Eltern-Kind-Kanten und Ehepaare
     root = {}
@@ -3133,8 +3201,8 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
         group["god_family"] = bool(kin_here) and not any(n in primary for n in id_set)
         seen_notes = set()
         for rel in kin_here:
-            note = _("Zeile %d: %s ist %s %s (aus den Bemerkungen der Paten)") % (
-                rel["row"], nodes[rel["holder"]]["label"], GOD_REL_TEXT[rel["kind"]], nodes[rel["ref"]]["label"])
+            note = _("Row %d: %s is %s %s (from the godparents' remarks)") % (
+                rel["row"], nodes[rel["holder"]]["label"], shown_text(GOD_REL_TEXT[rel["kind"]]), nodes[rel["ref"]]["label"])
             if note not in seen_notes:
                 seen_notes.add(note)
                 group["notes"].append(note)
@@ -3142,18 +3210,18 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
         outside = [kin_rels[number] for number in sorted({n for sat in sat_ids for n in kin_at.get(sat, [])})]
         outside = [r for r in outside if not (r["holder"] in id_set and r["ref"] in id_set)]
         for rel in outside:
-            note = _("Zeile %d: %s ist %s %s (aus den Bemerkungen der Paten)") % (
-                rel["row"], nodes[rel["holder"]]["label"], GOD_REL_TEXT[rel["kind"]], nodes[rel["ref"]]["label"])
+            note = _("Row %d: %s is %s %s (from the godparents' remarks)") % (
+                rel["row"], nodes[rel["holder"]]["label"], shown_text(GOD_REL_TEXT[rel["kind"]]), nodes[rel["ref"]]["label"])
             if note not in seen_notes:
                 seen_notes.add(note)
                 group["notes"].append(note)
         if outside:
-            group["notes"].append(_("Die Familie der Paten steht als eigene Gruppe 'Paten-Familie' in der Liste."))
+            group["notes"].append(_("The godparents' family is listed as a separate group 'Godparent family'."))
         group["outliers"], group["outlier_rows"] = tree_outliers(nodes, group["sats"])
         if group["outliers"]:
-            names = ", ".join("%s (%s)" % (nodes[n]["label"], _("Zeile %s") % group["outlier_rows"][n])
+            names = ", ".join("%s (%s)" % (nodes[n]["label"], _("Row %s") % group["outlier_rows"][n])
                               for n in sorted(group["outliers"], key=lambda n: group["outlier_rows"][n]))
-            group["notes"].append(_("Ausreißer unter den Paten/Zeugen (nur einmal, die übrigen wiederholen sich): %s")
+            group["notes"].append(_("Outliers among the godparents/witnesses (only once, the others repeat): %s")
                                   % names)
         rows = set()
         for nid in ids_in:
@@ -3169,7 +3237,7 @@ def build_tree_data(db, parsed_rows, decisions, id_index=None, family_decisions=
             for n in id_set | {link["sat"] for link in group["sats"]})
         group["title"] = tree_group_title(nodes, group)
         if group["god_family"]:
-            group["title"] = _("Paten-Familie: %s") % group["title"]
+            group["title"] = _("Godparent family: %s") % group["title"]
         groups.append(group)
     # Paten-Umfeld allein ist keine Gruppe, die Familie von Paten aus den Bemerkungen aber schon
     groups = [g for g in groups if g["god_family"] or any(n in primary for n in g["nodes"])]
@@ -3230,8 +3298,8 @@ def tree_group_title(nodes, group):
         text += " …"
     rows = group["rows"]
     return "%s (%s, %s)" % (
-        text or "?", (_("Zeile %d") % rows[0]) if len(rows) == 1 else _("%d Zeilen") % len(rows),
-        _("%d Personen") % len(group["nodes"]))
+        text or "?", (_("Row %d") % rows[0]) if len(rows) == 1 else _("%d rows") % len(rows),
+        _("%d people") % len(group["nodes"]))
 
 
 def tree_layout(group, nodes, couples_all=(), show_events=False):
@@ -3640,7 +3708,7 @@ def tree_person_layout(data, nid, up=2, down=2, show_events=False, box_h=None):
         put("c%d" % index, member, x_center, center_row[index], False)
     for index, (god, role) in enumerate(gods):          # Paten/Zeugen: gestrichelt unter der Person
         pos["g%d" % index] = (x_center, top + (len(center) + index + shift) * step)
-        items["g%d" % index] = {"nid": god, "sat": True, "role": role or _("Pate"), "target": True}
+        items["g%d" % index] = {"nid": god, "sat": True, "role": role or _("Godparent", "church book"), "target": True}
     for key, member, gen, row in up_items:
         put(key, member, x_center + gen * (TREE_BOX_W + col_gap), row + off_up, True)
     for key, member, gen, row in down_items:
@@ -3682,15 +3750,15 @@ def tree_person_layout(data, nid, up=2, down=2, show_events=False, box_h=None):
               "height": legend_y + 24, "legend_y": legend_y, "box_h": height_box, "bundles": [], "couples": [],
               "sat_links": [], "god_lines": [], "anc_lines": lines}
     node = nodes[nid]
-    title = _("Stammbaum von %s") % (node["label"] + ((" (%s)" % node["years"]) if node["years"] else ""))
+    title = _("Family tree of %s") % (node["label"] + ((" (%s)" % node["years"]) if node["years"] else ""))
     notes = []
     if not up_items and not down_items:
-        notes.append(_("Zu dieser Person sind weder Eltern noch Kinder bekannt."))
+        notes.append(_("Neither parents nor children are known for this person."))
     if gods:
-        notes.append(_("Gestrichelt unter der Person: ihre Paten und Zeugen (%d).") % len(all_gods)
-                     + (" " + _("Gezeigt werden die ersten %d.") % len(gods) if len(all_gods) > len(gods) else ""))
+        notes.append(_("Dashed below the person: their godparents and witnesses (%d).") % len(all_gods)
+                     + (" " + _("The first %d are shown.") % len(gods) if len(all_gods) > len(gods) else ""))
     for member, extra in more:
-        notes.append(_("Von %s werden nur die ersten %d Kinder gezeichnet (%d weitere).") % (
+        notes.append(_("Of %s only the first %d children are drawn (%d more).") % (
             nodes[member]["label"], TREE_PERSON_CHILDREN, extra))
     return layout, title, notes
 
@@ -3822,7 +3890,7 @@ def tree_god_layout(data, nid, show_events=False, box_h=None, ancestors=False):
     layout = {"pos": pos, "items": items, "width": max(right + TREE_MARGIN, TREE_MIN_WIDTH), "height": legend_y + 24, "legend_y": legend_y, "box_h": height_box,
               "bundles": [], "couples": couples, "sat_links": [], "god_lines": lines, "anc_lines": anc_lines}
     names = " & ".join(nodes[n]["label"] for n in center)
-    title = _("Paten-Ansicht: %s (%d Verbindungen)") % (names, len(links))
+    title = _("Godparent view: %s (%d connections)") % (names, len(links))
     return layout, title, []
 
 
@@ -4149,9 +4217,9 @@ def tree_compare_events(a, b, split=False):
         return [e for e in items if e["t"] == name]
 
     for name, same_text, diff_text, same_pts, near_pts, diff_pts, tolerance in (
-            ("birth", _("Geburts-/Taufjahr gleich"), _("Geburts-/Taufjahr weicht ab"), 6, 3, -10, 3),
-            ("marriage", _("Heiratsjahr gleich"), _("Heiratsjahr weicht ab"), 8, 4, -10, 2),
-            ("death", _("Sterbejahr gleich"), _("Sterbejahr weicht ab"), 8, 3, -15, 2)):
+            ("birth", _("Birth/baptism year equal"), _("Birth/baptism year differs"), 6, 3, -10, 3),
+            ("marriage", _("Marriage year equal"), _("Marriage year differs"), 8, 4, -10, 2),
+            ("death", _("Death year equal"), _("Death year differs"), 8, 3, -15, 2)):
         years_a = [e["year"] for e in group(a, name) if e["year"]]
         years_b = [e["year"] for e in group(b, name) if e["year"]]
         if years_a and years_b:
@@ -4168,19 +4236,19 @@ def tree_compare_events(a, b, split=False):
         places_b = {e["place"] for e in group(b, name) if e["place"]}
         if places_a and places_b and places_a & places_b:
             bonus += 3
-            reasons.append(_("gleicher Ort"))
+            reasons.append(_("same place"))
     jobs_a = {e["descr"] for e in group(a, "occupation") if e["descr"]}
     jobs_b = {e["descr"] for e in group(b, "occupation") if e["descr"]}
     if jobs_a and jobs_b:
         if any(x == y or x in y or y in x for x in jobs_a for y in jobs_b):
             bonus += 5
-            reasons.append(_("Beruf gleich"))
+            reasons.append(_("Occupation the same"))
         else:
             if split:
                 conflict += TIME_JOB_MALUS
             else:
                 bonus -= TIME_JOB_MALUS
-            reasons.append(_("Beruf weicht ab"))
+            reasons.append(_("Occupation differs"))
     points, why = tree_compare_houses(a, b)
     if split and points < 0:
         conflict -= points
@@ -4191,7 +4259,7 @@ def tree_compare_events(a, b, split=False):
     homes_b = {e["place"] for e in group(b, "residence") if e["place"]}
     if homes_a and homes_b and places_alike(homes_a, homes_b, FC["nachbar"]):
         bonus += 4
-        reasons.append(_("Wohnort gleich oder benachbart"))
+        reasons.append(_("residence the same or neighboring"))
     bonus = max(-25, min(20, bonus))
     if split:
         return bonus, reasons, conflict
@@ -4228,9 +4296,9 @@ def tree_compare_houses(a, b):
                 else:
                     other += 1
     if same and not other:
-        return HOUSE_BONUS, [_("Hausnummer gleich")]
+        return HOUSE_BONUS, [_("same house number")]
     if other and not same:
-        return -HOUSE_MALUS, [_("andere Hausnummer zur selben Zeit")]
+        return -HOUSE_MALUS, [_("different house number at the same time")]
     return 0, []
 
 
@@ -4265,20 +4333,20 @@ def tree_compare_spouses(a, b):
         return 0, []                           # Ehepartner auf einer Seite unbekannt (N N)
     best, known = found
     if best >= 0.85 and known:
-        bonus, reasons = 12, [_("Ehepartner gleich")]
+        bonus, reasons = 12, [_("spouse the same")]
     elif best >= 0.7:
-        bonus, reasons = 6, [_("Ehepartner ähnlich")]
+        bonus, reasons = 6, [_("spouse similar")]
     elif best < 0.5:
-        return -8, [_("Ehepartner weicht ab (zweite Ehe möglich)")]
+        return -8, [_("spouse differs (second marriage possible)")]
     else:
         return 0, []
     extra, why = tree_compare_events(best_pair_of[0]["evdata"], best_pair_of[1]["evdata"])
     if extra > 0:
         bonus += min(6, extra // 2)
-        reasons.append(_("Ereignisse des Ehepartners stimmen"))
+        reasons.append(_("spouse's events match"))
     elif extra < 0:
         bonus += max(-6, extra // 2)
-        reasons.append(_("Ereignisse des Ehepartners weichen ab"))
+        reasons.append(_("spouse's events differ"))
     return bonus, reasons
 
 
@@ -4302,11 +4370,11 @@ def tree_compare_parents(a, b):
         elif best < 0.5:
             conflict += 1
     if matched >= 2 or (matched == 1 and len(a) == 1 and len(b) == 1):
-        return 14, [_("Eltern gleich")]
+        return 14, [_("Parents match")]
     if matched == 1:
-        return 8, [_("Ein Elternteil gleich")]
+        return 8, [_("One parent matches")]
     if conflict == len(a):                     # alle bekannten Eltern anders: ein Mensch hat nur ein Elternpaar
-        return (-25 if len(a) >= 2 and len(b) >= 2 else -12), [_("Eltern weichen ab")]
+        return (-25 if len(a) >= 2 and len(b) >= 2 else -12), [_("Parents differ")]
     return 0, []
 
 
@@ -4319,22 +4387,22 @@ def tree_compare_godchildren(a, b):
     handles_a = set().union(*[g["handles"] for g in a])
     handles_b = set().union(*[g["handles"] for g in b])
     if (nids_a & nids_b) or (handles_a & handles_b):
-        return 0, [_("beim selben Ereignis Pate/Zeuge, kann nicht dieselbe Person sein")], True
+        return 0, [_("godparent/witness at the same event, cannot be the same person")], True
     bonus = 0
     reasons = []
     surnames = set().union(*[g["surnames"] for g in a]) & set().union(*[g["surnames"] for g in b])
     if surnames:
         bonus += min(10, 4 * len(surnames))
-        reasons.append(_("Patenkinder aus gleichen Familien (%s)") % ", ".join(sorted(surnames)[:3]))
+        reasons.append(_("godchildren from the same families (%s)") % ", ".join(sorted(surnames)[:3]))
     years = [g["year"] for g in a + b if g["year"]]
     if years:
         span = max(years) - min(years)
         if span > 70:
             bonus -= 12
-            reasons.append(_("Patenschaften über %d Jahre verteilt") % span)
+            reasons.append(_("godparent roles spread over %d years") % span)
         elif span > 55:
             bonus -= 5
-            reasons.append(_("Patenschaften über %d Jahre verteilt") % span)
+            reasons.append(_("godparent roles spread over %d years") % span)
     return bonus, reasons, False
 
 
@@ -4356,13 +4424,13 @@ def tree_godchild_time(owner, other):
         verdict, why = time_verdict("pate", god["year"], birth, death, [])
         if verdict == "no":
             bad += 1
-            reasons.append(_("Patenschaft %d: %s") % (god["year"], why))
+            reasons.append(_("Godparent role %d: %s") % (god["year"], why))
         elif verdict == "warn":
             warn += 1
     if bad:
         return 0, reasons[:1], True
     if warn:
-        return min(15, 5 * warn), [_("Patenschaften zeitlich unwahrscheinlich")], False
+        return min(15, 5 * warn), [_("godparent roles unlikely in time")], False
     return 0, [], False
 
 
@@ -4426,7 +4494,7 @@ def tree_after_death(dead, other):
     later += list((other.get("rel_years") or {}).get("child", []))
     later = [y for y in later if y > limit]
     if later:
-        return _("Tod %d, aber danach noch ein Ereignis (%d): kann nicht dieselbe Person sein") % (year_died, min(later))
+        return _("Death %d, but another event afterwards (%d): cannot be the same person") % (year_died, min(later))
     return ""
 
 
@@ -4445,7 +4513,7 @@ def tree_time_check(a, b):
     if win_a and win_b:
         gap = max(win_a[0], win_b[0]) - min(win_a[1], win_b[1])
         if gap > TIME_PAIR_SLACK:
-            return 0, [_("Zeiten passen nicht zusammen (geboren %s oder %s)") % (
+            return 0, [_("Dates do not fit together (born %s or %s)") % (
                 tree_window_text(win_a), tree_window_text(win_b))], True, None
     for dead, other in ((a, b), (b, a)):
         verdict = tree_after_death(dead, other)
@@ -4458,13 +4526,13 @@ def tree_time_check(a, b):
         span = max(years) - min(years)
         has_birth = any(e["t"] == "birth" and e.get("year") for e in list(a["evdata"]) + list(b["evdata"]))
         if span > (TIME_MAX_AGE if has_birth else TIME_ACTIVE_HARD):
-            return 0, [_("Ereignisse über %d Jahre verteilt, das passt nicht zu einer Person") % span], True, None
+            return 0, [_("Events spread over %d years, which does not fit one person") % span], True, None
         soft = TIME_ACTIVE_SOFT + (15 if has_birth else 0)
         if span > soft:
             points -= min(25, span - soft)
-            reasons.append(_("Ereignisse über %d Jahre verteilt") % span)
+            reasons.append(_("Events spread over %d years") % span)
     if win_a and win_b and min(win_a[1] - win_a[0], win_b[1] - win_b[0]) <= 55:
-        reasons.append(_("Zeiten passen zusammen"))      # nur ein Hinweis: Punkte gibt es dafür nicht
+        reasons.append(_("dates fit together"))      # nur ein Hinweis: Punkte gibt es dafür nicht
     cap = None
     if not win_a and not win_b:
         cap = TIME_NO_INFO_CAP
@@ -4507,53 +4575,53 @@ def tree_score_subjects(src, cand, parts=None):
     siblings = bool(set(src.get("parent_families") or ()) & set(cand.get("parent_families") or ()))
     year_a, year_b = tree_birth_year(src), tree_birth_year(cand)
     if siblings and year_a and year_b and abs(year_a - year_b) >= 2:
-        return 0, [_("Geschwister mit verschiedenen Geburtsjahren (%d, %d)") % (year_a, year_b)], 0.0
+        return 0, [_("Siblings with different birth years (%d, %d)") % (year_a, year_b)], 0.0
     for owner, other in ((src, cand), (cand, src)):
         malus, why, impossible = tree_godchild_time(owner, other)
         if impossible:
             return 0, why, 0.0
         points -= malus
         if malus:
-            parts.append((_("Patenschaft passt zeitlich schlecht"), -malus))
+            parts.append((_("Godparenthood does not fit in time"), -malus))
         reasons += why
     bonus, why, event_conflict = tree_compare_events(src["evdata"], cand["evdata"], split=True)
     points += bonus
     conflict += event_conflict
-    parts.append((_("Ereignisse (Datum, Ort, Beruf)"), bonus))
+    parts.append((_("Events (date, place, occupation)"), bonus))
     reasons += why
     bonus, why = tree_compare_spouses(src["spouses"], cand["spouses"])
     points += bonus
-    parts.append((_("Ehepartner"), bonus))
+    parts.append((_("Spouse or partner"), bonus))
     reasons += why
     if siblings:                               # gleiche Eltern sind bei Geschwistern kein Hinweis auf dieselbe Person
-        reasons.append(_("Geschwister (gleiche Familie)"))
+        reasons.append(_("Siblings (same family)"))
     else:
         bonus, why = tree_compare_parents(src["parents"], cand["parents"])
         points += bonus
-        parts.append((_("Eltern"), bonus))
+        parts.append((_("Parents"), bonus))
         reasons += why
     bonus, why, impossible = tree_compare_godchildren(src["godchildren"], cand["godchildren"])
     if impossible:
         return 0, why, 0.0
     points += bonus
-    parts.append((_("Patenkinder"), bonus))
+    parts.append((_("Godchildren"), bonus))
     reasons += why
     if unknown and points - base_points < FC["unb_nachweis"]:
         return 0, [], 0.0                      # Nachname unbekannt: die übrigen Angaben müssen es tragen
     raw = points - conflict
     score = int(max(0, min(100, round(points)) - conflict))
     if round(points) > 100:
-        parts.append((_("über 100 gekappt"), 100 - round(points)))
+        parts.append((_("capped at 100"), 100 - round(points)))
     if conflict:
-        parts.append((_("Widersprüche (Zeit, Beruf, Wohnort)"), -conflict))
+        parts.append((_("Contradictions (time, occupation, residence)"), -conflict))
     if cap is not None and score > cap:
-        parts.append((_("Obergrenze ohne Zeitangaben"), cap - score))
+        parts.append((_("Upper limit without dates"), cap - score))
         score = cap
-        reasons.append(_("ohne Zeitangaben nicht sicher prüfbar"))
+        reasons.append(_("cannot be checked reliably without dates"))
     if siblings and not (year_a and year_b and year_a == year_b) and score > SIBLING_CAP:
-        parts.append((_("Obergrenze für Geschwister"), SIBLING_CAP - score))
+        parts.append((_("Upper limit for siblings"), SIBLING_CAP - score))
         score = SIBLING_CAP                    # gleicher Name in einer Familie, aber nicht dasselbe Jahr: wohl zwei Kinder
-        reasons.append(_("gleicher Name in einer Familie, aber verschiedene Kinder wahrscheinlich"))
+        reasons.append(_("same name within one family, but probably different children"))
     return score, list(dict.fromkeys(reasons)), raw
 
 
@@ -4744,15 +4812,15 @@ def tree_person_text(node):
     head = node["label"] + ((" (%s)" % node["years"]) if node["years"] else "")
     info = [TREE_TEXTS[node.get("status", "new")]]
     if node.get("gid"):
-        info.append(_("Gramps-ID: %s") % node["gid"])
+        info.append(_("Gramps ID: %s") % node["gid"])
     rows = ", ".join(str(n) for n in sorted(node["rows"]))
     if rows:
-        info.append(_("Zeile %s") % rows)
+        info.append(_("Row %s") % rows)
     events = ["\u2022 %s  [%s]" % (text, source) for text, source, _core in tree_arrange_events(node["events"])]
     if len(events) > TREE_DIALOG_EVENTS:
         events = events[:TREE_DIALOG_EVENTS - 1] + ["… +%d" % (len(events) - TREE_DIALOG_EVENTS + 1)]
     if not events:
-        events = [_("keine Ereignisse bekannt")]
+        events = [_("no events known")]
     return head, " · ".join(info), events
 
 
@@ -4766,12 +4834,12 @@ def tree_partner_hint(data, a, b, plan):
         return ""
     names = lambda ids: ", ".join(nodes[i]["label"] for i in ids)
     if left and right:
-        return _("Die Partner (%s und %s) werden nicht zum Verschmelzen angeboten: Die Vornamen passen nicht "
-                 "zusammen oder beide stehen schon in Gramps.") % (names(left), names(right))
+        return _("The partners (%s and %s) are not offered for merging: the first names do not match or both are "
+                 "already in Gramps.") % (names(left), names(right))
     if left:
-        return _("%s hat den Partner %s; bei %s ist kein Partner bekannt.") % (
+        return _("%s has the partner %s; no partner is known for %s.") % (
             nodes[a]["label"], names(left), nodes[b]["label"])
-    return _("%s hat den Partner %s; bei %s ist kein Partner bekannt.") % (
+    return _("%s has the partner %s; no partner is known for %s.") % (
         nodes[b]["label"], names(right), nodes[a]["label"])
 
 
@@ -4792,13 +4860,13 @@ def tree_node_lines(node, item):
     if item["sat"] or item.get("role"):
         line2 = ("%s  %s" % (item["role"], node["years"])).strip() if item["role"] else line2
     if node["ctx"]:
-        line3 = ("%s · %s" % (node["gid"], _("nur in Gramps"))).strip(" ·")
+        line3 = ("%s · %s" % (node["gid"], _("only in Gramps"))).strip(" ·")
     else:
         rows = ", ".join(str(n) for n in sorted(node["rows"])[:4])
         if len(node["rows"]) > 4:
             rows += " …"
-        base = node["gid"] if node["gid"] else _("neu")
-        line3 = ("%s · %s" % (base, _("Zeile %s") % rows)) if rows else base
+        base = node["gid"] if node["gid"] else _("new")
+        line3 = ("%s · %s" % (base, _("Row %s") % rows)) if rows else base
     return node["label"], line2, line3
 
 
@@ -5062,7 +5130,7 @@ def tree_draw(cr, group, layout, nodes, selected=None, picked=(), checks=False):
         cr.select_font_face("Sans", 0, 1)
         cr.set_font_size(9.5)
         cr.move_to(TREE_MARGIN + (330 if outliers else 0), legend_y + 15)
-        cr.show_text("= " + _("verschmolzen vorgemerkt"))
+        cr.show_text("= " + _("merge noted"))
 
 
 def tree_draw_drag(cr, layout, src_key, x, y, target_key):
@@ -5119,8 +5187,8 @@ def tree_sim_layout(data, nid, hits, show_events=False, min_score=SIM_DEFAULT, a
 
     def block_text(kind, bnid, hit, number):
         if kind == "src":
-            return _("Gesucht: %s") % nodes[bnid]["label"]
-        text = _("Treffer %d: %s - %d %% Übereinstimmung") % (number, nodes[bnid]["label"], hit["score"])
+            return _("Searched: %s") % nodes[bnid]["label"]
+        text = _("Hit %d: %s - %d %% match") % (number, nodes[bnid]["label"], hit["score"])
         if hit["reasons"]:
             text += "  (" + ", ".join(hit["reasons"][:5]) + ")"
         return text
@@ -5134,7 +5202,7 @@ def tree_sim_layout(data, nid, hits, show_events=False, min_score=SIM_DEFAULT, a
         text_x = TREE_MARGIN + strip_w + 16 + CHECK_SIZE + 8
         width = max(width, text_x + 320 + TREE_MARGIN)
         headers.append((TREE_MARGIN, cur, width - 2 * TREE_MARGIN, head_h,
-                        _("Vergleich: gesuchte Person und Treffer"), "plain"))
+                        _("Comparison: person searched for and matches"), "plain"))
         cur += head_h + 8
         count = 0
         for number, ((kind, bnid, hit), (sub, _title, _n)) in enumerate(zip(blocks, subs)):
@@ -5188,13 +5256,12 @@ def tree_sim_layout(data, nid, hits, show_events=False, min_score=SIM_DEFAULT, a
     layout = {"pos": pos, "items": items, "width": width, "height": legend_y + 24, "legend_y": legend_y,
               "box_h": box_h, "bundles": [], "couples": couples, "sat_links": [], "god_lines": lines,
               "anc_lines": anc_lines, "headers": headers, "checks": checks}
-    title = _("Ähnliche Personen zu %s: %d Treffer ab %d %%") % (nodes[nid]["label"], len(hits), min_score)
+    title = _("Similar people to %s: %d matches from %d %%") % (nodes[nid]["label"], len(hits), min_score)
     if not hits:
-        notes.append(_("Keine ähnlichen Personen gefunden. Mit der rechten Maustaste lässt sich die Suche "
-                       "mit niedrigerer Mindest-Übereinstimmung wiederholen."))
+        notes.append(_("No similar people found. Right-click to repeat the search with a lower minimum match."))
     else:
-        notes.append(_("Stimmen die Treffer? Dann die Person mit gedrückter linker Maustaste auf die andere "
-                       "ziehen, um das Verschmelzen vorzumerken."))
+        notes.append(_("Do the hits match? Then drag one person onto the other with the left mouse button held down "
+                       "to mark them for merging."))
     return layout, title, notes
 
 
@@ -5203,18 +5270,18 @@ def tree_node_details(node, nodes):
     lines = [node["label"] + ((" (%s)" % node["years"]) if node["years"] else "")]
     lines.append(TREE_TEXTS[node["status"]])
     for text in node.get("merged_from", []):
-        lines.append(_("Verschmolzen vorgemerkt: %s") % text)
+        lines.append(_("Merge noted: %s") % text)
     if node["gid"]:
-        lines.append(_("Gramps-ID: %s") % node["gid"])
+        lines.append(_("Gramps ID: %s") % node["gid"])
     if node["origin"]:
         names = [TREE_ORIGIN_TEXT[c]() for c in "FP" if c in node["origin"]]
-        lines.append(_("Verbunden durch: %s") % ", ".join(names))
+        lines.append(_("Linked by: %s") % ", ".join(names))
     if node["alt"]:
-        lines.append(_("Schreibweisen in der Tabelle: %s") % ", ".join(node["alt"]))
+        lines.append(_("Spellings in the table: %s") % ", ".join(node["alt"]))
     for number, role in sorted(node["occ"]):
-        lines.append(_("Zeile %s") % number + ": " + role)
+        lines.append(_("Row %s") % number + ": " + role)
     if node["events"]:
-        lines.append(_("Ereignisse:"))
+        lines.append(_("Events:"))
         for text, source, _core in tree_arrange_events(node["events"]):
             lines.append("   %s  [%s]" % (text, source))
     return "\n".join(lines)
@@ -5267,7 +5334,7 @@ class FamilyTreeWindow:
         self._index = None                # PersonIndex für die Suche (wird erst bei Bedarf aufgebaut)
         self.pair_handles = None          # Stammbaum zweier Personen: die beiden verglichenen Personen (Handles)
         self._drop = None                 # Ziel unter der Maus beim Ziehen zum Verschmelzen
-        win = Gtk.Window(title=_("Stammbaum der Abgleich-Verbindungen"))
+        win = Gtk.Window(title=_("Family tree of the matched connections"))
         if parent is not None:
             win.set_transient_for(parent)
         # Stammbaum der Dublettensuche und der Tabelle merken sich Größe, Position und Zoomstufe getrennt
@@ -5295,28 +5362,28 @@ class FamilyTreeWindow:
 
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         left.set_border_width(6)
-        left.pack_start(Gtk.Label(label=_("Gruppen verbundener Personen"), xalign=0), False, False, 0)
-        self.only_linked = Gtk.CheckButton(label=_("nur Gruppen mit Verbindungen"))
+        left.pack_start(Gtk.Label(label=_("Groups of connected people"), xalign=0), False, False, 0)
+        self.only_linked = Gtk.CheckButton(label=_("only groups with connections"))
         self.only_linked.set_tooltip_text(
-            _("Verbindung = eine Person kommt in mehreren Zeilen vor oder wurde mit einer Person aus Gramps "
-              "verbunden. Ohne Haken stehen auch alle einzelnen Zeilen in der Liste."))
+            _("Connection = a person appears in several rows or was linked to a person from Gramps. Without the "
+              "tick, every single row is listed as well."))
         self.only_linked.set_active(any(g["linked"] for g in self.groups))
         self.only_linked.connect("toggled", lambda *a: self._fill())
         left.pack_start(self.only_linked, False, False, 0)
-        self.only_odd = Gtk.CheckButton(label=_("nur Gruppen mit Ausreißern (Paten/Zeugen)"))
+        self.only_odd = Gtk.CheckButton(label=_("only groups with outliers (godparents/witnesses)"))
         self.only_odd.set_tooltip_text(
-            _("Ausreißer: ein Pate oder Zeuge kommt nur bei einem Eintrag vor, während sich die anderen Paten/"
-              "Zeugen der Gruppe wiederholen. Solche Gruppen sind in der Liste mit '!' gekennzeichnet."))
+            _("Outlier: a godparent or witness appears in only one entry while the other godparents/witnesses of the "
+              "group repeat. Such groups are marked with '!' in the list."))
         self.only_odd.connect("toggled", lambda *a: self._fill())
         left.pack_start(self.only_odd, False, False, 0)
         self.origin_box = Gtk.ComboBoxText()
-        for text in (_("Alle Gruppen"), _("nur mit Verbindungen aus dem Familien-Abgleich (F)"),
-                     _("nur mit Verbindungen aus dem Personen-Abgleich (P)")):
+        for text in (_("All groups"), _("only with connections from family matching (F)"),
+                     _("only with connections from person matching (P)")):
             self.origin_box.append_text(text)
         self.origin_box.set_active(0)
         self.origin_box.set_tooltip_text(
-            _("Zeigt nur Gruppen, in denen mindestens eine Person durch den Familien- bzw. Personen-Abgleich "
-              "verbunden wurde. Im Kästchen steht F oder P für die Herkunft der Verbindung."))
+            _("Shows only groups in which at least one person was linked by the family or person matching. The box "
+              "shows F or P for the origin of the connection."))
         self.origin_box.connect("changed", lambda *a: self._fill())
         left.pack_start(self.origin_box, False, False, 0)
         self.store = Gtk.ListStore(str, int, str)         # Text, Gruppennummer, Schriftfarbe (rot bei Ausreißern)
@@ -5337,43 +5404,43 @@ class FamilyTreeWindow:
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         right.set_border_width(6)
         bar = Gtk.Box(spacing=6)
-        self.btn_back = Gtk.Button(label=_("◀ Zurück"))
-        self.btn_back.set_tooltip_text(_("Zurück zur vorherigen Ansicht"))
+        self.btn_back = Gtk.Button(label=_("◀ Back"))
+        self.btn_back.set_tooltip_text(_("Back to the previous view"))
         self.btn_back.connect("clicked", lambda *a: self._go(-1))
-        self.btn_fwd = Gtk.Button(label=_("Vor ▶"))
-        self.btn_fwd.set_tooltip_text(_("Vor zur nächsten Ansicht"))
+        self.btn_fwd = Gtk.Button(label=_("Forward ▶"))
+        self.btn_fwd.set_tooltip_text(_("Forward to the next view"))
         self.btn_fwd.connect("clicked", lambda *a: self._go(1))
         bar.pack_start(self.btn_back, False, False, 0)
         bar.pack_start(self.btn_fwd, False, False, 0)
         for text, handler, tip in (
-                ("−", lambda *a: self._zoom_by(1 / 1.25), _("Verkleinern (Mausrad)")),
-                ("+", lambda *a: self._zoom_by(1.25), _("Vergrößern (Mausrad)")),
-                (_("Einpassen"), self._fit_clicked, _("Zeichnung ins Fenster einpassen")),
-                (_("Als Bild speichern …"), self._save, _("Speichert die Zeichnung als SVG oder PNG"))):
+                ("−", lambda *a: self._zoom_by(1 / 1.25), _("Zoom out (mouse wheel)")),
+                ("+", lambda *a: self._zoom_by(1.25), _("Zoom in (mouse wheel)")),
+                (_("Fit"), self._fit_clicked, _("Fit the drawing to the window")),
+                (_("Save as image …"), self._save, _("Saves the drawing as SVG or PNG"))):
             button = Gtk.Button(label=text)
             button.set_tooltip_text(tip)
             button.connect("clicked", handler)
             bar.pack_start(button, False, False, 0)
-        self.events_check = Gtk.CheckButton(label=_("Ereignisse anzeigen"))
+        self.events_check = Gtk.CheckButton(label=_("Show events"))
         self.events_check.set_tooltip_text(
-            _("Aus: nur Name, Jahre und Zeilen (minimal). An: die Kästchen zeigen auch die Ereignisse der "
-              "Person, zum Beispiel Taufe, Heirat, Tod, Beruf und Wohnort (ausführlich). Ein Klick auf eine "
-              "Person zeigt immer alle Ereignisse."))
+            _("Off: only name, years and rows (minimal). On: the boxes also show the person's events, for example "
+              "baptism, marriage, death, occupation and residence (detailed). Clicking a person always shows all "
+              "events."))
         self.events_check.set_active(bool(read_window_state().get("tree_events", False)))
         self.events_check.connect("toggled", self._on_events)
         bar.pack_start(self.events_check, False, False, 8)
-        self.anc_check = Gtk.CheckButton(label=_("Eltern und Großeltern der Patenkinder"))
+        self.anc_check = Gtk.CheckButton(label=_("Parents and grandparents of the godchildren"))
         self.anc_check.set_tooltip_text(
-            _("In der Paten-Ansicht und im Trefferbild der Ähnlichkeitssuche: neben jedem Patenkind (bzw. "
-              "Brautpaar) auch dessen Eltern und Großeltern zeigen. Aus: nur Pate und Patenkinder."))
+            _("In the godparent view and in the similarity search results: also show the parents and grandparents "
+              "next to each godchild (or bridal couple). Off: only the godparent and the godchildren."))
         self.anc_check.set_active(bool(read_window_state().get("tree_ancestors", True)))
         self.anc_check.connect("toggled", self._on_ancestors)
         bar.pack_start(self.anc_check, False, False, 8)
-        bar.pack_start(Gtk.Label(label=_("Generationen:")), False, False, 0)
+        bar.pack_start(Gtk.Label(label=_("Generations:")), False, False, 0)
         self.gen_spin = Gtk.SpinButton.new_with_range(1, TREE_MAX_GENERATIONS, 1)
         self.gen_spin.set_tooltip_text(
-            _("Personen-Ansicht: so viele Generationen Vorfahren (rechts) und Nachkommen (links) werden gezeigt. "
-              "Im Trefferbild der Ähnlichkeitssuche gilt der Wert für die Vorfahren."))
+            _("Person view: this many generations of ancestors (right) and descendants (left) are shown. In the "
+              "result view of the similarity search the value applies to the ancestors."))
         self.gen_spin.set_value(min(TREE_MAX_GENERATIONS, max(1, int(read_window_state().get("tree_generations", 2)))))
         self.gen_spin.connect("value-changed", self._on_generations)
         bar.pack_start(self.gen_spin, False, False, 0)
@@ -5381,13 +5448,13 @@ class FamilyTreeWindow:
         bar.pack_start(self.zoom_label, False, False, 8)
         right.pack_start(bar, False, False, 0)
         bar3 = Gtk.Box(spacing=6)                    # mehrere Personen auf einmal verschmelzen
-        self.btn_merge_marked = Gtk.Button(label=_("Markierte verschmelzen (%d)") % 0)
+        self.btn_merge_marked = Gtk.Button(label=_("Merge marked (%d)") % 0)
         self.btn_merge_marked.set_tooltip_text(
-            _("Verschmilzt alle markierten Personen auf einmal zu einer. Markieren: Strg + Klick auf eine Person, im "
-              "Trefferbild ein Haken beim Treffer."))
+            _("Merges all marked persons into one at once. To mark: Ctrl + click on a person; in the similarity "
+              "search results, tick the box next to the match."))
         self.btn_merge_marked.set_sensitive(False)
         self.btn_merge_marked.connect("clicked", self._merge_marked)
-        self.btn_clear_marks = Gtk.Button(label=_("Markierung aufheben"))
+        self.btn_clear_marks = Gtk.Button(label=_("Clear marks"))
         self.btn_clear_marks.set_sensitive(False)
         self.btn_clear_marks.connect("clicked", self._clear_marks)
         bar3.pack_start(self.btn_merge_marked, False, False, 0)
@@ -5396,10 +5463,10 @@ class FamilyTreeWindow:
         if not self._pair_mode():                    # nur im Stammbaum des Abgleichs: Auswahlen zurücknehmen
             bar2 = Gtk.Box(spacing=6)
             for text, handler, tip in (
-                    (_("Verbindung dieser Person lösen …"), self._undo_one,
-                     _("Nimmt die Auswahl aus dem Abgleich für die angeklickte Person zurück (einzeln wählbar)")),
-                    (_("Alle Verbindungen zurücknehmen …"), self._undo_all,
-                     _("Nimmt alle Auswahlen aus dem Familien- und/oder Personen-Abgleich zurück"))):
+                    (_("Undo link of this person …"), self._undo_one,
+                     _("Undoes the choice from the matching for the clicked person (individually selectable)")),
+                    (_("Undo all links …"), self._undo_all,
+                     _("Undoes all choices from the family and/or person matching"))):
                 button = Gtk.Button(label=text)
                 button.set_tooltip_text(tip)
                 button.connect("clicked", handler)
@@ -5408,13 +5475,12 @@ class FamilyTreeWindow:
         self.view_label = Gtk.Label(label="", xalign=0)
         right.pack_start(self.view_label, False, False, 0)
         right.pack_start(Gtk.Label(
-            label=_("Verschieben mit gedrückter Maustaste. Klick auf eine Person zeigt Einzelheiten, Klick auf "
-                    "einen Paten oder Zeugen zeigt alle seine Verbindungen. Rechtsklick auf eine Person: ihren "
-                    "Stammbaum anzeigen oder ähnliche Personen suchen. Mausrad = Zoom, Umschalt + Mausrad = "
-                    "senkrecht scrollen."), xalign=0), False, False, 0)
+            label=_("Drag with the mouse button held down to move. Click a person for details, click a godparent or "
+                    "witness to show all their connections. Right-click a person: show their family tree or search "
+                    "for similar people. Mouse wheel = zoom, Shift + mouse wheel = scroll vertically."), xalign=0), False, False, 0)
         right.pack_start(Gtk.Label(
-            label=_("Strg + Klick markiert mehrere Personen, 'Markierte verschmelzen' vereint sie auf einmal. Im "
-                    "Trefferbild genügt ein Haken beim Treffer."), xalign=0), False, False, 0)
+            label=_("Ctrl + click marks several persons; 'Merge marked' merges them at once. In the similarity "
+                    "search results a tick next to the match is enough."), xalign=0), False, False, 0)
         self.scroll = Gtk.ScrolledWindow()
         self.area = Gtk.DrawingArea()
         self.area.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
@@ -5428,7 +5494,7 @@ class FamilyTreeWindow:
         self.scroll.add(self.area)
         right.pack_start(self.scroll, True, True, 0)
         open_bar = Gtk.Box(spacing=6)                # die angeklickte Person mit einem Klick in Gramps öffnen
-        self.open_button = Gtk.Button(label=_("Person in Gramps öffnen"))
+        self.open_button = Gtk.Button(label=_("Open person in Gramps"))
         self.open_button.connect("clicked", self._open_selected)
         open_bar.pack_start(self.open_button, False, False, 0)
         right.pack_start(open_bar, False, False, 0)
@@ -5525,11 +5591,11 @@ class FamilyTreeWindow:
                 continue
             text = ("↔ " if group["linked"] else "") + group["title"]
             if group["outliers"]:
-                text = "! " + text + "\n    " + _("Ausreißer: %s") % ", ".join(
+                text = "! " + text + "\n    " + _("Outlier: %s") % ", ".join(
                     self.nodes[n]["label"] for n in sorted(group["outliers"], key=lambda n: group["outlier_rows"][n]))
             self.store.append([text, group["index"], OUTLIER_HEX if group["outliers"] else None])
             shown += 1
-        self.count_label.set_text(_("%d von %d Gruppen") % (shown, len(self.groups)))
+        self.count_label.set_text(_("%d of %d groups") % (shown, len(self.groups)))
 
     def _select_first(self, prefer):
         first = None
@@ -5547,8 +5613,8 @@ class FamilyTreeWindow:
                 self._show(("group", number))
         else:
             self.group = self.layout = self.view = None
-            self.details.set_text(_("Keine Gruppe mit Verbindungen. Ohne den Haken 'nur Gruppen mit Verbindungen' "
-                                    "stehen alle Zeilen in der Liste."))
+            self.details.set_text(_("No group with connections. Without the tick 'only groups with connections' all "
+                                    "rows are listed."))
             self.area.queue_draw()
 
     def _on_group(self, selection):
@@ -5580,19 +5646,19 @@ class FamilyTreeWindow:
         dialog.format_secondary_text(text)
         for number, label in enumerate(labels):
             dialog.add_button(label, number)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         answer = dialog.run()
         dialog.destroy()
         return answer if isinstance(answer, int) and 0 <= answer < len(labels) else None
 
     def _ask_decisions(self, entries):
-        dialog = Gtk.Dialog(title=_("Verbindung lösen"), transient_for=self.win, modal=True)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Ausgewählte zurücknehmen"), Gtk.ResponseType.OK)
+        dialog = Gtk.Dialog(title=_("Undo link"), transient_for=self.win, modal=True)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Undo selected"), Gtk.ResponseType.OK)
         box = dialog.get_content_area()
         box.set_border_width(10)
         box.set_spacing(6)
-        box.pack_start(Gtk.Label(label=_("Welche Verbindungen sollen zurückgenommen werden?"), xalign=0),
+        box.pack_start(Gtk.Label(label=_("Which links should be undone?"), xalign=0),
                        False, False, 0)
         checks = []
         for entry in entries:
@@ -5648,13 +5714,12 @@ class FamilyTreeWindow:
             gid = self._gramps_id(nid)
         can_open = bool(gid) and callable(getattr(self.tool, "_open_in_gramps", None))
         if can_open:
-            button.set_label(_("%s in Gramps öffnen") % self.nodes[nid]["label"])
-            button.set_tooltip_text(_("Öffnet die Person (%s) im Gramps-Editor und macht sie dort zum aktiven "
-                                      "Eintrag.") % gid)
+            button.set_label(_("Open %s in Gramps") % self.nodes[nid]["label"])
+            button.set_tooltip_text(_("Opens the person (%s) in the Gramps editor and makes it the active entry there.") % gid)
         else:
-            button.set_label(_("Person in Gramps öffnen"))
-            button.set_tooltip_text(_("Zuerst eine Person anklicken, die in Gramps steht. Personen nur aus der "
-                                      "Tabelle gibt es in Gramps noch nicht."))
+            button.set_label(_("Open person in Gramps"))
+            button.set_tooltip_text(_("First click a person who is in Gramps. Persons that exist only in the table "
+                                      "are not in Gramps yet."))
         button.set_sensitive(can_open)
 
     def _open_node(self, nid):
@@ -5662,7 +5727,7 @@ class FamilyTreeWindow:
         gid = self._gramps_id(nid)
         opener = getattr(self.tool, "_open_in_gramps", None)
         if not gid or opener is None:
-            self.details.set_text(_("Diese Person steht noch nicht in Gramps."))
+            self.details.set_text(_("This person is not in Gramps yet."))
             return
         opener("person", gid)
 
@@ -5670,20 +5735,20 @@ class FamilyTreeWindow:
         layout = self.layout
         key = self.selected
         if key is None or layout is None or key not in layout["items"]:
-            self.details.set_text(_("Zuerst eine Person anklicken."))
+            self.details.set_text(_("Click a person first."))
             return
         self._open_node(layout["items"][key]["nid"])
 
     def _undo_one(self, *args):
         if self._pair_mode():
-            self.details.set_text(_("Hier gibt es keine Verbindungen aus dem Abgleich, die zurückgenommen werden könnten."))
+            self.details.set_text(_("There are no connections from the matching here that could be undone."))
             return
         if self.selected is None or self.layout is None:
-            self.details.set_text(_("Bitte zuerst eine Person anklicken."))
+            self.details.set_text(_("Please click a person first."))
             return
         node = self.nodes[self.layout["items"][self.selected]["nid"]]
         if not node["decisions"]:
-            self.details.set_text(_("Diese Person ist durch keine Auswahl aus dem Abgleich verbunden."))
+            self.details.set_text(_("This person is not linked by any choice from the matching."))
             return
         chosen = self._ask_decisions(node["decisions"])
         if chosen:
@@ -5691,19 +5756,19 @@ class FamilyTreeWindow:
 
     def _undo_all(self, *args):
         if self._pair_mode():
-            self.details.set_text(_("Hier gibt es keine Verbindungen aus dem Abgleich, die zurückgenommen werden könnten."))
+            self.details.set_text(_("There are no connections from the matching here that could be undone."))
             return
         persons, families = self.tool.decisions, self.tool.decisions_family
         if not persons and not families:
-            self.details.set_text(_("Es gibt keine Auswahlen aus dem Abgleich, die zurückgenommen werden könnten."))
+            self.details.set_text(_("There are no choices from the matching that could be undone."))
             return
-        labels = [_("Alle (%d)") % (len(persons) + len(families)),
-                  _("Nur Familien-Abgleich (%d)") % len(families),
-                  _("Nur Personen-Abgleich (%d)") % len(persons)]
+        labels = [_("All (%d)") % (len(persons) + len(families)),
+                  _("Family matching only (%d)") % len(families),
+                  _("Person matching only (%d)") % len(persons)]
         choice = self._ask_choice(
-            _("Alle Verbindungen zurücknehmen"),
-            _("Die Auswahlen aus dem Abgleich werden verworfen, die Personen bleiben getrennt. Bereits in "
-              "Gramps geschriebene Daten ändern sich dadurch nicht."), labels)
+            _("Undo all links"),
+            _("The choices from the matching will be discarded and the people stay separate. Data already written to "
+              "Gramps is not changed by this."), labels)
         if choice is None:
             return
         self._remove([], persons=list(persons) if choice in (0, 2) else [],
@@ -5760,14 +5825,14 @@ class FamilyTreeWindow:
             self.layout, text, self.notes = tree_sim_layout(self.data, nid, hits, show_events, minimum,
                                                             self.anc_check.get_active() is True, gens,
                                                             family=self._pair_mode())
-            self.notes = [_("Verschmolzen vorgemerkt: %s") % t
+            self.notes = [_("Merge noted: %s") % t
                           for t in self.nodes[nid].get("merged_from", [])] + self.notes
         elif kind == "person":
             self.group = None
             gens = self._generations()
             self._expand([ref], gens, gens)
             self.layout, text, self.notes = tree_person_layout(self.data, ref, gens, gens, show_events)
-            self.notes = [_("Verschmolzen vorgemerkt: %s") % t
+            self.notes = [_("Merge noted: %s") % t
                           for t in self.nodes[ref].get("merged_from", [])] + self.notes
         else:
             self.group = None
@@ -5820,7 +5885,7 @@ class FamilyTreeWindow:
             except Exception:
                 log = getattr(self.tool, "log", None)
                 if log is not None:
-                    log(_("Verwandte aus Gramps konnten nicht geladen werden:\n%s") % traceback.format_exc())
+                    log(_("Relatives could not be loaded from Gramps:\n%s") % traceback.format_exc())
 
     def _on_events(self, *args):
         update_window_state(tree_events=self.events_check.get_active() is True)
@@ -5909,7 +5974,7 @@ class FamilyTreeWindow:
             self._go(step)
             return True
         if getattr(event, "button", 0) > 3 and event.button not in (4, 5, 8, 9):
-            self.details.set_text(_("Maustaste %d ist nicht belegt.") % event.button)
+            self.details.set_text(_("Mouse button %d is not assigned.") % event.button)
         return False
 
     def _on_window_key(self, widget, event):
@@ -5996,14 +6061,14 @@ class FamilyTreeWindow:
 
     def _update_marks_ui(self):
         count = len(self.marks)
-        self.btn_merge_marked.set_label(_("Markierte verschmelzen (%d)") % count)
+        self.btn_merge_marked.set_label(_("Merge marked (%d)") % count)
         self.btn_merge_marked.set_sensitive(count >= 2)
         self.btn_clear_marks.set_sensitive(count > 0)
 
     def _marks_text(self):
         if not self.marks:
-            return _("Keine Person zum Verschmelzen markiert.")
-        return _("Zum Verschmelzen markiert (%d): %s") % (len(self.marks), "; ".join(self._describe(n) for n in self.marks))
+            return _("No person marked for merging.")
+        return _("Marked for merging (%d): %s") % (len(self.marks), "; ".join(self._describe(n) for n in self.marks))
 
     def _toggle_mark(self, nid):
         """Eine Person zum gemeinsamen Verschmelzen markieren oder die Markierung wieder entfernen."""
@@ -6062,8 +6127,8 @@ class FamilyTreeWindow:
                 self._show_person(nid)                         # Doppelklick: Stammbaum dieser Person
                 return
             text = tree_node_details(node, self.nodes)
-            text += "\n" + _("Doppelklick: Stammbaum dieser Person anzeigen. Rechtsklick: weitere Möglichkeiten, "
-                              "zum Beispiel ähnliche Personen suchen.")
+            text += "\n" + _("Double-click: show this person's family tree. Right-click: more options, for example "
+                             "searching for similar people.")
             hint = self._drag_hint(node)
             if hint:
                 text += "\n" + hint
@@ -6104,15 +6169,15 @@ class FamilyTreeWindow:
             return
         text = tree_node_details(node, self.nodes)
         if has_family:
-            text += "\n" + _("Doppelklick: Paten-Familie anzeigen")
+            text += "\n" + _("Double-click: show the godparent family")
         if self.view is not None and self.view[0] != "sim":
             hint = self._drag_hint(node)
             if hint:
                 text += "\n" + hint
         if has_god and not in_god:
-            text += "\n" + _("Doppelklick: alle Verbindungen als Pate/Zeuge anzeigen")
+            text += "\n" + _("Double-click: show all connections as godparent/witness")
         if in_god and is_target:
-            text += "\n" + _("Doppelklick: zugehörige Gruppe anzeigen")
+            text += "\n" + _("Double-click: show the group this person belongs to")
         if self.notes:
             text += "\n\n" + "\n".join(self.notes)
         self.details.set_text(text)
@@ -6123,7 +6188,7 @@ class FamilyTreeWindow:
         sie. Gibt False zurück, wenn sie im Stammbaum nicht vorkommt."""
         nid = review_find_node(self.data, position)
         if nid is None:
-            self.details.set_text(_("Diese Person kommt im Stammbaum nicht vor."))
+            self.details.set_text(_("This person does not appear in the family tree."))
             return False
         if events and self.events_check.get_active() is not True:
             self.events_check.set_active(True)               # Ereignisse der Person mit anzeigen
@@ -6191,44 +6256,44 @@ class FamilyTreeWindow:
             return
         name = self.nodes[nid]["label"]
         menu = Gtk.Menu()
-        tree_item = Gtk.MenuItem(label=_("Stammbaum von %s anzeigen") % name)
-        tree_item.set_tooltip_text(_("Die Person mit Eltern, Großeltern und weiteren Vorfahren (rechts) und ihren "
-                                     "Kindern (links), aus Tabelle und Gramps. Die Zahl der Generationen steht "
-                                     "oben im Fenster."))
+        tree_item = Gtk.MenuItem(label=_("Show family tree of %s") % name)
+        tree_item.set_tooltip_text(_("The person with parents, grandparents and further ancestors (right) and their "
+                                     "children (left), from the table and Gramps. The number of generations is set "
+                                     "at the top of the window."))
         tree_item.connect("activate", lambda *a: self._show_person(nid))
         menu.append(tree_item)
-        item = Gtk.MenuItem(label=_("Ähnliche Personen zu %s suchen (ab %d %%)") % (name, self.sim_min))
-        item.set_tooltip_text(_("Sucht in der Tabelle und in der geöffneten Gramps-Datenbank nach Personen, die "
-                                "dieselbe Person sein könnten. Die Treffer lassen sich danach verschmelzen."))
+        item = Gtk.MenuItem(label=_("Search for people similar to %s (from %d %%)") % (name, self.sim_min))
+        item.set_tooltip_text(_("Searches the table and the open Gramps database for people who could be the same "
+                                "person. The matches can then be merged."))
         item.connect("activate", lambda *a: self._run_similar(nid, self.sim_min))
         menu.append(item)
         sub = Gtk.Menu()
         for level in SIM_LEVELS:
-            entry = Gtk.MenuItem(label=_("Suchen ab %d %% Übereinstimmung") % level)
+            entry = Gtk.MenuItem(label=_("Search from %d %% match") % level)
             entry.connect("activate", lambda *a, lv=level: self._run_similar(nid, lv))
             sub.append(entry)
-        parent = Gtk.MenuItem(label=_("Mindest-Übereinstimmung wählen"))
+        parent = Gtk.MenuItem(label=_("Choose minimum match"))
         parent.set_submenu(sub)
         menu.append(parent)
         if (self.view[0] != "god" or self.view[1] != nid) and nid in self.data["god_links"]:
-            god = Gtk.MenuItem(label=_("Paten-Ansicht von %s") % name)
+            god = Gtk.MenuItem(label=_("Godparent view of %s") % name)
             god.connect("activate", lambda *a: self._show(("god", nid)))
             menu.append(god)
         number = self.data["node_group"].get(nid)
         if number is not None and self.view != ("group", number):
-            group = Gtk.MenuItem(label=_("Zugehörige Gruppe von %s anzeigen") % name)
+            group = Gtk.MenuItem(label=_("Show the group of %s") % name)
             group.connect("activate", lambda *a: self._show_group_of(nid))
             menu.append(group)
         if self._gramps_id(nid):
-            opener = Gtk.MenuItem(label=_("%s in Gramps öffnen") % name)
+            opener = Gtk.MenuItem(label=_("Open %s in Gramps") % name)
             opener.connect("activate", lambda *a: self._open_node(nid))
             menu.append(opener)
-        mark_item = Gtk.MenuItem(label=_("Markierung zum Verschmelzen entfernen") if nid in self.marks
-                                 else _("Zum Verschmelzen markieren"))
+        mark_item = Gtk.MenuItem(label=_("Remove mark for merging") if nid in self.marks
+                                 else _("Mark for merging"))
         mark_item.connect("activate", lambda *a: self._toggle_mark(nid))
         menu.append(mark_item)
         if len(self.marks) >= 2:
-            many = Gtk.MenuItem(label=_("Markierte verschmelzen (%d)") % len(self.marks))
+            many = Gtk.MenuItem(label=_("Merge marked (%d)") % len(self.marks))
             many.connect("activate", self._merge_marked)
             menu.append(many)
         self._menu = menu
@@ -6259,15 +6324,15 @@ class FamilyTreeWindow:
         """Sucht ähnliche Personen in Tabelle und Gramps und zeigt alle Treffer in einem Bild."""
         self.sim_min = minimum
         try:
-            with self.tool._busy(_("Ähnliche Personen werden gesucht ...")):
+            with self.tool._busy(_("Searching for similar people ...")):
                 if self._index is None:                       # das Verzeichnis des Werkzeugs mitbenutzen (einmal eingelesen)
                     provider = getattr(self.tool, "_person_index", None)
                     self._index = provider() if provider is not None else None
                 hits, self._index = find_similar_persons(self.tool.db, self.data, nid, self._index, minimum)
                 add_ancestor_hint(self.data, self.tool.db, nid, hits)
         except Exception:
-            self.tool.log(_("Die Suche nach ähnlichen Personen ist fehlgeschlagen:\n%s") % traceback.format_exc())
-            self.details.set_text(_("Die Suche ist fehlgeschlagen. Einzelheiten stehen im Protokoll."))
+            self.tool.log(_("The search for similar people failed:\n%s") % traceback.format_exc())
+            self.details.set_text(_("The search failed. Details are in the log."))
             return
         number = len(self.sim_store) + 1
         self.sim_store[number] = (nid, hits, minimum)
@@ -6293,7 +6358,7 @@ class FamilyTreeWindow:
         if node["gid"]:
             parts.append(node["gid"])
         elif node["rows"]:
-            parts.append(_("Zeile %s") % ", ".join(str(n) for n in sorted(node["rows"])[:4]))
+            parts.append(_("Row %s") % ", ".join(str(n) for n in sorted(node["rows"])[:4]))
         return " · ".join(parts)
 
     def _node_ref(self, nid):
@@ -6331,7 +6396,7 @@ class FamilyTreeWindow:
             self._merge_in_gramps(first, second)
             return
         if self._pair_mode():                       # Stammbaum der Doppelte-Suche: nichts vormerken, nur Gramps-Dialog
-            self.details.set_text(_("Diese beiden Personen lassen sich hier nicht verschmelzen."))
+            self.details.set_text(_("These two people cannot be merged here."))
             self.area.queue_draw()
             return
         self._expand([first, second], TREE_MAX_GENERATIONS, 0)         # Vorfahren aus Gramps nachladen
@@ -6339,34 +6404,33 @@ class FamilyTreeWindow:
         if not plan:
             a, b = self.nodes[first], self.nodes[second]
             if a["handle"] and b["handle"]:
-                text = _("Beide Personen stehen schon in Gramps (%s und %s). Sie lassen sich dort mit dem "
-                         "Werkzeug 'Personen zusammenführen' verschmelzen.") % (a["gid"], b["gid"])
+                text = _("Both people are already in Gramps (%s and %s). They can be merged there with the 'Merge "
+                         "people' tool.") % (a["gid"], b["gid"])
             else:
-                text = _("Diese beiden Personen lassen sich hier nicht verschmelzen.")
+                text = _("These two people cannot be merged here.")
             self.details.set_text(text)
             self.area.queue_draw()
             return
-        dialog = Gtk.Dialog(title=_("Verschmelzen vormerken"), transient_for=self.win, modal=True)
+        dialog = Gtk.Dialog(title=_("Mark for merging", "church book"), transient_for=self.win, modal=True)
         dialog.set_default_size(860, 580)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Vormerken"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Mark", "church book"), Gtk.ResponseType.OK)
         box = dialog.get_content_area()
         box.set_border_width(10)
         box.set_spacing(6)
-        box.pack_start(Gtk.Label(label=_("Diese Personen sind dieselbe Person:"), xalign=0), False, False, 0)
+        box.pack_start(Gtk.Label(label=_("These people are the same person:"), xalign=0), False, False, 0)
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         checks = []
         main_radios = []                                     # je Paar: (Person a, Person b, Wahl a, Wahl b)
         for number, (a, b, _decisions) in enumerate(plan):
             note = notes[number]
             if note == "partner" and "partner" not in notes[:number]:
-                question = Gtk.Label(label=_("Beide haben einen Partner. Sollen auch die Partner verschmolzen "
-                                             "werden (dieselbe Person)?"), xalign=0)
+                question = Gtk.Label(label=_("Both have a partner. Should the partners be merged too (the same person)?"), xalign=0)
                 question.set_line_wrap(True)
                 inner.pack_start(question, False, False, 4)
             elif isinstance(note, dict) and not any(isinstance(n, dict) for n in notes[:number]):
-                question = Gtk.Label(label=_("Auch die Vorfahren sind wahrscheinlich dieselben Personen (bis zu %d "
-                                             "Generationen). Sollen sie ebenfalls verschmolzen werden?")
+                question = Gtk.Label(label=_("The ancestors are probably the same people as well (up to %d "
+                                             "generations). Should they be merged too?")
                                      % TREE_MAX_GENERATIONS, xalign=0)
                 question.set_line_wrap(True)
                 inner.pack_start(question, False, False, 4)
@@ -6381,9 +6445,9 @@ class FamilyTreeWindow:
             fixed = tree_main_fixed(self.data, a, b)
             default = tree_default_main(self.data, a, b)
             pick_a = Gtk.RadioButton.new_with_label_from_widget(
-                None, _("Hauptperson (Name und Geburtsdatum oben)"))
+                None, _("Main person (name and birth date on top)"))
             pick_b = Gtk.RadioButton.new_with_label_from_widget(
-                pick_a, _("Hauptperson (Name und Geburtsdatum oben)"))
+                pick_a, _("Main person (name and birth date on top)"))
             (pick_a if default == a else pick_b).set_active(True)
             if fixed is not None:                            # die Person aus Gramps bleibt Hauptperson
                 pick_a.set_sensitive(False)
@@ -6404,8 +6468,8 @@ class FamilyTreeWindow:
                 sides.pack_start(column, True, True, 0)
             inner.pack_start(sides, False, False, 0)
             if fixed is not None:
-                fixed_note = Gtk.Label(label=_("%s steht schon in Gramps und bleibt Hauptperson; die Angaben der "
-                                               "anderen Person werden dort ergänzt.") % self._describe(fixed), xalign=0)
+                fixed_note = Gtk.Label(label=_("%s is already in Gramps and stays the main person; the other "
+                                               "person's details are added there.") % self._describe(fixed), xalign=0)
                 fixed_note.set_line_wrap(True)
                 inner.pack_start(fixed_note, False, False, 0)
             inner.pack_start(Gtk.Separator(), False, False, 4)
@@ -6415,16 +6479,16 @@ class FamilyTreeWindow:
         box.pack_start(scroll, True, True, 0)
         hint = tree_partner_hint(self.data, first, second, plan)
         if blocked:
-            both = _("Diese gleichen Vorfahren stehen schon beide in Gramps und lassen sich dort mit 'Doppelte "
-                     "Personen suchen' verschmelzen: %s") % "; ".join(
+            both = _("Both of these identical ancestors are already in Gramps and can be merged there with 'Find "
+                     "duplicate people': %s") % "; ".join(
                          "%s = %s" % (self._describe(p["a"]), self._describe(p["b"])) for p in blocked)
             hint = (hint + "\n" if hint else "") + both
         if hint:
             hint_label = Gtk.Label(label=hint, xalign=0)
             hint_label.set_line_wrap(True)
             box.pack_start(hint_label, False, False, 4)
-        note = Gtk.Label(label=_("Das Verschmelzen wird beim Schreiben in Gramps ausgeführt. Mit 'Verbindung "
-                                 "lösen' oder 'Alle Verbindungen zurücknehmen' lässt es sich wieder zurücknehmen."),
+        note = Gtk.Label(label=_("The merge is carried out when writing to Gramps. It can be undone with 'Undo link' "
+                                 "or 'Undo all links'."),
                          xalign=0)
         note.set_line_wrap(True)
         box.pack_start(note, False, False, 0)
@@ -6455,7 +6519,7 @@ class FamilyTreeWindow:
                 main_node = a if wanted.get(a) else b
             other = b if main_node == a else a
             self.merge_marks.append({"a": self._node_ref(a), "b": self._node_ref(b),
-                                     "text": _("%s = %s (Hauptperson: %s)") % (
+                                     "text": _("%s = %s (main person: %s)") % (
                                          self._describe(main_node), self._describe(other),
                                          self._describe(main_node))})
         keep = self._scroll_state()                          # Zoomstufe und Ausschnitt vor dem Neuaufbau
@@ -6494,22 +6558,22 @@ class FamilyTreeWindow:
                     continue
                 other = self.nodes[second]["handle"]
                 if second in related or (other and other in handles):
-                    return _("%s und %s sind Eltern, Kinder oder Ehepartner und nie dieselbe Person. Bitte nur "
-                             "Personen markieren, die dieselbe Person sein können.") % (
+                    return _("%s and %s are parents, children or spouses and never the same person. Please mark only "
+                             "persons who can be the same person.") % (
                                  self._describe(first), self._describe(second))
         return ""
 
     def _pick_main(self, nids):
         """Fragt, welche der Tabellenpersonen die Hauptperson wird. Gibt ihren Knoten zurück, bei Abbruch None."""
-        dialog = Gtk.Dialog(title=_("Verschmelzen vormerken"), transient_for=self.win, modal=True)
+        dialog = Gtk.Dialog(title=_("Mark for merging", "church book"), transient_for=self.win, modal=True)
         dialog.set_default_size(700, 420)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Vormerken"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Mark", "church book"), Gtk.ResponseType.OK)
         box = dialog.get_content_area()
         box.set_border_width(10)
         box.set_spacing(6)
-        box.pack_start(Gtk.Label(label=_("Diese Personen sind dieselbe Person:"), xalign=0), False, False, 0)
-        box.pack_start(Gtk.Label(label=_("Hauptperson (Name und Geburtsdatum oben)"), xalign=0), False, False, 0)
+        box.pack_start(Gtk.Label(label=_("These people are the same person:"), xalign=0), False, False, 0)
+        box.pack_start(Gtk.Label(label=_("Main person (name and birth date on top)"), xalign=0), False, False, 0)
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         radios, first = [], None
         for nid in nids:
@@ -6544,11 +6608,11 @@ class FamilyTreeWindow:
         finder = getattr(tool, "_find_related", None)
         if finder is not None:
             try:
-                with tool._busy(_("Gleiche Ehepartner und Vorfahren werden gesucht ...")):
+                with tool._busy(_("Looking for matching spouses and ancestors ...")):
                     related = finder([(handles[0], other) for other in handles[1:]])
             except Exception:
-                tool.log(_("Die Vorfahren konnten nicht verglichen werden:\n%s") % traceback.format_exc())
-        items = [{"title": _("Verschmelzung %d (%d Personen)") % (1, len(handles)), "members": list(handles),
+                tool.log(_("The ancestors could not be compared:\n%s") % traceback.format_exc())
+        items = [{"title": _("Merge %d (%d persons)") % (1, len(handles)), "members": list(handles),
                   "optional": False, "reasons": ""}]
         if related:
             items += tool._related_items(related)
@@ -6561,8 +6625,8 @@ class FamilyTreeWindow:
         tool = self.tool
         nids = [n for n in dict.fromkeys(self.marks) if n in self.nodes]
         if len(nids) < 2:
-            self.details.set_text(_("Bitte zuerst mindestens zwei Personen markieren (Strg + Klick, im Trefferbild ein "
-                                    "Haken)."))
+            self.details.set_text(_("Please mark at least two persons first (Ctrl + click, or a tick in the "
+                                    "similarity search results)."))
             self.area.queue_draw()
             return
         problem = self._marked_conflict(nids)
@@ -6575,7 +6639,7 @@ class FamilyTreeWindow:
         handles = list(dict.fromkeys(self.nodes[n]["handle"] for n in gramps))
         can_run = all(hasattr(tool, name) for name in ("_merge_overview", "_merge_run"))
         if (table and not hasattr(tool, "_tree_merge")) or (len(handles) >= 2 and not can_run):
-            self.details.set_text(_("Diese Personen lassen sich hier nicht verschmelzen."))
+            self.details.set_text(_("These persons cannot be merged here."))
             self.area.queue_draw()
             return
         state = self._view_state()
@@ -6599,7 +6663,7 @@ class FamilyTreeWindow:
             if found:
                 decisions.update(found)
                 marks.append({"a": self._node_ref(main_nid), "b": self._node_ref(other),
-                              "text": _("%s = %s (Hauptperson: %s)") % (
+                              "text": _("%s = %s (main person: %s)") % (
                                   self._describe(main_nid), self._describe(other), self._describe(main_nid))})
         merged_ref = self._node_ref(main_nid)
         keep = state["scroll"]
@@ -6612,7 +6676,7 @@ class FamilyTreeWindow:
             try:
                 tool._merge_run(chosen)
             except Exception:
-                tool.log(_("Das Verschmelzen ist fehlgeschlagen:\n%s") % traceback.format_exc())
+                tool.log(_("Merging failed:\n%s") % traceback.format_exc())
             for name in ("_refresh_review", "_save_result"):     # Liste der Doppelte-Suche nachführen (bleibt stehen)
                 action = getattr(tool, name, None)
                 if action is not None:
@@ -6623,7 +6687,7 @@ class FamilyTreeWindow:
             self._after_gramps_merge(tuple(handles), state)
             return
         if not decisions:
-            self.details.set_text(_("Diese Personen lassen sich hier nicht verschmelzen."))
+            self.details.set_text(_("These persons cannot be merged here."))
             self.area.queue_draw()
             return
         source_ref = state["sim"]
@@ -6640,10 +6704,9 @@ class FamilyTreeWindow:
         """Hinweis zum Ziehen einer Person auf eine andere (Verschmelzen)."""
         text = ""
         if hasattr(self.tool, "_tree_build"):
-            text = _("Gleiche Person? Mit gedrückter linker Maustaste auf die andere ziehen, um das Verschmelzen "
-                     "vorzumerken.")
+            text = _("Same person? Drag it onto the other with the left mouse button held down to note the merge.")
         if node.get("handle"):
-            more = _("Steht die andere Person auch in Gramps, öffnet das Ziehen den Gramps-Dialog zum Verschmelzen.")
+            more = _("If the other person is also in Gramps, dragging opens the Gramps dialog for merging.")
             text = (text + "\n" if text else "") + more
         return text
 
@@ -6656,8 +6719,8 @@ class FamilyTreeWindow:
         except Exception:
             related = set()
         if handle_b in related:
-            self.details.set_text(_("Eltern, Kinder und Ehepartner sind nie dieselbe Person. Sie lassen sich hier "
-                                    "nicht verschmelzen."))
+            self.details.set_text(_("Parents, children and spouses are never the same person. They cannot be merged "
+                                    "here."))
             self.area.queue_draw()
             return
         view = self.view[0] if self.view else None
@@ -6672,7 +6735,7 @@ class FamilyTreeWindow:
             call_gramps_merge(self.tool, MergePerson, handle_b, handle_a,
                               lambda *args: self._after_gramps_merge((handle_a, handle_b), state))
         except Exception:
-            self.details.set_text(_("Der Gramps-Dialog zum Verschmelzen konnte nicht geöffnet werden:\n%s")
+            self.details.set_text(_("The Gramps merge dialog could not be opened:\n%s")
                                   % traceback.format_exc())
         self.area.queue_draw()
 
@@ -6703,7 +6766,7 @@ class FamilyTreeWindow:
                     try:
                         remap(removed, alive[0])                # Auswahlen und Paare auf die bleibende Person
                     except Exception:
-                        tool.log(_("Die Liste konnte nach dem Verschmelzen nicht aktualisiert werden:\n%s")
+                        tool.log(_("The list could not be updated after merging:\n%s")
                                  % traceback.format_exc())
         for name in ("_review_cleanup", "_refresh_review", "_save_review"):   # erledigte Einträge wegräumen (die Liste
             action = getattr(tool, name, None)                                # bleibt an ihrer Stelle) und merken
@@ -6711,7 +6774,7 @@ class FamilyTreeWindow:
                 try:
                     action()
                 except Exception:
-                    tool.log(_("Die Liste konnte nach dem Verschmelzen nicht aktualisiert werden:\n%s")
+                    tool.log(_("The list could not be updated after merging:\n%s")
                              % traceback.format_exc())
         if not alive:
             return
@@ -6720,7 +6783,7 @@ class FamilyTreeWindow:
             try:                                              # gleiche Ehepartner, Eltern, Großeltern: ungefragt anbieten
                 offer(state["related"], handles)
             except Exception:
-                tool.log(_("Das Verschmelzen ist fehlgeschlagen:\n%s") % traceback.format_exc())
+                tool.log(_("Merging failed:\n%s") % traceback.format_exc())
         if self._pair_mode():                                 # Stammbaum zweier Personen aus der Dublettensuche
             self._refresh_pair(handles, alive[0], state)
             return
@@ -6733,7 +6796,7 @@ class FamilyTreeWindow:
             self._back_to_view(state.get("kind"), state.get("god"), {"handle": alive[0], "positions": set()},
                                center=False)
         self._restore_scroll(state.get("scroll"))
-        self.details.set_text(_("Die Personen wurden in Gramps verschmolzen."))
+        self.details.set_text(_("The persons were merged in Gramps."))
 
     def _refresh_pair(self, merged, survivor, state):
         """Stammbaum zweier Personen nach dem Verschmelzen: Das Bild bleibt das ursprüngliche (dasselbe Fenster, dieselbe
@@ -6746,10 +6809,10 @@ class FamilyTreeWindow:
             tool._open_pair_tree(survivor, None)
             return
         try:
-            with tool._busy(_("Der Stammbaum wird aufgebaut ...")):
+            with tool._busy(_("The family tree is being built ...")):
                 data, nids, hits, index = tool._pair_tree_data(pair[0], pair[1] if len(pair) > 1 else None)
         except Exception:
-            tool.log(_("Der Stammbaum konnte nach dem Verschmelzen nicht neu aufgebaut werden:\n%s")
+            tool.log(_("The family tree could not be rebuilt after merging:\n%s")
                      % traceback.format_exc())
             tool._open_pair_tree(survivor, None)
             return
@@ -6784,7 +6847,7 @@ class FamilyTreeWindow:
             self.selected = keys[0]
             self.details.set_text(tree_node_details(node, self.nodes))
         else:
-            self.details.set_text(_("Die Personen wurden in Gramps verschmolzen."))
+            self.details.set_text(_("The persons were merged in Gramps."))
         self._restore_scroll(state.get("scroll"))
         self.area.queue_draw()
 
@@ -6846,7 +6909,7 @@ class FamilyTreeWindow:
     def _save(self, *args):
         if self.layout is None:
             return
-        path = self.tool._ask_file(_("Stammbaum speichern"), Gtk.FileChooserAction.SAVE,
+        path = self.tool._ask_file(_("Save family tree"), Gtk.FileChooserAction.SAVE,
                                    [("SVG", ["*.svg"]), ("PNG", ["*.png"])], kind="stammbaum", name="stammbaum.svg")
         if not path:
             return
@@ -6871,9 +6934,9 @@ class FamilyTreeWindow:
                 cr.paint()
                 tree_draw(cr, self.group, self.layout, self.nodes)
                 surface.finish()
-            self.tool.log(_("Stammbaum gespeichert: %s") % path)
+            self.tool.log(_("Family tree saved: %s") % path)
         except Exception:
-            self.tool.log(_("Der Stammbaum konnte nicht gespeichert werden:\n%s") % traceback.format_exc())
+            self.tool.log(_("The family tree could not be saved:\n%s") % traceback.format_exc())
 
     def _on_destroy(self, *args):
         self._save_state()
@@ -7715,38 +7778,38 @@ class Writer:
             if holder == ref:
                 continue
             kind = rel["kind"]
-            where = "Zeile %d: Pate %d (%s) ist %s Pate %d (%s)" % (
+            where = _("Row %d: godparent %d (%s) is %s godparent %d (%s)") % (
                 parsed["number"], rel["holder"], holder_spec["label"],
-                GOD_REL_TEXT[kind], rel["ref"], ref_spec["label"])
+                shown_text(GOD_REL_TEXT[kind]), rel["ref"], ref_spec["label"])
             if kind in ("wife", "husband"):
                 father, mother = (ref, holder) if kind == "wife" else (holder, ref)
                 family_handle, created = self.ensure_couple(father, mother, cit_handle)
                 self.stats["Paten-Ehepaare"] += 1
-                self.messages.append(_("%s → Familie %s%s") % (
-                    where, self.fid(family_handle), _(" (neu)") if created else _(" (vorhanden)")))
+                self.messages.append(_("%s → family %s%s") % (
+                    where, self.fid(family_handle), _(" (new)") if created else _(" (existing)")))
                 continue
             if kind in ("mother", "father"):
                 parent, role, child = holder, kind, ref
             else:
                 role = self._parent_role(ref, ref_spec)
                 if role is None:
-                    self.messages.append(_("%s → keine Familie: Geschlecht von Pate %d unklar")
+                    self.messages.append(_("%s → no family: gender of godparent %d unclear")
                                          % (where, rel["ref"]))
-                    self.issues.append({"parsed": parsed, "text": where + _(": Geschlecht des Elternteils "
-                                        "unklar, keine Familie gebildet"), "handles": [holder, ref]})
+                    self.issues.append({"parsed": parsed, "text": where + _(": gender of the parent unclear, no family "
+                                                                            "created"), "handles": [holder, ref]})
                     continue
                 parent, child = ref, holder
             status, family_handle = self.attach_parent(parent, role, child, cit_handle)
             if status == "konflikt":
-                self.messages.append(_("%s → keine Familie: das Kind hat schon andere Eltern") % where)
-                self.issues.append({"parsed": parsed, "text": where + _(": das Kind hat schon andere "
-                                    "Eltern, keine Familie gebildet"), "handles": [holder, ref]})
+                self.messages.append(_("%s → no family: the child already has other parents") % where)
+                self.issues.append({"parsed": parsed, "text": where + _(": the child already has other parents, no "
+                                                                        "family created"), "handles": [holder, ref]})
                 continue
             self.stats["Paten-Eltern/Kind"] += 1
-            self.messages.append(_("%s → Familie %s (%s)") % (where, self.fid(family_handle), status))
+            self.messages.append(_("%s → family %s (%s)") % (where, self.fid(family_handle), status))
             if status == "mehrdeutig":
-                self.issues.append({"parsed": parsed, "text": where + _(": der Elternteil hat mehrere "
-                                    "Familien, bitte die richtige prüfen (Familie %s)")
+                self.issues.append({"parsed": parsed, "text": where + _(": the parent has several families, please check "
+                                                                        "the right one (family %s)")
                                     % self.fid(family_handle), "handles": [parent, child]})
 
     # -- Zeile schreiben ----------------------------------------------------
@@ -7807,7 +7870,7 @@ class Writer:
                 if (FC["konf_on"] and date_full(parsed["baptism"]["date"]) and date_full(kid_bap)
                         and abs(parsed["baptism"]["date"].get_sort_value() - kid_bap.get_sort_value())
                         > FC["konf_tage"]):
-                    conflict = _("Taufdatum Tabelle %s, Gramps %s") % (
+                    conflict = _("Baptism date table %s, Gramps %s") % (
                         parsed["baptism"]["date"], kid_bap)
                 return {"handle": kid["handle"], "gid": kid["gid"], "conflict": conflict,
                         "name": kid["first"]}
@@ -7828,14 +7891,14 @@ class Writer:
             return self.write_tod(parsed)
         duplicate = self.existing_child(parsed)
         if duplicate:
-            where = _("Zeile %d (%s)") % (parsed["number"], parsed["people"]["child"]["label"])
+            where = _("Row %d (%s)") % (parsed["number"], parsed["people"]["child"]["label"])
             self.stats["Zeilen übersprungen (Kind schon vorhanden)"] += 1
             if duplicate["conflict"]:
                 self.stats["Quellen-Konflikte"] += 1
-            text = _("%s: Kind %s [%s] ist in Gramps schon vorhanden, Zeile nicht noch einmal angelegt") % (
+            text = _("%s: child %s [%s] already exists in Gramps, row not created again") % (
                 where, duplicate["name"], duplicate["gid"])
             if duplicate["conflict"]:
-                text += _("; Quellen-Konflikt: ") + duplicate["conflict"]
+                text += _("; source conflict: ") + duplicate["conflict"]
             else:
                 kid = self.db.get_person_from_handle(duplicate["handle"])
                 wanted = [EventType.BAPTISM, EventType.CHRISTEN]
@@ -7852,7 +7915,7 @@ class Writer:
                             abs(other.get_year() - row_year) <= FC["dopp_jahre"]:
                         events.append(event.handle)
                 if self._cite_skipped(parsed, events, [duplicate["handle"]]):
-                    text += _("; Quellenangabe der Zeile am vorhandenen Eintrag ergänzt")
+                    text += _("; source citation of the row added to the existing entry")
             self.messages.append(text)
             self.issues.append({"parsed": parsed, "text": text, "handles": [duplicate["handle"]],
                                 "art": "Quellen-Konflikt" if duplicate["conflict"] else "Doppelt"})
@@ -7965,12 +8028,12 @@ class Writer:
         duplicate = self.existing_marriage(parsed)
         if duplicate:
             pair = " und ".join(x["label"] for x in (parsed["people"]["groom"], parsed["people"]["bride"]) if x)
-            text = _("Zeile %d (%s): Heirat ist in Gramps schon vorhanden [%s], Zeile nicht noch einmal angelegt") % (
+            text = _("Row %d (%s): marriage already exists in Gramps [%s], row not created again") % (
                 parsed["number"], pair, duplicate["gid"])
             self.stats["Zeilen übersprungen (Heirat schon vorhanden)"] += 1
             if duplicate.get("event") and self._cite_skipped(
                     parsed, [duplicate["event"]], families=[duplicate["family"]]):
-                text += _("; Quellenangabe der Zeile am vorhandenen Eintrag ergänzt")
+                text += _("; source citation of the row added to the existing entry")
             self.messages.append(text)
             self.issues.append({"parsed": parsed, "text": text, "handles": [], "art": "Doppelt"})
             return True
@@ -8116,11 +8179,11 @@ class Writer:
         label = people["dead"]["label"]
         duplicate = self.existing_death(parsed)
         if duplicate:
-            text = _("Zeile %d (%s): Sterbefall ist in Gramps schon vorhanden [%s], Zeile nicht noch einmal angelegt") % (
+            text = _("Row %d (%s): death already exists in Gramps [%s], row not created again") % (
                 parsed["number"], label, duplicate["gid"])
             self.stats["Zeilen übersprungen (Sterbefall schon vorhanden)"] += 1
             if self._cite_skipped(parsed, duplicate["events"], [duplicate["handle"]]):
-                text += _("; Quellenangabe der Zeile am vorhandenen Eintrag ergänzt")
+                text += _("; source citation of the row added to the existing entry")
             self.messages.append(text)
             self.issues.append({"parsed": parsed, "text": text, "handles": [duplicate["handle"]],
                                 "art": "Doppelt"})
@@ -8157,9 +8220,8 @@ class Writer:
                 father, mother = dead, spouse
             else:
                 father = mother = None
-                text = (_("Zeile %d (%s): Geschlecht von Verstorbenem und Ehepartner unbekannt, "
-                        "die Ehe wurde nicht angelegt - bitte Geschlecht angeben und die Familie "
-                        "von Hand verbinden") % (parsed["number"], label))
+                text = (_("Row %d (%s): gender of the deceased and the spouse unknown, the marriage was not created "
+                          "- please enter the gender and link the family by hand") % (parsed["number"], label))
                 self.messages.append(text)
                 self.issues.append({"parsed": parsed, "text": text, "handles": [dead, spouse],
                                     "art": "Ehe unklar"})
@@ -8210,7 +8272,7 @@ class KirchenbuchImportOptions(tool.ToolOptions):
 
 class KirchenbuchImportTool(tool.Tool, ManagedWindow):
     def __init__(self, dbstate, user, options_class, name, callback=None):
-        self.label = _("Kirchenbuch-Import (Taufen)")
+        self.label = _("Parish register import (baptisms)")
         self.uistate = user.uistate
         tool.Tool.__init__(self, dbstate, options_class, name)
         ManagedWindow.__init__(self, self.uistate, [], self.__class__)
@@ -8219,7 +8281,7 @@ class KirchenbuchImportTool(tool.Tool, ManagedWindow):
         self.show()
 
     def build_menu_names(self, obj):
-        return (_("Tool"), self.label)
+        return (_("Tool", "church book"), self.label)
 
     def _build_window(self):
         win = Gtk.Dialog()
@@ -8232,9 +8294,9 @@ class KirchenbuchImportTool(tool.Tool, ManagedWindow):
         grid.set_row_spacing(6)
         grid.set_column_spacing(8)
 
-        grid.attach(Gtk.Label(label=_("CSV-Datei:"), xalign=0), 0, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("CSV file:"), xalign=0), 0, 0, 1, 1)
         self.chooser = Gtk.FileChooserButton(
-            title=_("Tabelle auswählen"), action=Gtk.FileChooserAction.OPEN)
+            title=_("Select table"), action=Gtk.FileChooserAction.OPEN)
         self.chooser.set_hexpand(True)
         file_filter = Gtk.FileFilter()
         file_filter.set_name("CSV / TXT")
@@ -8247,13 +8309,13 @@ class KirchenbuchImportTool(tool.Tool, ManagedWindow):
         self.chooser.connect("file-set", lambda chooser: remember_folder("csv", os.path.dirname(chooser.get_filename() or "")))
         grid.attach(self.chooser, 1, 0, 1, 1)
 
-        grid.attach(Gtk.Label(label=_("Quelle (Kirchenbuch):"), xalign=0), 0, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Source (parish register):"), xalign=0), 0, 1, 1, 1)
         self.source_entry = Gtk.Entry()
-        self.source_entry.set_placeholder_text(_("z. B. Taufbuch Pfarrei X 1750-1800"))
+        self.source_entry.set_placeholder_text(_("e.g. Baptism register Parish X 1750-1800"))
         self.source_entry.set_hexpand(True)
         grid.attach(self.source_entry, 1, 1, 1, 1)
 
-        self.dry_check = Gtk.CheckButton(label=_("Nur prüfen (nichts in die Datenbank schreiben)"))
+        self.dry_check = Gtk.CheckButton(label=_("Check only (write nothing to the database)"))
         self.dry_check.set_active(True)
         grid.attach(self.dry_check, 1, 2, 1, 1)
         box.pack_start(grid, False, False, 0)
@@ -8266,7 +8328,7 @@ class KirchenbuchImportTool(tool.Tool, ManagedWindow):
         scrolled.add(self.textview)
         box.pack_start(scrolled, True, True, 0)
 
-        win.add_button(_("Schließen"), Gtk.ResponseType.CLOSE)
+        win.add_button(_("Close"), Gtk.ResponseType.CLOSE)
         win.add_button(_("Start"), Gtk.ResponseType.APPLY)
         win.connect("response", self._on_response)
         self.set_window(win, None, self.label)
@@ -8373,7 +8435,7 @@ class KirchenbuchImportTool(tool.Tool, ManagedWindow):
         stats = Counter()
         self.db.disable_signals()
         try:
-            with DbTxn(_("Kirchenbuch-Import"), self.db) as trans:
+            with DbTxn(_("Parish register import"), self.db) as trans:
                 if not source_handle:
                     source = Source()
                     source.set_title(title)
@@ -8411,7 +8473,7 @@ class KirchenbuchImportTool(tool.Tool, ManagedWindow):
 import ast
 import operator
 
-FILTER_GROUPS = (("person", _("Personenfilter")), ("family", _("Familienfilter")))
+FILTER_GROUPS = (("person", _("Person filters")), ("family", _("Family filters")))
 
 # Standard-Filter: Schlüssel, Gruppe, Name, Beschreibung, Wirkung, Standardwerte der Parameter,
 # fest (kann nicht abgeschaltet werden), Standard aktiv
@@ -8427,220 +8489,215 @@ SHORT_FORM_DEFAULT = ("Johann=Johannes=Hans=Hannes=Jan|Josef=Joseph=Sepp=Seppl|G
 
 
 BUILTIN_FILTERS = [
-    {"id": "s_familien", "group": "family", "name": _("Familien-Abgleich durchführen"),
-     "description": _("Aus: Der Familien-Abgleich (Tauftabellen) sucht keine gleichen Familien und verbindet nichts "
-                    "(Knopf 'Familien-Abgleich' meldet das nur). Mit dem Personen-Abgleich zusammen lassen sich die "
-                    "Tabellen so 1 zu 1 nach Gramps übernehmen."), "effect": "Umfang", "params": {}, "on": True},
-    {"id": "s_eltern", "group": "person", "name": _("Eltern abgleichen"),
-     "description": _("Aus: Vater und Mutter (bei Heiraten die Eltern von Bräutigam und Braut, bei Sterbefällen die "
-                    "Eltern des Verstorbenen) werden im Personen-Abgleich nicht mit dem Bestand und früheren Zeilen "
-                    "verglichen, es gibt keine Vorschläge und nichts zum Verschmelzen."),
+    {"id": "s_familien", "group": "family", "name": _("Run the family matching"),
+     "description": _("Off: The family matching (baptism tables) looks for no identical families and links nothing "
+                      "(the 'Family matching' button only reports this). Together with the person matching off, the "
+                      "tables can thus be transferred to Gramps one to one."), "effect": "Umfang", "params": {}, "on": True},
+    {"id": "s_eltern", "group": "person", "name": _("Match parents"),
+     "description": _("Off: Father and mother (for marriages the parents of the groom and bride, for burials the "
+                      "parents of the deceased) are not matched with the database and earlier rows in the person "
+                      "matching; there are no proposals and nothing to merge."),
      "effect": "Umfang", "params": {}, "on": True},
-    {"id": "s_grosseltern", "group": "person", "name": _("Großeltern abgleichen"),
-     "description": _("Aus: Großeltern werden im Personen-Abgleich nicht verglichen, und der Familien-Abgleich "
-                    "verbindet sie nicht mit den Großeltern der gefundenen Familie (sie bleiben neue Personen)."),
+    {"id": "s_grosseltern", "group": "person", "name": _("Match grandparents"),
+     "description": _("Off: Grandparents are not matched in the person matching, and the family matching does not "
+                      "link them with the grandparents of the family found (they remain new persons)."),
      "effect": "Umfang", "params": {}, "on": True},
-    {"id": "s_paten", "group": "person", "name": _("Paten und Zeugen abgleichen"),
-     "description": _("Aus: Paten und Zeugen werden im Personen-Abgleich nicht verglichen, und der Familien-Abgleich "
-                    "verbindet sie nicht mit den Paten der gefundenen Familie (sie bleiben neue Personen)."),
+    {"id": "s_paten", "group": "person", "name": _("Match godparents and witnesses"),
+     "description": _("Off: Godparents and witnesses are not matched in the person matching, and the family matching "
+                      "does not link them with the godparents of the family found (they remain new persons)."),
      "effect": "Umfang", "params": {}, "on": True},
-    {"id": "s_haupt", "group": "person", "name": _("Brautleute, Verstorbene und Ehepartner abgleichen"),
-     "description": _("Aus: Bräutigam, Braut, Verstorbene/r und Ehepartner werden im Personen-Abgleich nicht "
-                    "verglichen. (Kinder in Tauftabellen werden nie zusammengeführt.)"),
+    {"id": "s_haupt", "group": "person", "name": _("Match bridal couples, deceased persons and spouses"),
+     "description": _("Off: Groom, bride, deceased and spouse are not matched in the person matching. (Children in "
+                      "baptism tables are never merged.)"),
      "effect": "Umfang", "params": {}, "on": True},
-    {"id": "p_geschlecht", "group": "person", "name": _("Geschlecht"),
-     "description": _("Personen mit verschiedenem Geschlecht sind nie dieselbe Person (nur wenn beide ein "
-                    "Geschlecht haben)."), "effect": "ausschließen", "params": {}, "on": True},
-    {"id": "p_namen", "group": "person", "name": _("Namensähnlichkeit"), "locked": True,
-     "description": _("Der Familienname muss mindestens so ähnlich sein (0 bis 1, 1 = gleich), ebenso der "
-                    "Vorname. Darunter ist es nicht dieselbe Person. Ist ein Vorname unbekannt, "
-                    "zählt er neutral."), "effect": "ausschließen",
+    {"id": "p_geschlecht", "group": "person", "name": _("Gender"),
+     "description": _("People of different gender are never the same person (only if both have a gender)."), "effect": "ausschließen", "params": {}, "on": True},
+    {"id": "p_namen", "group": "person", "name": _("Name similarity"), "locked": True,
+     "description": _("The surname must be at least this similar (0 to 1, 1 = identical), and likewise the first "
+                      "name. Below that it is not the same person. If a first name is unknown it counts as neutral."), "effect": "ausschließen",
      "params": {"nachname_min": 0.8, "vorname_min": 0.6}, "on": True},
-    {"id": "p_alter", "group": "person", "name": _("Alter beim Ereignis des Kindes"),
-     "description": _("Bekannte Person aus Gramps: Wie alt wäre sie im Jahr des Kindes? Außerhalb von von/bis "
-                    "gibt es 'abzug' Punkte Abzug, mehr als 'toleranz' Jahre außerhalb: ausgeschlossen. "
-                    "Gilt auch für die Eltern im Familien-Abgleich."),
+    {"id": "p_alter", "group": "person", "name": _("Age at the child's event"),
+     "description": _("Known person from Gramps: how old would they be in the child's year? Outside from/to there is "
+                      "a deduction of 'abzug' points, more than 'toleranz' years outside: excluded. Also applies to "
+                      "the parents in the family matching."),
      "effect": "Abzug, bei großer Abweichung ausschließen",
      "params": {"vater_von": 16, "vater_bis": 70, "mutter_von": 15, "mutter_bis": 50,
                 "grossvater_von": 35, "grossvater_bis": 110, "grossmutter_von": 30,
                 "grossmutter_bis": 100, "pate_von": 8, "pate_bis": 95, "toleranz": 5, "abzug": 25},
      "on": True},
-    {"id": "p_verstorben", "group": "person", "name": _("Schon vor dem Ereignis gestorben"),
-     "description": _("Die Person aus Gramps ist mehr als 'toleranz' Jahre vor dem Kind gestorben."),
+    {"id": "p_verstorben", "group": "person", "name": _("Already dead before the event"),
+     "description": _("The person from Gramps died more than 'toleranz' years before the child."),
      "effect": "ausschließen", "params": {"toleranz": 1}, "on": True},
-    {"id": "p_abstand", "group": "person", "name": _("Zeitabstand zu bekannten Daten"),
-     "description": _("Abstand des Kindes zu allen bekannten Daten der Person (Geburt, Taufe, Heirat, Kinder, "
-                    "Tod, Ereignisse) beziehungsweise zu anderen Tabellenzeilen. Größer als der Wert der "
-                    "Rolle: Abzug, mehr als 'sicherheit' Jahre darüber: ausgeschlossen."),
+    {"id": "p_abstand", "group": "person", "name": _("Time distance to known dates"),
+     "description": _("Distance of the child from all known dates of the person (birth, baptism, marriage, children, "
+                      "death, events) or from other table rows. Larger than the value for the role: deduction; more "
+                      "than 'sicherheit' years beyond that: excluded."),
      "effect": "Abzug, bei großer Abweichung ausschließen",
      "params": {"vater": 45, "mutter": 32, "grossvater": 60, "grossmutter": 60, "pate": 50,
                 "sicherheit": 15}, "on": True},
-    {"id": "p_eltern", "group": "person", "name": _("Eltern der Person stimmen"),
-     "description": _("Vergleicht Vater und Mutter der Person. Stimmen sie (Ähnlichkeit ab 'gleich'), gibt es "
-                    "'bonus' Punkte, weichen sie ab (unter 'abweichung'), 'abzug' Punkte Abzug."),
+    {"id": "p_eltern", "group": "person", "name": _("Parents of the person match"),
+     "description": _("Compares father and mother of the person. If they match (similarity from 'gleich') there are "
+                      "'bonus' points, if they differ (below 'abweichung') a deduction of 'abzug' points."),
      "effect": "Bonus / Abzug", "params": {"bonus": 15, "abzug": 10, "gleich": 0.75, "abweichung": 0.5},
      "on": True},
-    {"id": "p_ehepartner", "group": "person", "name": _("Ehepartner stimmt"),
-     "description": _("Der Ehepartner der Person stimmt überein."), "effect": "Bonus",
+    {"id": "p_ehepartner", "group": "person", "name": _("Spouse matches"),
+     "description": _("The spouse of the person matches."), "effect": "Bonus",
      "params": {"bonus": 10, "gleich": 0.75}, "on": True},
-    {"id": "p_paten", "group": "person", "name": _("Gleiche Paten"),
-     "description": _("Eltern, bei denen dieselben Paten vorkommen: 'bonus' Punkte je Treffer, höchstens "
-                    "'maximum'."), "effect": "Bonus",
+    {"id": "p_paten", "group": "person", "name": _("Same godparents"),
+     "description": _("Parents with the same godparents: 'bonus' points per match, at most 'maximum'."), "effect": "Bonus",
      "params": {"bonus": 4, "maximum": 8, "gleich": 0.75}, "on": True},
-    {"id": "p_jahr", "group": "person", "name": _("Geburtsjahr / Alter"),
-     "description": _("Vergleicht das Geburtsjahr (beim Täufling genau, bei den anderen aus dem Alter "
-                    "berechnet) mit dem Jahr in Gramps. Positive Zahlen sind Bonus, negative Abzug."),
+    {"id": "p_jahr", "group": "person", "name": _("Birth year / age"),
+     "description": _("Compares the birth year (exact for the baptised child, calculated from the age for the "
+                      "others) with the year in Gramps. Positive numbers are a bonus, negative ones a deduction."),
      "effect": "Bonus / Abzug",
      "params": {"gleiches_jahr": 15, "jahr_plus_minus_1": 8, "jahr_weicht_ab": -20, "alter_passt": 10,
                 "alter_ungefaehr": 4, "alter_weicht_ab": -15}, "on": True},
-    {"id": "p_ereignisse", "group": "person", "name": _("Ereignisdaten (Tag, Monat, Jahr)"),
-     "description": _("Vergleicht die Daten der Ereignisse der Person mit denen in Gramps: Geburt, Taufe, Heirat, "
-                    "Tod und Beerdigung (volles Datum gleich: 'gleiches_datum' Punkte, höchstens 'toleranz_tage' "
-                    "Tage Unterschied: 'fast_gleich', nur der Monat gleich: 'monat_gleich'; Tag oder Monat "
-                    "verschieden im selben Jahr: 'datum_abzug' Punkte Abzug; bei Heirat, Tod und Beerdigung "
-                    "mehr als 1 Jahr Unterschied: 'jahr_abzug' Punkte Abzug). Beruf mit Datum: gleicher Beruf "
-                    "höchstens 'beruf_jahre' Jahre auseinander gibt 'beruf_bonus' Punkte. Wohnort mit Datum: "
-                    "höchstens 'wohn_jahre' Jahre auseinander und gleicher Ort (oder Nachbarort): 'wohn_bonus' "
-                    "Punkte, anderer Ort: 'wohn_abzug' Punkte Abzug. Der Bonus ist auf 'maximum', der Abzug auf "
-                    "'hoechstabzug' Punkte begrenzt. Geburts- und Taufjahr zählen weiter unter 'Geburtsjahr / Alter'."),
+    {"id": "p_ereignisse", "group": "person", "name": _("Event dates (day, month, year)"),
+     "description": _("Compares the dates of the person's events with those in Gramps: birth, baptism, marriage, "
+                      "death and burial (full date equal: 'gleiches_datum' points, at most 'toleranz_tage' days "
+                      "apart: 'fast_gleich', only the month equal: 'monat_gleich'; day or month different in the "
+                      "same year: 'datum_abzug' points deducted; for marriage, death and burial more than 1 year "
+                      "apart: 'jahr_abzug' points deducted). Occupation with date: the same occupation at most "
+                      "'beruf_jahre' years apart gives 'beruf_bonus' points. Residence with date: at most "
+                      "'wohn_jahre' years apart and the same place (or a neighboring place): 'wohn_bonus' points, a "
+                      "different place: 'wohn_abzug' points deducted. The bonus is capped at 'maximum', the "
+                      "deduction at 'hoechstabzug' points. Birth and baptism years still count under 'Birth year / "
+                      "age'."),
      "effect": "Bonus / Abzug",
      "params": {"gleiches_datum": 10, "fast_gleich": 4, "toleranz_tage": 2, "monat_gleich": 3, "datum_abzug": 8,
                 "jahr_abzug": 10, "beruf_bonus": 3, "beruf_jahre": 5, "wohn_bonus": 5, "wohn_abzug": 5,
                 "wohn_jahre": 5, "maximum": 25, "hoechstabzug": 30}, "on": True},
-    {"id": "p_unbekannt", "group": "person", "name": _("Unbekannter Nachname (N)"),
-     "description": _("Ein unbekannter Nachname (z. B. 'Margaretha N') ist kein Beleg für dieselbe Person. Der "
-                    "Name zählt dann nur über den Vornamen, die Person muss durch andere Angaben passen "
-                    "(Ehepartner, Eltern, Paten, Jahr, Ort, Ereignisse): mindestens 'nachweis' Punkte aus diesen "
-                    "Angaben, keine Widersprüche (Eltern, Ehepartner, Jahr, Religion, Ort) und zeitlich im "
-                    "Rahmen (höchstens 'max_jahre' Jahre Unterschied, keine zeitliche Warnung). 'kennungen': als "
-                    "unbekannt geltende Nachnamen, durch Komma getrennt (Punkte werden ignoriert)."),
+    {"id": "p_unbekannt", "group": "person", "name": _("Unknown surname (N)"),
+     "description": _("An unknown surname (e.g. 'Margaretha N') is no proof of the same person. The name then counts "
+                      "only through the first name, and the person must fit through other details (spouse, parents, "
+                      "godparents, year, place, events): at least 'nachweis' points from these details, no "
+                      "contradictions (parents, spouse, year, religion, place) and within the time frame (at most "
+                      "'max_jahre' years apart, no time warning). 'kennungen': surnames counted as unknown, "
+                      "separated by commas (full stops are ignored)."),
      "effect": "Bedingung", "params": {"nachweis": 25, "max_jahre": 6, "kennungen": "n,nn,?,unbekannt,-"},
      "on": True},
-    {"id": "p_ort", "group": "person", "name": _("Wohn- und Geburtsort"),
-     "description": _("Gleicher Ort (mit Hausnummer) oder gleicher Ort mit anderer Hausnummer."),
+    {"id": "p_ort", "group": "person", "name": _("Residence and birthplace"),
+     "description": _("Same place (with house number) or same place with a different house number."),
      "effect": "Bonus", "params": {"gleicher_ort": 10, "andere_hausnummer": 4}, "on": True},
-    {"id": "p_zweite_ehe", "group": "person", "name": _("Zweite Ehe / Witwe"),
-     "description": _("Stimmt der Ehepartner nicht überein: Hat die Person aus Gramps nur eine Ehe, gibt es "
-                    "'abzug' Punkte Abzug. Hat sie mehrere Ehen, ist es vermutlich eine zweite Ehe: kein "
-                    "Abzug, nur der Hinweis 'mögliche zweite Ehe' in der Begründung."),
+    {"id": "p_zweite_ehe", "group": "person", "name": _("Second marriage / widow(er)"),
+     "description": _("If the spouse does not match: if the person from Gramps has only one marriage, there is a "
+                      "deduction of 'abzug' points. If they have several marriages, it is probably a second "
+                      "marriage: no deduction, only the note 'possible second marriage' in the reasoning."),
      "effect": "Abzug / Hinweis", "params": {"abzug": 10, "gleich": 0.75}, "on": True},
-    {"id": "p_ort_fern", "group": "person", "name": _("Ort weit entfernt"),
-     "description": _("Die Orte in der Tabelle und in Gramps haben nichts gemeinsam (auch nicht über die "
-                    "Nachbarorte): 'abzug' Punkte Abzug. nachbarorte: Gruppen gleichwertiger Orte, durch "
-                    "Komma getrennt, Gruppen durch | getrennt, z. B. Kallendorf,Neudorf|Altstadt,Vorstadt."),
+    {"id": "p_ort_fern", "group": "person", "name": _("Place far away"),
+     "description": _("The places in the table and in Gramps have nothing in common (not even via the neighboring "
+                      "places): deduction of 'abzug' points. nachbarorte: groups of equivalent places, separated by "
+                      "commas, groups separated by |, e.g. Kallendorf,Neudorf|Altstadt,Vorstadt."),
      "effect": "Abzug", "params": {"abzug": 10, "nachbarorte": ""}, "on": False},
-    {"id": "p_beruf", "group": "person", "name": _("Beruf gleich oder abweichend"),
-     "description": _("Geben beide Seiten einen Beruf an: gleicher Beruf (auch als Teilwort, z. B. 'Bauer' und "
-                    "'Bauer und Taglöhner') gibt 'bonus' Punkte, ein anderer Beruf 'abzug' Punkte Abzug. "
-                    "Berufe können sich im Lauf des Lebens ändern, daher ist der Abzug klein."),
+    {"id": "p_beruf", "group": "person", "name": _("Occupation the same or different"),
+     "description": _("If both sides give an occupation: the same occupation (also as a partial word, e.g. 'farmer' "
+                      "and 'farmer and day labourer') gives 'bonus' points, a different occupation a deduction of "
+                      "'abzug' points. Occupations can change during a lifetime, so the deduction is small."),
      "effect": "Bonus / Abzug", "params": {"bonus": 6, "abzug": 6}, "on": True},
-    {"id": "p_hofname", "group": "person", "name": _("Hofname / Vulgo und Stammname gleich"),
-     "description": _("Hofname oder Vulgoname gleich: 'hof_bonus' Punkte, beide angegeben aber verschieden: "
-                    "'hof_abzug' Punkte Abzug. Der Stammname der Tabelle kommt bei der Person in Gramps als "
-                    "Name vor: 'stamm_bonus' Punkte."),
+    {"id": "p_hofname", "group": "person", "name": _("Farm name / vulgo and original family name the same"),
+     "description": _("Farm name or vulgo name the same: 'hof_bonus' points; both given but different: deduction of "
+                      "'hof_abzug' points. The original family name from the table appears as a name of the person "
+                      "in Gramps: 'stamm_bonus' points."),
      "effect": "Bonus / Abzug",
      "params": {"hof_bonus": 12, "hof_abzug": 6, "stamm_bonus": 5}, "on": True},
-    {"id": "p_kurzform", "group": "person", "name": _("Vornamen-Kurzformen gleich"),
-     "description": _("Vornamen, die in derselben Gruppe stehen, gelten als gleicher Name (Hans = Johann = "
-                    "Johannes), mit der Ähnlichkeit 'wert' (0 bis 1). Die Gruppen stehen in 'gruppen': ein "
-                    "Name pro Gruppe durch = verbunden, Gruppen durch | getrennt. In der Familiensuche gilt "
-                    "das nur bei 'ähnlich klingende Namen'."),
+    {"id": "p_kurzform", "group": "person", "name": _("First-name short forms the same"),
+     "description": _("First names in the same group count as the same name (Hans = Johann = Johannes), with the "
+                      "similarity 'wert' (0 to 1). The groups are in 'gruppen': names of a group joined by =, groups "
+                      "separated by |. In the family search this only applies with 'similar-sounding names'."),
      "effect": "erweitert den Vergleich",
      "params": {"wert": 0.9, "gruppen": SHORT_FORM_DEFAULT}, "on": True},
-    {"id": "p_religion", "group": "person", "name": _("Religion gleich oder abweichend"),
-     "description": _("Geben beide Seiten eine Religion an: gleiche Religion gibt 'bonus' Punkte, eine andere "
-                    "Religion 'abzug' Punkte Abzug (Religionsangaben werden mit der Ersetzungsliste "
-                    "ausgeschrieben, 'kath' und 'katholisch' sind also gleich)."),
+    {"id": "p_religion", "group": "person", "name": _("Religion the same or different"),
+     "description": _("If both sides give a religion: the same religion gives 'bonus' points, a different religion a "
+                      "deduction of 'abzug' points (religion entries are written out with the replacement list, so "
+                      "'kath' and 'katholisch' are the same)."),
      "effect": "Bonus / Abzug", "params": {"bonus": 3, "abzug": 10}, "on": True},
-    {"id": "p_stichworte", "group": "person", "name": _("Titel und Stichworte im Beruf"),
-     "description": _("Steht in der Tabelle beim Beruf einer Person eines der Stichworte (z. B. Pfarrer), "
-                    "aber der Beruf der Person in Gramps (wenn bekannt) enthält es nicht: ausgeschlossen. "
-                    "Umgekehrt genauso. Stichworte durch Komma getrennt."),
+    {"id": "p_stichworte", "group": "person", "name": _("Titles and keywords in the occupation"),
+     "description": _("If the occupation of a person in the table contains one of the keywords (e.g. Pfarrer) but "
+                      "the person's occupation in Gramps (if known) does not: excluded. The other way round "
+                      "likewise. Keywords separated by commas."),
      "effect": "ausschließen", "params": {"stichworte": "pfarrer,pater,kaplan,witwer,witwe"},
      "on": False},
-    {"id": "p_namensvettern", "group": "person", "name": _("Namensvettern"),
-     "description": _("Gibt es mindestens 'ab' Kandidaten mit gleichem Namen und Geburtsjahr innerhalb von "
-                    "'jahre' Jahren (oder unbekanntem Jahr), wird keiner vorgewählt, alle stehen zum Prüfen."),
+    {"id": "p_namensvettern", "group": "person", "name": _("Namesakes"),
+     "description": _("If there are at least 'ab' candidates with the same name and birth year within 'jahre' years "
+                      "(or unknown year), none is preselected and all are left for review."),
      "effect": "nie vorwählen", "params": {"jahre": 2, "ab": 2}, "on": True},
-    {"id": "p_schwellen", "group": "person", "name": _("Quoten für Anzeige und Vorauswahl"), "locked": True,
-     "description": _("min_quote: ab dieser Quote wird ein Vorschlag angezeigt. vorauswahl: ab dieser Quote ist "
-                    "der beste Vorschlag vorgewählt. merkliste: nicht übernommene Vorschläge ab dieser Quote "
-                    "kommen in die Liste 'Zu prüfen'."), "effect": "Schwellen",
+    {"id": "p_schwellen", "group": "person", "name": _("Scores for display and preselection"), "locked": True,
+     "description": _("min_quote: a suggestion is shown from this score. vorauswahl: the best suggestion is "
+                      "preselected from this score. merkliste: suggestions not accepted from this score go to the "
+                      "'To review' list."), "effect": "Schwellen",
      "params": {"min_quote": 50, "vorauswahl": 70, "merkliste": 60}, "on": True},
 
-    {"id": "f_vater", "group": "family", "name": _("Schritt 1: Vater gleich"), "locked": True,
-     "description": _("Vor- und Nachname des Vaters müssen gleich sein. Ohne diesen Schritt wird keine "
-                    "Familie gesucht."), "effect": "Voraussetzung", "params": {}, "on": True},
-    {"id": "f_mutter", "group": "family", "name": _("Schritt 2: Mutter (Vorname) gleich"),
-     "description": _("Der Vorname der Mutter muss gleich sein."), "effect": "Voraussetzung",
+    {"id": "f_vater", "group": "family", "name": _("Step 1: father matches"), "locked": True,
+     "description": _("First and last name of the father must match. Without this step no family is searched."), "effect": "Voraussetzung", "params": {}, "on": True},
+    {"id": "f_mutter", "group": "family", "name": _("Step 2: mother (first name) matches"),
+     "description": _("The first name of the mother must match."), "effect": "Voraussetzung",
      "params": {}, "on": True},
-    {"id": "f_mutter_geburtsname", "group": "family", "name": _("Mutter: Geburtsname gleich"),
-     "description": _("Beim Schritt 'Mutter' muss auch der Geburtsname übereinstimmen, wenn er auf beiden "
-                    "Seiten angegeben ist (der Name des Mannes zählt nicht)."), "effect": "Voraussetzung",
+    {"id": "f_mutter_geburtsname", "group": "family", "name": _("Mother: birth name matches"),
+     "description": _("In the 'Mother' step the birth name must also match if it is given on both sides (the "
+                      "husband's name does not count)."), "effect": "Voraussetzung",
      "params": {}, "on": True},
-    {"id": "f_pate1", "group": "family", "name": _("Schritt 3: Pate 1 gleich"),
-     "description": _("Der erste Pate muss gleich sein (wenn die Zeile einen Paten hat)."),
+    {"id": "f_pate1", "group": "family", "name": _("Step 3: godparent 1 matches"),
+     "description": _("The first godparent must match (if the row has a godparent)."),
      "effect": "Voraussetzung", "params": {}, "on": True},
-    {"id": "f_pate2", "group": "family", "name": _("Schritt 4: Pate 2 gleich"),
-     "description": _("Der zweite Pate muss gleich sein (wenn die Zeile einen hat)."),
+    {"id": "f_pate2", "group": "family", "name": _("Step 4: godparent 2 matches"),
+     "description": _("The second godparent must match (if the row has one)."),
      "effect": "Voraussetzung", "params": {}, "on": True},
-    {"id": "f_pate_reihenfolge", "group": "family", "name": _("Paten in beliebiger Reihenfolge"),
-     "description": _("Eingeschaltet: Die Paten der Zeile dürfen in Gramps in anderer Reihenfolge stehen "
-                    "(Pate 1 der Zeile = Pate 2 in Gramps genügt). Ausgeschaltet: Pate 1, Pate 2 ... müssen "
-                    "in derselben Reihenfolge stehen wie in Gramps beziehungsweise in der anderen Zeile."),
+    {"id": "f_pate_reihenfolge", "group": "family", "name": _("Godparents in any order"),
+     "description": _("On: the godparents of the row may be in a different order in Gramps (godparent 1 of the row = "
+                      "godparent 2 in Gramps is enough). Off: godparent 1, godparent 2 ... must be in the same order "
+                      "as in Gramps or in the other row."),
      "effect": "erweitert den Vergleich", "params": {}, "on": True},
-    {"id": "f_pate_nvonm", "group": "family", "name": _("Mindestens N von M Paten gleich"),
-     "description": _("Hat die Zeile mehrere Paten, genügt es, wenn mindestens 'mindestens' davon stimmen. "
-                    "Die übrigen Pate-Schritte entfallen dann (mit Hinweis in der Begründung). Achtung: "
-                    "Die Quote ist dann 100 %, obwohl nicht alle Paten stimmen."),
+    {"id": "f_pate_nvonm", "group": "family", "name": _("At least N of M godparents the same"),
+     "description": _("If the row has several godparents, it is enough if at least 'mindestens' of them match. The "
+                      "remaining godparent steps are then waived (noted in the reasoning). Caution: the score is "
+                      "then 100 % although not all godparents match."),
      "effect": "lockert die Pate-Schritte", "params": {"mindestens": 1}, "on": False},
-    {"id": "f_wohnort", "group": "family", "name": _("Wohnort der Familie gleich"),
-     "description": _("Wohnort von Vater oder Mutter (Wohnort-Ereignis) in Tabelle und Gramps (mit "
-                    "Nachbarorten aus 'Ort weit entfernt'). Stimmt er überein, steht ein Hinweis in der "
-                    "Begründung. Weicht er ab, wird die Familie nur zur Prüfung angeboten "
-                    "(pruefen=1) oder es steht nur ein Hinweis da (pruefen=0)."),
+    {"id": "f_wohnort", "group": "family", "name": _("Family's place of residence the same"),
+     "description": _("Residence of father or mother (residence event) in the table and in Gramps (including "
+                      "neighboring places from 'Place far away'). If it matches, a note appears in the reasoning. If "
+                      "it differs, the family is only offered for review (pruefen=1) or just a note appears "
+                      "(pruefen=0)."),
      "effect": "zu prüfen / Hinweis", "params": {"pruefen": 1}, "on": False},
-    {"id": "f_pate_fehlt", "group": "family", "name": _("Paten fehlen: nur zur Prüfung"),
-     "description": _("Hat eine Zeile keine Paten, lässt sich nur nach den Eltern zuordnen. Dann wird die "
-                    "Familie nie vorgewählt, die Quote ist höchstens 'max_quote'."),
+    {"id": "f_pate_fehlt", "group": "family", "name": _("Godparents missing: review only"),
+     "description": _("If a row has no godparents, it can only be matched by the parents. The family is then never "
+                      "preselected and the score is at most 'max_quote'."),
      "effect": "zu prüfen", "params": {"max_quote": 60}, "on": True},
-    {"id": "f_grosseltern", "group": "family", "name": _("Großeltern stimmen überein"),
-     "description": _("Vergleicht die Großeltern, wenn beide Seiten sie angeben. Weichen mindestens "
-                    "'ab_abweichungen' ab (oder weicht einer ab und keiner stimmt), wird die Familie nur "
-                    "zur Prüfung angeboten."), "effect": "zu prüfen", "params": {"ab_abweichungen": 2},
+    {"id": "f_grosseltern", "group": "family", "name": _("Grandparents match"),
+     "description": _("Compares the grandparents if both sides give them. If at least 'ab_abweichungen' differ (or "
+                      "one differs and none matches), the family is only offered for review."), "effect": "zu prüfen", "params": {"ab_abweichungen": 2},
      "on": True},
-    {"id": "f_beruf_ort", "group": "family", "name": _("Beruf des Vaters und Geburtsort"),
-     "description": _("Beruf des Vaters und Geburtsort (mit Hausnummer) müssen übereinstimmen, wenn beide "
-                    "Seiten sie angeben. Ist der Filter aus, stehen sie nur als Hinweis in der Begründung."),
+    {"id": "f_beruf_ort", "group": "family", "name": _("Father's occupation and birthplace"),
+     "description": _("The father's occupation and birthplace (with house number) must match if both sides give "
+                      "them. If the filter is off, they only appear as a note in the reasoning."),
      "effect": "zu prüfen", "params": {}, "on": False},
-    {"id": "f_klang", "group": "family", "name": _("Ähnlich klingende Namen gleich"),
-     "description": _("Namen gelten als gleich, wenn sie nach der Kölner Phonetik gleich klingen (Maier, "
-                    "Meyer, Mayr)."), "effect": "erweitert den Vergleich", "params": {}, "on": False},
-    {"id": "f_geschwister", "group": "family", "name": _("Geschwister-Abstand"),
-     "description": _("Das Kind wäre weniger als 'monate' Monate nach (oder vor) einem Geschwister der Familie "
-                    "getauft (Zwillinge: bis 'zwillinge_tage' Tage Abstand sind erlaubt). Beide Taufdaten "
-                    "müssen vollständig sein. Wirkung: nur zur Prüfung."),
+    {"id": "f_klang", "group": "family", "name": _("Similar-sounding names match"),
+     "description": _("Names count as equal if they sound the same by Cologne phonetics (Maier, Meyer, Mayr)."), "effect": "erweitert den Vergleich", "params": {}, "on": False},
+    {"id": "f_geschwister", "group": "family", "name": _("Sibling interval"),
+     "description": _("The child would be baptised less than 'monate' months after (or before) a sibling in the "
+                      "family (twins: up to 'zwillinge_tage' days apart are allowed). Both baptism dates must be "
+                      "complete. Effect: review only."),
      "effect": "zu prüfen", "params": {"monate": 8, "zwillinge_tage": 3}, "on": True},
-    {"id": "f_doppelt", "group": "family", "name": _("Doppelter Taufeintrag"),
-     "description": _("Beim Schreiben: Hat die Familie in Gramps schon ein Kind mit gleichem Vornamen im selben "
-                    "Jahr (+/- 'jahre'), wird die Zeile nicht noch einmal angelegt. Sie steht in der Liste "
-                    "'Zu prüfen' mit der Gramps-ID des vorhandenen Kindes."),
+    {"id": "f_doppelt", "group": "family", "name": _("Duplicate baptism entry"),
+     "description": _("When writing: if the family in Gramps already has a child with the same first name in the "
+                      "same year (+/- 'jahre'), the row is not created again. It appears in the 'To review' list "
+                      "with the Gramps ID of the existing child."),
      "effect": "Zeile überspringen", "params": {"jahre": 0}, "on": True},
-    {"id": "f_quellenkonflikt", "group": "family", "name": _("Quellen-Konflikt (Taufdatum)"),
-     "description": _("Gehört zum doppelten Taufeintrag: Weicht das Taufdatum der Tabelle vom Taufdatum des "
-                    "vorhandenen Kindes um mehr als 'tage' Tage ab, steht es in 'Zu prüfen' als Konflikt."),
+    {"id": "f_quellenkonflikt", "group": "family", "name": _("Source conflict (baptism date)"),
+     "description": _("Belongs to the duplicate baptism entry: if the baptism date in the table differs from the "
+                      "existing child's baptism date by more than 'tage' days, it is listed in 'To review' as a "
+                      "conflict."),
      "effect": "Hinweis", "params": {"tage": 1}, "on": True},
-    {"id": "f_kinderspanne", "group": "family", "name": _("Kinder höchstens N Jahre auseinander"),
-     "description": _("Zwischen dem ersten und dem letzten Kind einer Familie dürfen höchstens 'jahre' "
-                    "liegen. Darüber nur zur Prüfung, mehr als 'sicherheit' Jahre darüber gar nicht."),
+    {"id": "f_kinderspanne", "group": "family", "name": _("Children at most N years apart"),
+     "description": _("Between the first and the last child of a family there may be at most 'jahre'. Beyond that "
+                      "only for review, more than 'sicherheit' years beyond that not at all."),
      "effect": "zu prüfen / ausschließen", "params": {"jahre": 32, "sicherheit": 15}, "on": True},
-    {"id": "f_heirat", "group": "family", "name": _("Kind und Heirat"),
-     "description": _("Ein Kind, das mehr als 'vor_der_heirat' Jahre vor der Heirat der Familie in Gramps "
-                    "geboren wird, oder viel zu lange danach (Kinderspanne), wird markiert."),
+    {"id": "f_heirat", "group": "family", "name": _("Child and marriage"),
+     "description": _("A child born more than 'vor_der_heirat' years before the family's marriage in Gramps, or far "
+                      "too long after it (child span), is flagged."),
      "effect": "zu prüfen", "params": {"vor_der_heirat": 2}, "on": True},
-    {"id": "f_eltern_alter", "group": "family", "name": _("Alter von Vater und Mutter"),
-     "description": _("Wendet die Filter 'Alter beim Ereignis', 'Schon gestorben' und 'Zeitabstand' auf Vater "
-                    "und Mutter einer Familie aus Gramps an."), "effect": "zu prüfen / ausschließen",
+    {"id": "f_eltern_alter", "group": "family", "name": _("Age of father and mother"),
+     "description": _("Applies the filters 'Age at the child's event', 'Already dead' and 'Time distance' to the "
+                      "father and mother of a family from Gramps."), "effect": "zu prüfen / ausschließen",
      "params": {}, "on": True},
 ]
 BUILTIN_BY_ID = {f["id"]: f for f in BUILTIN_FILTERS}
@@ -8649,74 +8706,74 @@ BUILTIN_BY_ID = {f["id"]: f for f in BUILTIN_FILTERS}
 PROBE_ROWS = 300      # so viele offene Zeilen werden im Probelauf der Kriterien verglichen
 
 PARAM_LABELS = {
-    "bonus": _N("Bonus (Punkte)"), "abzug": _N("Abzug (Punkte)"),
-    "gleich": _N("gilt als gleich ab Ähnlichkeit (0 bis 1)"),
-    "toleranz": _N("Toleranz (Jahre)"), "sicherheit": _N("Sicherheit: so viele Jahre darüber ausschließen"),
-    "jahre": _N("Jahre"),
-    "nachname_min": _N("Familienname: Mindest-Ähnlichkeit (0 bis 1)"),
-    "vorname_min": _N("Vorname: Mindest-Ähnlichkeit (0 bis 1)"),
-    "vater_von": _N("Vater: frühestes Alter (Jahre)"), "vater_bis": _N("Vater: spätestes Alter (Jahre)"),
-    "mutter_von": _N("Mutter: frühestes Alter (Jahre)"), "mutter_bis": _N("Mutter: spätestes Alter (Jahre)"),
-    "grossvater_von": _N("Großvater: frühestes Alter (Jahre)"),
-    "grossvater_bis": _N("Großvater: spätestes Alter (Jahre)"),
-    "grossmutter_von": _N("Großmutter: frühestes Alter (Jahre)"),
-    "grossmutter_bis": _N("Großmutter: spätestes Alter (Jahre)"),
-    "pate_von": _N("Pate: frühestes Alter (Jahre)"), "pate_bis": _N("Pate: spätestes Alter (Jahre)"),
-    "p_unbekannt.nachweis": _N("Nachweis aus anderen Angaben: mindestens (Punkte)"),
-    "p_unbekannt.max_jahre": _N("höchstens so viele Jahre Unterschied (Geburtsjahr)"),
-    "p_unbekannt.kennungen": _N("als unbekannt geltende Nachnamen (Komma getrennt)"),
-    "p_ereignisse.gleiches_datum": _N("volles Datum gleich (Punkte)"),
-    "p_ereignisse.fast_gleich": _N("Datum fast gleich (Punkte)"),
-    "p_ereignisse.toleranz_tage": _N("fast gleich: höchstens so viele Tage Unterschied"),
-    "p_ereignisse.monat_gleich": _N("nur Monat gleich (Punkte)"),
-    "p_ereignisse.datum_abzug": _N("Tag oder Monat weicht ab, gleiches Jahr (Abzug)"),
-    "p_ereignisse.jahr_abzug": _N("Heirat/Tod/Beerdigung: Jahr weicht ab (Abzug)"),
-    "p_ereignisse.beruf_bonus": _N("gleicher Beruf im selben Zeitraum (Punkte)"),
-    "p_ereignisse.beruf_jahre": _N("Beruf: höchstens so viele Jahre auseinander"),
-    "p_ereignisse.wohn_bonus": _N("gleicher Wohnort zur selben Zeit (Punkte)"),
-    "p_ereignisse.wohn_abzug": _N("anderer Wohnort zur selben Zeit (Abzug)"),
-    "p_ereignisse.wohn_jahre": _N("Wohnort: höchstens so viele Jahre auseinander"),
-    "p_ereignisse.maximum": _N("Bonus höchstens (Punkte)"),
-    "p_ereignisse.hoechstabzug": _N("Abzug höchstens (Punkte)"),
-    "p_alter.toleranz": _N("Toleranz außerhalb von/bis (Jahre)"),
-    "p_alter.abzug": _N("Abzug außerhalb von/bis (Punkte)"),
-    "p_verstorben.toleranz": _N("Toleranz: so viele Jahre vorher gestorben (Jahre)"),
-    "p_abstand.vater": _N("Vater: größter Abstand (Jahre)"),
-    "p_abstand.mutter": _N("Mutter: größter Abstand (Jahre)"),
-    "p_abstand.grossvater": _N("Großvater: größter Abstand (Jahre)"),
-    "p_abstand.grossmutter": _N("Großmutter: größter Abstand (Jahre)"),
-    "p_abstand.pate": _N("Pate: größter Abstand (Jahre)"),
-    "p_eltern.abweichung": _N("gilt als abweichend unter Ähnlichkeit (0 bis 1)"),
-    "p_paten.bonus": _N("Bonus je gleichem Paten (Punkte)"),
-    "p_paten.maximum": _N("Höchstens (Punkte)"),
-    "gleiches_jahr": _N("Gleiches Jahr (Punkte)"), "jahr_plus_minus_1": _N("Jahr ±1 (Punkte)"),
-    "jahr_weicht_ab": _N("Jahr weicht ab (Punkte, negativ = Abzug)"),
-    "alter_passt": _N("Alter passt (Punkte)"), "alter_ungefaehr": _N("Alter ungefähr (Punkte)"),
-    "alter_weicht_ab": _N("Alter weicht ab (Punkte, negativ = Abzug)"),
-    "gleicher_ort": _N("Gleicher Ort (Punkte)"),
-    "andere_hausnummer": _N("Gleicher Ort, andere Hausnummer (Punkte)"),
-    "nachbarorte": _N("Nachbarorte (Orte einer Gruppe mit Komma, Gruppen mit | trennen)"),
-    "stichworte": _N("Stichworte (durch Komma getrennt)"),
-    "p_namensvettern.jahre": _N("Geburtsjahre höchstens so viele Jahre auseinander"),
-    "ab": _N("Ab so vielen Kandidaten nicht vorwählen"),
-    "min_quote": _N("Vorschlag anzeigen ab Quote (%)"), "vorauswahl": _N("Vorauswahl ab Quote (%)"),
-    "merkliste": _N("In 'Zu prüfen' ab Quote (%)"),
-    "hof_bonus": _N("Hofname/Vulgo gleich (Punkte)"),
-    "hof_abzug": _N("Hofname/Vulgo verschieden (Abzug, Punkte)"),
-    "stamm_bonus": _N("Stammname gleich (Punkte)"),
-    "wert": _N("Ähnlichkeit von Kurzformen (0 bis 1)"),
-    "gruppen": _N("Gleichwertige Vornamen (Namen einer Gruppe mit = verbinden, Gruppen mit | trennen)"),
-    "max_quote": _N("Höchste Quote ohne Paten (%)"),
-    "ab_abweichungen": _N("Ab so vielen abweichenden Großeltern nur zur Prüfung"),
-    "monate": _N("Mindestabstand der Taufen (Monate)"),
-    "zwillinge_tage": _N("Zwillinge erlaubt bis (Tage Abstand)"),
-    "f_doppelt.jahre": _N("Jahre Unterschied (±), die noch als doppelt gelten"),
-    "tage": _N("Abweichung des Taufdatums ab (Tage)"),
-    "f_kinderspanne.jahre": _N("Größte Spanne zwischen den Kindern (Jahre)"),
-    "vor_der_heirat": _N("Kind so viele Jahre vor der Heirat geboren (Jahre)"),
-    "mindestens": _N("Mindestens so viele Paten müssen gleich sein"),
-    "pruefen": _N("Bei abweichendem Wohnort: 1 = nur zur Prüfung, 0 = nur Hinweis"),
-    "p_abstand.sicherheit": _N("Sicherheit: so viele Jahre darüber ausschließen"),
+    "bonus": N_("Bonus (points)"), "abzug": N_("Deduction (points)"),
+    "gleich": N_("counts as the same from similarity (0 to 1)"),
+    "toleranz": N_("Tolerance (years)"), "sicherheit": N_("Safety margin: exclude if this many years above"),
+    "jahre": N_("Years"),
+    "nachname_min": N_("Surname: minimum similarity (0 to 1)"),
+    "vorname_min": N_("First name: minimum similarity (0 to 1)"),
+    "vater_von": N_("Father: earliest age (years)"), "vater_bis": N_("Father: latest age (years)"),
+    "mutter_von": N_("Mother: earliest age (years)"), "mutter_bis": N_("Mother: latest age (years)"),
+    "grossvater_von": N_("Grandfather: earliest age (years)"),
+    "grossvater_bis": N_("Grandfather: latest age (years)"),
+    "grossmutter_von": N_("Grandmother: earliest age (years)"),
+    "grossmutter_bis": N_("Grandmother: latest age (years)"),
+    "pate_von": N_("Godparent: earliest age (years)"), "pate_bis": N_("Godparent: latest age (years)"),
+    "p_unbekannt.nachweis": N_("evidence from other details: at least (points)"),
+    "p_unbekannt.max_jahre": N_("at most this many years apart (birth year)"),
+    "p_unbekannt.kennungen": N_("surnames counted as unknown (comma separated)"),
+    "p_ereignisse.gleiches_datum": N_("full date equal (points)"),
+    "p_ereignisse.fast_gleich": N_("date almost equal (points)"),
+    "p_ereignisse.toleranz_tage": N_("almost equal: at most this many days apart"),
+    "p_ereignisse.monat_gleich": N_("only month equal (points)"),
+    "p_ereignisse.datum_abzug": N_("day or month differs, same year (deduction)"),
+    "p_ereignisse.jahr_abzug": N_("marriage/death/burial: year differs (deduction)"),
+    "p_ereignisse.beruf_bonus": N_("same occupation in the same period (points)"),
+    "p_ereignisse.beruf_jahre": N_("occupation: at most this many years apart"),
+    "p_ereignisse.wohn_bonus": N_("same residence at the same time (points)"),
+    "p_ereignisse.wohn_abzug": N_("different residence at the same time (deduction)"),
+    "p_ereignisse.wohn_jahre": N_("residence: at most this many years apart"),
+    "p_ereignisse.maximum": N_("bonus at most (points)"),
+    "p_ereignisse.hoechstabzug": N_("deduction at most (points)"),
+    "p_alter.toleranz": N_("Tolerance outside from/to (years)"),
+    "p_alter.abzug": N_("Deduction outside from/to (points)"),
+    "p_verstorben.toleranz": N_("Tolerance: died this many years earlier (years)"),
+    "p_abstand.vater": N_("Father: largest gap (years)"),
+    "p_abstand.mutter": N_("Mother: largest gap (years)"),
+    "p_abstand.grossvater": N_("Grandfather: largest gap (years)"),
+    "p_abstand.grossmutter": N_("Grandmother: largest gap (years)"),
+    "p_abstand.pate": N_("Godparent: largest gap (years)"),
+    "p_eltern.abweichung": N_("counts as different below similarity (0 to 1)"),
+    "p_paten.bonus": N_("Bonus per matching godparent (points)"),
+    "p_paten.maximum": N_("At most (points)"),
+    "gleiches_jahr": N_("Same year (points)"), "jahr_plus_minus_1": N_("Year ±1 (points)"),
+    "jahr_weicht_ab": N_("Year differs (points, negative = deduction)"),
+    "alter_passt": N_("Age fits (points)"), "alter_ungefaehr": N_("Age roughly (points)"),
+    "alter_weicht_ab": N_("Age differs (points, negative = deduction)"),
+    "gleicher_ort": N_("Same place (points)"),
+    "andere_hausnummer": N_("Same place, different house number (points)"),
+    "nachbarorte": N_("Neighboring places (separate places of a group with commas, groups with |)"),
+    "stichworte": N_("Keywords (separated by commas)"),
+    "p_namensvettern.jahre": N_("Birth years at most this many years apart"),
+    "ab": N_("Do not preselect from this many candidates"),
+    "min_quote": N_("Show suggestion from score (%)"), "vorauswahl": N_("Preselect from score (%)"),
+    "merkliste": N_("In 'To check' from score (%)"),
+    "hof_bonus": N_("Farm name/vulgo the same (points)"),
+    "hof_abzug": N_("Farm name/vulgo different (deduction, points)"),
+    "stamm_bonus": N_("Original family name the same (points)"),
+    "wert": N_("Similarity of short forms (0 to 1)"),
+    "gruppen": N_("Equivalent first names (join names of a group with =, separate groups with |)"),
+    "max_quote": N_("Highest score without godparents (%)"),
+    "ab_abweichungen": N_("Only for review from this many differing grandparents"),
+    "monate": N_("Minimum gap between baptisms (months)"),
+    "zwillinge_tage": N_("Twins allowed up to (days apart)"),
+    "f_doppelt.jahre": N_("Years of difference (±) still counted as duplicate"),
+    "tage": N_("Baptism date differs from (days)"),
+    "f_kinderspanne.jahre": N_("Largest span between the children (years)"),
+    "vor_der_heirat": N_("Child born this many years before the marriage (years)"),
+    "mindestens": N_("At least this many godparents must match"),
+    "pruefen": N_("If residence differs: 1 = review only, 0 = note only"),
+    "p_abstand.sicherheit": N_("Safety margin: exclude if this many years above"),
 }
 
 
@@ -8725,34 +8782,33 @@ def param_label(fid, key):
 
 
 # Themen der Kriterien (Spalte 'Thema'; die Reihenfolge der Liste ist die Reihenfolge in der Tabelle)
-THEME_ORDER = [_N("Wer wird abgeglichen"), _N("Namen"), _N("Zeit"), _N("Verwandtschaft"), _N("Paten"), _N("Orte"), _N("Angaben"),
-               _N("Vorauswahl"), _N("Doppelte Einträge"), _N("Eigene")]
+THEME_ORDER = [N_("Who is matched"), N_("Names"), N_("Time"), N_("Family relationship"), N_("Godparents"), N_("Places"), N_("Particulars"),
+               N_("Preselection"), N_("Duplicate entries"), N_("Own")]
 THEME_OF = {
-    "s_familien": "Wer wird abgeglichen", "s_eltern": "Wer wird abgeglichen", "s_grosseltern": "Wer wird abgeglichen",
-    "s_paten": "Wer wird abgeglichen", "s_haupt": "Wer wird abgeglichen",
-    "p_geschlecht": "Namen", "p_namen": "Namen", "p_kurzform": "Namen", "p_hofname": "Namen",
-    "f_vater": "Namen", "f_mutter": "Namen", "f_mutter_geburtsname": "Namen", "f_klang": "Namen",
-    "p_alter": "Zeit", "p_verstorben": "Zeit", "p_abstand": "Zeit", "p_jahr": "Zeit", "p_ereignisse": "Zeit", "p_unbekannt": "Namen",
-    "f_geschwister": "Zeit", "f_kinderspanne": "Zeit", "f_heirat": "Zeit", "f_eltern_alter": "Zeit",
-    "p_eltern": "Verwandtschaft", "p_ehepartner": "Verwandtschaft", "p_zweite_ehe": "Verwandtschaft",
-    "f_grosseltern": "Verwandtschaft",
-    "p_paten": "Paten", "f_pate1": "Paten", "f_pate2": "Paten", "f_pate_fehlt": "Paten",
-    "f_pate_reihenfolge": "Paten", "f_pate_nvonm": "Paten",
-    "p_ort": "Orte", "p_ort_fern": "Orte", "f_wohnort": "Orte",
-    "p_beruf": "Angaben", "p_religion": "Angaben", "p_stichworte": "Angaben", "f_beruf_ort": "Angaben",
-    "p_namensvettern": "Vorauswahl", "p_schwellen": "Vorauswahl",
-    "f_doppelt": "Doppelte Einträge", "f_quellenkonflikt": "Doppelte Einträge",
+    "s_familien": "Who is matched", "s_eltern": "Who is matched", "s_grosseltern": "Who is matched",
+    "s_paten": "Who is matched", "s_haupt": "Who is matched",
+    "p_geschlecht": "Names", "p_namen": "Names", "p_kurzform": "Names", "p_hofname": "Names",
+    "f_vater": "Names", "f_mutter": "Names", "f_mutter_geburtsname": "Names", "f_klang": "Names",
+    "p_alter": "Time", "p_verstorben": "Time", "p_abstand": "Time", "p_jahr": "Time", "p_ereignisse": "Time", "p_unbekannt": "Names",
+    "f_geschwister": "Time", "f_kinderspanne": "Time", "f_heirat": "Time", "f_eltern_alter": "Time",
+    "p_eltern": "Family relationship", "p_ehepartner": "Family relationship", "p_zweite_ehe": "Family relationship",
+    "f_grosseltern": "Family relationship",
+    "p_paten": "Godparents", "f_pate1": "Godparents", "f_pate2": "Godparents", "f_pate_fehlt": "Godparents",
+    "f_pate_reihenfolge": "Godparents", "f_pate_nvonm": "Godparents",
+    "p_ort": "Places", "p_ort_fern": "Places", "f_wohnort": "Places",
+    "p_beruf": "Particulars", "p_religion": "Particulars", "p_stichworte": "Particulars", "f_beruf_ort": "Particulars",
+    "p_namensvettern": "Preselection", "p_schwellen": "Preselection",
+    "f_doppelt": "Duplicate entries", "f_quellenkonflikt": "Duplicate entries",
 }
 
 # Voreinstellungen: (Kennung, Name, Beschreibung, Abweichungen vom Standard je Kriterium).
 # Beim Anwenden werden zuerst alle Standard-Kriterien auf ihre Standardwerte gesetzt.
 CRITERIA_PRESETS = [
-    ("standard", _N("ausgewogen (Standard)"),
-     _N("Die ursprünglichen Werte des Programms."), {}),
-    ("streng", _N("streng"),
-     _N("Weniger, dafür sicherere Vorschläge: höhere Mindest-Ähnlichkeit der Namen und höhere Quoten, "
-        "kleine Toleranzen bei Alter und Zeit, Abweichungen bei Großeltern, Beruf/Geburtsort und Wohnort "
-        "verhindern die Vorauswahl."),
+    ("standard", N_("balanced (standard)"),
+     N_("The program's original values."), {}),
+    ("streng", N_("strict"),
+     N_("Fewer but more reliable suggestions: higher minimum name similarity and higher scores, small tolerances for "
+        "age and time; differences in grandparents, occupation/birthplace and residence prevent preselection."),
      {"p_namen": {"params": {"nachname_min": 0.9, "vorname_min": 0.75}},
       "p_schwellen": {"params": {"min_quote": 60, "vorauswahl": 85, "merkliste": 70}},
       "p_alter": {"params": {"toleranz": 2}}, "p_abstand": {"params": {"sicherheit": 8}},
@@ -8762,9 +8818,9 @@ CRITERIA_PRESETS = [
       "f_beruf_ort": {"on": True}, "f_wohnort": {"on": True, "params": {"pruefen": 1}},
       "f_kinderspanne": {"params": {"jahre": 28, "sicherheit": 10}},
       "f_pate_fehlt": {"params": {"max_quote": 50}}}),
-    ("grosszuegig", _N("großzügig"),
-     _N("Mehr Vorschläge, auch bei kleineren Abweichungen: ähnlich klingende Namen gelten als gleich, "
-        "größere Toleranzen bei Alter und Zeit, niedrigere Quoten."),
+    ("grosszuegig", N_("generous"),
+     N_("More suggestions, even with smaller differences: similar-sounding names count as the same, larger "
+        "tolerances for age and time, lower scores."),
      {"p_namen": {"params": {"nachname_min": 0.7, "vorname_min": 0.5}},
       "p_schwellen": {"params": {"min_quote": 40, "vorauswahl": 65, "merkliste": 50}},
       "p_alter": {"params": {"toleranz": 8}}, "p_abstand": {"params": {"sicherheit": 20}},
@@ -8778,62 +8834,63 @@ CRITERIA_PRESETS = [
 # Felder, die in eigenen Filtern verwendet werden können (Gruppe -> Objekt -> Feld -> Erklärung)
 FILTER_FIELDS = {
     "person": {
-        "z": [("rolle", "Rolle: Vater, Mutter, Vater des Vaters, Pate 1 ..."),
-              ("ist_pate", "wahr, wenn die Person ein Pate ist"),
-              ("ist_elternteil", "wahr bei Vater oder Mutter"),
-              ("ist_grosselternteil", "wahr bei den Großeltern"),
-              ("vorname", "erster Vorname"), ("vornamen", "Liste aller Vornamen/Varianten"),
-              ("nachname", "erster Nachname"), ("nachnamen", "Liste aller Nachnamen (Geburtsname, Stammname)"),
-              ("geschlecht", "'m', 'w' oder '?'"),
-              ("jahr", "Jahr des Kindes (Geburt, sonst Taufe)"),
-              ("geburtsjahr", "aus dem Alter berechnetes Geburtsjahr"),
-              ("orte", "Liste der Orte"), ("ehepartner", "Liste der Ehepartner-Namen"),
-              ("beruf", "Beruf (Text aus der Tabelle)")],
-        "k": [("quelle", "'gramps' (Person im Bestand) oder 'tabelle' (andere Zeile)"),
-              ("vorname", "erster Vorname"), ("vornamen", "Liste der Vornamen"),
-              ("nachname", "erster Nachname"), ("nachnamen", "Liste der Nachnamen"),
-              ("geschlecht", "'m', 'w' oder '?'"), ("geburtsjahr", "Geburtsjahr (Gramps)"),
-              ("sterbejahr", "Sterbejahr (Gramps)"),
-              ("beleg_von", "frühestes bekanntes Jahr (Gramps)"),
-              ("beleg_bis", "spätestes bekanntes Jahr (Gramps)"),
-              ("jahr", "Jahr des Kindes in der anderen Tabellenzeile"),
-              ("orte", "Liste der Orte"),
-              ("alter", "Alter der Kandidatin/des Kandidaten im Jahr des Kindes"),
-              ("partner", "Liste der Ehepartner-Namen (Gramps: aus allen Familien)"),
-              ("anzahl_ehen", "Zahl der Familien als Elternteil (Gramps)"),
-              ("berufe", "Liste der Berufe")],
+        "z": [("rolle", _("Role: Vater (father), Mutter (mother), Vater des Vaters (father's father), Pate 1 "
+                          "(godparent 1) ...")),
+              ("ist_pate", _("true if the person is a godparent")),
+              ("ist_elternteil", _("true for father or mother")),
+              ("ist_grosselternteil", _("true for the grandparents")),
+              ("vorname", _("first given name")), ("vornamen", _("list of all given names/variants")),
+              ("nachname", _("first surname")), ("nachnamen", _("list of all surnames (birth name, original family name)")),
+              ("geschlecht", _("'m' (male), 'w' (female) or '?'")),
+              ("jahr", _("year of the child (birth, otherwise baptism)")),
+              ("geburtsjahr", _("birth year calculated from the age")),
+              ("orte", _("list of places")), ("ehepartner", _("list of the spouses' names")),
+              ("beruf", _("occupation (text from the table)"))],
+        "k": [("quelle", _("'gramps' (person in the family tree) or 'tabelle' (another row)")),
+              ("vorname", _("first given name")), ("vornamen", _("list of given names")),
+              ("nachname", _("first surname")), ("nachnamen", _("list of surnames")),
+              ("geschlecht", _("'m' (male), 'w' (female) or '?'")), ("geburtsjahr", _("birth year (Gramps)")),
+              ("sterbejahr", _("death year (Gramps)")),
+              ("beleg_von", _("earliest known year (Gramps)")),
+              ("beleg_bis", _("latest known year (Gramps)")),
+              ("jahr", _("year of the child in the other table row")),
+              ("orte", _("list of places")),
+              ("alter", _("age of the candidate in the child's year")),
+              ("partner", _("list of the spouses' names (Gramps: from all families)")),
+              ("anzahl_ehen", _("number of families as a parent (Gramps)")),
+              ("berufe", _("list of occupations"))],
     },
     "family": {
-        "z": [("jahr", "Jahr des Kindes (Geburt, sonst Taufe)"), ("kind_vorname", "Vorname des Kindes"),
-              ("vater", "Vater: 'Vorname Nachname'"), ("vater_vorname", "Vorname des Vaters"),
-              ("vater_nachname", "Nachname des Vaters"),
-              ("mutter_vorname", "Vorname der Mutter"),
-              ("mutter_nachnamen", "Liste der Nachnamen der Mutter (ohne den Namen des Mannes)"),
-              ("pate1", "Pate 1: 'Vorname Nachname'"), ("pate2", "Pate 2: 'Vorname Nachname'"),
-              ("beruf_vater", "Beruf des Vaters"), ("geburtsort", "Geburtsort des Kindes")],
-        "f": [("quelle", "'gramps' (Familie im Bestand) oder 'tabelle' (andere Zeile)"),
-              ("kinder_jahre", "Liste der Geburts-/Taufjahre der Kinder"),
-              ("erstes_kind", "Jahr des ersten Kindes"), ("letztes_kind", "Jahr des letzten Kindes"),
-              ("anzahl_kinder", "Zahl der Kinder"), ("heirat_jahr", "Jahr der Heirat (Gramps)"),
-              ("vater", "Vater: 'Vorname Nachname'"), ("vater_vorname", "Vorname des Vaters"),
-              ("vater_nachname", "Nachname des Vaters"), ("vater_geboren", "Geburtsjahr des Vaters"),
-              ("vater_gestorben", "Sterbejahr des Vaters"),
-              ("mutter_vorname", "Vorname der Mutter"), ("mutter_nachname", "Nachname der Mutter"),
-              ("mutter_geboren", "Geburtsjahr der Mutter"), ("mutter_gestorben", "Sterbejahr der Mutter"),
-              ("alter_vater", "Alter des Vaters im Jahr des Kindes"),
-              ("alter_mutter", "Alter der Mutter im Jahr des Kindes"),
-              ("beruf_vater", "Beruf des Vaters"), ("geburtsorte", "Liste der Geburtsorte der Kinder")],
+        "z": [("jahr", _("year of the child (birth, otherwise baptism)")), ("kind_vorname", _("given name of the child")),
+              ("vater", _("father: 'given name surname'")), ("vater_vorname", _("given name of the father")),
+              ("vater_nachname", _("surname of the father")),
+              ("mutter_vorname", _("given name of the mother")),
+              ("mutter_nachnamen", _("list of the mother's surnames (without the husband's name)")),
+              ("pate1", _("godparent 1: 'given name surname'")), ("pate2", _("godparent 2: 'given name surname'")),
+              ("beruf_vater", _("Father's occupation")), ("geburtsort", _("place of birth of the child"))],
+        "f": [("quelle", _("'gramps' (family in the family tree) or 'tabelle' (another row)")),
+              ("kinder_jahre", _("list of the children's birth/baptism years")),
+              ("erstes_kind", _("year of the first child")), ("letztes_kind", _("year of the last child")),
+              ("anzahl_kinder", _("number of children")), ("heirat_jahr", _("year of the marriage (Gramps)")),
+              ("vater", _("father: 'given name surname'")), ("vater_vorname", _("given name of the father")),
+              ("vater_nachname", _("surname of the father")), ("vater_geboren", _("birth year of the father")),
+              ("vater_gestorben", _("death year of the father")),
+              ("mutter_vorname", _("given name of the mother")), ("mutter_nachname", _("surname of the mother")),
+              ("mutter_geboren", _("birth year of the mother")), ("mutter_gestorben", _("death year of the mother")),
+              ("alter_vater", _("age of the father in the child's year")),
+              ("alter_mutter", _("age of the mother in the child's year")),
+              ("beruf_vater", _("Father's occupation")), ("geburtsorte", _("list of the children's places of birth"))],
     },
 }
 CUSTOM_EFFECTS = {"person": ("ausschließen", "zu prüfen", "Bonus/Abzug"),
                   "family": ("ausschließen", "zu prüfen")}
 
 EXAMPLE_FILTERS = [
-    {"id": "E1", "group": "person", "name": _("Beispiel: Kandidat über 80"), "enabled": False,
-     "description": _("Schließt Personen aus, die im Jahr des Kindes über 80 wären."),
+    {"id": "E1", "group": "person", "name": _("Example: candidate over 80"), "enabled": False,
+     "description": _("Excludes people who would be over 80 in the child's year."),
      "expr": "k.alter > 80", "effect": "ausschließen", "points": 0},
-    {"id": "E2", "group": "family", "name": _("Beispiel: Mutter über 45"), "enabled": False,
-     "description": _("Familie nur zur Prüfung anbieten, wenn die Mutter im Jahr des Kindes über 45 wäre."),
+    {"id": "E2", "group": "family", "name": _("Example: mother over 45"), "enabled": False,
+     "description": _("Only offer the family for review if the mother would be over 45 in the child's year."),
      "expr": "f.alter_mutter > 45", "effect": "zu prüfen", "points": 0},
 ]
 
@@ -8846,39 +8903,39 @@ def _pf(pid, group, name, description, expr, effect, points=0):
 # Vorbereitete Zusatzfilter (zunächst abgeschaltet). Sie erscheinen einmalig in der Liste; wer einen löscht,
 # bekommt ihn nicht wieder (Merkliste "presets_seen" in der Filterdatei).
 PRESET_FILTERS = [
-    _pf("P1", "person", _("Pate zu jung"),
-        _("Ein Pate unter 12 Jahren ist selten (Ausnahmen gibt es)."),
+    _pf("P1", "person", _("Godparent too young"),
+        _("A godparent under 12 is rare (there are exceptions)."),
         "z.ist_pate und k.alter ist nicht leer und k.alter < 12", "zu prüfen"),
-    _pf("P2", "person", _("Großeltern zu jung"),
-        _("Großeltern sind bei der Geburt des Enkels meist deutlich älter als 40."),
+    _pf("P2", "person", _("Grandparents too young"),
+        _("Grandparents are usually well over 40 at the grandchild's birth."),
         "z.ist_grosselternteil und k.geburtsjahr und z.jahr - k.geburtsjahr < 40", "ausschließen"),
-    _pf("P3", "person", _("Lange nichts mehr belegt"),
-        _("Die Person aus Gramps ist zuletzt vor über 40 Jahren belegt."),
+    _pf("P3", "person", _("Not documented for a long time"),
+        _("The person from Gramps was last documented more than 40 years ago."),
         "k.beleg_bis und z.jahr - k.beleg_bis > 40", "Bonus/Abzug", -15),
-    _pf("P4", "person", _("Name klingt anders"),
-        _("Der Nachname ist nur grob ähnlich und klingt auch nicht gleich."),
+    _pf("P4", "person", _("Name sounds different"),
+        _("The surname is only roughly similar and does not sound the same either."),
         "aehnlich(z.nachname, k.nachname) < 0.9 und nicht klang(z.nachname, k.nachname)",
         "Bonus/Abzug", -10),
-    _pf("P5", "family", _("Vater zu jung"),
-        _("Der Vater wäre im Jahr des Kindes unter 17."),
+    _pf("P5", "family", _("Father too young"),
+        _("The father would be under 17 in the child's year."),
         "f.alter_vater ist nicht leer und f.alter_vater < 17", "ausschließen"),
-    _pf("P6", "family", _("Mutter zu jung"),
-        _("Die Mutter wäre im Jahr des Kindes unter 15."),
+    _pf("P6", "family", _("Mother too young"),
+        _("The mother would be under 15 in the child's year."),
         "f.alter_mutter ist nicht leer und f.alter_mutter < 15", "ausschließen"),
-    _pf("P7", "family", _("Kind vor der Heirat"),
-        _("Das Kind wäre mehr als 1 Jahr vor der Heirat der Familie geboren."),
+    _pf("P7", "family", _("Child before the marriage"),
+        _("The child would have been born more than 1 year before the family's marriage."),
         "f.heirat_jahr und z.jahr < f.heirat_jahr - 1", "zu prüfen"),
-    _pf("P8", "family", _("Vater schon tot"),
-        _("Der Vater ist mehr als 1 Jahr vor dem Kind gestorben (+1 lässt Nachgeborene zu)."),
+    _pf("P8", "family", _("Father already dead"),
+        _("The father died more than 1 year before the child (+1 allows posthumous children)."),
         "f.vater_gestorben und z.jahr > f.vater_gestorben + 1", "ausschließen"),
-    _pf("P9", "family", _("Mutter schon tot"),
-        _("Die Mutter ist vor dem Kind gestorben."),
+    _pf("P9", "family", _("Mother already dead"),
+        _("The mother died before the child."),
         "f.mutter_gestorben und z.jahr > f.mutter_gestorben", "ausschließen"),
-    _pf("P10", "family", _("Sehr große Familie"),
-        _("Mehr als 14 Kinder deuten oft auf zwei zusammengelegte Familien hin."),
+    _pf("P10", "family", _("Very large family"),
+        _("More than 14 children often point to two families merged into one."),
         "f.anzahl_kinder > 14", "zu prüfen"),
-    _pf("P11", "family", _("Beruf passt gar nicht"),
-        _("Der Beruf des Vaters unterscheidet sich stark (Berufe können wechseln, daher nur zu prüfen)."),
+    _pf("P11", "family", _("Occupation does not fit at all"),
+        _("The father's occupation differs greatly (occupations can change, therefore review only)."),
         "f.beruf_vater und z.beruf_vater und aehnlich(f.beruf_vater, z.beruf_vater) < 0.5", "zu prüfen"),
 ]
 
@@ -8957,17 +9014,17 @@ def parse_params(text, defaults):
     values = dict(defaults)
     for part in [t for t in re.split(r"[;\n]", text) if t.strip()]:
         if "=" not in part:
-            return None, _("'%s' ist keine Angabe der Form name=wert") % part.strip()
+            return None, _("'%s' is not an entry of the form name=value") % part.strip()
         key, raw = [x.strip() for x in part.split("=", 1)]
         if key not in defaults:
-            return None, _("Unbekannter Parameter '%s' (erlaubt: %s)") % (key, ", ".join(defaults))
+            return None, _("Unknown parameter '%s' (allowed: %s)") % (key, ", ".join(defaults))
         if isinstance(defaults[key], str):
             values[key] = raw
             continue
         try:
             number = float(raw.replace(",", "."))
         except ValueError:
-            return None, _("Der Wert von '%s' muss eine Zahl sein (steht: %s)") % (key, raw)
+            return None, _("The value of '%s' must be a number (found: %s)") % (key, raw)
         values[key] = int(number) if number == int(number) and isinstance(defaults[key], int) else number
     return values, ""
 
@@ -8987,7 +9044,7 @@ class FNS:
         fields = self.__dict__["_fields"]
         if attr in fields:
             return fields[attr]
-        raise FilterError(_("Unbekanntes Feld '%s.%s' (bekannt: %s)")
+        raise FilterError(_("Unknown field '%s.%s' (known: %s)")
                           % (self.__dict__["_name"], attr, ", ".join(sorted(fields))))
 
 
@@ -9076,11 +9133,11 @@ def _ev(node, env):
             return env[node.id]
         if node.id in FILTER_CONSTS:
             return FILTER_CONSTS[node.id]
-        raise FilterError(_("Unbekannter Name '%s' (erlaubt: %s)") % (node.id, ", ".join(sorted(env))))
+        raise FilterError(_("Unknown name '%s' (allowed: %s)") % (node.id, ", ".join(sorted(env))))
     if isinstance(node, ast.Attribute):
         base = _ev(node.value, env)
         if not isinstance(base, FNS) or node.attr.startswith("_"):
-            raise FilterError(_("Zugriff auf '.%s' ist nicht erlaubt") % node.attr)
+            raise FilterError(_("Access to '.%s' is not allowed") % node.attr)
         return getattr(base, node.attr)
     if isinstance(node, ast.BoolOp):
         result = None
@@ -9113,14 +9170,14 @@ def _ev(node, env):
         return _ev(node.body if _ev(node.test, env) else node.orelse, env)
     if isinstance(node, ast.Call):
         if not isinstance(node.func, ast.Name) or node.func.id not in FILTER_FUNCS or node.keywords:
-            raise FilterError(_("Erlaubte Funktionen: %s") % ", ".join(sorted(FILTER_FUNCS)))
+            raise FilterError(_("Allowed functions: %s") % ", ".join(sorted(FILTER_FUNCS)))
         return FILTER_FUNCS[node.func.id](*[_ev(a, env) for a in node.args])
     if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
         items = [_ev(e, env) for e in node.elts]
         return set(items) if isinstance(node, ast.Set) else items
     if isinstance(node, ast.Subscript):
         return _ev(node.value, env)[_ev(node.slice, env)]
-    raise FilterError(_("Dieses Sprachelement ist nicht erlaubt: %s") % type(node).__name__)
+    raise FilterError(_("This language element is not allowed: %s") % type(node).__name__)
 
 
 def compile_expression(text):
@@ -9128,7 +9185,7 @@ def compile_expression(text):
     try:
         return ast.parse(prepare_expression(text), mode="eval"), ""
     except SyntaxError as err:
-        return None, _("Syntaxfehler: %s") % (err.msg,)
+        return None, _("Syntax error: %s") % (err.msg,)
 
 
 def sample_environment(group):
@@ -9141,7 +9198,7 @@ def sample_environment(group):
 def validate_expression(group, text):
     """Leer = in Ordnung, sonst Fehlertext. Prüft Syntax, Namen und Felder an einer Beispielzeile."""
     if not clean(text):
-        return _("Der Filter ist leer.")
+        return _("The filter is empty.")
     tree, error = compile_expression(text)
     if error:
         return error
@@ -9268,7 +9325,7 @@ def custom_family_filters(z, f):
 
 
 def _filter_error(flt, err):
-    text = _("Eigener Filter '%s' ist fehlerhaft und wird übersprungen: %s") % (flt["name"], err)
+    text = _("Custom filter '%s' is faulty and is skipped: %s") % (flt["name"], err)
     if text not in FILTER_ERRORS:
         FILTER_ERRORS.append(text)
 
@@ -9690,27 +9747,27 @@ def row_events(parsed, key, spec):
 
 def compare_event_dates(x, y, group, par):
     """Vergleicht zwei Ereignisse derselben Art: (Punkte, Text oder None)."""
-    name = {"birth": _("Geburt"), "bap": _("Taufe"), "marriage": _("Heirat"), "death": _("Tod"),
-            "burial": _("Beerdigung")}[group]
+    name = {"birth": _("Birth"), "bap": _("Baptism"), "marriage": _("Marriage"), "death": _("Death"),
+            "burial": _("Burial")}[group]
     if x["exact"] and y["exact"] and x["sort"] and y["sort"]:
         days = abs(x["sort"] - y["sort"])
         if days == 0:
-            return par["gleiches_datum"], _("%s: Datum gleich") % name
+            return par["gleiches_datum"], _("%s: date equal") % name
         if days <= par["toleranz_tage"]:
-            return par["fast_gleich"], _("%s: Datum fast gleich") % name
+            return par["fast_gleich"], _("%s: date almost equal") % name
     diff = abs(x["y"] - y["y"])
     if diff == 0 and x["exact"] and y["exact"]:
         if x["m"] and y["m"]:
             months = abs(x["m"] - y["m"])
             if months == 0 and (not x["d"] or not y["d"]):
-                return par["monat_gleich"], _("%s: Monat gleich") % name
+                return par["monat_gleich"], _("%s: month equal") % name
             if months > 1 and months < 11:
-                return -par["datum_abzug"], _("%s: Monat weicht ab") % name
+                return -par["datum_abzug"], _("%s: month differs") % name
             if months == 0 and x["d"] and y["d"]:
-                return -par["datum_abzug"], _("%s: Tag weicht ab") % name
+                return -par["datum_abzug"], _("%s: day differs") % name
         return 0, None
     if diff > 1 and group in ("marriage", "death", "burial"):
-        return -par["jahr_abzug"], _("%s: Jahr weicht ab") % name
+        return -par["jahr_abzug"], _("%s: year differs") % name
     return 0, None
 
 
@@ -9741,17 +9798,17 @@ def event_dates_score(sp, cp):
     if any((x["descr"] in y["descr"] or y["descr"] in x["descr"]) and abs(x["y"] - y["y"]) <= par["beruf_jahre"]
            for x in jobs_a for y in jobs_b):
         points += par["beruf_bonus"]
-        reasons.append(_("Beruf im selben Zeitraum"))
+        reasons.append(_("occupation in the same period"))
     homes_a = [e for e in mine if e["t"] == "residence" and e["y"] and e["place"]]
     homes_b = [e for e in theirs if e["t"] == "residence" and e["y"] and e["place"]]
     close = [(x, y) for x in homes_a for y in homes_b if abs(x["y"] - y["y"]) <= par["wohn_jahre"]]
     if close:
         if any(places_alike({x["place"]}, {y["place"]}, FC["nachbar"]) for x, y in close):
             points += par["wohn_bonus"]
-            reasons.append(_("Wohnort zur selben Zeit gleich"))
+            reasons.append(_("residence the same at the same time"))
         else:
             points -= par["wohn_abzug"]
-            reasons.append(_("Wohnort zur selben Zeit abweichend"))
+            reasons.append(_("residence different at the same time"))
     points = max(-par["hoechstabzug"], min(par["maximum"], points))
     return points, reasons
 
@@ -9915,20 +9972,20 @@ def time_verdict(kind, ref_year, birth, death, evidence):
         age = ref_year - birth
         tolerance = FC["alter_tol"]
         if age < low - tolerance or age > high + tolerance:
-            return "no", "wäre %d Jahre alt (geboren %d)" % (age, birth)
+            return "no", _("would be %d years old (born %d)") % (age, birth)
         if age < low or age > high:
-            return "warn", "wäre %d Jahre alt (geboren %d)" % (age, birth)
+            return "warn", _("would be %d years old (born %d)") % (age, birth)
     if (FC["verstorben_on"] and death and kind not in DEATH_EXEMPT
             and ref_year > death + FC["verstorben_tol"]):
-        return "no", "schon %d gestorben" % death
+        return "no", _("already died in %d") % death
     years = [y for y in evidence if y]
     if FC["abstand_on"] and years:
         distance = max(0, min(years) - ref_year, ref_year - max(years))
         if distance > gap_limit + FC["abstand_sicher"]:
-            return "no", "%d Jahre Abstand zu den bekannten Daten (%d–%d)" % (
+            return "no", _("%d years apart from the known dates (%d–%d)") % (
                 distance, min(years), max(years))
         if distance > gap_limit:
-            return "warn", "%d Jahre Abstand zu den bekannten Daten (%d–%d)" % (
+            return "warn", _("%d years apart from the known dates (%d–%d)") % (
                 distance, min(years), max(years))
     return "ok", ""
 
@@ -9946,9 +10003,9 @@ def time_check_profiles(sp, cp):
         gap = abs(ref - other)
         limit = KIND_LIMITS[kind][2]
         if gap > limit + FC["abstand_sicher"]:
-            return "no", "%d Jahre Abstand zwischen den Einträgen (%d / %d)" % (gap, ref, other)
+            return "no", _("%d years between the entries (%d / %d)") % (gap, ref, other)
         if gap > limit:
-            return "warn", "%d Jahre Abstand zwischen den Einträgen (%d / %d)" % (gap, ref, other)
+            return "warn", _("%d years between the entries (%d / %d)") % (gap, ref, other)
     return "ok", ""
 
 
@@ -10047,21 +10104,21 @@ def score_match(sp, cp, need_evidence=True):
         if sp["year"] and cp["year"] and abs(sp["year"] - cp["year"]) > FC["unb_jahre"]:
             return 0, reasons
         points = 20.0 * first
-        reasons.append(_("Familienname unbekannt (N)"))
+        reasons.append(_("surname unknown (N)"))
     else:
         points = 20.0 * sur + 20.0 * first
-        reasons.append(_("Familienname gleich") if sur >= 1 else _("Familienname ähnlich"))
+        reasons.append(_("Surname identical") if sur >= 1 else _("Surname similar"))
     base_points = points
     if verdict == "warn":
         points -= FC["alter_abzug"]
-        reasons.append(_("zeitlich unwahrscheinlich: %s") % why)
+        reasons.append(_("unlikely in time: %s") % why)
     if sp["firsts"] and cp["firsts"]:
-        reasons.append(_("Vorname gleich") if first >= 1 else _("Vorname ähnlich"))
+        reasons.append(_("First name identical") if first >= 1 else _("First name similar"))
 
     if FC["eltern_on"]:
         par = FSTATE["builtin"]["p_eltern"]["params"]
-        for role, label_same, label_diff in (("father", _("Vater stimmt"), _("Vater weicht ab")),
-                                             ("mother", _("Mutter stimmt"), _("Mutter weicht ab"))):
+        for role, label_same, label_diff in (("father", _("Father matches"), _("Father differs")),
+                                             ("mother", _("Mother matches"), _("Mother differs"))):
             mine = sp["parents"][role]
             theirs = cp["parents"][role]
             if mine and theirs:
@@ -10078,15 +10135,15 @@ def score_match(sp, cp, need_evidence=True):
         par = FSTATE["builtin"]["p_ehepartner"]["params"]
         if best_pair(sp["spouse"], cp["spouse"]) >= par["gleich"]:
             points += par["bonus"]
-            reasons.append(_("Ehepartner stimmt"))
+            reasons.append(_("Spouse matches"))
 
     if FC["zehe_on"] and sp["spouse"] and cp["spouse"] and cp.get("n_families") is not None:
         if best_pair(sp["spouse"], cp["spouse"]) < FC["zehe_gleich"]:
             if cp["n_families"] >= 2:
-                reasons.append(_("mögliche zweite Ehe"))
+                reasons.append(_("possible second marriage"))
             else:
                 points -= FC["zehe_abzug"]
-                reasons.append(_("Ehepartner weicht ab"))
+                reasons.append(_("Spouse differs"))
                 negatives.append("Ehepartner weicht ab")
 
     if FC["paten_on"] and sp["pates"] and cp["pates"]:
@@ -10097,7 +10154,7 @@ def score_match(sp, cp, need_evidence=True):
                 hits += 1
         if hits:
             points += min(par["maximum"], par["bonus"] * hits)
-            reasons.append(_("gleiche Paten"))
+            reasons.append(_("same godparents"))
 
     if FC["jahr_on"] and sp["year"] and cp["year"]:
         par = FSTATE["builtin"]["p_jahr"]["params"]
@@ -10105,24 +10162,24 @@ def score_match(sp, cp, need_evidence=True):
         if sp["exact"]:
             if diff == 0:
                 points += par["gleiches_jahr"]
-                reasons.append(_("gleiches Jahr"))
+                reasons.append(_("same year"))
             elif diff == 1:
                 points += par["jahr_plus_minus_1"]
-                reasons.append(_("Jahr ±1"))
+                reasons.append(_("Year ±1"))
             elif diff > 2:
                 points += par["jahr_weicht_ab"]
-                reasons.append(_("Jahr weicht ab"))
+                reasons.append(_("Year differs"))
                 negatives.append("Jahr weicht ab")
         else:
             if diff <= 2:
                 points += par["alter_passt"]
-                reasons.append(_("Alter passt"))
+                reasons.append(_("Age fits"))
             elif diff <= 5:
                 points += par["alter_ungefaehr"]
-                reasons.append(_("Alter ungefähr"))
+                reasons.append(_("Age roughly"))
             elif diff > 10:
                 points += par["alter_weicht_ab"]
-                reasons.append(_("Alter weicht ab"))
+                reasons.append(_("Age differs"))
                 negatives.append("Alter weicht ab")
 
     extra, why = event_dates_score(sp, cp)
@@ -10136,18 +10193,18 @@ def score_match(sp, cp, need_evidence=True):
         par = FSTATE["builtin"]["p_ort"]["params"]
         if sp["places"] & cp["places"]:
             points += par["gleicher_ort"]
-            reasons.append(_("gleicher Ort"))
+            reasons.append(_("same place"))
         else:
             bases_mine = {place_base(p) for p in sp["places"]}
             bases_theirs = {place_base(p) for p in cp["places"]}
             if bases_mine & bases_theirs:
                 points += par["andere_hausnummer"]
-                reasons.append(_("gleicher Ort (andere Hausnummer)"))
+                reasons.append(_("same place (other house number)"))
 
     if FC["fern_on"] and sp["places"] and cp["places"]:
         if not places_alike(sp["places"], cp["places"], FC["nachbar"]):
             points -= FC["fern_abzug"]
-            reasons.append(_("Ort weit entfernt"))
+            reasons.append(_("Place far away"))
             negatives.append("Ort weit entfernt")
 
     if FC["stich_on"] and sp.get("jobs") and cp.get("jobs") is not None:
@@ -10164,10 +10221,10 @@ def score_match(sp, cp, need_evidence=True):
         if mine and theirs:
             if any(x == y or x in y or y in x for x in mine for y in theirs):
                 points += FC["beruf_bonus"]
-                reasons.append(_("Beruf gleich"))
+                reasons.append(_("Occupation the same"))
             else:
                 points -= FC["beruf_abzug"]
-                reasons.append(_("Beruf weicht ab"))
+                reasons.append(_("Occupation differs"))
 
     if FC["hof_on"]:
         mine = [norm(h) for h in sp.get("hofs", []) if norm(h)]
@@ -10175,22 +10232,22 @@ def score_match(sp, cp, need_evidence=True):
         if mine and theirs:
             if any(x == y for x in mine for y in theirs):
                 points += FC["hof_bonus"]
-                reasons.append(_("Hofname/Vulgo gleich"))
+                reasons.append(_("Farm name/vulgo the same"))
             else:
                 points -= FC["hof_abzug"]
-                reasons.append(_("Hofname/Vulgo weicht ab"))
+                reasons.append(_("Farm name/vulgo differs"))
                 negatives.append("Hofname")
         stamms = [norm(x) for x in sp.get("stamms", []) if norm(x)]
         if stamms and cp.get("surnames") and any(
                 x == norm(y) for x in stamms for y in cp["surnames"]):
             points += FC["stamm_bonus"]
-            reasons.append(_("Stammname gleich"))
+            reasons.append(_("Original family name the same"))
 
     if FC["kurz_on"] and sp["firsts"] and cp["firsts"]:
         plain = max(name_sim(norm(a), norm(b)) for a in sp["firsts"] for b in cp["firsts"])
         if plain < FC["kurz_wert"] and any(
                 short_form_alike(norm(a), norm(b)) for a in sp["firsts"] for b in cp["firsts"]):
-            reasons.append(_("Vorname: Kurzform gleich"))
+            reasons.append(_("First name: short form the same"))
 
     if FC["reli_on"] and sp.get("religions") and cp.get("religions"):
         mine = [norm(r) for r in sp["religions"] if norm(r)]
@@ -10198,10 +10255,10 @@ def score_match(sp, cp, need_evidence=True):
         if mine and theirs:
             if any(x == y or x in y or y in x for x in mine for y in theirs):
                 points += FC["reli_bonus"]
-                reasons.append(_("Religion gleich"))
+                reasons.append(_("Religion the same"))
             else:
                 points -= FC["reli_abzug"]
-                reasons.append(_("Religion weicht ab"))
+                reasons.append(_("Religion differs"))
                 negatives.append("Religion")
 
     exclude, review, extra_points, hits = custom_person_filters(sp, cp)
@@ -10280,7 +10337,7 @@ class PersonIndex:
         for number, person in enumerate(db.iter_people()):
             if total:
                 if number % 50 == 0:
-                    progress_tick(_("%d von %d Personen eingelesen") % (number, total), number / total)
+                    progress_tick(_("%d of %d people read") % (number, total), number / total)
             else:
                 progress_tick()
             self._add(person)
@@ -10543,9 +10600,9 @@ class PersonIndex:
         if details["year"]:
             text += ", um %d" % details["year"]
         if details["parents"]["father"] or details["parents"]["mother"]:
-            text += _(", Eltern: %s / %s") % (first_name("father"), first_name("mother"))
+            text += _(", parents: %s / %s") % (first_name("father"), first_name("mother"))
         if details["places"]:
-            text += _(", Orte: %s") % ", ".join(sorted(details["places"])[:2])
+            text += _(", places: %s") % ", ".join(sorted(details["places"])[:2])
         return text
 
 
@@ -10575,10 +10632,10 @@ def describe_spec(spec):
 @cached_reads
 def find_proposals(db, parsed_rows, log):
     """Sucht für jede Person der Tabelle gleiche Personen im Bestand und in früheren Zeilen."""
-    log(_("Abgleich: Namensverzeichnis des Bestands wird aufgebaut ..."))
+    log(_("Matching: building the name index of the existing data ..."))
     index = PersonIndex(db)
     id_index = index.import_ids                  # im selben Durchgang gelesen, kein zweites Lesen aller Personen
-    log(_("Bestand: %d Personen.") % len(index.names))
+    log(_("Existing data: %d people.") % len(index.names))
     proposals = []
     batch_by_code = {}          # Nachnamens-Code -> frühere Personen der Tabelle
     batch_unknown = {}          # Vornamens-Code -> frühere Personen ohne bekannten Nachnamen (N)
@@ -10625,7 +10682,7 @@ def find_proposals(db, parsed_rows, log):
                 score, reasons = score_match(profile, profile2)
                 if score >= MIN_PROPOSAL:
                     found.append((score, reasons, ("batch", page2, key2),
-                                  _("Tabelle, %s: %s") % (page2, describe_spec(spec2))))
+                                  _("Table, %s: %s") % (page2, describe_spec(spec2))))
             found.sort(key=lambda item: -item[0])
             close_cands = set()
             if found and FC["vettern_on"] and len(found) >= FC["vettern_ab"]:
@@ -10646,8 +10703,8 @@ def find_proposals(db, parsed_rows, log):
                             person = db_person(db, cand[1])
                             names.append(person.get_gramps_id() if person is not None else "?")
                         else:
-                            names.append(_("Zeile %d") % numbers[cand[1]] if numbers.get(cand[1]) else str(cand[1]))
-                    hint = _("%d Namensvettern, bitte prüfen: %s") % (
+                            names.append(_("Row %d") % numbers[cand[1]] if numbers.get(cand[1]) else str(cand[1]))
+                    hint = _("%d namesakes, please check: %s") % (
                         len(close), ", ".join(names[:VETTERN_MAX]) + (" ..." if len(names) > VETTERN_MAX else ""))
                     for position in close:
                         score, reasons, cand, description = found[position]
@@ -10779,12 +10836,12 @@ def heirat_report(db, parsed_rows, log):
         pair = " und ".join(x["label"] for x in (parsed["people"]["groom"], parsed["people"]["bride"]) if x)
         if gid:
             known += 1
-            log(_("Zeile %d: %s - Ehepaar schon vorhanden (Familie %s), Heirat wird ergänzt.")
+            log(_("Row %d: %s - couple already exists (family %s), marriage will be added.")
                 % (parsed["number"], pair, gid))
         else:
             new += 1
-    log(_("Heiraten: %d Ehepaare schon als Familie vorhanden, %d Familien entstehen neu "
-        "(sofern der Abgleich keine weitere Person verbindet).") % (known, new))
+    log(_("Marriages: %d couples already exist as a family, %d families will be newly created (unless the matching "
+          "links another person).") % (known, new))
 
 
 def family_report(db, parsed_rows, log):
@@ -10824,21 +10881,21 @@ def family_report(db, parsed_rows, log):
             if gid:
                 count_existing += 1
                 if label == "Eltern des Kindes":
-                    log(_("Zeile %d (%s): Kind kommt in die vorhandene Familie %s.")
+                    log(_("Row %d (%s): child goes into the existing family %s.")
                         % (parsed["number"], parsed["cit_page"], gid))
             else:
                 new_families.setdefault((father, mother), []).append(parsed["page"])
                 if label == "Eltern des Kindes" and not (father and mother):
-                    log(_("Zeile %d (%s): nur ein Elternteil angegeben, Familie mit einem Elternteil.")
+                    log(_("Row %d (%s): only one parent given, family with one parent.")
                         % (parsed["number"], parsed["cit_page"]))
     multi = [pages for pages in new_families.values() if len(pages) > 1]
     log("")
-    log(_("Familien: %d bereits vorhanden (Kinder werden ergänzt), %d entstehen neu, "
-        "davon %d mit mehreren Kindern/Einträgen.") % (count_existing, len(new_families), len(multi)))
+    log(_("Families: %d already exist (children will be added), %d will be newly created, of which %d with several "
+          "children/entries.") % (count_existing, len(new_families), len(multi)))
     for pages in multi[:15]:
-        log(_("  gemeinsame neue Familie in: %s") % ", ".join(pages))
+        log(_("  common new family in: %s") % ", ".join(pages))
     if len(multi) > 15:
-        log(_("  ... und %d weitere") % (len(multi) - 15))
+        log(_("  ... and %d more") % (len(multi) - 15))
 
 
 # ---------------------------------------------------------------------------
@@ -10998,7 +11055,7 @@ def cascade(needed, checks, waived=()):
             parts.append(shown + " –")
         elif checks.get(label) and label in waived:
             achieved += 1
-            parts.append(_("%s entfällt") % shown)
+            parts.append(_("%s waived") % shown)
         elif checks.get(label):
             achieved += 1
             parts.append(_("%s ✓") % shown)
@@ -11012,8 +11069,8 @@ def step_label(label):
     """Anzeigename eines Abgleich-Schritts; die Schritte selbst ('Vater', 'Mutter', 'Pate 1' ...) bleiben interne
     deutsche Schlüssel, nur die Anzeige wird übersetzt."""
     if label.startswith("Pate "):
-        return _("Pate %d") % int(label[5:])
-    return {"Vater": _("Vater"), "Mutter": _("Mutter")}.get(label, label)
+        return _("Godparent %d") % int(label[5:])
+    return {"Vater": _("Father"), "Mutter": _("Mother")}.get(label, label)
 
 
 class FamilyIndex:
@@ -11083,12 +11140,12 @@ def describe_family(db, family):
         name = db.get_person_from_handle(handle).get_primary_name()
         return ("%s %s" % (name.get_first_name(), name.get_surname())).strip()
 
-    text = "Familie %s: %s & %s" % (family.get_gramps_id(),
+    text = _("Family %s: %s & %s") % (family.get_gramps_id(),
                                     person_name(family.get_father_handle()),
                                     person_name(family.get_mother_handle()))
     kids = [person_name(c.get_reference_handle()) for c in family.get_child_ref_list()[:5]]
     if kids:
-        text += "; Kinder: " + ", ".join(kids)
+        text += _("; Children: ") + ", ".join(kids)
     return text
 
 
@@ -11097,10 +11154,10 @@ def describe_row_family(parsed):
     text = people["father"]["label"]
     if people.get("mother"):
         text += " & " + people["mother"]["label"]
-    text += "; Kind: " + people["child"]["label"]
+    text += _("; Child: ") + people["child"]["label"]
     gods = [g["label"] for g in parsed["godparents"][:2]]
     if gods:
-        text += "; Paten: " + ", ".join(gods)
+        text += _("; Godparents: ") + ", ".join(gods)
     return text
 
 
@@ -11220,8 +11277,8 @@ def batch_assignments(info, parsed, parsed_a, result, tolerant=False):
     return assign
 
 
-GP_LABELS = {"ff": _N("Vater des Vaters"), "fm": _N("Mutter des Vaters"),
-             "mf": _N("Vater der Mutter"), "mm": _N("Mutter der Mutter")}
+GP_LABELS = {"ff": N_("Father's father"), "fm": N_("Father's mother"),
+             "mf": N_("Mother's father"), "mm": N_("Mother's mother")}
 
 
 def extra_info_from_row(parsed):
@@ -11324,16 +11381,16 @@ def family_time_check(db, index, family, info, cache):
         if span > span_limit + FC["span_sicher"]:
             return True, []
         if span > span_limit:
-            bad.append(("time", _("Kinder über %d Jahre verteilt") % span))
+            bad.append(("time", _("Children spread over %d years") % span))
     for marriage in (marriages if FC["heirat_on"] else []):
         if year > marriage + span_limit + FC["span_sicher"]:
             return True, []
         if year > marriage + span_limit:
-            bad.append(("time", _("%d Jahre nach der Heirat %d") % (year - marriage, marriage)))
+            bad.append(("time", _("%d years after the marriage %d") % (year - marriage, marriage)))
         elif year < marriage - FC["heirat_vor"]:
-            bad.append(("time", _("Kind %d vor der Heirat %d") % (year, marriage)))
-    for handle, kind, label in ((family.get_father_handle(), "father", _N("Vater")),
-                                (family.get_mother_handle(), "mother", _N("Mutter"))):
+            bad.append(("time", _("Child %d before the marriage %d") % (year, marriage)))
+    for handle, kind, label in ((family.get_father_handle(), "father", N_("Father")),
+                                (family.get_mother_handle(), "mother", N_("Mother"))):
         if not handle or not FC["eltern_alter_on"]:
             continue
         details = index.details(handle)
@@ -11396,7 +11453,7 @@ def sibling_issues(kids, parsed):
             continue                       # gleicher Name: eher derselbe Eintrag (Doppelter Taufeintrag)
         days = abs(date.get_sort_value() - kid_date.get_sort_value())
         if FC["gesch_tage"] < days < FC["gesch_monate"] * 30.4:
-            found.append(_("Geschwister %s nur %d Tage Abstand") % (kid["first"], days))
+            found.append(_("Siblings %s only %d days apart") % (kid["first"], days))
     return found
 
 
@@ -11448,7 +11505,7 @@ def batch_time_check(info, parsed_a):
     if gap > span_limit + FC["span_sicher"]:
         return True, []
     if gap > span_limit:
-        return False, [("time", _("Kinder %d Jahre auseinander") % gap)]
+        return False, [("time", _("Children %d years apart") % gap)]
     return False, []
 
 
@@ -11466,19 +11523,19 @@ def compare_extras(mine, theirs, tolerant):
         (ok if same else bad).append(("gp", _(GP_LABELS[slot])))
     if mine["occ"] and theirs["occ"]:
         match = any(x == y or x in y or y in x for x in mine["occ"] for y in theirs["occ"])
-        (ok if match else bad).append(("soft", "Beruf des Vaters"))
+        (ok if match else bad).append(("soft", _("Father's occupation")))
     if FC["wohn_on"] and mine.get("home") and theirs.get("home"):
         if places_alike(mine["home"], theirs["home"], FC["nachbar"]):
-            ok.append(("wohn", "Wohnort"))
+            ok.append(("wohn", _("Residence")))
         else:
-            bad.append(("wohn", "Wohnort"))
+            bad.append(("wohn", _("Residence")))
     if mine["birth"] and theirs["birth"]:
         if mine["birth"] & theirs["birth"]:
-            ok.append(("soft", "Geburtsort"))
+            ok.append(("soft", _("Place of birth")))
         else:
             same_village = ({place_base(x) for x in mine["birth"]}
                             & {place_base(y) for y in theirs["birth"]})
-            bad.append(("soft", "Geburtsort (andere Hausnummer)" if same_village else "Geburtsort"))
+            bad.append(("soft", _("Place of birth (different house number)") if same_village else _("Place of birth")))
     return ok, bad
 
 
@@ -11487,14 +11544,14 @@ def extras_text(ok, bad):
     gp_ok = [label for group, label in ok if group == "gp"]
     gp_bad = [label for group, label in bad if group == "gp"]
     if gp_bad and gp_ok:
-        parts.append(_("Großeltern %d ✓ %d ✗ (%s)") % (len(gp_ok), len(gp_bad), ", ".join(gp_bad)))
+        parts.append(_("Grandparents %d ✓ %d ✗ (%s)") % (len(gp_ok), len(gp_bad), ", ".join(gp_bad)))
     elif gp_bad:
-        parts.append(_("Großeltern ✗ (%s)") % ", ".join(gp_bad))
+        parts.append(_("Grandparents ✗ (%s)") % ", ".join(gp_bad))
     elif gp_ok:
-        parts.append(_("Großeltern ✓"))
+        parts.append(_("Grandparents ✓"))
     parts.extend(_("%s ✓") % label for group, label in ok if group in ("soft", "wohn"))
     parts.extend(_("%s ✗") % label for group, label in bad if group in ("soft", "wohn"))
-    parts.extend(_("Zeit ✗ (%s)") % label for group, label in bad if group == "time")
+    parts.extend(_("Time ✗ (%s)") % label for group, label in bad if group == "time")
     parts.extend(_("Filter ✗ (%s)") % label for group, label in bad if group == "filter")
     return parts
 
@@ -11521,11 +11578,11 @@ def make_item(kind, parsed, needed, result, text, assign, family=None, other=Non
     if missing_gods:
         # ohne Paten lässt sich nur nach den Eltern zuordnen: nie vorauswählen
         score = min(score, FC["pate_fehlt_quote"])
-        reasons += _(" (Paten fehlen in dieser Zeile, bitte prüfen)")
+        reasons += _(" (godparents missing in this row, please check)")
     if blocked:
         # Abweichung bei einer Angabe, die stimmen muss: anbieten, aber nie vorwählen
         score = min(score, 50)
-        reasons += _(" (Abweichung, bitte prüfen)")
+        reasons += _(" (deviation, please check)")
     return {"kind": kind, "page": parsed["page"], "text": text, "reasons": reasons,
             "assign": assign, "achieved": result["achieved"], "score": score,
             "verified": not (missing_gods or blocked), "blocked": blocked,
@@ -11576,12 +11633,12 @@ def cluster_family_proposals(db, parsed_rows, items):
         if any(y in cannot.get(x, ()) for x in group_a for y in group_b):
             item["verified"] = False
             item["conflict"] = True
-            item["reasons"] += _(" (Widerspruch zu anderen Zeilen der Gruppe)")
+            item["reasons"] += _(" (contradiction with other rows of the group)")
             continue
         if span_too_big(group_a | group_b):
             item["verified"] = False
             item["conflict"] = True
-            item["reasons"] += _(" (Kinder der Gruppe wären mehr als %d Jahre auseinander)") % TIME_RULES["span"]
+            item["reasons"] += _(" (the group's children would be more than %d years apart)") % TIME_RULES["span"]
             continue
         parent[root_a] = root_b
         members[root_b] = group_a | group_b
@@ -11611,7 +11668,7 @@ def cluster_family_proposals(db, parsed_rows, items):
             for label in item.get("bad", []):
                 counts[label] = counts.get(label, 0) + 1
         if counts:
-            base += _(" | Hinweise zu einzelnen Zeilenpaaren: ") + ", ".join(
+            base += _(" | Notes on individual row pairs: ") + ", ".join(
                 "%s ✗ %dx" % (label, number) for label, number in sorted(counts.items()))
         return base
 
@@ -11626,14 +11683,14 @@ def cluster_family_proposals(db, parsed_rows, items):
         shown = pages if limit is None else pages[:limit]
         text = ", ".join("%s (%s)" % (page_map[p]["people"]["child"]["label"], p) for p in shown)
         if limit is not None and len(pages) > limit:
-            text += _(" … und %d weitere") % (len(pages) - limit)
+            text += _(" … and %d more") % (len(pages) - limit)
         return text
 
     def numbers_text(pages, limit=8):
         numbers = [str(page_map[p]["number"]) for p in pages]
         text = ", ".join(numbers[:limit])
         if len(numbers) > limit:
-            text += _(" … (%d Zeilen)") % len(numbers)
+            text += _(" … (%d rows)") % len(numbers)
         return text
 
     result = []
@@ -11650,10 +11707,10 @@ def cluster_family_proposals(db, parsed_rows, items):
             if item["kind"] == "db":
                 by_family.setdefault(item["family"], []).append(item)
         group += 1
-        spec_text = _("%s – %d Kind(er) in der Tabelle: %s") % (
+        spec_text = _("%s – %d child(ren) in the table: %s") % (
             family_label(pages[0]), len(pages), kids_text(pages, 4))
         rows_text = numbers_text(pages)
-        full_text = _("%s\nZeilen: %s\nKinder: %s") % (
+        full_text = _("%s\nRows: %s\nChildren: %s") % (
             family_label(pages[0]),
             ", ".join(str(page_map[p]["number"]) for p in pages), kids_text(pages))
         options = []
@@ -11665,7 +11722,7 @@ def cluster_family_proposals(db, parsed_rows, items):
         options = options[:3]
         if batch_items:
             options.append({
-                "text": _("Neue Familie aus diesen Zeilen (in Gramps noch nicht vorhanden)"),
+                "text": _("New family from these rows (does not yet exist in Gramps)"),
                 "assign": merged(batch_items), "score": score_of(batch_items),
                 "reasons": reasons_of(batch_items)})
         for option in options:
@@ -11674,7 +11731,7 @@ def cluster_family_proposals(db, parsed_rows, items):
                 "role": "Familie", "spec": spec_text, "cand": ("family",),
                 "cand_text": option["text"], "score": option["score"],
                 "reasons": option["reasons"], "assign": option["assign"],
-                "detail": _("%s\nVorschlag: %s\nBegründung: %s") % (
+                "detail": _("%s\nSuggestion: %s\nReasoning: %s") % (
                     full_text, option["text"], option["reasons"])})
 
     # Zeilen ohne Paten: eigener Vorschlag je Zeile, nie vorgewählt
@@ -11702,7 +11759,7 @@ def cluster_family_proposals(db, parsed_rows, items):
             members = sorted(clusters.get(root) or [group_items[0]["other"]],
                              key=lambda p: page_map[p]["number"])
             options.append({
-                "text": _("Tabelle: %s – Kinder: %s") % (family_label(members[0]), kids_text(members, 4)),
+                "text": _("Table: %s – children: %s") % (family_label(members[0]), kids_text(members, 4)),
                 "assign": merged(group_items), "score": score_of(group_items),
                 "reasons": reasons_of(group_items)})
         if not options:
@@ -11712,10 +11769,10 @@ def cluster_family_proposals(db, parsed_rows, items):
         for option in options[:4]:
             result.append({
                 "group": group, "page": page, "key": "family", "row": str(parsed["number"]),
-                "role": _("Familie (zu prüfen)"), "spec": describe_row_family(parsed),
+                "role": _("Family (to review)"), "spec": describe_row_family(parsed),
                 "cand": ("family",), "cand_text": option["text"], "score": option["score"],
                 "reasons": option["reasons"], "assign": option["assign"],
-                "detail": _("%s\nVorschlag: %s\nBegründung: %s") % (
+                "detail": _("%s\nSuggestion: %s\nReasoning: %s") % (
                     describe_row_family(parsed), option["text"], option["reasons"])})
     return result
 
@@ -11731,10 +11788,10 @@ def explain_levels(needed, levels):
 @cached_reads
 def find_family_proposals(db, parsed_rows, log, tolerant=False, mode="all",
                           strict_gp=True, strict_soft=False, mother_surname=True):
-    log(_("Familien-Abgleich: Namensverzeichnis des Bestands wird aufgebaut ..."))
+    log(_("Family matching: building the name index of the existing data ..."))
     index = PersonIndex(db)
     findex = FamilyIndex(db, index)
-    log(_("Bestand: %d Personen.") % len(index.names))
+    log(_("Existing data: %d people.") % len(index.names))
     proposals = []
     batch_by_code = {}
     group = 0
@@ -11823,7 +11880,7 @@ def find_family_proposals(db, parsed_rows, log, tolerant=False, mode="all",
                         row_extras[parsed["page"]], row_extras[parsed_a["page"]], tolerant)
                     found.append(make_item(
                         "batch", parsed, needed, result,
-                        _("Tabelle, %s: %s") % (parsed_a["page"], describe_row_family(parsed_a)),
+                        _("Table, %s: %s") % (parsed_a["page"], describe_row_family(parsed_a)),
                         batch_assignments(info, parsed, parsed_a, result, tolerant),
                         other=parsed_a["page"],
                         extras=(ok_extras, bad_extras + time_bad),
@@ -11833,31 +11890,31 @@ def find_family_proposals(db, parsed_rows, log, tolerant=False, mode="all",
         if not found:
             father_label = parsed["people"]["father"]["label"]
             if levels:
-                unexplained.append(_("Zeile %d (%s): Vater %s gefunden, Treffer je Schritt: %s")
+                unexplained.append(_("Row %d (%s): father %s found, matches per step: %s")
                                    % (parsed["number"], parsed["cit_page"], father_label,
                                       explain_levels(needed, levels)))
             else:
-                unexplained.append(_("Zeile %d (%s): Vater %s kommt weder im Bestand noch in "
-                                   "früheren Zeilen als Vater einer Familie vor")
+                unexplained.append(_("Row %d (%s): father %s appears neither in the existing data nor in earlier "
+                                     "rows as the father of a family")
                                    % (parsed["number"], parsed["cit_page"], father_label))
         collected.extend(found)
         for code in codes:
             batch_by_code.setdefault(code, []).append(parsed)
     if time_excluded[0]:
-        log(_("Zeitliche Plausibilität: %d Familien-Paarungen wurden ausgeschlossen (Kinder zu weit "
-            "auseinander oder Eltern zu jung/alt/verstorben).") % time_excluded[0])
+        log(_("Time plausibility: %d family pairings were excluded (children too far apart or parents too "
+              "young/old/deceased).") % time_excluded[0])
     proposals = cluster_family_proposals(db, parsed_rows, collected)
     for message in FILTER_ERRORS:
         log(message)
     del FILTER_ERRORS[:]
     if skipped:
-        log(_("%d Zeilen ohne Vater (mit Namen) wurden nicht abgeglichen.") % skipped)
+        log(_("%d rows without a father (with a name) were not matched.") % skipped)
     if unexplained:
-        log(_("Zeilen ohne Familienvorschlag und warum:"))
+        log(_("Rows without a family suggestion and why:"))
         for line in unexplained[:40]:
             log("  " + line)
         if len(unexplained) > 40:
-            log(_("  ... und %d weitere Zeilen") % (len(unexplained) - 40))
+            log(_("  ... and %d more rows") % (len(unexplained) - 40))
     return proposals
 
 
@@ -11865,7 +11922,7 @@ def find_family_proposals(db, parsed_rows, log, tolerant=False, mode="all",
 # Spaltenzuordnung (Tabellenmuster): welche CSV-Spalte geht wohin nach Gramps
 # ---------------------------------------------------------------------------
 NO_TARGET = ""
-NO_TARGET_TEXT = _("(nicht übertragen)")
+NO_TARGET_TEXT = _("(not transferred)")
 
 PERSON_ROLES = [
     ("Kind", "Täufling"), ("Vater", "Vater"), ("Mutter", "Mutter"),
@@ -11874,31 +11931,31 @@ PERSON_ROLES = [
     ("Pate 1", "Pate 1"), ("Pate 2", "Pate 2"), ("Pate 3", "Pate 3"), ("Pate 4", "Pate 4"),
 ]
 PERSON_FIELDS = [
-    ("ID", "Attribut 'Import-ID' (verbindet gleiche Personen)"),
-    ("Vorname", "Vorname"),
-    ("Vornamensvarianten", "Vorname der Variante (alternativer Name, Typ variant)"),
-    ("Familienname", "Nachname (Ehename, wenn ein Geburtsname angegeben ist)"),
-    ("Geburtsname", "Nachname (Geburtsname)"),
-    ("Stammname", "Nachname der Variante (alternativer Name, Typ variant)"),
-    ("Spitzname", "Rufname"),
-    ("Hofname, Vulgo", "Familien-Rufname"),
-    ("Nachnamenszusatz genannt", "Nachnamenszusatz 'genannt'"),
-    ("Geschlecht", "Geschlecht"),
-    ("Religion", "Ereignis 'Religion'"),
-    ("Alter", "Attribut 'Alter' (bei der Taufe)"),
-    ("Herkunftsort", "Wohnort-Ereignis: Ort (mit Hausnummer)"),
-    ("Herkunftsort ohne Hausnummer", "Wohnort-Ereignis: Ort (nur wenn 'Herkunftsort' leer ist)"),
-    ("Herkunftsort Hausnummer", "Wohnort-Ereignis: Hausnummer (nur wenn 'Herkunftsort' leer ist)"),
-    ("Hausnummer", "Wohnort-Ereignis: Hausnummer (nur wenn 'Herkunftsort' leer ist)"),
-    ("Herkunftsort Datum Tag", "Wohnort-Ereignis: Datum Tag"),
-    ("Herkunftsort Datum Monat", "Wohnort-Ereignis: Datum Monat"),
-    ("Herkunftsort Datum Jahr", "Wohnort-Ereignis: Datum Jahr"),
-    ("Beruf", "Berufs-Ereignis: Beschreibung"),
-    ("Berufsort", "Berufs-Ereignis: Ort"),
-    ("Beruf Datum Tag", "Berufs-Ereignis: Datum Tag"),
-    ("Beruf Datum Monat", "Berufs-Ereignis: Datum Monat"),
-    ("Beruf Datum Jahr", "Berufs-Ereignis: Datum Jahr"),
-    ("Zusatzbemerkung", "Ereignis 'Bemerkung' an der Person"),
+    ("ID", _("Attribute 'Import-ID' (links identical persons)")),
+    ("Vorname", _("First name")),
+    ("Vornamensvarianten", _("Given name of the variant (alternative name, type variant)")),
+    ("Familienname", _("Surname (married name if a birth name is given)")),
+    ("Geburtsname", _("Surname (birth name)")),
+    ("Stammname", _("Surname of the variant (alternative name, type variant)")),
+    ("Spitzname", _("Call name")),
+    ("Hofname, Vulgo", _("Family nickname")),
+    ("Nachnamenszusatz genannt", _("Surname addition 'genannt' (called)")),
+    ("Geschlecht", _("Gender")),
+    ("Religion", _("Event 'Religion'")),
+    ("Alter", _("Attribute 'Age' (at the baptism)")),
+    ("Herkunftsort", _("Residence event: place (with house number)")),
+    ("Herkunftsort ohne Hausnummer", _("Residence event: place (only if 'Herkunftsort' is empty)")),
+    ("Herkunftsort Hausnummer", _("Residence event: house number (only if 'Herkunftsort' is empty)")),
+    ("Hausnummer", _("Residence event: house number (only if 'Herkunftsort' is empty)")),
+    ("Herkunftsort Datum Tag", _("Residence event: day")),
+    ("Herkunftsort Datum Monat", _("Residence event: month")),
+    ("Herkunftsort Datum Jahr", _("Residence event: year")),
+    ("Beruf", _("Occupation event: description")),
+    ("Berufsort", _("Occupation event: place")),
+    ("Beruf Datum Tag", _("Occupation event: day")),
+    ("Beruf Datum Monat", _("Occupation event: month")),
+    ("Beruf Datum Jahr", _("Occupation event: year")),
+    ("Zusatzbemerkung", _("Event 'Bemerkung' (remark) on the person")),
 ]
 HEIRAT_ROLES = [
     ("Bräutigam", "Bräutigam"), ("Braut", "Braut"),
@@ -11912,24 +11969,24 @@ HEIRAT_ROLES = [
 ]
 # zusätzliche Spalten der Heiratstabelle (Wohnort statt Herkunftsort, Geburtsangaben)
 HEIRAT_FIELDS = [
-    ("Wohnort", "Wohnort-Ereignis: Ort (mit Hausnummer)"),
-    ("Wohnort ohne Hausnummer", "Wohnort-Ereignis: Ort (nur wenn 'Wohnort' leer ist)"),
-    ("Geburtsort", "Geburtsereignis: Ort"),
-    ("Geburtstag", "Geburtsereignis: Datum Tag"),
-    ("Geburtsmonat", "Geburtsereignis: Datum Monat"),
-    ("Geburtsjahr", "Geburtsereignis: Datum Jahr"),
-    ("jul.Kal.", "Geburtsereignis: Datum nach dem julianischen Kalender (ja/1)"),
+    ("Wohnort", _("Residence event: place (with house number)")),
+    ("Wohnort ohne Hausnummer", _("Residence event: place (only if 'Wohnort' is empty)")),
+    ("Geburtsort", _("Birth event: place")),
+    ("Geburtstag", _("Birth event: day")),
+    ("Geburtsmonat", _("Birth event: month")),
+    ("Geburtsjahr", _("Birth event: year")),
+    ("jul.Kal.", _("Birth event: date in the Julian calendar (ja/1)")),
 ]
 HEIRAT_GENERAL = [
-    ("Heirat: Tag", "Heiratsereignis: Datum Tag"),
-    ("Heirat: Monat", "Heiratsereignis: Datum Monat"),
-    ("Heirat: Jahr", "Heiratsereignis: Datum Jahr"),
-    ("Heirat: Uhrzeit", "Heiratsereignis: Attribut 'Uhrzeit'"),
-    ("Heirat: K/S", "Beschreibung des Heiratsereignisses (K = kirchlich: RELI, S = Standesamt: CIVIL, beides: RELI, CIVIL)"),
-    ("Heirat: Konfession", "Familienereignis 'Religion' (Text aus der Vorlage unter Bemerkungen)"),
-    ("Heirat: Ort", "Heiratsereignis: Ort"),
-    ("Heirat: Pfarrer", "Beteiligter 'Pfarrer (Heirat)' an Bräutigam und Braut"),
-    ("Heirat: Zusatzbemerkung", "Heiratsereignis: Ereignis 'Bemerkung' mit Datum und Ort des Ereignisses"),
+    ("Heirat: Tag", _("Marriage event: day")),
+    ("Heirat: Monat", _("Marriage event: month")),
+    ("Heirat: Jahr", _("Marriage event: year")),
+    ("Heirat: Uhrzeit", _("Marriage event: attribute 'Uhrzeit' (time)")),
+    ("Heirat: K/S", _("Description of the marriage event (K = church: RELI, S = registry office: CIVIL, both: RELI, CIVIL)")),
+    ("Heirat: Konfession", _("Family event 'Religion' (text from the template under Notes)")),
+    ("Heirat: Ort", _("Marriage event: place")),
+    ("Heirat: Pfarrer", _("Associated person 'Pfarrer (Heirat)' (priest) on groom and bride")),
+    ("Heirat: Zusatzbemerkung", _("Marriage event: event 'Bemerkung' (remark) with date and place of the event")),
 ]
 
 
@@ -11938,67 +11995,67 @@ TOD_ROLES = [
     ("Vater des Verstorbenen", "Vater des Verstorbenen"), ("Mutter des Verstorbenen", "Mutter des Verstorbenen"),
 ]
 TOD_FIELDS = [
-    ("Alter in Jahren", "Attribut 'Alter' (Jahre)"), ("Alter in Monaten", "Attribut 'Alter' (Monate)"),
-    ("Alter in Tagen", "Attribut 'Alter' (Tage)"), ("Personenstand", "Attribut 'Personenstand'"),
-    ("Sterbejahr", "Sterbeereignis: Jahr (nur Jahr bekannt)"),
-    ("Wohnort Datum Tag", "Wohnort-Ereignis: Datum Tag"), ("Wohnort Datum Monat", "Wohnort-Ereignis: Datum Monat"),
-    ("Wohnort Datum Jahr", "Wohnort-Ereignis: Datum Jahr"),
-    ("Berufsort Datum Tag", "Berufs-Ereignis: Datum Tag"), ("Berufsort Datum Monat", "Berufs-Ereignis: Datum Monat"),
-    ("Berufsort Datum Jahr", "Berufs-Ereignis: Datum Jahr"),
+    ("Alter in Jahren", _("Attribute 'Age' (years)")), ("Alter in Monaten", _("Attribute 'Age' (months)")),
+    ("Alter in Tagen", _("Attribute 'Age' (days)")), ("Personenstand", _("Attribute 'Personenstand' (marital status)")),
+    ("Sterbejahr", _("Death event: year (only the year is known)")),
+    ("Wohnort Datum Tag", _("Residence event: day")), ("Wohnort Datum Monat", _("Residence event: month")),
+    ("Wohnort Datum Jahr", _("Residence event: year")),
+    ("Berufsort Datum Tag", _("Occupation event: day")), ("Berufsort Datum Monat", _("Occupation event: month")),
+    ("Berufsort Datum Jahr", _("Occupation event: year")),
 ]
 TOD_GENERAL = [
-    ("Tod: Tag", "Sterbeereignis: Datum Tag"), ("Tod: Monat", "Sterbeereignis: Datum Monat"),
-    ("Tod: Jahr", "Sterbeereignis: Datum Jahr"), ("Tod: jul.Kal.", "Sterbeereignis: julianischer Kalender (ja/1)"),
-    ("Tod: Uhrzeit", "Sterbeereignis: Attribut 'Uhrzeit'"),
-    ("Tod: Ort ohne Hausnummer", "Sterbeereignis: Ort (nur wenn 'Tod: Ort' leer ist)"),
-    ("Tod: Hausnummer", "Sterbeereignis: Hausnummer (nur wenn 'Tod: Ort' leer ist)"),
-    ("Tod: Ort", "Sterbeereignis: Ort (mit Hausnummer)"),
-    ("Tod: Todesursache", "Sterbeereignis: Attribut 'Todesursache'"),
-    ("Tod: Zusatzbemerkung", "Sterbeereignis: Ereignis 'Bemerkung' mit Datum und Ort des Ereignisses"),
-    ("Beerdigung: Tag", "Beerdigungsereignis: Datum Tag"), ("Beerdigung: Monat", "Beerdigungsereignis: Datum Monat"),
-    ("Beerdigung: Jahr", "Beerdigungsereignis: Datum Jahr"), ("Beerdigung: Uhrzeit", "Beerdigungsereignis: Attribut 'Uhrzeit'"),
-    ("Beerdigung: jul.Kal.", "Beerdigungsereignis: julianischer Kalender (ja/1)"),
-    ("Beerdigung: Pfarrer", "Beteiligter 'Pfarrer (Beerdigung)' am Verstorbenen"),
-    ("Beerdigung: Friedhof", "Beerdigungsereignis: Beschreibung (Friedhof)"),
-    ("Beerdigung: Ort", "Beerdigungsereignis: Ort"),
-    ("Beerdigung: Zusatzbemerkung", "Beerdigungsereignis: Ereignis 'Bemerkung' mit Datum und Ort des Ereignisses"),
+    ("Tod: Tag", _("Death event: day")), ("Tod: Monat", _("Death event: month")),
+    ("Tod: Jahr", _("Death event: year")), ("Tod: jul.Kal.", _("Death event: Julian calendar (ja/1)")),
+    ("Tod: Uhrzeit", _("Death event: attribute 'Uhrzeit' (time)")),
+    ("Tod: Ort ohne Hausnummer", _("Death event: place (only if 'Tod: Ort' is empty)")),
+    ("Tod: Hausnummer", _("Death event: house number (only if 'Tod: Ort' is empty)")),
+    ("Tod: Ort", _("Death event: place (with house number)")),
+    ("Tod: Todesursache", _("Death event: attribute 'Todesursache' (cause of death)")),
+    ("Tod: Zusatzbemerkung", _("Death event: event 'Bemerkung' (remark) with date and place of the event")),
+    ("Beerdigung: Tag", _("Burial event: day")), ("Beerdigung: Monat", _("Burial event: month")),
+    ("Beerdigung: Jahr", _("Burial event: year")), ("Beerdigung: Uhrzeit", _("Burial event: attribute 'Uhrzeit' (time)")),
+    ("Beerdigung: jul.Kal.", _("Burial event: Julian calendar (ja/1)")),
+    ("Beerdigung: Pfarrer", _("Associated person 'Pfarrer (Beerdigung)' (priest) on the deceased")),
+    ("Beerdigung: Friedhof", _("Burial event: description (cemetery)")),
+    ("Beerdigung: Ort", _("Burial event: place")),
+    ("Beerdigung: Zusatzbemerkung", _("Burial event: event 'Bemerkung' (remark) with date and place of the event")),
 ]
 
 
 GENERAL_FIELDS = [
-    ("Interne Nr.", "Notiz 'Interne Nr.' an der Quellenangabe (Doppelt-Erkennung)"),
-    ("Quelle: Titel", "Quelle: Name (zusammen mit 'Quelle: Buch')"),
-    ("Quelle: Buch", "Quelle: Name (zusammen mit 'Quelle: Titel')"),
-    ("Quelle: Verfasser", "Quelle: Verfasser"),
-    ("Quelle: Ort", "Aufbewahrungsort (Archiv): Name"),
-    ("Quelle: Adresse", "Aufbewahrungsort (Archiv): Adresse"),
-    ("Quelle: Seite", "Quellenangabe: Seite (auch für das Seitenbild)"),
-    ("Quelle: Lfd.Nr.", "Quellenangabe: laufende Nummer"),
-    ("Quelle: Lfd.Nr. ohne / Nr.", "Quellenangabe: laufende Nummer (Ersatz)"),
-    ("Quelle: Text des Originaleintrages", "Notiz an der Quellenangabe (Transkription)"),
-    ("Taufe: Tag", "Taufereignis: Datum Tag"),
-    ("Taufe: Monat", "Taufereignis: Datum Monat"),
-    ("Taufe: Jahr", "Taufereignis: Datum Jahr"),
-    ("Taufe: Uhrzeit", "Taufereignis: Attribut 'Uhrzeit'"),
-    ("Taufe: Ort", "Taufereignis: Ort"),
-    ("Taufe: abweichender Ort", "Taufereignis: Ort (Ersatz)"),
-    ("Taufe: Kirche", "Taufereignis: Ort (Ersatz, wenn kein Ort angegeben)"),
-    ("Taufe: Religion", "Ereignis 'Religion' beim Täufling"),
-    ("Taufe: Pfarrer", "Beteiligter 'Pfarrer (Taufe)' am Täufling"),
-    ("Taufe: Hebamme", "Beteiligte 'Hebamme (Taufe)' am Täufling"),
-    ("Taufe: Zusatzbemerkung", "Taufereignis: Ereignis 'Bemerkung' mit Datum und Ort des Ereignisses"),
-    ("Geburt: Tag", "Geburtsereignis: Datum Tag"),
-    ("Geburt: Monat", "Geburtsereignis: Datum Monat"),
-    ("Geburt: Jahr", "Geburtsereignis: Datum Jahr"),
-    ("Geburt: Uhrzeit", "Geburtsereignis: Attribut 'Uhrzeit'"),
-    ("Geburt: Ort ohne Hausnummer", "Geburtsereignis: Ort (mit Hausnummer)"),
-    ("Geburt: Hausnummer", "Geburtsereignis: Ort (mit Hausnummer)"),
-    ("Geburt: abweichender Ort", "Geburtsereignis: Ort (ersetzt den Ort mit Hausnummer)"),
-    ("Geburt: Hebamme", "Beteiligte 'Hebamme (Geburt)' am Täufling"),
-    ("Geburt: Totgeburt?", "Geburtsereignis: Attribut Totgeburt"),
-    ("Geburt: Zusatzbemerkung", "Geburtsereignis: Ereignis 'Bemerkung' mit Datum und Ort des Ereignisses"),
-    ("Pate 3", "Pate 3 (nur Name als Text)"),
-    ("Pate 4", "Pate 4 (nur Name als Text)"),
+    ("Interne Nr.", _("Note 'Interne Nr.' on the citation (detects duplicates)")),
+    ("Quelle: Titel", _("Source: name (together with 'Quelle: Buch')")),
+    ("Quelle: Buch", _("Source: name (together with 'Quelle: Titel')")),
+    ("Quelle: Verfasser", _("Source: author")),
+    ("Quelle: Ort", _("Repository (archive): name")),
+    ("Quelle: Adresse", _("Repository (archive): address")),
+    ("Quelle: Seite", _("Citation: page (also for the page image)")),
+    ("Quelle: Lfd.Nr.", _("Citation: serial number")),
+    ("Quelle: Lfd.Nr. ohne / Nr.", _("Citation: serial number (substitute)")),
+    ("Quelle: Text des Originaleintrages", _("Note on the citation (transcription)")),
+    ("Taufe: Tag", _("Baptism event: day")),
+    ("Taufe: Monat", _("Baptism event: month")),
+    ("Taufe: Jahr", _("Baptism event: year")),
+    ("Taufe: Uhrzeit", _("Baptism event: attribute 'Uhrzeit' (time)")),
+    ("Taufe: Ort", _("Baptism event: place")),
+    ("Taufe: abweichender Ort", _("Baptism event: place (substitute)")),
+    ("Taufe: Kirche", _("Baptism event: place (substitute if no place is given)")),
+    ("Taufe: Religion", _("Event 'Religion' on the baptized child")),
+    ("Taufe: Pfarrer", _("Associated person 'Pfarrer (Taufe)' (priest) on the baptized child")),
+    ("Taufe: Hebamme", _("Associated person 'Hebamme (Taufe)' (midwife) on the baptized child")),
+    ("Taufe: Zusatzbemerkung", _("Baptism event: event 'Bemerkung' (remark) with date and place of the event")),
+    ("Geburt: Tag", _("Birth event: day")),
+    ("Geburt: Monat", _("Birth event: month")),
+    ("Geburt: Jahr", _("Birth event: year")),
+    ("Geburt: Uhrzeit", _("Birth event: attribute 'Uhrzeit' (time)")),
+    ("Geburt: Ort ohne Hausnummer", _("Birth event: place (with house number)")),
+    ("Geburt: Hausnummer", _("Birth event: place (with house number)")),
+    ("Geburt: abweichender Ort", _("Birth event: place (replaces the place with house number)")),
+    ("Geburt: Hebamme", _("Associated person 'Hebamme (Geburt)' (midwife) on the baptized child")),
+    ("Geburt: Totgeburt?", _("Birth event: attribute stillbirth")),
+    ("Geburt: Zusatzbemerkung", _("Birth event: event 'Bemerkung' (remark) with date and place of the event")),
+    ("Pate 3", _("Godparent 3 (only the name as text)")),
+    ("Pate 4", _("Godparent 4 (only the name as text)")),
 ]
 
 
@@ -12008,17 +12065,17 @@ def _build_targets():
         targets[key] = text
     for role, role_text in PERSON_ROLES:
         for field, text in PERSON_FIELDS:
-            targets["%s: %s" % (role, field)] = "%s: %s" % (role_text, text)
+            targets["%s: %s" % (role, field)] = "%s: %s" % (shown_text(role_text), text)
     for key, text in HEIRAT_GENERAL:
         targets[key] = text
     for role, role_text in HEIRAT_ROLES:
         for field, text in PERSON_FIELDS + HEIRAT_FIELDS:
-            targets["%s: %s" % (role, field)] = "%s: %s" % (role_text, text)
+            targets["%s: %s" % (role, field)] = "%s: %s" % (shown_text(role_text), text)
     for key, text in TOD_GENERAL:
         targets[key] = text
     for role, role_text in TOD_ROLES:
         for field, text in PERSON_FIELDS + HEIRAT_FIELDS + TOD_FIELDS:
-            targets["%s: %s" % (role, field)] = "%s: %s" % (role_text, text)
+            targets["%s: %s" % (role, field)] = "%s: %s" % (shown_text(role_text), text)
     return targets
 
 
@@ -12301,32 +12358,32 @@ def review_pairs(entry):
 
 
 def review_pair_label(role):
-    return {"father": _("Vater"), "mother": _("Mutter"), "family": _("Familie")}.get(role, _("Person"))
+    return {"father": _("Father"), "mother": _("Mother"), "family": _("Family")}.get(role, _("Person"))
 
 
 def review_pair_verdict(counts):
     """Kurzurteil über ein verglichenes Paar für die Auswahlliste: weicht ab / ähnlich / gleich."""
     counts = counts or {}
     if counts.get("diff"):
-        return _("weicht ab")
+        return _("differs")
     if counts.get("similar"):
-        return _("ähnlich")
+        return _("similar")
     if counts.get("same"):
-        return _("gleich")
-    return _("nichts zu vergleichen")
+        return _("identical")
+    return _("nothing to compare")
 
 
 REVIEW_ORDER = ["name", "gender", "gid", "birth", "death", "marriage", "occupation", "residence"]
-REVIEW_EVENT_LABELS = {"birth": _N("Geburt / Taufe"), "death": _N("Tod / Beerdigung"), "marriage": _N("Heirat"),
-                       "occupation": _N("Beruf"), "residence": _N("Wohnort")}
+REVIEW_EVENT_LABELS = {"birth": N_("Birth / baptism"), "death": N_("Death / burial"), "marriage": N_("Marriage"),
+                       "occupation": N_("Occupation"), "residence": N_("Residence")}
 REVIEW_LATE = ["father", "mother", "spouses", "children", "godchildren", "godparents", "source"]
-REVIEW_LABELS = {"name": _N("Name"), "gender": _N("Geschlecht"), "gid": _N("Gramps-ID"),
-                 "father": _N("Vater"), "mother": _N("Mutter"), "spouses": _N("Ehepartner"),
-                 "children": _N("Kinder"), "children_family": _N("Kinder (Geschwister, werden nicht verschmolzen)"),
-                 "children_person": _N("Kinder (nur Anzeige, zählen nicht als Abweichung)"),
-                 "godchildren": _N("Pate / Zeuge bei"),
-                 "godparents": _N("Paten / Zeugen"), "source": _N("Quelle"),
-                 "parents_f": _N("Vater"), "parents_m": _N("Mutter"), "relation": _N("Beziehung")}
+REVIEW_LABELS = {"name": N_("Name"), "gender": N_("Gender"), "gid": N_("Gramps ID"),
+                 "father": N_("Father"), "mother": N_("Mother"), "spouses": N_("Spouse or partner"),
+                 "children": N_("Children"), "children_family": N_("Children (siblings, not merged)"),
+                 "children_person": N_("Children (display only, not counted as a difference)"),
+                 "godchildren": N_("Godparent / witness at"),
+                 "godparents": N_("Godparents / witnesses"), "source": N_("Source"),
+                 "parents_f": N_("Father"), "parents_m": N_("Mother"), "relation": N_("Relationship")}
 
 
 def _review_place(db, event):
@@ -12397,9 +12454,9 @@ def review_person_facts(db, person):
 
     handle = person.get_handle()
     names = [_review_name_item(person.get_primary_name())]
-    names += [_review_name_item(n, _("(auch) ")) for n in person.get_alternate_names()]
+    names += [_review_name_item(n, _("(also) ")) for n in person.get_alternate_names()]
     put("name", "names", names)
-    gender = {Person.MALE: _("männlich"), Person.FEMALE: _("weiblich")}.get(person.get_gender())
+    gender = {Person.MALE: _("male"), Person.FEMALE: _("female")}.get(person.get_gender())
     put("gender", "text", [{"text": gender, "key": gender}] if gender else [])
     put("gid", "info", [{"text": person.get_gramps_id()}])
     # eigene Ereignisse nach Gruppen
@@ -12492,7 +12549,7 @@ def review_person_facts(db, person):
     for ref in person.get_person_ref_list():
         item = _review_person_item(db, ref.get_reference_handle())
         if item:
-            item["text"] = "%s: %s" % (clean(ref.get_relation()) or _("Beziehung"), item["text"])
+            item["text"] = "%s: %s" % (clean(ref.get_relation()) or _("Relationship"), item["text"])
             godparents.append(item)
     put("godparents", "names", godparents)
     put("source", "info", sources[:6])
@@ -12937,12 +12994,12 @@ def find_duplicate_pairs(db, index=None, min_score=DUP_MIN_SCORE, rejected=(), m
     """Sucht in der ganzen Datenbank Paare, die dieselbe Person sein könnten. Gibt (Paare, Index) zurück; jedes
     Paar: {'a', 'b' (Handles), 'score', 'reasons'}, nach Quote sortiert. Mit since (Schnellmodus) werden nur Paare
     geprüft, bei denen mindestens eine Person seit diesem Zeitpunkt neu oder geändert ist."""
-    progress_tick(_("Die Personen werden eingelesen ..."), 0.0)    # sofort ein Anteil: der Balken pendelt nicht
+    progress_tick(_("The people are being read ..."), 0.0)    # sofort ein Anteil: der Balken pendelt nicht
     if index is None:
         with progress_span(0.0, 0.25):
             index = PersonIndex(db)
     index.db = db                                      # auch ein mitgegebenes Verzeichnis liest über den Zwischenspeicher
-    progress_tick(_("Die Namensgruppen werden gebildet ..."), 0.25)
+    progress_tick(_("Name groups are being formed ..."), 0.25)
     data = build_tree_data(db, [], {}, id_index={})
     changed = dup_changed_since(index, since) if since else None
     blocks = dup_blocks(index)
@@ -12961,7 +13018,7 @@ def find_duplicate_pairs(db, index=None, min_score=DUP_MIN_SCORE, rejected=(), m
             for handle_a, handle_b in itertools.combinations(sorted(handles), 2):
                 counter += 1
                 if counter % 200 == 0:
-                    progress_tick(_("%d von %d Paaren geprüft, %d mögliche Dubletten") % (counter, total, shown),
+                    progress_tick(_("%d of %d pairs checked, %d possible duplicates") % (counter, total, shown),
                                   counter / total)
                 pair = (handle_a, handle_b)
                 if pair in seen or pair in rejected:
@@ -12989,7 +13046,7 @@ def find_duplicate_pairs(db, index=None, min_score=DUP_MIN_SCORE, rejected=(), m
                 score, reasons, raw = tree_score_subjects(subject_a, subject_b)
                 if score > DUP_NAME_ONLY_CAP and dup_bare(subject_a) and dup_bare(subject_b):
                     score = DUP_NAME_ONLY_CAP               # nur der Name stimmt: das reicht nicht für eine sichere Quote
-                    reasons = list(reasons) + [_("nur der Name stimmt")]
+                    reasons = list(reasons) + [_("only the name matches")]
                 if score >= min_score:
                     if score >= DUP_SHOW_SCORE:
                         shown += 1
@@ -13000,7 +13057,7 @@ def find_duplicate_pairs(db, index=None, min_score=DUP_MIN_SCORE, rejected=(), m
                     elif item[:3] > top[0][:3]:
                         heapq.heapreplace(top, item)
         if DUP_RULES.get("maiden", True):
-            progress_tick(_("Frauen mit Mädchen- und Ehenamen werden verglichen ..."), 1.0)
+            progress_tick(_("Comparing women with maiden and married names ..."), 1.0)
             for item in dup_maiden_pairs(db, index, data, rejected, seen, min_score, changed):
                 counter += 1
                 if item["score"] >= DUP_SHOW_SCORE:
@@ -13090,28 +13147,28 @@ def dup_maiden_score(subject_a, subject_b, parts=None):
     if parts is None:
         parts = []
     points = 40.0
-    parts.append((_("Gleicher Vorname und gleiches Geburtsjahr"), 40.0))
-    reasons = [_("Vorname gleich"), _("Mädchenname und Ehename möglich (eine führt den Namen ihres Mannes)")]
+    parts.append((_("Same first name and same birth year"), 40.0))
+    reasons = [_("First name identical"), _("Maiden name and married name possible (one bears her husband's name)")]
     points += 10
-    parts.append((_("Eine führt den Nachnamen ihres Mannes"), 10.0))
+    parts.append((_("One bears her husband's surname"), 10.0))
     bonus, why, conflict = tree_compare_events(subject_a["evdata"], subject_b["evdata"], split=True)
     points += bonus - conflict
-    parts.append((_("Ereignisse (Datum, Ort, Beruf)"), bonus - conflict))
+    parts.append((_("Events (date, place, occupation)"), bonus - conflict))
     reasons += why
     siblings = bool(set(subject_a.get("parent_families") or ()) & set(subject_b.get("parent_families") or ()))
     if not siblings:
         bonus, why = tree_compare_parents(subject_a["parents"], subject_b["parents"])
         points += bonus
-        parts.append((_("Eltern"), bonus))
+        parts.append((_("Parents"), bonus))
         reasons += why
     bonus, why = tree_compare_spouses(subject_a["spouses"], subject_b["spouses"])
     if bonus > 0:
         points += bonus
-        parts.append((_("Ehepartner"), bonus))
+        parts.append((_("Spouse or partner"), bonus))
         reasons += why
     score = int(max(0, min(100, round(points))))
     if cap is not None and score > cap:
-        parts.append((_("Obergrenze ohne Zeitangaben"), cap - score))
+        parts.append((_("Upper limit without dates"), cap - score))
         score = cap
     return score, list(dict.fromkeys(reasons))
 
@@ -13135,7 +13192,7 @@ REVIEW_GROUP_OF = {"birth": "birth", "bap": "birth", "death": "death", "burial":
 
 
 def _review_group_labels():
-    return {"birth": _("Geburt"), "bap": _("Taufe"), "death": _("Tod"), "burial": _("Beerdigung")}
+    return {"birth": _("Birth"), "bap": _("Baptism"), "death": _("Death"), "burial": _("Burial")}
 
 
 def _node_date_text(item):
@@ -13175,12 +13232,12 @@ def review_node_facts(data, nid):
 
     names = [{"text": node["label"], "names": tree_names_of_label(node["label"])}]
     for alt in node.get("alt", []):
-        names.append({"text": _("(auch) ") + alt, "names": tree_names_of_label(alt)})
+        names.append({"text": _("(also) ") + alt, "names": tree_names_of_label(alt)})
     put("name", "names", names)
-    gender = {Person.MALE: _("männlich"), Person.FEMALE: _("weiblich")}.get(node.get("gender"))
+    gender = {Person.MALE: _("male"), Person.FEMALE: _("female")}.get(node.get("gender"))
     put("gender", "text", [{"text": gender, "key": gender}] if gender else [])
-    where = node.get("gid") or (_("Zeile %s") % ", ".join(str(n) for n in sorted(node["rows"])[:4]) if node["rows"] else "")
-    put("gid", "info", [{"text": where}] if where else [], _("Gramps-ID / Zeile"))
+    where = node.get("gid") or (_("Row %s") % ", ".join(str(n) for n in sorted(node["rows"])[:4]) if node["rows"] else "")
+    put("gid", "info", [{"text": where}] if where else [], _("Gramps ID / row"))
     for item in node.get("evdata", []):
         group = REVIEW_GROUP_OF.get(item["t"], item["t"])
         row = rows.setdefault(group, {"key": group, "mode": "event", "items": [],
@@ -13286,8 +13343,8 @@ def review_provisional_compare(db, data, entry):
 # Gleiche Vorfahren zweier Personen erkennen (Stammbaum-Ansicht und Dubletten-Suche)
 # ---------------------------------------------------------------------------
 def anc_role_text(gender, generation):
-    role = {1: _("Vater"), 0: _("Mutter")}.get(gender, _("Elternteil"))
-    return role if generation == 1 else _("%s (%d. Generation)") % (role, generation)
+    role = {1: _("Father"), 0: _("Mother")}.get(gender, _("Parent"))
+    return role if generation == 1 else _("%s (generation %d)") % (role, generation)
 
 
 def tree_ancestor_pairs(data, a, b, depth=TREE_MAX_GENERATIONS):
@@ -13349,7 +13406,7 @@ def add_ancestor_hint(data, db, nid, hits):
         if pairs:
             deepest = max(p["generation"] for p in pairs)
             hit["reasons"] = list(hit.get("reasons") or []) + [
-                _("Gleiche Vorfahren: %d Paare (bis zur %d. Generation)") % (len(pairs), deepest)]
+                _("Same ancestors: %d pairs (up to generation %d)") % (len(pairs), deepest)]
     return hits
 
 
@@ -13488,7 +13545,7 @@ def db_spouse_pairs(db, index, handle_a, handle_b, min_score=DUP_MIN_SCORE, data
                 continue
             used.update((u, v))
             gender = info_u["gender"] if info_u["gender"] in (0, 1) else info_v["gender"]
-            relation = _("Ehefrau") if gender == Person.FEMALE else _("Ehemann") if gender == Person.MALE else _("Ehepartner")
+            relation = _("Wife") if gender == Person.FEMALE else _("Husband") if gender == Person.MALE else _("Spouse or partner")
             pairs.append({"a": u, "b": v, "generation": 0, "relation": relation, "score": score, "reasons": reasons})
     return pairs
 
@@ -13526,7 +13583,7 @@ def db_child_pairs(db, index, handle_a, handle_b, min_score=DUP_MIN_SCORE, data=
                 continue
             used.update((u, v))
             gender = info_u["gender"] if info_u["gender"] in (0, 1) else info_v["gender"]
-            relation = _("Tochter") if gender == Person.FEMALE else _("Sohn") if gender == Person.MALE else _("Kind")
+            relation = _("Daughter") if gender == Person.FEMALE else _("Son") if gender == Person.MALE else _("Child")
             pairs.append({"a": u, "b": v, "generation": 90, "relation": relation, "score": score, "reasons": reasons})
     return pairs
 
@@ -13547,7 +13604,7 @@ def dup_related_pairs(db, index, handle_a, handle_b, data=None):
             if key in known or item["a"] in taken or item["b"] in taken:
                 continue
             known.add(key)
-            result.append(dict(item, relation=_("%s des Ehepartners") % item["relation"]))
+            result.append(dict(item, relation=_("%s of the spouse") % item["relation"]))
     for item in db_child_pairs(db, index, handle_a, handle_b, data=data):          # gleiche Kinder
         key = frozenset((item["a"], item["b"]))
         if key not in known:
@@ -13735,14 +13792,14 @@ def dup_backup_make(db, path=None):
         from gramps.plugins.export.exportxml import XmlWriter
         from gramps.gen.user import User
     except Exception as exc:
-        return False, _("Der Export von Gramps ist nicht verfügbar (%s).") % (str(exc) or exc.__class__.__name__)
+        return False, _("The Gramps export is not available (%s).") % (str(exc) or exc.__class__.__name__)
     path = path or dup_backup_path(db)
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         writer = XmlWriter(db, User(), 0, 1)
         writer.write(path)
         if not os.path.isfile(path) or os.path.getsize(path) <= 0:
-            return False, _("Die Sicherungsdatei ist leer geblieben.")
+            return False, _("The backup file stayed empty.")
     except Exception as exc:
         note_error("dup_backup_make")
         return False, str(exc) or exc.__class__.__name__
@@ -13809,7 +13866,7 @@ def dup_dedupe_event_refs(db, handle):
     if len(unique) == len(refs):
         return 0
     birth, death = person.get_birth_ref(), person.get_death_ref()
-    with DbTxn(_("Doppelte Ereignisverweise entfernen"), db) as trans:
+    with DbTxn(_("Remove duplicate event references"), db) as trans:
         person.set_event_ref_list(unique)
         person.set_birth_ref(None)
         person.set_death_ref(None)
@@ -13854,28 +13911,28 @@ def dup_explain_pair(db, index, handle_a, handle_b, shown_score=None, data=None)
     subject_a = tree_subject(data, db, index, handle=handle_a)
     subject_b = tree_subject(data, db, index, handle=handle_b)
     if subject_a["profile"] is None or subject_b["profile"] is None:
-        return [_("Zu einer der Personen gibt es keine vergleichbaren Namen.")]
+        return [_("One of the persons has no comparable names.")]
     parts, maiden_parts = [], []
     score, reasons, _raw = tree_score_subjects(subject_a, subject_b, parts)
     note = ""
     if dup_bare(subject_a) and dup_bare(subject_b) and score > DUP_NAME_ONLY_CAP:
-        parts.append((_("Obergrenze, wenn nur der Name bekannt ist"), DUP_NAME_ONLY_CAP - score))
+        parts.append((_("Upper limit when only the name is known"), DUP_NAME_ONLY_CAP - score))
         score = DUP_NAME_ONLY_CAP
     if shown_score is not None and score != shown_score and DUP_RULES.get("maiden", True):
         maiden_score, maiden_why = dup_maiden_score(subject_a, subject_b, maiden_parts)
         if maiden_score == shown_score:
             score, parts, reasons = maiden_score, maiden_parts, maiden_why
-            note = _("Berechnet nach der Regel für Mädchen- und Ehenamen (verschiedene Nachnamen).")
+            note = _("Calculated using the rule for maiden and married names (different surnames).")
     if shown_score is not None and score != shown_score and not note:
-        note = _("Hinweis: Die Liste zeigt %d %%; heute berechnet ergibt sich %d %% (die Suche ist älter oder die "
-                 "Regeln wurden geändert).") % (shown_score, score)
-    lines = [_("Quote %d %% setzt sich so zusammen:") % score]
+        note = _("Note: the list shows %d %%; calculated today the result is %d %% (the search is older or the rules "
+                 "were changed).") % (shown_score, score)
+    lines = [_("The score of %d %% is made up as follows:") % score]
     for label, value in parts:
         if round(value) or label == _("Name"):
             lines.append("  %+d  %s" % (round(value), label))
     if reasons:
         lines.append("")
-        lines.append(_("Gründe und Hinweise:"))
+        lines.append(_("Reasons and notes:"))
         lines.extend("  - " + reason for reason in reasons)
     if note:
         lines.append("")
@@ -13887,8 +13944,8 @@ def show_text_dialog(parent, title, text):
     """Dialog mit markierbarem Text und der Schaltfläche 'In die Zwischenablage' (für Diagnose und Quote erklären)."""
     dialog = Gtk.Dialog(title=title, transient_for=parent, modal=True)
     dialog.set_default_size(760, 480)
-    dialog.add_button(_("In die Zwischenablage"), 997)
-    dialog.add_button(_("Schließen"), Gtk.ResponseType.CLOSE)
+    dialog.add_button(_("Copy to clipboard"), 997)
+    dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
     view = Gtk.TextView()
     view.set_editable(False)
     view.set_monospace(True)
@@ -13915,14 +13972,13 @@ def plugin_info_text():
         gramps_version = "?"
     return "\n".join((
         _("Version: %s") % PLUGIN_VERSION,
-        _("Stand: %s") % PLUGIN_STAND.split(" - ", 1)[0],
-        _("Autoren: %s") % "Stefan Fleischmann, Claude (Anthropic)",
-        _("Lizenz: %s") % _("GNU General Public License (GPL), Version 2 oder später"),
-        _("Ordner: %s") % os.path.dirname(os.path.abspath(__file__)),
+        _("Status: %s") % PLUGIN_STAND.split(" - ", 1)[0],
+        _("Authors: %s") % "Stefan Fleischmann, Claude (Anthropic)",
+        _("License: %s") % _("GNU General Public License (GPL), version 2 or later"),
+        _("Folder: %s") % os.path.dirname(os.path.abspath(__file__)),
         "Gramps: %s" % gramps_version,
         "",
-        _("Dieses Plugin ist freie Software: Sie dürfen es benutzen, weitergeben und verändern. "
-          "Es kommt ohne jede Gewährleistung.")))
+        _("This plugin is free software: you may use, share and change it. It comes without any warranty.")))
 
 
 def plugin_license_text():
@@ -13932,24 +13988,35 @@ def plugin_license_text():
                   errors="replace") as handle:
             return handle.read()
     except OSError:
-        return _("Die Datei %s fehlt.") % "COPYING"
+        return _("The file %s is missing.") % "COPYING"
+
+
+def plugin_changes_text():
+    """Änderungen: auf Deutsch die ausführliche Liste aus PLUGIN_STAND, sonst die englische Datei CHANGELOG.md."""
+    if str(getattr(_trans, "lang", "") or (getattr(glocale, "language", None) or [""])[0]).startswith("de"):
+        return re.sub(r"; (?=\d\d\.\d\d\.\d{4} - )", "\n\n", PLUGIN_STAND)
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "CHANGELOG.md"), encoding="utf-8") as handle:
+            return handle.read()
+    except OSError:
+        return _("The file %s is missing.") % "CHANGELOG.md"
 
 
 def show_info_dialog(parent, title):
     """Info-Fenster beider Werkzeuge; Lizenztext und Änderungen öffnen sich auf Knopfdruck."""
     dialog = Gtk.MessageDialog(transient_for=parent, modal=True, message_type=Gtk.MessageType.INFO, text=title)
     dialog.format_secondary_text(plugin_info_text())
-    dialog.add_button(_("Lizenztext …"), 995)
-    dialog.add_button(_("Änderungen …"), 996)
-    dialog.add_button(_("Schließen"), Gtk.ResponseType.CLOSE)
+    dialog.add_button(_("License text …"), 995)
+    dialog.add_button(_("Changes …"), 996)
+    dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
     dialog.set_default_response(Gtk.ResponseType.CLOSE)
     try:
         while True:
             answer = dialog.run()
             if answer == 995:
-                show_text_dialog(dialog, _("Lizenz"), plugin_license_text())
+                show_text_dialog(dialog, _("License"), plugin_license_text())
             elif answer == 996:
-                show_text_dialog(dialog, _("Änderungen"), re.sub(r"; (?=\d\d\.\d\d\.\d{4} - )", "\n\n", PLUGIN_STAND))
+                show_text_dialog(dialog, _("Changes"), plugin_changes_text())
             else:
                 break
     finally:
@@ -13966,7 +14033,7 @@ def dup_diagnose_lines(db=None, tool_version=None):
     def add(label, value):
         lines.append("%s: %s" % (label, value))
 
-    add(_("Kirchenbuch Assistent"), "%s (%s)" % (PLUGIN_VERSION, PLUGIN_STAND[:80]))
+    add(_("Parish Register Assistant"), "%s (%s)" % (PLUGIN_VERSION, PLUGIN_STAND[:10]))
     add("Python", sys.version.split()[0] + " / " + platform.platform())
     try:
         add("GTK", "%d.%d.%d" % (Gtk.get_major_version(), Gtk.get_minor_version(), Gtk.get_micro_version()))
@@ -13981,12 +14048,12 @@ def dup_diagnose_lines(db=None, tool_version=None):
         language = str(getattr(glocale, "lang", "") or getattr(glocale, "language", [""])[0])
     except Exception:
         language = "?"
-    translated = _("Nicht gleich (merken)") != "Nicht gleich (merken)"
-    add(_("Sprache"), "%s (%s)" % (language or "?", _("Übersetzung geladen") if translated else _("Original (Deutsch)")))
+    translated = _("Not the same (remember)") != "Not the same (remember)"
+    add(_("Language"), "%s (%s)" % (language or "?", _("translation loaded") if translated else _("Original (English)")))
     for title, module, name in (("MergePersonQuery", "gramps.gen.merge.mergepersonquery", "MergePersonQuery"),
                                 ("MergeFamilyQuery", "gramps.gen.merge.mergefamilyquery", "MergeFamilyQuery"),
                                 ("MergeEventQuery", "gramps.gen.merge.mergeeventquery", "MergeEventQuery"),
-                                ("XmlWriter (Sicherung)", "gramps.plugins.export.exportxml", "XmlWriter"),
+                                (_("XmlWriter (backup)"), "gramps.plugins.export.exportxml", "XmlWriter"),
                                 ("EditPerson", "gramps.gui.editors", "EditPerson")):
         try:
             __import__(module, fromlist=[name])
@@ -13994,34 +14061,34 @@ def dup_diagnose_lines(db=None, tool_version=None):
         except Exception as exc:
             ok = False
             title += " (%s)" % exc.__class__.__name__
-        add(title, _("vorhanden") if ok else _("FEHLT"))
+        add(title, _("available") if ok else _("MISSING"))
     if db is not None:
-        for label, getter in ((_("Personen"), "get_number_of_people"), (_("Familien"), "get_number_of_families"),
-                              (_("Ereignisse"), "get_number_of_events")):
+        for label, getter in ((_("Persons"), "get_number_of_people"), (_("Families"), "get_number_of_families"),
+                              (_("Events"), "get_number_of_events")):
             try:
                 add(label, getattr(db, getter)())
             except Exception:
                 add(label, "?")
-        add(_("Datenbank"), dup_db_key(db))
+        add(_("Database"), dup_db_key(db))
     folder = os.path.dirname(catalog_path())
     try:
         probe = os.path.join(folder, ".kirchenbuch_probe")
         with open(probe, "w", encoding="utf-8") as handle:
             handle.write("x")
         os.remove(probe)
-        writable = _("ja")
+        writable = _("yes")
     except OSError:
-        writable = _("NEIN")
-    add(_("Ordner der Merkdateien (beschreibbar: %s)") % writable, folder)
+        writable = _("NO")
+    add(_("Folder of the saved files (writable: %s)") % writable, folder)
     for name in ("kirchenbuch_nicht_gleich.json", "kirchenbuch_doppelte_suche.json", "kirchenbuch_doppelte_regeln.json",
                  "kirchenbuch_fenster.json", "kirchenbuch_tabellenmuster.json", "kirchenbuch_vornamen.json",
                  "kirchenbuch_religionen.json", "kirchenbuch_bemerkungen.json", "kirchenbuch_filter.json"):
         path = os.path.join(folder, name)
-        add("  " + name, _("%d Byte") % os.path.getsize(path) if os.path.isfile(path) else _("nicht vorhanden"))
-    add(_("Regeln"), _("Toleranz %d Jahr(e), Mädchen-/Ehename %s, Mindestquote %d %%") % (
+        add("  " + name, _("%d bytes") % os.path.getsize(path) if os.path.isfile(path) else _("not present"))
+    add(_("Rules"), _("Tolerance %d year(s), maiden/married name %s, minimum score %d %%") % (
         TIME_PAIR_SLACK, DUP_RULES.get("maiden"), DUP_MIN_SCORE))
     errors = error_log_lines()
-    lines.append(_("Übergangene Fehler: %d") % len(errors) if errors else _("Übergangene Fehler: keine"))
+    lines.append(_("Skipped errors: %d") % len(errors) if errors else _("Skipped errors: none"))
     lines.extend("  " + line for line in errors[:60])
     return lines
 
@@ -14383,9 +14450,9 @@ def update_proposals(db, entries, parsed, id_index, notes):
             replaced.add(key)
     in_links = {k for link in PARENT_LINKS[kind] for k in link}
     for key in sorted(replaced - in_links):
-        notes.append(_("Zeile %d: %s soll laut Abgleich eine andere Person sein - das wird nicht "
-                       "automatisch geändert, bitte in Gramps von Hand verbinden.")
-                     % (number, role_label(key)))
+        notes.append(_("Row %d: according to the matching, %s should be a different person - this is not changed "
+                       "automatically, please link it by hand in Gramps.")
+                     % (number, shown_text(role_label(key))))
 
     def add(**kw):
         kw.setdefault("hint", "")
@@ -14417,15 +14484,15 @@ def update_proposals(db, entries, parsed, id_index, notes):
                 continue
         manual = src is not None and now != src
         if entry.get("origin") == "neu":
-            add(art=_("Name"), what=role_label(key), old=now, new=new, op="name", gid=entry["id"],
+            add(art=_("Name"), what=shown_text(role_label(key)), old=now, new=new, op="name", gid=entry["id"],
                 first=first, surname=surname, spec=spec, entry=entry, key=key,
                 default=src is not None and not manual,
-                hint=_("in Gramps seit dem Schreiben geändert") if manual else
-                (_("Stand beim Schreiben unbekannt") if src is None else ""))
+                hint=_("changed in Gramps since writing") if manual else
+                (_("state at writing unknown") if src is None else ""))
         else:
-            add(art=_("Weiterer Name"), what=role_label(key), old=now, new=new, op="alt_name", gid=entry["id"],
+            add(art=_("Additional name"), what=shown_text(role_label(key)), old=now, new=new, op="alt_name", gid=entry["id"],
                 first=first, surname=surname, spec=spec, entry=entry, key=key, default=src is not None,
-                hint=_("Person gab es schon, der Name wird als weiterer Name ergänzt"))
+                hint=_("The person already existed; the name is added as an additional name"))
 
     # -- Ereignisse
     for entry in entries:
@@ -14440,7 +14507,7 @@ def update_proposals(db, entries, parsed, id_index, notes):
             continue
         src = entry.get("src")
         shared = entry.get("origin") != "neu" or len([t for t in now["owner"].split(",") if t.strip()]) > 1
-        for field, title in (("text", _("Beschreibung")), ("date", _("Datum")), ("place", _("Ort"))):
+        for field, title in (("text", _("Description")), ("date", _("Date")), ("place", _("Place"))):
             new = exp[field]
             if not new:
                 continue
@@ -14455,12 +14522,12 @@ def update_proposals(db, entries, parsed, id_index, notes):
                                               if field == "place" else now[field] == src.get(field))
             hints = []
             if shared:
-                hints.append(_("Ereignis war schon vorhanden oder gehört mehreren Personen"))
+                hints.append(_("Event already existed or belongs to several people"))
             if manual:
-                hints.append(_("in Gramps seit dem Schreiben geändert"))
+                hints.append(_("changed in Gramps since writing"))
             if src is None:
-                hints.append(_("Stand beim Schreiben unbekannt"))
-            add(art=_("Ereignis"), what="%s: %s" % (entry.get("role", ""), title), old=now[field], new=new,
+                hints.append(_("state at writing unknown"))
+            add(art=_("Event"), what="%s: %s" % (shown_text(entry.get("role", "")), title), old=now[field], new=new,
                 op="event", gid=entry["id"], field=field, value=exp["date_obj"] if field == "date" else new,
                 entry=entry, slot=slot, default=src is not None and not shared and not manual,
                 hint="; ".join(hints))
@@ -14479,9 +14546,9 @@ def update_proposals(db, entries, parsed, id_index, notes):
         for key in (child_key, father_key, mother_key):
             wanted[key] = known_handle(row_spec(parsed, key), id_index) or current[key]
         if wanted[child_key] != current[child_key]:
-            notes.append(_("Zeile %d: %s soll laut Abgleich eine andere Person sein - das wird nicht "
-                           "automatisch geändert, bitte in Gramps von Hand verbinden.")
-                         % (number, role_label(child_key)))
+            notes.append(_("Row %d: according to the matching, %s should be a different person - this is not changed "
+                           "automatically, please link it by hand in Gramps.")
+                         % (number, shown_text(role_label(child_key))))
             continue
         if (wanted[father_key], wanted[mother_key]) == (current[father_key], current[mother_key]):
             continue
@@ -14494,8 +14561,8 @@ def update_proposals(db, entries, parsed, id_index, notes):
                 old_family = family
                 break
         if old_family is None:
-            notes.append(_("Zeile %d: %s steht in Gramps nicht mehr in der ursprünglichen Familie, "
-                           "die Familienzuordnung wird nicht geändert.") % (number, role_label(child_key)))
+            notes.append(_("Row %d: %s is no longer in the original family in Gramps; the family assignment is not "
+                           "changed.") % (number, shown_text(role_label(child_key))))
             continue
         if wanted[father_key] is None and wanted[mother_key] is None:
             continue
@@ -14503,15 +14570,14 @@ def update_proposals(db, entries, parsed, id_index, notes):
         own = bool(family_entry and family_entry.get("origin") == "neu")
         old_text = "%s + %s" % (_person_text(db, current[father_key]), _person_text(db, current[mother_key]))
         new_text = "%s + %s" % (_person_text(db, wanted[father_key]), _person_text(db, wanted[mother_key]))
-        add(art=_("Familie"), what=_("%s: Eltern") % role_label(child_key), old=old_text, new=new_text,
+        add(art=_("Family"), what=_("%s: parents") % shown_text(role_label(child_key)), old=old_text, new=new_text,
             op="family", gid=old_family.get_gramps_id(), child=current[child_key],
             old_family=old_family.handle, father=wanted[father_key], mother=wanted[mother_key],
             roles={father_key: wanted[father_key], mother_key: wanted[mother_key]},
             child_key=child_key, entry=family_entry, default=own,
-            hint=(_("Das Kind wird aus der bisherigen Familie genommen und der neuen zugeordnet; "
-                    "die bisherige Familie bleibt bestehen") if own else
-                  _("Die bisherige Familie war schon vorhanden und kann weitere Kinder haben; das Kind wird aus "
-                    "ihr genommen")))
+            hint=(_("The child is removed from the previous family and assigned to the new one; the previous family "
+                    "remains") if own else
+                  _("The previous family already existed and may have other children; the child is removed from it")))
     return out
 
 
@@ -14579,10 +14645,10 @@ def apply_update(db, writer, proposals, cit_of):
                 new_family = writer.link_family(p["father"], p["mother"], p["child"], cit_of(p["rowkey"]))
                 families.append((p, new_family))
             p["done"] = True
-            lines.append(_("Zeile %d: %s - %s geändert.") % (p["row"], p["what"], p["art"]))
+            lines.append(_("Row %d: %s - %s changed.") % (p["row"], p["what"], p["art"]))
         except Exception:
             p["done"] = False
-            lines.append(_("FEHLER bei Zeile %d (%s):\n%s") % (p["row"], p["what"], traceback.format_exc()))
+            lines.append(_("ERROR in row %d (%s):\n%s") % (p["row"], p["what"], traceback.format_exc()))
     return lines, families
 
 
@@ -14614,7 +14680,7 @@ def record_update(db, proposals, families, entries, before_families):
                 continue
             if holder is not None:
                 holder["rolekey"] = ""
-                holder["role"] = "%s (%s)" % (holder.get("role", ""), _("ersetzt"))
+                holder["role"] = "%s (%s)" % (holder.get("role", ""), _("replaced"))
             now = snapshot_object(db, "Person", gid)
             fresh = dict(base, kind="Person", role=role_label(key), rolekey=key, id=gid, origin="vorhanden",
                          old=dict(blank), mark="geändert", src={"text": now["text"]})
@@ -14963,8 +15029,8 @@ class PageAssistant:
 START_CSV = 1
 START_NEW = 2
 START_HOUSE = 3
-HOUSE_TEXT = _N("Liest ein ausgewertetes Häuserbuch oder Grundbuch (Excel) nach Gramps ein: Häuser mit datierten Namen, Besitzer, "
-                "Erben und Familien.")
+HOUSE_TEXT = N_("Imports a transcribed house book or land register (Excel) into Gramps: houses with dated names, "
+                "owners, heirs and families.")
 
 TEMPLATE_SOURCE = ["Quelle: Titel", "Quelle: Verfasser", "Quelle: Buch", "Quelle: Ort", "Quelle: Adresse",
                    "Quelle: Seite", "Quelle: Lfd.Nr.", "Quelle: Text des Originaleintrages"]
@@ -15062,10 +15128,10 @@ def template_headers(kind, short=False):
     raise ValueError(kind)
 
 
-TEMPLATES = [("taufe", False, _N("Taufen (vollständig)")), ("taufe", True, _N("Taufen (kurz)")),
-             ("heirat", False, _N("Trauungen (vollständig)")), ("heirat", True, _N("Trauungen (kurz)")),
-             ("tod", False, _N("Sterbefälle / Beerdigungen (vollständig)")),
-             ("tod", True, _N("Sterbefälle / Beerdigungen (kurz)"))]
+TEMPLATES = [("taufe", False, N_("Baptisms (full)")), ("taufe", True, N_("Baptisms (short)")),
+             ("heirat", False, N_("Marriages (full)")), ("heirat", True, N_("Marriages (short)")),
+             ("tod", False, N_("Deaths / burials (full)")),
+             ("tod", True, N_("Deaths / burials (short)"))]
 
 
 def template_title_for(names):
@@ -15209,20 +15275,21 @@ def is_house_book(path):
 def ask_start_choice(parent):
     """Startfrage: 'csv' (CSV/Excel-Datei importieren), 'new' (neue Tabelle erfassen), 'house' (Häuserbuch einlesen)
     oder None (später entscheiden)."""
-    dialog = Gtk.Dialog(title=_("Kirchenbuch Assistent"), transient_for=parent, modal=True)
-    dialog.add_button(_("Später entscheiden"), Gtk.ResponseType.CANCEL)
+    dialog = Gtk.Dialog(title=_("Parish Register Assistant"), transient_for=parent, modal=True)
+    dialog.add_button(_("Decide later"), Gtk.ResponseType.CANCEL)
     area = dialog.get_content_area()
     area.set_border_width(14)
     area.set_spacing(10)
     head = Gtk.Label(xalign=0)
-    head.set_markup("<big><b>%s</b></big>" % GLib.markup_escape_text(_("Was möchten Sie tun?")))
+    head.set_markup("<big><b>%s</b></big>" % GLib.markup_escape_text(_("What would you like to do?")))
     area.pack_start(head, False, False, 0)
     for response, title, text in (
-            (START_CSV, _("CSV/Excel-Datei importieren"),
-             _("Eine vorhandene CSV-Datei, Excel-Mappe oder OpenOffice/LibreOffice-Tabelle (.ods) öffnen, abgleichen und nach Gramps übertragen.")),
-            (START_NEW, _("Neue Tabelle zum Erfassen"),
-             _("Daten aus einem Kirchenbuch neu eintippen. Als Nächstes legen Sie die Spalten fest.")),
-            (START_HOUSE, _("Häuserbuch einlesen"), _(HOUSE_TEXT))):
+            (START_CSV, _("Import CSV/Excel file"),
+             _("Open an existing CSV file, Excel workbook or OpenOffice/LibreOffice spreadsheet (.ods), match it and "
+               "transfer it to Gramps.")),
+            (START_NEW, _("New table for data entry"),
+             _("Type in data from a parish register. Next you define the columns.")),
+            (START_HOUSE, _("Import house book"), _(HOUSE_TEXT))):
         button = Gtk.Button()
         label = Gtk.Label(xalign=0)
         label.set_markup("<b>%d   %s</b>\n%s" % (response, GLib.markup_escape_text(title), GLib.markup_escape_text(text)))
@@ -15252,25 +15319,25 @@ def ask_start_choice(parent):
 
 def pick_columns(parent, used):
     """Auswahl aus allen bekannten Spaltennamen (mit Suche). Gibt die gewählten Namen in Listenreihenfolge zurück."""
-    dialog = Gtk.Dialog(title=_("Spalten aus der Liste wählen"), transient_for=parent, modal=True)
+    dialog = Gtk.Dialog(title=_("Choose columns from the list"), transient_for=parent, modal=True)
     dialog.set_default_size(760, 560)
-    dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-    dialog.add_button(_("Hinzufügen"), Gtk.ResponseType.OK)
+    dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+    dialog.add_button(_("Add"), Gtk.ResponseType.OK)
     area = dialog.get_content_area()
     area.set_border_width(8)
     area.set_spacing(6)
-    hint = Gtk.Label(label=_("Das sind alle Spaltennamen, die der Import in Gramps versteht. Suchen Sie z. B. nach "
-                             "'Pate 2' oder 'Beruf'. Mehrere Zeilen lassen sich mit Strg oder Umschalt markieren."),
+    hint = Gtk.Label(label=_("These are all column names the import into Gramps understands. Search for e.g. 'Pate "
+                             "2' or 'Beruf'. Select several rows with Ctrl or Shift."),
                      xalign=0)
     hint.set_line_wrap(True)
     area.pack_start(hint, False, False, 0)
     entry = Gtk.SearchEntry()
-    entry.set_placeholder_text(_("Suchen …"))
+    entry.set_placeholder_text(_("Search …"))
     area.pack_start(entry, False, False, 0)
     store = Gtk.ListStore(str, str, str)
     view = Gtk.TreeView(model=store)
     view.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
-    for number, (title, width) in enumerate(((_("In Tabelle"), 70), (_("Spaltenname"), 260), (_("Ziel in Gramps"), 380))):
+    for number, (title, width) in enumerate(((_("In table"), 70), (_("Column name"), 260), (_("Target in Gramps"), 380))):
         column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=number)
         column.set_resizable(True)
         column.set_min_width(width)
@@ -15336,11 +15403,10 @@ class NewTableDialog:
             target = header_target(name)
             self.store.append([str(number + 1), name, target or NO_TARGET_TEXT, not target])
         count = len(self.plan.names)
-        text = _("%d Spalten, davon %d mit Ziel in Gramps. Die übrigen bleiben in der Tabelle, werden aber nicht "
-                 "übertragen.") % (count, self.plan.recognized())
+        text = _("%d columns, %d of them with a target in Gramps. The others stay in the table but are not transferred.") % (count, self.plan.recognized())
         double = self.plan.duplicates()
         if double:
-            text += "  " + _("Doppelt vorhanden: %s") % ", ".join(double[:4])
+            text += "  " + _("Duplicated: %s") % ", ".join(double[:4])
         self.status.set_text(text)
         if select:
             self._select(select)
@@ -15350,12 +15416,11 @@ class NewTableDialog:
         if not self.plan.names:
             return True
         box = Gtk.MessageDialog(transient_for=self.dialog, modal=True, message_type=Gtk.MessageType.QUESTION,
-                                text=_("Es sind schon Spalten festgelegt."))
-        box.format_secondary_text(_("Sollen die vorhandenen Spalten ersetzt werden oder sollen die neuen angehängt "
-                                    "werden?"))
-        box.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        box.add_button(_("Anhängen"), Gtk.ResponseType.NO)
-        box.add_button(_("Ersetzen"), Gtk.ResponseType.YES)
+                                text=_("Columns have already been defined."))
+        box.format_secondary_text(_("Should the existing columns be replaced or the new ones appended?"))
+        box.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        box.add_button(_("Append"), Gtk.ResponseType.NO)
+        box.add_button(_("Replace"), Gtk.ResponseType.YES)
         answer = box.run()
         box.destroy()
         return {Gtk.ResponseType.YES: True, Gtk.ResponseType.NO: False}.get(answer)
@@ -15370,17 +15435,17 @@ class NewTableDialog:
 
     # -- Aktionen -------------------------------------------------------------
     def _paste_headers(self, *args):
-        box = Gtk.Dialog(title=_("Überschriften aus Excel einfügen"), transient_for=self.dialog, modal=True)
+        box = Gtk.Dialog(title=_("Paste headings from Excel"), transient_for=self.dialog, modal=True)
         box.set_default_size(640, 360)
-        box.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        box.add_button(_("Anhängen"), Gtk.ResponseType.NO)
-        box.add_button(_("Ersetzen"), Gtk.ResponseType.YES)
+        box.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        box.add_button(_("Append"), Gtk.ResponseType.NO)
+        box.add_button(_("Replace"), Gtk.ResponseType.YES)
         area = box.get_content_area()
         area.set_border_width(8)
         area.set_spacing(6)
-        info = Gtk.Label(label=_("In Excel die Kopfzeile (die Zellen mit den Überschriften) markieren, kopieren (Strg+C) "
-                                 "und hier einfügen (Strg+V). Eine Spalte mit Überschriften untereinander oder eine "
-                                 "Zeile mit Semikolons geht ebenfalls."), xalign=0)
+        info = Gtk.Label(label=_("In Excel select the header row (the cells with the headings), copy it (Ctrl+C) and "
+                                 "paste it here (Ctrl+V). A column of headings one below the other or a line with "
+                                 "semicolons works too."), xalign=0)
         info.set_line_wrap(True)
         area.pack_start(info, False, False, 0)
         text_view = Gtk.TextView()
@@ -15404,7 +15469,7 @@ class NewTableDialog:
             return
         names = parse_header_text(text)
         if not names:
-            self._message(_("Im eingefügten Text wurden keine Überschriften gefunden."))
+            self._message(_("No headings were found in the pasted text."))
             return
         self.template_name = ""
         self._apply(names, answer == Gtk.ResponseType.YES)
@@ -15436,13 +15501,13 @@ class NewTableDialog:
             self._refresh(positions)
 
     def _custom(self, *args):
-        box = Gtk.Dialog(title=_("Eigene Spalte"), transient_for=self.dialog, modal=True)
-        box.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
+        box = Gtk.Dialog(title=_("Custom column"), transient_for=self.dialog, modal=True)
+        box.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         box.add_button("OK", Gtk.ResponseType.OK)
         area = box.get_content_area()
         area.set_border_width(10)
         area.set_spacing(6)
-        area.pack_start(Gtk.Label(label=_("Name der neuen Spalte (mehrere durch Semikolon trennen):"), xalign=0),
+        area.pack_start(Gtk.Label(label=_("Name of the new column (separate several with semicolons):"), xalign=0),
                         False, False, 0)
         entry = Gtk.Entry()
         entry.set_width_chars(46)
@@ -15485,34 +15550,33 @@ class NewTableDialog:
 
     # -- Fenster --------------------------------------------------------------
     def run(self):
-        dialog = Gtk.Dialog(title=_("Neue Tabelle: Spalten festlegen"), transient_for=self.parent, modal=True)
+        dialog = Gtk.Dialog(title=_("New table: define columns"), transient_for=self.parent, modal=True)
         self.dialog = dialog
         dialog.set_default_size(960, 640)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Tabelle anlegen"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Create table"), Gtk.ResponseType.OK)
         area = dialog.get_content_area()
         area.set_border_width(8)
         area.set_spacing(6)
         info = Gtk.Label(label=_(
-            "Legen Sie fest, welche Spalten die Tabelle haben soll. Sie können die Überschriften aus Excel einfügen, "
-            "eine Standardvorlage nehmen, Spalten aus der Liste aller bekannten Spalten wählen oder eigene Namen "
-            "eintragen. Die Überschrift lässt sich durch Doppelklick ändern. Spalten mit bekanntem Namen werden "
-            "später nach Gramps übertragen."), xalign=0)
+            "Define which columns the table should have. You can paste the headings from Excel, use a standard "
+            "template, choose columns from the list of all known columns or enter your own names. Double-click a "
+            "heading to change it. Columns with a known name are later transferred to Gramps."), xalign=0)
         info.set_line_wrap(True)
         area.pack_start(info, False, False, 0)
         bar = Gtk.Box(spacing=4)
         for text, handler, tip in (
-                (_("Aus Excel einfügen …"), self._paste_headers,
-                 _("Fügt die Überschriften aus der Zwischenablage ein (Kopfzeile aus Excel kopieren).")),
-                (_("Vorlage ▾"), self._template_menu,
-                 _("Standard-Überschriften für Taufen, Trauungen und Sterbefälle, vollständig oder kurz.")),
-                (_("Spalten aus Liste …"), self._pick,
-                 _("Alle Spaltennamen, die der Import kennt, mit Suche.")),
-                (_("Eigene Spalte …"), self._custom, _("Fügt eine Spalte mit frei gewähltem Namen ein.")),
-                (_("Entfernen"), self._remove, _("Entfernt die markierten Spalten.")),
-                (_("Nach oben"), lambda *a: self._move(-1), _("Verschiebt die markierten Spalten nach oben.")),
-                (_("Nach unten"), lambda *a: self._move(1), _("Verschiebt die markierten Spalten nach unten.")),
-                (_("Alle löschen"), self._clear, _("Entfernt alle Spalten."))):
+                (_("Paste from Excel …"), self._paste_headers,
+                 _("Inserts the headings from the clipboard (copy the header row from Excel).")),
+                (_("Template ▾"), self._template_menu,
+                 _("Standard headings for baptisms, marriages and deaths, full or short.")),
+                (_("Columns from list …"), self._pick,
+                 _("All column names the import knows, with search.")),
+                (_("Custom column …"), self._custom, _("Inserts a column with a name of your choice.")),
+                (_("Remove"), self._remove, _("Removes the selected columns.")),
+                (_("Move up"), lambda *a: self._move(-1), _("Moves the selected columns up.")),
+                (_("Move down"), lambda *a: self._move(1), _("Moves the selected columns down.")),
+                (_("Delete all"), self._clear, _("Removes all columns."))):
             button = Gtk.Button(label=text)
             button.set_tooltip_text(tip)
             button.connect("clicked", handler)
@@ -15525,19 +15589,19 @@ class NewTableDialog:
         number_renderer = Gtk.CellRendererText()
         number_renderer.set_property("xalign", 1.0)
         number_renderer.set_property("foreground", "#777777")
-        column = Gtk.TreeViewColumn(_("Nr."), number_renderer, text=0)
+        column = Gtk.TreeViewColumn(_("No."), number_renderer, text=0)
         column.set_min_width(50)
         self.view.append_column(column)
         name_renderer = Gtk.CellRendererText()
         name_renderer.set_property("editable", True)
         name_renderer.connect("edited", self._on_edited)
-        column = Gtk.TreeViewColumn(_("Überschrift"), name_renderer, text=1)
+        column = Gtk.TreeViewColumn(_("Heading"), name_renderer, text=1)
         column.set_resizable(True)
         column.set_min_width(300)
         self.view.append_column(column)
         target_renderer = Gtk.CellRendererText()
         target_renderer.set_property("foreground", "#888888")             # grau, wenn Gramps die Spalte nicht kennt
-        column = Gtk.TreeViewColumn(_("Ziel in Gramps"), target_renderer, text=2)
+        column = Gtk.TreeViewColumn(_("Target in Gramps"), target_renderer, text=2)
         column.add_attribute(target_renderer, "foreground-set", 3)
         column.set_resizable(True)
         self.view.append_column(column)
@@ -15556,7 +15620,7 @@ class NewTableDialog:
             if answer != Gtk.ResponseType.OK:
                 break
             if not self.plan.names:
-                self._message(_("Bitte mindestens eine Spalte festlegen."))
+                self._message(_("Please define at least one column."))
                 continue
             result = {"header": list(self.plan.names),
                       "name": self.template_name or template_title_for(self.plan.names)}
@@ -15637,7 +15701,7 @@ def hint_candidates(parsed, key, others, index=None, id_index=None, limit=HINT_L
             if score >= MIN_PROPOSAL:
                 hits.append({"kind": "row", "score": score, "reasons": reasons, "row": number,
                              "role": key_role(other, key2),
-                             "text": _("Zeile %d, %s: %s") % (number + 1, role_label(key2), describe_spec(spec2))})
+                             "text": _("Row %d, %s: %s") % (number + 1, shown_text(role_label(key2)), describe_spec(spec2))})
     hits.sort(key=lambda hit: (-hit["score"], hit["kind"] != "db"))
     return hits[:limit], len(hits)
 
@@ -15672,9 +15736,9 @@ def form_field_label(label, surname_field=None):
     """Beschriftung eines Feldes im Eingabeformular. Die Spalten für die Schreibweise aus dem Buch heißen dort
     'Vorname, Variante' und '<Geburtsname|Familienname>, Variante'; alle anderen behalten den Namen der Spalte."""
     if label == "Vornamensvarianten":
-        return _("%s, Variante") % "Vorname"
+        return _("%s, variant") % "Vorname"
     if label == "Stammname":
-        return _("%s, Variante") % (surname_field or "Nachname")
+        return _("%s, variant") % (surname_field or "Nachname")
     return label
 
 
@@ -15741,7 +15805,7 @@ class EntryForm:
 
     def _build(self):
         tool = self.tool
-        window = Gtk.Window(title=_("Eingabeformular"))
+        window = Gtk.Window(title=_("Entry form"))
         try:
             window.set_transient_for(getattr(tool, "window", None))
         except Exception:
@@ -15776,8 +15840,9 @@ class EntryForm:
                 grid.attach(Gtk.Label(label=form_field_label(label, surname_field), xalign=1), 0, row, 1, 1)
                 entry = self._new_entry(index)
                 if label in ("Vornamensvarianten", "Stammname"):
-                    entry.set_tooltip_text(_("So steht der Name im Buch. Das Feld füllt sich beim Eintippen von selbst, "
-                                             "wenn der Name in den Namenslisten als Variante steht."))
+                    entry.set_tooltip_text(_("This is how the name is written in the parish register. The field "
+                                             "fills in by itself when you type a name that is listed as a variant in "
+                                             "the name lists."))
                 grid.attach(entry, 1, row, 1, 1)
                 self.entries[index] = entry
                 if first is None:
@@ -15785,7 +15850,7 @@ class EntryForm:
             page.pack_start(grid, False, False, 0)
             scroll = Gtk.ScrolledWindow()
             scroll.add(page)
-            self.stack.add_titled(scroll, "s%d" % number, _("Weitere Spalten") if title == FORM_OTHER else title)
+            self.stack.add_titled(scroll, "s%d" % number, _("Other columns") if title == FORM_OTHER else title)
             self.pages.append((fields, name_label, first))
             self.titles.append(title)
         middle = Gtk.Box(spacing=8)
@@ -15799,15 +15864,15 @@ class EntryForm:
             note_error('_build')
         nav = Gtk.Box(spacing=4)
         for text, handler, tip in (
-                (_("◀ Vorherige Zeile"), lambda *a: self.step(-1), _("Wechselt zur vorherigen Zeile (Strg+Bild ↑)")),
-                (_("Nächste Zeile ▶"), lambda *a: self.step(1), _("Wechselt zur nächsten Zeile (Strg+Bild ↓)")),
-                (_("Neue Zeile"), lambda *a: self.new_row(),
-                 _("Fügt am Ende eine neue Zeile ein. Die Quelle wird von der letzten Zeile übernommen (Strg+N)"))):
+                (_("◀ Previous row"), lambda *a: self.step(-1), _("Goes to the previous row (Ctrl+Page Up)")),
+                (_("Next row ▶"), lambda *a: self.step(1), _("Goes to the next row (Ctrl+Page Down)")),
+                (_("New row"), lambda *a: self.new_row(),
+                 _("Adds a new row at the end. The source is carried over from the last row (Ctrl+N)."))):
             button = Gtk.Button(label=text)
             button.set_tooltip_text(tip)
             button.connect("clicked", handler)
             nav.pack_start(button, False, False, 0)
-        close = Gtk.Button(label=_("Schließen"))
+        close = Gtk.Button(label=_("Close"))
         close.connect("clicked", lambda *a: self.close())
         nav.pack_end(close, False, False, 0)
         outer.pack_start(nav, False, False, 0)
@@ -15825,14 +15890,14 @@ class EntryForm:
     def _build_hint(self, outer):
         """Bereich 'Mögliche gleiche Personen' unter den Feldern: Treffer aus den anderen Zeilen und, wenn eingeschaltet,
         aus Gramps."""
-        frame = Gtk.Frame(label=_("Mögliche gleiche Personen"))
+        frame = Gtk.Frame(label=_("Possibly the same persons"))
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         inner.set_border_width(6)
-        self.gramps_check = Gtk.CheckButton(label=_("Auch in Gramps suchen"))
+        self.gramps_check = Gtk.CheckButton(label=_("Also search in Gramps"))
         self.gramps_check.set_tooltip_text(
-            _("Liest beim ersten Einschalten den Personenbestand von Gramps ein. Bei großen Beständen dauert das einige "
-              "Minuten, danach geht die Suche schnell. Ausgeschaltet werden nur die anderen Zeilen dieser Tabelle "
-              "durchsucht."))
+            _("Reads the persons in Gramps the first time you switch it on. With large databases this takes a few "
+              "minutes; after that the search is fast. When switched off, only the other rows of this table are "
+              "searched."))
         self.gramps_check.set_active(bool(read_window_state().get("hint_gramps", False)))
         self.gramps_check.connect("toggled", self._on_gramps_toggled)
         inner.pack_start(self.gramps_check, False, False, 0)
@@ -15865,7 +15930,7 @@ class EntryForm:
         try:
             self.run_hint()
         except Exception:
-            self.tool.log(_("Der Hinweis auf mögliche gleiche Personen ist fehlgeschlagen:\n%s") % traceback.format_exc())
+            self.tool.log(_("The hint about possibly identical persons failed:\n%s") % traceback.format_exc())
         return False
 
     def run_hint(self):
@@ -15892,10 +15957,10 @@ class EntryForm:
             self.hint_list.pack_start(label, False, False, 0)
 
         if state == "kein Nachname":
-            add_label(_("Für die Suche fehlt der Nachname."))
+            add_label(_("The surname is missing for the search."))
         elif state == "ok" and not hits:
-            add_label(_("Keine möglichen gleichen Personen gefunden.") +
-                      ("" if gramps else " " + _("Gramps wird nicht durchsucht.")))
+            add_label(_("No possibly identical persons found.") +
+                      ("" if gramps else " " + _("Gramps is not being searched.")))
         elif state == "ok":
             for hit in hits:
                 line = Gtk.Box(spacing=6)
@@ -15906,16 +15971,17 @@ class EntryForm:
                 label.set_line_wrap(True)
                 line.pack_start(label, True, True, 0)
                 if hit["kind"] == "row" or hit.get("import_id"):
-                    button = Gtk.Button(label=_("ID übernehmen"))
-                    button.set_tooltip_text(_("Setzt dieselbe ID wie bei der gefundenen Person. Beim Schreiben gelten "
-                                              "beide dann als dieselbe Person."))
+                    button = Gtk.Button(label=_("Take over ID"))
+                    button.set_tooltip_text(_("Sets the same ID as the person found. When writing, both then count "
+                                              "as the same person."))
                     button.connect("clicked", lambda *a, h=hit, r=role: self._on_link(r, h))
                     line.pack_start(button, False, False, 0)
                 self.hint_list.pack_start(line, False, False, 0)
             if any(hit["kind"] == "db" and not hit.get("import_id") for hit in hits):
-                add_label(_("Eine Person aus Gramps ohne Import-ID verbindest Du mit dem Personen-Abgleich im Hauptfenster."))
+                add_label(_("A person from Gramps without an import ID you link with the person matching in the main "
+                            "window."))
             if total > len(hits):
-                add_label(_("… und %d weitere Treffer.") % (total - len(hits)))
+                add_label(_("… and %d more hits.") % (total - len(hits)))
         self.hint_list.show_all()
 
     def _on_link(self, role, hit):
@@ -15985,10 +16051,9 @@ class EntryForm:
                 name = form_section_name(fields, values)
                 name_label.set_markup("<b>%s</b>" % GLib.markup_escape_text(name) if name else "")
             if it is None:
-                self.heading.set_text(_("Keine Zeile gewählt. Wählen Sie eine Zeile in der Tabelle oder legen Sie eine "
-                                        "neue an."))
+                self.heading.set_text(_("No row selected. Select a row in the table or create a new one."))
             else:
-                self.heading.set_text(_("Zeile %d von %d") % (_path_index(self.path) + 1, len(tool.store)))
+                self.heading.set_text(_("Row %d of %d") % (_path_index(self.path) + 1, len(tool.store)))
         finally:
             self.loading = False
         self.update_hint()
@@ -16132,22 +16197,22 @@ def describe_name(books, text):
     if not text:
         return ""
     parts = []
-    for kind, label in (("male", _("männliche Vornamen")), ("female", _("weibliche Vornamen")),
-                        ("surname", _("Familiennamen"))):
+    for kind, label in (("male", _("male first names")), ("female", _("female first names")),
+                        ("surname", _("Surnames", "church book"))):
         result, original, unknown = standardize_with(books[kind].find, text, words=(kind != "surname"))
         known = (not unknown) if kind == "surname" else len(unknown) < len(result.split(" "))
         if not known:
             continue
         if original:
-            parts.append(_("%s: Variante, wird zu '%s'") % (label, result))
+            parts.append(_("%s: variant, becomes '%s'") % (label, result))
         else:
-            parts.append(_("%s: Standardname '%s'") % (label, result))
+            parts.append(_("%s: standard name '%s'") % (label, result))
     if parts:
         return "; ".join(parts)
-    gender = {Person.MALE: _("männlich"), Person.FEMALE: _("weiblich")}.get(guess_gender_by_name(text))
+    gender = {Person.MALE: _("male"), Person.FEMALE: _("female")}.get(guess_gender_by_name(text))
     if gender:
-        return _("Steht in keiner eigenen Liste; die eingebaute Liste sagt: %s") % gender
-    return _("Steht in keiner Liste.")
+        return _("Not in any of your own lists; the built-in list says: %s") % gender
+    return _("Not in any list.")
 
 
 UNKNOWN_ROW_LIMIT = 8            # so viele Zeilennummern zeigt das Fenster je Name
@@ -16263,8 +16328,8 @@ def name_candidates(entries, books):
 
 def book_kind_label(kind):
     """Anzeigename einer Namensliste."""
-    return {"male": _("Männliche Vornamen"), "female": _("Weibliche Vornamen"),
-            "surname": _("Familiennamen")}.get(kind, "")
+    return {"male": _("Male first names"), "female": _("Female first names"),
+            "surname": _("Surnames", "church book")}.get(kind, "")
 
 
 def role_default_gender(role):
@@ -16309,7 +16374,7 @@ def unknown_additions(items, books):
         known = books[kind].find(standard)
         if known is not None:
             if known != standard and book_key(known) != book_key(standard):
-                notes.append(_("'%s' steht in der Liste schon als Variante von '%s'. '%s' kommt dort dazu.")
+                notes.append(_("'%s' is already listed as a variant of '%s'. '%s' is added there.")
                              % (standard, known, name))
             standard = known
         result[kind].append((standard, [name] + extra))
@@ -16384,7 +16449,7 @@ def ask_file(parent, title, action, filters=(), kind="datei", name="", start="",
     Beim Speichern ist name der vorgeschlagene Dateiname, beim Öffnen wird die Datei select markiert."""
     kinds = (kind,) if isinstance(kind, str) else tuple(kind)
     dialog = Gtk.FileChooserDialog(title=title, parent=parent, action=action)
-    dialog.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "OK", Gtk.ResponseType.OK)
+    dialog.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, "OK", Gtk.ResponseType.OK)
     for label, patterns in filters:
         file_filter = Gtk.FileFilter()
         file_filter.set_name(label)
@@ -16531,9 +16596,9 @@ class ReviewWindow:
         self.anc_merged = []             # überlebende Personen, deren Familien danach auf Doppelte geprüft werden
         self._index = None
         self._filling = False
-        self.labels = dict({"a": _("Neu angelegt"), "b": _("In Gramps vorhanden"), "open_a": _("Neue in Gramps"),
-                            "open_b": _("Vorhandene in Gramps")}, **(getattr(tool, "review_labels", None) or {}))
-        win = Gtk.Window(title=_("Treffer prüfen"))
+        self.labels = dict({"a": _("Newly created"), "b": _("Existing in Gramps"), "open_a": _("New one in Gramps"),
+                            "open_b": _("Existing one in Gramps")}, **(getattr(tool, "review_labels", None) or {}))
+        win = Gtk.Window(title=_("Check match"))
         if parent is not None:
             win.set_transient_for(parent)
         win.set_default_size(1060, 680)
@@ -16545,8 +16610,8 @@ class ReviewWindow:
         win.add(box)
         # Navigation und Filter
         top = Gtk.Box(spacing=6)
-        self.btn_prev = self._button(_("◀ Zurück"), lambda *a: self._go(-1), _("Vorheriger Treffer"))
-        self.btn_next = self._button(_("Weiter ▶"), lambda *a: self._go(1), _("Nächster Treffer"))
+        self.btn_prev = self._button(_("◀ Back"), lambda *a: self._go(-1), _("Previous match"))
+        self.btn_next = self._button(_("Next ▶"), lambda *a: self._go(1), _("Next match"))
         top.pack_start(self.btn_prev, False, False, 0)
         top.pack_start(self.btn_next, False, False, 0)
         self.count_label = Gtk.Label(label="", xalign=0)
@@ -16564,10 +16629,10 @@ class ReviewWindow:
         box.pack_start(self.info_label, False, False, 0)
         mid = Gtk.Box(spacing=6)
         self.pair_box = Gtk.ComboBoxText()
-        self.pair_box.set_tooltip_text(_("Bei Familien-Einträgen: welches Paar verglichen wird (Vater, Mutter, Familie). "
-                                         "Hinter jedem Paar steht, ob es gleich ist, ähnlich ist oder abweicht."))
+        self.pair_box.set_tooltip_text(_("For family entries: which pair is being compared (father, mother, family). "
+                                         "Behind each pair it says whether it is identical, similar or differs."))
         self.pair_box.connect("changed", self._on_pair)
-        mid.pack_start(Gtk.Label(label=_("Paar:")), False, False, 0)
+        mid.pack_start(Gtk.Label(label=_("Pair:")), False, False, 0)
         mid.pack_start(self.pair_box, False, False, 0)
         self.counts_label = Gtk.Label(label="", xalign=0)
         mid.pack_start(self.counts_label, False, False, 12)
@@ -16577,7 +16642,7 @@ class ReviewWindow:
         self.tree = Gtk.TreeView(model=self.store)
         self.tree.set_grid_lines(Gtk.TreeViewGridLines.BOTH)
         self.columns = []
-        for number, (title, width) in enumerate(((_("Merkmal"), 150), ("", 380), ("", 380), (_("Ergebnis"), 140))):
+        for number, (title, width) in enumerate(((_("Feature"), 150), ("", 380), ("", 380), (_("Result"), 140))):
             renderer = Gtk.CellRendererText()
             renderer.set_property("wrap-width", width - 10)
             renderer.set_property("wrap-mode", Pango.WrapMode.WORD_CHAR)
@@ -16598,24 +16663,24 @@ class ReviewWindow:
         box.pack_start(self.note_label, False, False, 0)
         # Aktionen
         bottom = Gtk.Box(spacing=6)
-        self.btn_merge = self._button(_("Gleiche Person: verschmelzen …"), self._merge,
-                                      _("Öffnet den Gramps-Dialog zum Verschmelzen; dort wählen Sie die Hauptperson. "
-                                        "Danach verschwindet der Eintrag aus der Liste."))
-        self.btn_same_not = self._button(_("Nicht gleich: aus Liste entfernen"), self._not_same,
-                                         _("Die beiden bleiben getrennt; der Eintrag ist geprüft und wird entfernt."))
-        self.btn_tree = self._button(_("Stammbaum beider …"), self._open_tree,
-                                     _("Zeigt Vorfahren und Kinder beider Personen nebeneinander."))
-        self.btn_anc = self._button(_("Gleiche Vorfahren …"), self._ancestors,
-                                    _("Sucht bei beiden Personen nach Vorfahren (bis zu %d Generationen), die ebenfalls "
-                                      "dieselben Personen sind, und bietet an, sie zu verschmelzen.") % TREE_MAX_GENERATIONS)
+        self.btn_merge = self._button(_("Same person: merge …"), self._merge,
+                                      _("Opens the Gramps merge dialog, where you choose the main person. Afterwards "
+                                        "the entry disappears from the list."))
+        self.btn_same_not = self._button(_("Not the same: remove from list"), self._not_same,
+                                         _("The two stay separate; the entry is checked and removed."))
+        self.btn_tree = self._button(_("Family tree of both …"), self._open_tree,
+                                     _("Shows ancestors and children of both people side by side."))
+        self.btn_anc = self._button(_("Same ancestors …"), self._ancestors,
+                                    _("Looks for ancestors of both people (up to %d generations) who are also the "
+                                      "same people and offers to merge them.") % TREE_MAX_GENERATIONS)
         self.btn_open_a = self._button(self.labels["open_a"], lambda *a: self._open_gramps("a"),
-                                       _("Öffnet die erste der beiden Personen in Gramps."))
+                                       _("Opens the first of the two people in Gramps."))
         self.btn_open_b = self._button(self.labels["open_b"], lambda *a: self._open_gramps("b"),
-                                       _("Öffnet die zweite der beiden Personen in Gramps."))
+                                       _("Opens the second of the two people in Gramps."))
         for button in (self.btn_merge, self.btn_anc, self.btn_same_not, self.btn_tree, self.btn_open_a,
                        self.btn_open_b):
             bottom.pack_start(button, False, False, 0)
-        bottom.pack_end(self._button(_("Schließen"), lambda *a: self.close()), False, False, 0)
+        bottom.pack_end(self._button(_("Close"), lambda *a: self.close()), False, False, 0)
         box.pack_start(bottom, False, False, 0)
         self._rebuild(entry)
         win.show_all()
@@ -16643,11 +16708,11 @@ class ReviewWindow:
             return self._person_text(cand[1])
         data = self.tool._review_tree_data()
         nid = review_find_node(data, (cand[1], cand[2])) if data is not None else None
-        return _("%s (Tabelle)") % data["nodes"][nid]["label"] if nid is not None else "?"
+        return _("%s (table)") % data["nodes"][nid]["label"] if nid is not None else "?"
 
     def _show_done(self, text):
         self.adopted_count += 1
-        text = _("✓ Zuletzt vorgemerkt: %s   (in diesem Fenster insgesamt: %d)") % (text, self.adopted_count)
+        text = _("✓ Last noted: %s   (total in this window: %d)") % (text, self.adopted_count)
         self.done_label.set_markup('<span background="%s" foreground="#000000" weight="bold"> %s </span>'
                                    % (self.COLORS["same"], GLib.markup_escape_text(text)))
         self.done_label.set_visible(True)
@@ -16662,22 +16727,23 @@ class ReviewWindow:
     def _filter_widgets(self):
         box = Gtk.Box(spacing=6)
         self.filter_box = Gtk.ComboBoxText()
-        for text in (_("Alle Treffer"), _("nur mit Abweichungen"), _("nur ohne Abweichungen (sichere)")):
+        for text in (_("All matches"), _("only with differences"), _("only without differences (safe ones)")):
             self.filter_box.append_text(text)
         self.filter_box.set_active(0)
         self.filter_box.set_tooltip_text(
-            _("Abweichung = mindestens ein Merkmal (Name, Geburt, Tod, Beruf, Eltern, Ehepartner ...) widerspricht sich."))
+            _("Difference = at least one feature (name, birth, death, occupation, parents, spouse ...) contradicts "
+              "the other."))
         self.filter_box.connect("changed", lambda *a: self._rebuild(self.entry))
         self.min_spin = Gtk.SpinButton.new_with_range(0, 100, 5)
         self.min_spin.set_value(0)
-        self.min_spin.set_tooltip_text(_("Nur Treffer ab dieser Quote (%) zeigen."))
+        self.min_spin.set_tooltip_text(_("Show only matches from this score (%)."))
         self.min_spin.connect("value-changed", lambda *a: self._rebuild(self.entry))
-        self.hide_same = Gtk.CheckButton(label=_("Gleiches ausblenden"))
-        self.hide_same.set_tooltip_text(_("Blendet die grünen Zeilen aus, damit nur übrig bleibt, was zu prüfen ist."))
+        self.hide_same = Gtk.CheckButton(label=_("Hide identical"))
+        self.hide_same.set_tooltip_text(_("Hides the green rows so that only what needs checking remains."))
         self.hide_same.connect("toggled", lambda *a: self._fill())
         box.pack_start(Gtk.Label(label=_("Filter:")), False, False, 0)
         box.pack_start(self.filter_box, False, False, 0)
-        box.pack_start(Gtk.Label(label=_("Quote ab")), False, False, 0)
+        box.pack_start(Gtk.Label(label=_("Score from")), False, False, 0)
         box.pack_start(self.min_spin, False, False, 0)
         box.pack_start(self.hide_same, False, False, 0)
         return box
@@ -16692,12 +16758,12 @@ class ReviewWindow:
         try:
             if entry.get("vorlaeufig"):
                 if data is None:
-                    raise ValueError(_("Der Stammbaum der Tabelle konnte nicht aufgebaut werden."))
+                    raise ValueError(_("The family tree of the table could not be built."))
                 result = review_provisional_compare(self.tool.db, data, entry)
             else:
                 result = review_entry_compare(self.tool.db, entry)
         except Exception:
-            self.tool.log(_("Der Vergleich konnte nicht gebaut werden:\n%s") % traceback.format_exc())
+            self.tool.log(_("The comparison could not be built:\n%s") % traceback.format_exc())
             result = {"pairs": [], "diff": False, "counts": {}}
         self.cache[key] = (entry, data, result)
         return result
@@ -16728,7 +16794,7 @@ class ReviewWindow:
         """Filter anwenden und (möglichst) beim Eintrag 'keep' bleiben."""
         entries = list(self.tool.review_list)
         if self.filter_box.get_active() != 0 and any(id(e) not in self.cache for e in entries):
-            with self.tool._busy(_("Die Treffer werden verglichen ...")):
+            with self.tool._busy(_("Comparing the matches ...")):
                 self.order = [e for e in entries if self._passes(e)]
         else:
             self.order = [e for e in entries if self._passes(e)]
@@ -16756,7 +16822,7 @@ class ReviewWindow:
             self.pair_box.set_active(0)
         self._filling = False
         total = len(self.order)
-        self.count_label.set_text(_("Treffer %d von %d") % (self.pos + 1, total) if total else _("Keine Treffer"))
+        self.count_label.set_text(_("Match %d of %d") % (self.pos + 1, total) if total else _("No matches"))
         self.btn_prev.set_sensitive(total > 1)
         self.btn_next.set_sensitive(total > 1)
         self._fill()
@@ -16771,9 +16837,9 @@ class ReviewWindow:
 
     def _object_name(self, pair, obj):
         if isinstance(obj, dict):                       # Person aus der Tabelle (Stammbaum-Knoten)
-            return _("%s (Tabelle)") % obj["label"]
+            return _("%s (table)") % obj["label"]
         if pair["kind"] == "family":
-            return _("Familie %s") % obj.get_gramps_id()
+            return _("Family %s") % obj.get_gramps_id()
         return "%s (%s)" % (person_name_text(obj) or "?", obj.get_gramps_id())
 
     def _on_pair(self, *args):
@@ -16792,27 +16858,26 @@ class ReviewWindow:
         self.store.clear()
         entry, pair = self.entry, self._pair()
         if entry is None or pair is None:
-            self.info_label.set_text(_("Die Liste 'Zu prüfen' ist leer oder der Filter lässt keinen Treffer durch.")
-                                     if entry is None else _("Zu diesem Eintrag gibt es nichts zu vergleichen."))
+            self.info_label.set_text(_("The 'To check' list is empty or the filter lets no match through.")
+                                     if entry is None else _("There is nothing to compare for this entry."))
             self.counts_label.set_text("")
             self.note_label.set_text("")
             for button in (self.btn_merge, self.btn_tree, self.btn_open_a, self.btn_open_b):
                 button.set_sensitive(False)
             self.btn_same_not.set_sensitive(entry is not None)
             return
-        parts = [entry.get("row", ""), _(entry.get("art", ""))]
+        parts = [entry.get("row", ""), shown_text(entry.get("art", ""))]
         if entry.get("score", "") != "":
-            parts.append(_("Quote %s %%") % entry.get("score"))
+            parts.append(_("Score %s %%") % entry.get("score"))
         text = " · ".join(p for p in parts if p)
         if entry.get("reasons"):
             text += "\n" + entry["reasons"]
         if entry.get("text"):
-            text += "\n" + _("Aus der Tabelle: %s") % entry["text"]
+            text += "\n" + _("From the table: %s") % entry["text"]
         if len(self._pairs()) > 1:
-            text += "\n" + _("Dieser Eintrag hat %d Paare. Jedes Paar wird einzeln verglichen (Auswahl neben "
-                             "'Paar').") % len(self._pairs())
+            text += "\n" + _("This entry has %d pairs. Each pair is compared separately (selection next to 'Pair').") % len(self._pairs())
         self.info_label.set_text(text)
-        signs = {"same": _("✓ gleich"), "similar": _("≈ ähnlich"), "diff": _("≠ weicht ab"), "one": _("nur eine Seite")}
+        signs = {"same": _("✓ same"), "similar": _("≈ similar"), "diff": _("≠ differs"), "one": _("one side only")}
         hide_same = self.hide_same.get_active()
         for row in pair["rows"]:
             status = row["status"]
@@ -16829,54 +16894,54 @@ class ReviewWindow:
         self.columns[1].set_title(titles[0])
         self.columns[2].set_title(titles[1])
         counts = pair["counts"]
-        self.counts_label.set_text(_("Merkmale dieses Paars: %d gleich · %d ähnlich · %d weichen ab · "
-                                     "%d nur auf einer Seite") % (counts["same"], counts["similar"], counts["diff"],
+        self.counts_label.set_text(_("Features of this pair: %d identical · %d similar · %d differ · %d on one side "
+                                     "only") % (counts["same"], counts["similar"], counts["diff"],
                                                                   counts["one"]))
         notes = []
         adopted = bool(pair.get("provisional")) and self._adopted(entry, pair)
         if entry.get("vorlaeufig"):
-            notes.append(_("Noch nicht in Gramps geschrieben: Verglichen wird die Person aus der Tabelle mit dem "
-                           "Treffer. 'Gleiche Person: vormerken' legt beim Schreiben in Gramps keine neue Person an, "
-                           "sondern verbindet sie mit dem Treffer. 'Nicht gleich' verwirft den Vorschlag."))
+            notes.append(_("Not yet written to Gramps: The person from the table is compared with the match. 'Same "
+                           "person: note' does not create a new person when writing to Gramps but links it to the "
+                           "match. 'Not the same' discards the suggestion."))
             if adopted:
-                notes.append(_("Diese Verbindung ist schon vorgemerkt."))
+                notes.append(_("This link is already noted."))
             elif pair.get("provisional"):
                 other = self._other_choice(pair)
                 if other:
-                    notes.append(_("Für diese Person ist schon ein anderer Treffer vorgemerkt: %s. "
-                                   "'Gleiche Person: vormerken' ersetzt ihn.") % other)
+                    notes.append(_("Another match is already noted for this person: %s. 'Same person: note' replaces "
+                                   "it.") % other)
             if pair.get("provisional") and pair.get("cand") and pair["cand"][0] == "db" and pair["obj_b"] is None:
-                notes.append(_("Der Treffer aus Gramps existiert nicht mehr (verschmolzen oder gelöscht)."))
+                notes.append(_("The match from Gramps no longer exists (merged or deleted)."))
             if pair["obj_a"] is None:
-                notes.append(_("Die Person aus der Tabelle kommt im Stammbaum nicht vor (keine Namen oder die Zeile ist "
-                               "schon geschrieben)."))
+                notes.append(_("The person from the table does not appear in the family tree (no names, or the row "
+                               "has already been written)."))
         if pair["obj_a"] is None and not entry.get("vorlaeufig") and pair["a"]:
-            notes.append(_("%s gibt es in Gramps nicht mehr (verschmolzen oder gelöscht).") % pair["a"])
+            notes.append(_("%s no longer exists in Gramps (merged or deleted).") % pair["a"])
         if pair["obj_b"] is None and pair["b"]:
-            notes.append(_("%s gibt es in Gramps nicht mehr (verschmolzen oder gelöscht).") % pair["b"])
+            notes.append(_("%s no longer exists in Gramps (merged or deleted).") % pair["b"])
         self.note_label.set_text("\n".join(notes))
         provisional = bool(pair.get("provisional"))
         both = (pair["obj_a"] is not None and pair["obj_b"] is not None and pair["a"] != pair["b"]
                 and not provisional)
         if provisional:                 # noch nicht in Gramps: es gibt nichts zu verschmelzen, nur vorzumerken
-            self._set_button(self.btn_merge, _("✓ Schon vorgemerkt") if adopted else _("Gleiche Person: vormerken"),
-                             _("Merkt vor: Beim Schreiben in Gramps wird die Person aus der Tabelle nicht neu angelegt, "
-                               "sondern mit dem Treffer verbunden. Der Eintrag verschwindet danach aus der Liste. "
-                               "Zurücknehmen geht über den Stammbaum oder 'Abgleich zurücknehmen'."))
-            self._set_button(self.btn_same_not, _("Nicht gleich: Vorschlag verwerfen"),
-                             _("Die Person aus der Tabelle bleibt eine neue Person; der Vorschlag wird aus der Liste "
-                               "entfernt."))
-            self._set_button(self.btn_tree, _("Stammbaum der Tabellenperson …"),
-                             _("Zeigt die Person aus der Tabelle mit ihren Eltern, Kindern und Ehepartnern."))
+            self._set_button(self.btn_merge, _("✓ Already noted") if adopted else _("Same person: note"),
+                             _("Notes it: when writing to Gramps, the person from the table is not created anew but "
+                               "linked to the match. The entry then disappears from the list. You can undo it via "
+                               "the family tree or 'Undo matching'."))
+            self._set_button(self.btn_same_not, _("Not the same: discard suggestion"),
+                             _("The person from the table remains a new person; the suggestion is removed from the "
+                               "list."))
+            self._set_button(self.btn_tree, _("Family tree of the table person …"),
+                             _("Shows the person from the table with their parents, children and spouses."))
             self.btn_merge.set_sensitive(bool(pair.get("cand")) and not adopted)
         else:
-            self._set_button(self.btn_merge, _("Gleiche Person: verschmelzen …"),
-                             _("Öffnet den Gramps-Dialog zum Verschmelzen; dort wählen Sie die Hauptperson. "
-                               "Danach verschwindet der Eintrag aus der Liste."))
-            self._set_button(self.btn_same_not, _("Nicht gleich: aus Liste entfernen"),
-                             _("Die beiden bleiben getrennt; der Eintrag ist geprüft und wird entfernt."))
-            self._set_button(self.btn_tree, _("Stammbaum beider …"),
-                             _("Zeigt Vorfahren und Kinder beider Personen nebeneinander."))
+            self._set_button(self.btn_merge, _("Same person: merge …"),
+                             _("Opens the Gramps merge dialog, where you choose the main person. Afterwards the "
+                               "entry disappears from the list."))
+            self._set_button(self.btn_same_not, _("Not the same: remove from list"),
+                             _("The two stay separate; the entry is checked and removed."))
+            self._set_button(self.btn_tree, _("Family tree of both …"),
+                             _("Shows ancestors and children of both people side by side."))
             self.btn_merge.set_sensitive(both)
         self.btn_anc.set_sensitive(pair["kind"] == "person" and both)
         if provisional:
@@ -16952,7 +17017,7 @@ class ReviewWindow:
             self._call_merge(cls, pair["obj_b"].handle, pair["obj_a"].handle, self._after_merge)
         except Exception:
             self.merge_started = None
-            self.tool.log(_("Der Gramps-Dialog zum Verschmelzen konnte nicht geöffnet werden:\n%s")
+            self.tool.log(_("The Gramps merge dialog could not be opened:\n%s")
                           % traceback.format_exc())
 
     def _after_merge(self, *args):
@@ -16964,7 +17029,7 @@ class ReviewWindow:
             if len(alive) == 1 and remap is not None:
                 remap([h for h in handles[:2] if h != alive[0]][0], alive[0])
         if entry is not None:
-            self._remove_entry(entry, _("Verschmolzen und aus der Liste 'Zu prüfen' entfernt."))
+            self._remove_entry(entry, _("Merged and removed from the 'To check' list."))
         cleanup = getattr(self.tool, "_review_cleanup", None)  # andere Einträge derselben Personen sind damit auch erledigt
         if cleanup is not None and cleanup():
             self.cache.clear()
@@ -16991,21 +17056,20 @@ class ReviewWindow:
 
     def _ancestor_dialog(self, found):
         """Fragt, welche gleichen Vorfahren verschmolzen werden sollen. Gibt die gewählten Paare zurück."""
-        dialog = Gtk.Dialog(title=_("Gleiche Vorfahren"), transient_for=self.win, modal=True)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Verschmelzen …"), Gtk.ResponseType.OK)
+        dialog = Gtk.Dialog(title=_("Same ancestors"), transient_for=self.win, modal=True)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Merge …"), Gtk.ResponseType.OK)
         area = dialog.get_content_area()
         area.set_border_width(10)
         area.set_spacing(6)
-        head = Gtk.Label(label=_("Auch diese Vorfahren sind wahrscheinlich dieselben Personen. Wählen Sie aus, welche "
-                                 "verschmolzen werden sollen. Für jedes Paar öffnet sich der Gramps-Dialog zum "
-                                 "Verschmelzen."), xalign=0)
+        head = Gtk.Label(label=_("These ancestors are probably the same people as well. Choose which ones are to be "
+                                 "merged. For each pair the Gramps merge dialog opens."), xalign=0)
         head.set_line_wrap(True)
         area.pack_start(head, False, False, 0)
         checks = []
         for item in found:
             text = "%s: %s ↔ %s  (%s %d %%)" % (item["relation"], self._person_text(item["a"]),
-                                               self._person_text(item["b"]), _("Quote"), item["score"])
+                                               self._person_text(item["b"]), _("Score"), item["score"])
             check = Gtk.CheckButton(label=text)
             check.set_active(True)
             check.set_tooltip_text(item.get("reasons") and ", ".join(item["reasons"]) or "")
@@ -17025,16 +17089,16 @@ class ReviewWindow:
             return
         handle_a, handle_b = pair["obj_a"].handle, pair["obj_b"].handle
         try:
-            with self.tool._busy(_("Die Vorfahren werden verglichen ...")):
+            with self.tool._busy(_("The ancestors are being compared ...")):
                 if self._index is None:
                     provider = getattr(self.tool, "_person_index", None)
                     self._index = provider() if provider is not None else PersonIndex(self.tool.db)
                 found = db_ancestor_pairs(self.tool.db, self._index, handle_a, handle_b)
         except Exception:
-            self.tool.log(_("Die Vorfahren konnten nicht verglichen werden:\n%s") % traceback.format_exc())
+            self.tool.log(_("The ancestors could not be compared:\n%s") % traceback.format_exc())
             return
         if not found:
-            self.note_label.set_text(_("Es wurden keine gleichen Vorfahren gefunden (bis zu %d Generationen).")
+            self.note_label.set_text(_("No identical ancestors were found (up to %d generations).")
                                      % TREE_MAX_GENERATIONS)
             return
         chosen = self._ancestor_dialog(found)
@@ -17062,7 +17126,7 @@ class ReviewWindow:
             except Exception:
                 self.anc_current = None
                 self.anc_queue = []
-                self.tool.log(_("Der Gramps-Dialog zum Verschmelzen konnte nicht geöffnet werden:\n%s")
+                self.tool.log(_("The Gramps merge dialog could not be opened:\n%s")
                               % traceback.format_exc())
             return
         self._ancestors_finished()
@@ -17108,13 +17172,13 @@ class ReviewWindow:
         families = self._duplicate_families()
         self.anc_merged = []
         if families and self._confirm(
-                _("Doppelte Familien"),
-                _("Nach dem Verschmelzen gibt es %d Familien mit denselben Eltern. Sollen sie ebenfalls verschmolzen "
-                  "werden? Für jedes Paar öffnet sich der Gramps-Dialog.") % len(families)):
+                _("Duplicate families"),
+                _("After merging there are %d families with the same parents. Should they be merged too? For each "
+                  "pair the Gramps dialog opens.") % len(families)):
             self.anc_queue = [("family", first, second) for first, second in families]
             self._next_ancestor()
             return
-        self.tool.log(_("Die Verschmelzung der Vorfahren ist abgeschlossen."))
+        self.tool.log(_("The merging of the ancestors is finished."))
         self.cache.clear()
         cleanup = getattr(self.tool, "_review_cleanup", None)
         if cleanup is not None:
@@ -17190,7 +17254,7 @@ class VariantWindow:
         self.last = 0                    # Stelle des zuletzt gezeigten Eintrags: dort geht es nach einer Korrektur weiter
         self.filling = False
         self.pending = False
-        win = Gtk.Window(title=_("Vornamensvarianten prüfen"))
+        win = Gtk.Window(title=_("Check first name variants"))
         if parent is not None:
             win.set_transient_for(parent)
         win.set_default_size(820, 340)
@@ -17199,16 +17263,16 @@ class VariantWindow:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         box.set_border_width(8)
         win.add(box)
-        intro = Gtk.Label(label=_("Bei diesen Personen steht als Vornamensvariante ein ganz anderer Name. Ein Klick springt in "
-                                  "der Tabelle zu diesem Eintrag und zeigt links das Seitenbild. Vergleichen Sie mit dem "
-                                  "Original und berichtigen Sie den Eintrag."), xalign=0)
+        intro = Gtk.Label(label=_("These people have a completely different name as their first name variant. A "
+                                  "click jumps to this entry in the table and shows the page image on the left. "
+                                  "Compare it with the original and correct the entry."), xalign=0)
         intro.set_line_wrap(True)
         box.pack_start(intro, False, False, 0)
         self.store = Gtk.ListStore(str, str, str, str, str)
         self.tree = Gtk.TreeView(model=self.store)
         self.tree.set_grid_lines(Gtk.TreeViewGridLines.BOTH)
-        for number, (title, width) in enumerate(((_("Zeile"), 60), (_("Rolle"), 150), (_("Vorname"), 120),
-                                                 (_("Vornamensvariante"), 150), (_("Fundstelle"), 320))):
+        for number, (title, width) in enumerate(((_("Row"), 60), (_("Role"), 150), (_("First name"), 120),
+                                                 (_("First name variant"), 150), (_("Reference", "church book"), 320))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=number)
             column.set_resizable(True)
             column.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
@@ -17225,23 +17289,21 @@ class VariantWindow:
         bar = Gtk.Box(spacing=6)
         self.buttons = []
         for text, handler, tip in (
-                (_("◀ Zurück"), lambda *a: self._go(-1), None),
-                (_("Weiter ▶"), lambda *a: self._go(1), None),
-                (_("Eintrag bearbeiten"), lambda *a: self._edit(),
-                 _("Öffnet die Zelle in der Tabelle zum Bearbeiten (auch mit Doppelklick)")),
-                (_("Variante löschen"), lambda *a: self._delete(),
-                 _("Leert die Vornamensvariante in der Tabelle und springt zum nächsten Eintrag. In Gramps ändert sich "
-                   "nichts.")),
-                (_("Stimmt so"), lambda *a: self._accept(),
-                 _("Die Variante bleibt in der Tabelle. Der Eintrag wird nicht mehr gemeldet, solange die Tabelle "
-                   "geöffnet ist."))):
+                (_("◀ Back"), lambda *a: self._go(-1), None),
+                (_("Next ▶"), lambda *a: self._go(1), None),
+                (_("Edit entry"), lambda *a: self._edit(),
+                 _("Opens the cell in the table for editing (also by double-clicking)")),
+                (_("Delete variant"), lambda *a: self._delete(),
+                 _("Clears the first name variant in the table and jumps to the next entry. Nothing changes in Gramps.")),
+                (_("It is correct"), lambda *a: self._accept(),
+                 _("The variant stays in the table. The entry is no longer reported while the table is open."))):
             button = Gtk.Button(label=text)
             if tip:
                 button.set_tooltip_text(tip)
             button.connect("clicked", handler)
             bar.pack_start(button, False, False, 0)
             self.buttons.append(button)
-        close = Gtk.Button(label=_("Schließen"))
+        close = Gtk.Button(label=_("Close"))
         close.connect("clicked", lambda *a: self.close())
         bar.pack_end(close, False, False, 0)
         box.pack_start(bar, False, False, 0)
@@ -17260,17 +17322,17 @@ class VariantWindow:
         try:
             self.store.clear()
             for item in self.items:
-                self.store.append([str(item["number"]), item["role"], item["first"], item["variant"], item["place"]])
+                self.store.append([str(item["number"]), shown_text(item["role"]), item["first"], item["variant"], item["place"]])
         finally:
             self.filling = False
         for button in self.buttons:
             button.set_sensitive(bool(self.items))
         if not self.items:
-            self.info.set_text(_("Alles erledigt. Bitte die Tabelle noch speichern."))
+            self.info.set_text(_("All done. Please remember to save the table."))
         elif select is not None:
             self._select(min(select, len(self.items) - 1))
         else:
-            self.info.set_text(_("Noch %d Einträge zu prüfen.") % len(self.items))
+            self.info.set_text(_("%d entries left to check.") % len(self.items))
             same = [i for i, item in enumerate(self.items) if old is not None and item["key"] == old["key"]]
             if same:                                # nur die Markierung wiederherstellen, nicht noch einmal springen
                 self.filling = True
@@ -17309,10 +17371,10 @@ class VariantWindow:
             return
         self.last = self._position()
         image = self.tool._goto_cell(item["number"], item["column"], edit)
-        text = _("Noch %d Einträge zu prüfen.") % len(self.items)
+        text = _("%d entries left to check.") % len(self.items)
         if not image:
-            text += " " + _("Zu dieser Zeile ist kein Seitenbild geöffnet. Im Hauptfenster links öffnen Sie es mit 'Ordner mit "
-                            "Seitenbildern …' oder 'PDF öffnen …'.")
+            text += " " + _("No page image is open for this row. Open it on the left of the main window with 'Folder "
+                            "with page images …' or 'Open PDF …'.")
         self.info.set_text(text)
 
     # -- Knöpfe ------------------------------------------------------------------------
@@ -17574,12 +17636,12 @@ class AutoSave:
             return False
         if error:
             self.written = False                         # beim nächsten Mal noch einmal versuchen
-            self.tool._auto_status(_("Automatische Sicherung nicht möglich: %s") % error)
+            self.tool._auto_status(_("Automatic saving not possible: %s") % error)
         else:
             if self.restored:
                 auto_remove(self.restored)
                 self.restored = ""
-            self.tool._auto_status(_("Automatisch gesichert um %s") % time.strftime("%H:%M"))
+            self.tool._auto_status(_("Saved automatically at %s") % time.strftime("%H:%M"))
         return False
 
     def forget(self):
@@ -17613,7 +17675,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     VISIBLE_GROUPS = 6   # so viele Spaltengruppen sind beim Öffnen sichtbar
 
     def __init__(self, dbstate, user, options_class, name, callback=None):
-        self.label = _("Kirchenbuch Assistent")
+        self.label = _("Parish Register Assistant")
         self.uistate = user.uistate
         self.user = user
         self.dbstate = dbstate
@@ -17660,19 +17722,19 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.show()
         GLib.timeout_add(1500, self._refresh_status)
         self._refresh_status()
-        self.log(_("Kirchenbuch Assistent, Stand: %s") % PLUGIN_STAND)
-        self.log(_("Tabellenmuster-Katalog: %s (%d Muster)") % (self.catalog.path, len(self.catalog.patterns)))
+        self.log(_("Parish Register Assistant, version: %s") % ("%s (%s)" % (PLUGIN_VERSION, PLUGIN_STAND[:10])))
+        self.log(_("Table pattern catalog: %s (%d patterns)") % (self.catalog.path, len(self.catalog.patterns)))
         if pdf_supported():
             self.view_status.set_text(
-                _("PDF direkt öffnen: möglich. Alternativ Ordner mit Seitenbildern wählen."))
+                _("Opening PDFs directly: possible. Alternatively choose a folder with page images."))
         else:
             self.view_status.set_text(
-                _("PDF direkt öffnen: nicht möglich. Bitte Seiten aus Acrobat als Bilder "
-                "exportieren und den Ordner wählen."))
+                _("Opening PDFs directly: not possible. Please export the pages from Acrobat as images and choose "
+                  "the folder."))
         GLib.idle_add(self._start_question)           # erst wenn das Fenster steht
 
     def build_menu_names(self, obj):
-        return (_("Tool"), self.label)
+        return (_("Tool", "church book"), self.label)
 
     def _start_question(self):
         """Beim Start gefragt: CSV/Excel-Datei importieren oder neue Tabelle zum Erfassen?"""
@@ -17694,21 +17756,21 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         einer geöffnet wurde."""
         for item in auto_leftovers():
             dialog = Gtk.MessageDialog(transient_for=self.window, modal=True, message_type=Gtk.MessageType.QUESTION,
-                                       buttons=Gtk.ButtonsType.NONE, text=_("Arbeitsstand wiederherstellen?"))
-            text = _("Der Assistent wurde zuletzt nicht richtig beendet. Ihr Arbeitsstand wurde automatisch gesichert:\n"
-                     "%s, %d Zeilen, Stand %s") % (item["name"] or _("(ohne Namen)"), item["rows"],
+                                       buttons=Gtk.ButtonsType.NONE, text=_("Restore working state?"))
+            text = _("The assistant was not closed properly last time. Your working state was saved automatically:\n"
+                     "%s, %d rows, as of %s") % (item["name"] or _("(unnamed)"), item["rows"],
                                                   time.strftime("%d.%m.%Y %H:%M", time.localtime(item["time"])))
             try:
                 current = str(self.db.get_dbname() or "")
             except Exception:
                 current = ""
             if item["db"] and current and item["db"] != current:
-                text += "\n\n" + _("Achtung: Er gehört zum Stammbaum '%s', geöffnet ist '%s'. Die Auswahl aus den Abgleichen "
-                                   "passt dann nicht.") % (item["db"], current)
+                text += "\n\n" + _("Warning: It belongs to the family tree '%s', but '%s' is open. The selections "
+                                   "from the matching will then not fit.") % (item["db"], current)
             dialog.format_secondary_text(text)
-            dialog.add_button(_("Verwerfen"), Gtk.ResponseType.REJECT)
-            dialog.add_button(_("Später entscheiden"), Gtk.ResponseType.CANCEL)
-            dialog.add_button(_("Wiederherstellen"), Gtk.ResponseType.OK)
+            dialog.add_button(_("Discard"), Gtk.ResponseType.REJECT)
+            dialog.add_button(_("Decide later"), Gtk.ResponseType.CANCEL)
+            dialog.add_button(_("Restore"), Gtk.ResponseType.OK)
             dialog.set_default_response(Gtk.ResponseType.OK)
             answer = dialog.run()
             dialog.destroy()
@@ -17743,7 +17805,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._excel_suggest = None
         self.delimiter = ";"
         self.encoding = "utf-8-sig"
-        self._pending_pattern_name = result.get("name") or _("Neue Tabelle")
+        self._pending_pattern_name = result.get("name") or _("New table")
         try:
             self._load_table(header, [])
         finally:
@@ -17752,8 +17814,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._new_row()
         self.dirty = True
         self._refresh_status()
-        self.log(_("Neue Tabelle mit %d Spalten angelegt. Neue Zeilen: Rechtsklick > Neue Zeile. Mit 'Speichern "
-                   "unter …' legen Sie die CSV-Datei an.") % len(header))
+        self.log(_("New table with %d columns created. New rows: right-click > New row. Use 'Save as …' to create "
+                   "the CSV file.") % len(header))
 
     # -- Aufbau -------------------------------------------------------------
     def _build_window(self):
@@ -17816,41 +17878,39 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         tab = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         tab.set_border_width(4)
         assign = Gtk.Box(spacing=4)
-        assign.pack_start(Gtk.Label(label=_("Angezeigtes Bild der gewählten Tabellenzeile zuordnen:")),
+        assign.pack_start(Gtk.Label(label=_("Assign displayed image to the selected table row:")),
                           False, False, 0)
-        b1 = self._button(_("nur diese Zeile"), self._assign_row_image)
-        b1.set_tooltip_text(_("Trägt die Nummer des angezeigten Bildes in die Spalte 'Bild-Nr.' der "
-                            "gewählten Zeile ein. Alle anderen Zeilen bleiben unverändert."))
+        b1 = self._button(_("this row only"), self._assign_row_image)
+        b1.set_tooltip_text(_("Enters the number of the displayed image into the 'Bild-Nr.' column of the selected "
+                              "row. All other rows stay unchanged."))
         assign.pack_start(b1, False, False, 0)
-        b2 = self._button(_("ab dieser Zeile weiter"), self._assign_from_row)
-        b2.set_tooltip_text(_("Ordnet das angezeigte Bild der gewählten Zeile zu und führt die folgenden "
-                            "Zeilen in der normalen Reihenfolge weiter (nach ihrer Seitenzahl). "
-                            "Zeilen, die schon eine eigene Bild-Nr. haben, ab der nächsten davon "
-                            "bleiben unverändert."))
+        b2 = self._button(_("continue from this row"), self._assign_from_row)
+        b2.set_tooltip_text(_("Assigns the displayed image to the selected row and continues the following rows in "
+                              "the normal order (by their page number). Rows that already have their own image "
+                              "number stay unchanged from the next such row on."))
         assign.pack_start(b2, False, False, 0)
-        b3 = self._button(_("Zuordnung löschen"), self._clear_row_image)
-        b3.set_tooltip_text(_("Leert 'Bild-Nr.' der gewählten Zeile; es gilt wieder die normale Reihenfolge."))
+        b3 = self._button(_("Clear assignment"), self._clear_row_image)
+        b3.set_tooltip_text(_("Clears 'Bild-Nr.' of the selected row; the normal order applies again."))
         assign.pack_start(b3, False, False, 0)
-        b4 = self._button(_("Alle Zuordnungen löschen"), self._clear_all_images)
-        b4.set_tooltip_text(_("Leert die Spalte 'Bild-Nr.' in allen Zeilen und setzt Versatz und "
-                            "Doppelseite zurück, um die Zuordnung der Bilder von vorne zu beginnen."))
+        b4 = self._button(_("Clear all assignments"), self._clear_all_images)
+        b4.set_tooltip_text(_("Clears the 'Bild-Nr.' column in all rows and resets offset and double page, to start "
+                              "assigning the images from scratch."))
         assign.pack_start(b4, False, False, 12)
         tab.pack_start(assign, False, False, 0)
 
         layout = Gtk.Box(spacing=6)
-        layout.pack_start(Gtk.Label(label=_("Ein Bild zeigt:")), False, False, 0)
+        layout.pack_start(Gtk.Label(label=_("An image shows:")), False, False, 0)
         self.per_combo = Gtk.ComboBoxText()
-        self.per_combo.append_text(_("1 Buchseite"))
-        self.per_combo.append_text(_("2 Buchseiten (Doppelseite)"))
+        self.per_combo.append_text(_("1 book page"))
+        self.per_combo.append_text(_("2 book pages (double page)"))
         self.per_combo.set_active(0)
         layout.pack_start(self.per_combo, False, False, 0)
-        layout.pack_start(Gtk.Label(label=_("Versatz:")), False, False, 8)
+        layout.pack_start(Gtk.Label(label=_("Offset:")), False, False, 8)
         self.offset_spin = Gtk.SpinButton.new_with_range(-999, 999, 1)
         self.offset_spin.set_value(0)                       # sonst beginnt Gtk mit dem kleinsten Wert (-999)
         self.offset_spin.set_tooltip_text(
-            _("Bild-Nr. = Buchseite + Versatz (bei Doppelseiten wird aufgerundet geteilt). "
-            "Beispiel Doppelseiten: Ist Bild 1 eine einzelne Seite und Bild 2 zeigt die "
-            "Seiten 2 und 3, dann Versatz 1."))
+            _("Image no. = book page + offset (for double pages the division is rounded up). Example for double "
+              "pages: if image 1 is a single page and image 2 shows pages 2 and 3, the offset is 1."))
         layout.pack_start(self.offset_spin, False, False, 0)
         self.page_info = Gtk.Label(label="")
         layout.pack_start(self.page_info, False, False, 8)
@@ -17872,26 +17932,26 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         row = Gtk.Box(spacing=4)
         self.semi_buttons = {}
         for name, text, handler, tip in (
-                ("yes", _("Ja, stimmt"), self._semi_yes,
-                 _("Die Seite steht auf dem angezeigten Bild. Weiter zur nächsten Stichprobe.")),
-                ("no", _("Nein"), self._semi_no,
-                 _("Die Seite steht nicht auf dem angezeigten Bild. Bei einer Stichprobe beginnt damit die Suche nach "
-                   "der Stelle, ab der die Seitenzahlen nicht mehr stimmen.")),
-                ("skip", _("Seitenzahl überspringen"), self._semi_skip,
-                 _("Diese Seitenzahl ist auf keinem Bild zu finden oder nicht lesbar.")),
-                ("undo", _("Letzten Klick zurücknehmen"), self._semi_undo, ""),
-                ("skip_check", _("Stichprobe überspringen"), self._semi_skip_check,
-                 _("Die Seitenzahl in der Tabelle ist wohl falsch oder nicht lesbar. Weiter zur nächsten "
-                   "Stichprobe, die Zuordnung bleibt unverändert.")),
-                ("skip_page", _("Seite überspringen"), self._semi_skip_page,
-                 _("Die Seitenzahl in der Tabelle ist wohl falsch oder auf keinem Bild zu lesen. Diese Seite wird bei "
-                   "der Suche übergangen, die Zuordnung bleibt für sie unverändert.")),
-                ("cancel", _("Suche abbrechen"), self._semi_cancel,
-                 _("Beendet die Fehlersuche. Die Stichprobe wird noch einmal gefragt.")),
-                ("stop", _("Prüfung beenden"), self._semi_stop,
-                 _("Beendet die Stichproben. Die bisherige Zuordnung bleibt.")),
-                ("restart", _("Neu beginnen"), self._semi_restart,
-                 _("Liest die Seitenzahlen neu ein und beginnt mit der kleinsten."))):
+                ("yes", _("Yes, correct"), self._semi_yes,
+                 _("The page is on the displayed image. Continue with the next spot check.")),
+                ("no", _("No"), self._semi_no,
+                 _("The page is not on the displayed image. For a sample, this starts the search for the place where "
+                   "the page numbers stop matching.")),
+                ("skip", _("Skip page number"), self._semi_skip,
+                 _("This page number cannot be found on any image or is not legible.")),
+                ("undo", _("Undo last click"), self._semi_undo, ""),
+                ("skip_check", _("Skip sample"), self._semi_skip_check,
+                 _("The page number in the table is probably wrong or unreadable. Continue with the next sample; the "
+                   "assignment stays unchanged.")),
+                ("skip_page", _("Skip page"), self._semi_skip_page,
+                 _("The page number in the table is probably wrong or cannot be read on any image. This page is "
+                   "skipped in the search; the assignment for it stays unchanged.")),
+                ("cancel", _("Cancel search"), self._semi_cancel,
+                 _("Ends the error search. The sample will be asked again.")),
+                ("stop", _("End checking"), self._semi_stop,
+                 _("Ends the spot checks. The assignment so far is kept.")),
+                ("restart", _("Start over"), self._semi_restart,
+                 _("Reads the page numbers again and starts with the smallest."))):
             button = self._button(text, handler)
             if tip:
                 button.set_tooltip_text(tip)
@@ -17901,24 +17961,24 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self.semi_buttons[name] = button
         tab.pack_start(row, False, False, 0)
         self.semi_number_box = Gtk.Box(spacing=6)
-        self.semi_number_box.pack_start(Gtk.Label(label=_("Seitenzahl auf dem angezeigten Bild:")), False, False, 0)
+        self.semi_number_box.pack_start(Gtk.Label(label=_("Page number on the displayed image:")), False, False, 0)
         self.semi_number_entry = Gtk.Entry()
         self.semi_number_entry.set_width_chars(7)
         self.semi_number_entry.set_tooltip_text(
-            _("Die Seitenzahl, die auf dem Bild gedruckt steht, das Du gerade siehst. Daraus ergibt sich, um wie viel "
-              "die Bilder gegenüber den Seitenzahlen verschoben sind. Wurde die Seite doppelt fotografiert (z. B. "
-              "wegen eines Notizzettels), tippe die Seitenzahl mit einem Buchstaben, zum Beispiel 95 b: Das Bild "
-              "heißt dann 'Seite 95 b'. Enter übernimmt die Eingabe."))
+            _("The page number printed on the image you are looking at. From it the program works out how far the "
+              "images are shifted relative to the page numbers. If the page was photographed twice (e.g. because of "
+              "a note slip), type the page number with a letter, for example 95 b: the image is then called 'Page 95 "
+              "b'. Enter confirms the input."))
         self.semi_number_entry.connect("activate", self._semi_number)
         self.semi_number_box.pack_start(self.semi_number_entry, False, False, 0)
         self.semi_half_combo = Gtk.ComboBoxText()
-        self.semi_half_combo.append_text(_("linke Bildhälfte"))
-        self.semi_half_combo.append_text(_("rechte Bildhälfte"))
+        self.semi_half_combo.append_text(_("left half of the image"))
+        self.semi_half_combo.append_text(_("right half of the image"))
         self.semi_half_combo.set_active(0)
         self.semi_half_combo.set_no_show_all(True)
-        self.semi_half_combo.set_tooltip_text(_("Bei Doppelseiten: Auf welcher Hälfte des Bildes steht diese Seitenzahl?"))
+        self.semi_half_combo.set_tooltip_text(_("For double pages: on which half of the image is this page number?"))
         self.semi_number_box.pack_start(self.semi_half_combo, False, False, 0)
-        self.semi_number_box.pack_start(self._button(_("Übernehmen"), self._semi_number), False, False, 0)
+        self.semi_number_box.pack_start(self._button(_("Apply", "church book"), self._semi_number), False, False, 0)
         # Erst die Kinder sichtbar schalten (Beschriftung, Feld, Knopf), dann die ganze Zeile verbergen: Bei einer
         # Zeile, die vorher 'no_show_all' bekam, bliebe sonst auch später alles darin unsichtbar.
         self.semi_number_box.show_all()
@@ -17932,8 +17992,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         box.set_border_width(6)
 
         bar = Gtk.Box(spacing=4)
-        bar.pack_start(self._button(_("Ordner mit Seitenbildern …"), self._choose_folder), False, False, 0)
-        bar.pack_start(self._button(_("PDF öffnen …"), self._choose_pdf), False, False, 0)
+        bar.pack_start(self._button(_("Folder with page images …"), self._choose_folder), False, False, 0)
+        bar.pack_start(self._button(_("Open PDF …"), self._choose_pdf), False, False, 0)
         box.pack_start(bar, False, False, 0)
 
         nav = Gtk.Box(spacing=4)
@@ -17941,17 +18001,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.page_spin = Gtk.SpinButton.new_with_range(1, 9999, 1)
         self.page_spin.connect("value-changed", self._on_page_spin)
         nav.pack_start(self.page_spin, False, False, 0)
-        self.page_total = Gtk.Label(label=_("von 0"))
+        self.page_total = Gtk.Label(label=_("of 0"))
         nav.pack_start(self.page_total, False, False, 0)
         nav.pack_start(self._button("▶", lambda *a: self.show_page(self.page + 1)), False, False, 0)
         nav.pack_start(self._button("−", lambda *a: self._zoom_by(0.8)), False, False, 8)
         nav.pack_start(self._button("+", lambda *a: self._zoom_by(1.25)), False, False, 0)
-        nav.pack_start(self._button(_("Breite"), self._zoom_fit), False, False, 0)
+        nav.pack_start(self._button(_("Width"), self._zoom_fit), False, False, 0)
         box.pack_start(nav, False, False, 0)
 
         self.assign_book = Gtk.Notebook()
-        self.assign_book.append_page(self._build_manual_tab(), Gtk.Label(label=_("manuelle Zuordnung")))
-        self.assign_book.append_page(self._build_semi_tab(), Gtk.Label(label=_("halbautom. Zuordnung")))
+        self.assign_book.append_page(self._build_manual_tab(), Gtk.Label(label=_("manual assignment")))
+        self.assign_book.append_page(self._build_semi_tab(), Gtk.Label(label=_("semi-auto. assignment")))
         self.assign_book.connect("switch-page", self._on_assign_tab)
         box.pack_start(self.assign_book, False, False, 0)
         GLib.idle_add(self._preselect_semi)     # die halbautomatische Zuordnung ist vorgewählt
@@ -18052,52 +18112,53 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
         self.step_buttons = {}
         bar1 = Gtk.Box(spacing=4)
-        bar1.pack_start(self._step_label(_("1 Tabelle")), False, False, 6)
-        b_open = self._button(_("CSV / Excel öffnen …"), self._open_csv,
-                              _("Öffnet eine CSV-Datei, eine Excel-Arbeitsmappe (.xlsx) oder eine OpenOffice/LibreOffice-Tabelle (.ods) (Strg+O)"))
+        bar1.pack_start(self._step_label(_("1 Table")), False, False, 6)
+        b_open = self._button(_("Open CSV / Excel …"), self._open_csv,
+                              _("Opens a CSV file, an Excel workbook (.xlsx) or an OpenOffice/LibreOffice "
+                                "spreadsheet (.ods) (Ctrl+O)"))
         self.step_buttons["open"] = b_open
         bar1.pack_start(b_open, False, False, 0)
-        b_new = self._button(_("Neue Tabelle …"), self._new_table,
-                             _("Legt eine neue, leere Tabelle zum Erfassen an: erst die Spalten festlegen (aus Excel "
-                               "einfügen, Vorlage oder aus der Liste)."))
+        b_new = self._button(_("New table …"), self._new_table,
+                             _("Creates a new, empty table for data entry: first define the columns (paste from "
+                               "Excel, template or from the list)."))
         bar1.pack_start(b_new, False, False, 0)
-        b_form = self._button(_("Eingabeformular …"), self._open_form,
-                              _("Öffnet ein Formular zur markierten Zeile: Quelle, Ereignis und Personen übersichtlich "
-                                "untereinander. Geschlecht und IDs werden dabei automatisch ergänzt (F4)."))
+        b_form = self._button(_("Entry form …"), self._open_form,
+                              _("Opens a form for the selected row: source, event and persons clearly arranged one "
+                                "below the other. Gender and IDs are filled in automatically (F4)."))
         bar1.pack_start(b_form, False, False, 0)
-        bar1.pack_start(self._button(_("Häuserbuch …"), lambda *a: self._open_house_book(), _(HOUSE_TEXT)), False, False, 0)
-        b_set = self._button(_("Einstellungen …"), lambda *a: self._open_settings())
-        b_set.set_tooltip_text(_("Spaltenzuordnung (welche CSV-Spalte wohin nach Gramps geht), Katalog der "
-                               "Tabellenmuster, Abgleich-Kriterien, Vorlagen und Listen (Strg+E)"))
+        bar1.pack_start(self._button(_("House book …"), lambda *a: self._open_house_book(), _(HOUSE_TEXT)), False, False, 0)
+        b_set = self._button(_("Settings …"), lambda *a: self._open_settings())
+        b_set.set_tooltip_text(_("Column mapping (which CSV column goes where in Gramps), catalog of table patterns, "
+                                 "matching criteria, templates and lists (Ctrl+E)"))
         bar1.pack_end(b_set, False, False, 0)
         box.pack_start(bar1, False, False, 0)
 
-        file_expander = Gtk.Expander(label=_("Speichern, Arbeitsstand und Tabelle schließen"))
+        file_expander = Gtk.Expander(label=_("Save, working state and close table"))
         file_expander.set_expanded(bool(read_window_state().get("file_open", False)))
         file_expander.connect("notify::expanded", lambda e, _p: update_window_state(file_open=bool(e.get_expanded())))
         self.file_expander = file_expander
         file_bar = Gtk.Box(spacing=4)
         file_bar.set_border_width(4)
-        file_bar.pack_start(self._button(_("Arbeitsstand öffnen …"), self._open_session,
-                                     _("Öffnet einen gespeicherten Arbeitsstand")), False, False, 0)
-        file_bar.pack_start(self._button(_("Speichern"), self._save_clicked, _("Speichert die Tabelle (Strg+S)")),
+        file_bar.pack_start(self._button(_("Open session …"), self._open_session,
+                                     _("Opens a saved working state")), False, False, 0)
+        file_bar.pack_start(self._button(_("Save"), self._save_clicked, _("Saves the table (Ctrl+S)")),
                         False, False, 8)
-        file_bar.pack_start(self._button(_("Speichern unter …"), self._save_as_clicked,
-                                     _("Speichert die Tabelle unter einem neuen Namen")), False, False, 0)
-        b_ws = self._button(_("Arbeitsstand speichern"), self._save_session)
-        b_ws.set_tooltip_text(_("Speichert Tabelle (auch ungespeicherte Änderungen), Seitenbilder/PDF, "
-                              "angezeigte Seite, Spaltenauswahl, Einstellungen und die Auswahl aus den "
-                              "Abgleichen in einer Datei. Es wird nichts in Gramps geschrieben."))
+        file_bar.pack_start(self._button(_("Save as …"), self._save_as_clicked,
+                                     _("Saves the table under a new name")), False, False, 0)
+        b_ws = self._button(_("Save session"), self._save_session)
+        b_ws.set_tooltip_text(_("Saves the table (including unsaved changes), page images/PDF, displayed page, "
+                                "column selection, settings and the selection from the matchings in one file. "
+                                "Nothing is written to Gramps."))
         file_bar.pack_start(b_ws, False, False, 0)
-        file_bar.pack_start(self._button(_("Tabelle schließen"), self._close_table,
-                                     _("Entfernt die aktuelle Tabelle aus dem Fenster (z. B. nach dem Öffnen der "
-                                       "falschen Datei). Die CSV-Datei und Gramps bleiben unverändert.")),
+        file_bar.pack_start(self._button(_("Close table"), self._close_table,
+                                     _("Removes the current table from the window (e.g. after opening the wrong "
+                                       "file). The CSV file and Gramps stay unchanged.")),
                         False, False, 8)
         self.auto_label = Gtk.Label(xalign=0)
         self.auto_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.auto_label.set_tooltip_text(
-            _("Der Arbeitsstand wird alle zwei Minuten von selbst gesichert, wenn sich etwas geändert hat. Nach einem "
-              "Absturz bietet der Assistent ihn beim nächsten Start an. Ihre CSV-Datei wird dabei nicht verändert."))
+            _("The working state is saved automatically every two minutes if something has changed. After a crash, "
+              "the assistant offers it at the next start. Your CSV file is not changed."))
         file_bar.pack_start(self.auto_label, True, True, 8)
         file_expander.add(file_bar)
         box.pack_start(file_expander, False, False, 0)
@@ -18105,40 +18166,41 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         steps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)     # Schritte 2 und 3: erst mit Tabelle
         self.steps_box = steps
         bar3 = Gtk.Box(spacing=6)
-        bar3.pack_start(self._step_label(_("2 Abgleichen")), False, False, 6)
-        b_fam = self._button(_("Familien-Abgleich …"), self._match_family,
-                             _("Sucht für Tauftabellen gleiche Familien (F5)"))
+        bar3.pack_start(self._step_label(_("2 Match")), False, False, 6)
+        b_fam = self._button(_("Family matching …"), self._match_family,
+                             _("Searches for identical families in baptism tables (F5)"))
         self.step_buttons["match_family"] = b_fam
         bar3.pack_start(b_fam, False, False, 0)
-        b_per = self._button(_("Personen-Abgleich …"), self._match,
-                             _("Sucht gleiche Personen im Bestand und in früheren Zeilen (Umschalt+F5)"))
+        b_per = self._button(_("Match people …"), self._match,
+                             _("Searches for identical people in the database and in earlier rows (Shift+F5)"))
         self.step_buttons["match_person"] = b_per
         bar3.pack_start(b_per, False, False, 0)
-        b_tree = self._button(_("Stammbaum …"), self._open_tree,
-                              _("Zeigt die verbundenen Personen als Stammbaum, auch Paten und Zeugen (Strg+B)"))
+        b_tree = self._button(_("Family tree …"), self._open_tree,
+                              _("Shows the connected people as a family tree, including godparents and witnesses "
+                                "(Ctrl+B)"))
         self.step_buttons["tree"] = b_tree
         bar3.pack_start(b_tree, False, False, 0)
         undo_menu = Gtk.Menu()
         for text, tip, which in (
-                (_("Familien-Abgleich zurücknehmen …"),
-                 _("Verwirft alle Auswahlen aus dem Familien-Abgleich, die Personen bleiben getrennt"), "F"),
-                (_("Personen-Abgleich zurücknehmen …"),
-                 _("Verwirft alle Auswahlen aus dem Personen-Abgleich, die Personen bleiben getrennt"), "P")):
+                (_("Undo family matching …"),
+                 _("Discards all choices from the family matching; the people stay separate"), "F"),
+                (_("Undo person matching …"),
+                 _("Discards all choices from the person matching; the people stay separate"), "P")):
             entry = Gtk.MenuItem(label=text)
             entry.set_tooltip_text(tip)
             entry.connect("activate", lambda *a, w=which: self._undo_matches(w))
             undo_menu.append(entry)
         undo_menu.show_all()
         self.undo_menu = undo_menu
-        b_undo = self._button(_("Zurücknehmen ▾"),
+        b_undo = self._button(_("Undo ▾"),
                               lambda button, *a: undo_menu.popup_at_widget(
                                   button, Gdk.Gravity.SOUTH_WEST, Gdk.Gravity.NORTH_WEST, None),
-                              _("Nimmt die Auswahlen des Familien- oder des Personen-Abgleichs zurück"))
+                              _("Undoes the choices of the family or the person matching"))
         self.undo_button = b_undo
         bar3.pack_start(b_undo, False, False, 0)
         steps.pack_start(bar3, False, False, 0)
 
-        quick = Gtk.Expander(label=_("Schnellauswahl für den Abgleich (siehe Einstellungen > Abgleich-Kriterien)"))
+        quick = Gtk.Expander(label=_("Quick selection for matching (see Settings > Matching criteria)"))
         quick.set_expanded(bool(read_window_state().get("quick_open", False)))
         quick.connect("notify::expanded", lambda e, _p: update_window_state(quick_open=bool(e.get_expanded())))
         self.quick_expander = quick
@@ -18146,82 +18208,80 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         quick_box.set_border_width(4)
         quick.add(quick_box)
         qa = Gtk.Box(spacing=6)
-        qa.pack_start(Gtk.Label(label=_("Familie anbieten, wenn:")), False, False, 6)
+        qa.pack_start(Gtk.Label(label=_("Offer family if:")), False, False, 6)
         self.mode_combo = Gtk.ComboBoxText()
-        self.mode_combo.append_text(_("alle Schritte stimmen (Vater, Mutter, Pate 1, Pate 2)"))
-        self.mode_combo.append_text(_("Vater und Mutter stimmen"))
-        self.mode_combo.append_text(_("Vater, Mutter und Pate 1 stimmen"))
+        self.mode_combo.append_text(_("all steps match (father, mother, godparent 1, godparent 2)"))
+        self.mode_combo.append_text(_("father and mother match"))
+        self.mode_combo.append_text(_("father, mother and godparent 1 match"))
         self.mode_combo.set_active(0)
         qa.pack_start(self.mode_combo, False, False, 0)
-        self.tolerant_check = Gtk.CheckButton(label=_("ähnlich klingende Namen gelten als gleich"))
+        self.tolerant_check = Gtk.CheckButton(label=_("similar-sounding names count as equal"))
         qa.pack_start(self.tolerant_check, False, False, 6)
         quick_box.pack_start(qa, False, False, 0)
 
         bar4 = Gtk.Box(spacing=12)
-        bar4.pack_start(Gtk.Label(label=_("Zusätzlich verglichen, wenn angegeben:")), False, False, 0)
-        self.gp_check = Gtk.CheckButton(label=_("Großeltern müssen übereinstimmen"))
+        bar4.pack_start(Gtk.Label(label=_("Additionally compared if given:")), False, False, 0)
+        self.gp_check = Gtk.CheckButton(label=_("Grandparents must match"))
         self.gp_check.set_active(True)
         self.gp_check.set_tooltip_text(
-            _("Aus: Großeltern werden nur in der Begründung angezeigt (✓/✗). "
-            "An: Weichen mindestens zwei angegebene Großeltern ab (oder stimmt keiner), wird die "
-            "Familie nicht vorgewählt. Eine einzelne Abweichung (z. B. Schreibweise) ist nur ein Hinweis."))
+            _("Off: grandparents are only shown in the reasoning (✓/✗). On: if at least two given grandparents "
+              "differ (or none matches), the family is not preselected. A single deviation (e.g. spelling) is only a "
+              "note."))
         bar4.pack_start(self.gp_check, False, False, 0)
         self.soft_check = Gtk.CheckButton(
-            label=_("Beruf des Vaters und Geburtsort (mit Hausnummer) müssen übereinstimmen"))
+            label=_("Father's occupation and birthplace (with house number) must match"))
         self.soft_check.set_tooltip_text(
-            _("Aus: Beruf und Geburtsort werden nur in der Begründung angezeigt (✓/✗). "
-            "An: Abweichungen verhindern die Vorauswahl. Ein Beruf kann sich über die Jahre ändern."))
+            _("Off: occupation and birthplace are only shown in the reasoning (✓/✗). On: deviations prevent the "
+              "preselection. An occupation can change over the years."))
         bar4.pack_start(self.soft_check, False, False, 0)
-        self.mother_sur_check = Gtk.CheckButton(label=_("Geburtsname der Mutter vergleichen"))
+        self.mother_sur_check = Gtk.CheckButton(label=_("Compare the mother's birth name"))
         self.mother_sur_check.set_active(True)
         self.mother_sur_check.set_tooltip_text(
-            _("An: Beim Schritt 'Mutter' muss neben dem Vornamen auch der Geburtsname übereinstimmen, "
-            "wenn er auf beiden Seiten angegeben ist. Ein Name, der nur dem des Mannes entspricht, "
-            "wird nicht verglichen."))
+            _("On: in the 'Mother' step the birth name must match as well as the first name, if given on both sides. "
+              "A name that only matches the husband's name is not compared."))
         bar4.pack_start(self.mother_sur_check, False, False, 0)
         quick_box.pack_start(bar4, False, False, 0)
         bar5 = Gtk.Box(spacing=8)
-        self.time_check = Gtk.CheckButton(label=_("Zeitliche Plausibilität prüfen"))
+        self.time_check = Gtk.CheckButton(label=_("Check time plausibility"))
         self.time_check.set_active(True)
         self.time_check.set_tooltip_text(
-            _("Prüft Geburts-, Heirats- und Sterbedaten sowie das Alter der Eltern und Paten. Eine Person "
-            "oder Familie, deren bekannte Daten Jahrzehnte vom Kind abweichen, wird nicht vorgeschlagen "
-            "(z. B. ein Michael Baier, der 1710 heiratet, und ein Michael Baier um 1800)."))
+            _("Checks birth, marriage and death dates as well as the age of parents and godparents. A person or "
+              "family whose known dates differ by decades from the child is not suggested (e.g. a Michael Baier who "
+              "marries in 1710 and a Michael Baier around 1800)."))
         bar5.pack_start(self.time_check, False, False, 0)
-        bar5.pack_start(Gtk.Label(label=_("Kinder einer Familie höchstens")), False, False, 0)
+        bar5.pack_start(Gtk.Label(label=_("Children of a family at most")), False, False, 0)
         self.span_spin = Gtk.SpinButton.new_with_range(10, 60, 1)
         self.span_spin.set_value(32)
         self.span_spin.set_tooltip_text(
-            _("Größte Zeitspanne zwischen dem ersten und dem letzten Kind einer Familie. Darüber wird "
-            "die Familie nur zur Prüfung angeboten, 15 Jahre darüber gar nicht."))
+            _("Longest time span between the first and the last child of a family. Beyond that the family is only "
+              "offered for review, 15 years beyond that not at all."))
         bar5.pack_start(self.span_spin, False, False, 0)
-        bar5.pack_start(Gtk.Label(label=_("Jahre auseinander")), False, False, 0)
-        bar5.pack_start(Gtk.Label(label=_("   Personen zum Prüfen vormerken ab Quote")), False, False, 0)
+        bar5.pack_start(Gtk.Label(label=_("years apart")), False, False, 0)
+        bar5.pack_start(Gtk.Label(label=_("   Note people for review from score")), False, False, 0)
         self.review_spin = Gtk.SpinButton.new_with_range(50, 100, 5)
         self.review_spin.set_value(60)
         self.review_spin.set_tooltip_text(
-            _("Nicht übernommene Personen-Vorschläge (Eltern, sowie Personen mit Treffer in Gramps) "
-            "ab dieser Quote kommen nach dem Schreiben in die Liste 'Zu prüfen'."))
+            _("Person suggestions not accepted (parents, and people with a match in Gramps) from this score go to "
+              "the 'To review' list after writing."))
         bar5.pack_start(self.review_spin, False, False, 0)
         quick_box.pack_start(bar5, False, False, 0)
         bar6 = Gtk.Box(spacing=12)
-        bar6.pack_start(Gtk.Label(label=_("Im Abgleich berücksichtigen:")), False, False, 0)
+        bar6.pack_start(Gtk.Label(label=_("Include in matching:")), False, False, 0)
         self.scope_checks = {}
         for fid, text, tip in (
-                ("s_familien", _("Familien-Abgleich"),
-                 _("Aus: Der Familien-Abgleich (Tauftabellen) sucht keine gleichen Familien.")),
-                ("s_eltern", _("Eltern"),
-                 _("Aus: Vater und Mutter (bei Heiraten und Sterbefällen die Eltern) werden im Personen-Abgleich "
-                   "nicht verglichen.")),
-                ("s_grosseltern", _("Großeltern"),
-                 _("Aus: Großeltern werden nicht verglichen und beim Familien-Abgleich nicht mit den Großeltern "
-                   "der gefundenen Familie verbunden.")),
-                ("s_paten", _("Paten/Zeugen"),
-                 _("Aus: Paten und Zeugen werden nicht verglichen und beim Familien-Abgleich nicht mit den Paten "
-                   "der gefundenen Familie verbunden.")),
-                ("s_haupt", _("Brautleute/Verstorbene"),
-                 _("Aus: Bräutigam, Braut, Verstorbene/r und Ehepartner werden im Personen-Abgleich nicht "
-                   "verglichen."))):
+                ("s_familien", _("Family matching"),
+                 _("Off: The family matching (baptism tables) looks for no identical families.")),
+                ("s_eltern", _("Parents"),
+                 _("Off: Father and mother (for marriages and burials the parents) are not matched in the person "
+                   "matching.")),
+                ("s_grosseltern", _("Grandparents"),
+                 _("Off: Grandparents are not matched and, in the family matching, not linked with the grandparents "
+                   "of the family found.")),
+                ("s_paten", _("Godparents/witnesses"),
+                 _("Off: Godparents and witnesses are not matched and, in the family matching, not linked with the "
+                   "godparents of the family found.")),
+                ("s_haupt", _("Bridal couples/deceased"),
+                 _("Off: Groom, bride, deceased and spouse are not matched in the person matching."))):
             check = Gtk.CheckButton(label=text)
             check.set_active(True)
             check.set_tooltip_text(tip)
@@ -18232,36 +18292,35 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._filters_to_ui()
 
         bar2 = Gtk.Box(spacing=4)
-        bar2.pack_start(self._step_label(_("3 Schreiben")), False, False, 6)
+        bar2.pack_start(self._step_label(_("3 Write")), False, False, 6)
         self.source_entry = Gtk.Entry()      # nicht sichtbar: Name der Quelle, kommt aus der Tabelle
-        b_check = self._button(_("Prüfen"), lambda *a: self._process(True),
-                               _("Probelauf: zeigt, was geschrieben würde, schreibt aber nichts (F6)"))
+        b_check = self._button(_("Check"), lambda *a: self._process(True),
+                               _("Trial run: shows what would be written, but writes nothing (F6)"))
         self.step_buttons["check"] = b_check
         bar2.pack_start(b_check, False, False, 0)
-        b_write = self._button(_("In Gramps schreiben"), lambda *a: self._write_clicked(),
-                               _("Schreibt die Tabelle nach Gramps (Strg+Eingabe)"))
+        b_write = self._button(_("Write to Gramps"), lambda *a: self._write_clicked(),
+                               _("Writes the table to Gramps (Ctrl+Enter)"))
         self.step_buttons["write"] = b_write
         bar2.pack_start(b_write, False, False, 0)
         steps.pack_start(bar2, False, False, 0)
-        write_options = Gtk.Expander(label=_("Optionen beim Schreiben (Seitenbild, Etikett)"))
+        write_options = Gtk.Expander(label=_("Options for writing (page image, tag)"))
         write_options.set_expanded(bool(read_window_state().get("write_options_open", False)))
         write_options.connect("notify::expanded",
                               lambda e, _p: update_window_state(write_options_open=bool(e.get_expanded())))
         self.write_options = write_options
         option_box = Gtk.Box(spacing=12)
         option_box.set_border_width(4)
-        self.media_check = Gtk.CheckButton(label=_("Seitenbild bei allen Beteiligten einfügen"))
+        self.media_check = Gtk.CheckButton(label=_("Add page image to everyone involved"))
         self.media_check.set_tooltip_text(
-            _("Das Seitenbild kommt nur einmal nach Gramps und wird mit den Ereignissen aller Beteiligten der Zeile "
-              "und mit der Quellenangabe verknüpft. Beteiligte ohne eigenes Ereignis haben es über ihre Quellenangabe. "
-              "Am Ereignis des Pfarrers hängt es nicht: Dort würden sich sonst alle Seiten des Buchs sammeln."))
+            _("The page image is added to Gramps only once and linked to the events of everyone involved in the row "
+              "and to the citation. People without an event of their own have it through their citation. It is not "
+              "attached to the priest's event: otherwise all pages of the book would accumulate there."))
         self.media_check.set_active(True)
         option_box.pack_start(self.media_check, False, False, 0)
-        self.tag_check = Gtk.CheckButton(label=_("Etikett mit Namen der Quelle"))
+        self.tag_check = Gtk.CheckButton(label=_("Tag with the source name"))
         self.tag_check.set_tooltip_text(
-            _("Hängt beim Schreiben ein Etikett (Tag) mit dem Namen der Quelle an alle Personen und Familien "
-              "dieser Tabelle, auch an die mit dem Abgleich verbundenen vorhandenen. In Gramps lässt sich "
-              "damit filtern (Filter nach Etikett)."))
+            _("When writing, attaches a tag with the name of the source to all people and families of this table, "
+              "including existing ones linked by the matching. In Gramps you can then filter by it (filter by tag)."))
         self.tag_check.set_active(bool(read_window_state().get("tag_source", False)))
         self.tag_check.connect("toggled", lambda b: update_window_state(tag_source=bool(b.get_active())))
         option_box.pack_start(self.tag_check, False, False, 0)
@@ -18277,16 +18336,15 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.tree.get_selection().connect("changed", self._on_row_selected)
         self.tree.connect("button-press-event", self._on_table_press)
         self.tree.set_tooltip_text(
-            _("Rechtsklick auf eine Zeile: neue Zeile, Zeile löschen, Zeilen einfügen. Rechtsklick auf eine "
-              "Spaltenüberschrift: Spalten anpassen, alle Spalten ein- oder ausschalten. Linksklick auf eine "
-              "Spaltenüberschrift: ☑ = wird nach Gramps importiert, ☐ (grau) = wird beim Import ignoriert."))
+            _("Right-click a row: new row, delete row, paste rows. Right-click a column heading: fit columns, switch "
+              "all columns on or off. Left-click a column heading: ☑ = imported into Gramps, ☐ (gray) = ignored on "
+              "import."))
         self.sheet_bar = Gtk.Notebook()                       # Blatt-Reiter (nur bei Zeilen aus mehreren Excel-Blättern)
         self.sheet_bar.set_scrollable(True)
         self.sheet_bar.set_show_border(False)
         self.sheet_bar.set_tooltip_text(
-            _("Blattansicht: 'Alle Blätter' zeigt die ganze Tabelle, ein Reiter nur die Zeilen dieses Excel-Blatts. "
-              "Jedes Blatt hat seine eigenen Seitenbilder. Der Abgleich auf gleiche Personen und Familien läuft "
-              "über alle Blätter."))
+            _("Sheet view: 'All sheets' shows the whole table, a tab only the rows of that Excel sheet. Each sheet "
+              "has its own page images. The search for identical persons and families runs across all sheets."))
         self.sheet_bar.connect("switch-page", self._on_sheet_tab)
         self.sheet_bar.set_no_show_all(True)
         self.sheet_bar.hide()
@@ -18314,33 +18372,33 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         log_scroll.add(self.textview)
         log_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         log_tools = Gtk.Box(spacing=6)
-        log_tools.pack_start(self._button(_("Protokoll leeren"), self._log_clear), False, False, 0)
-        log_tools.pack_start(self._button(_("Protokoll kopieren"), self._log_copy,
-                                          _("Kopiert den sichtbaren Protokolltext in die Zwischenablage")),
+        log_tools.pack_start(self._button(_("Clear log"), self._log_clear), False, False, 0)
+        log_tools.pack_start(self._button(_("Copy log"), self._log_copy,
+                                          _("Copies the visible log text to the clipboard")),
                              False, False, 0)
-        log_tools.pack_start(Gtk.Label(label=_("Nur Zeilen mit:")), False, False, 8)
+        log_tools.pack_start(Gtk.Label(label=_("Only lines with:")), False, False, 8)
         self.log_filter = Gtk.Entry()
         self.log_filter.set_width_chars(24)
-        self.log_filter.set_tooltip_text(_("Zeigt nur Protokolleinträge, die diesen Text enthalten, z. B. "
-                                         "'Zeile 12', 'Warnung' oder 'FEHLER'"))
+        self.log_filter.set_tooltip_text(_("Shows only log entries containing this text, e.g. 'Zeile 12', 'Warnung' "
+                                           "or 'FEHLER'"))
         self.log_filter.connect("changed", self._log_refilter)
         log_tools.pack_start(self.log_filter, False, False, 0)
         log_box.pack_start(log_tools, False, False, 0)
         log_box.pack_start(log_scroll, True, True, 0)
         self.notebook = Gtk.Notebook()
-        self.notebook.append_page(log_box, Gtk.Label(label=_("Protokoll")))
-        self.review_tab_label = Gtk.Label(label=_("Zu prüfen (0)"))
+        self.notebook.append_page(log_box, Gtk.Label(label=_("Log")))
+        self.review_tab_label = Gtk.Label(label=_("To review (0)"))
         self.notebook.append_page(self._build_review_page(), self.review_tab_label)
         self.notebook.connect("switch-page", self._on_main_tab)
-        self.written_tab_label = Gtk.Label(label=_("Geschrieben (0)"))
+        self.written_tab_label = Gtk.Label(label=_("Written (0)"))
         self.notebook.append_page(self._build_written_page(), self.written_tab_label)
         box.pack_start(self.notebook, False, False, 0)
         return box
 
     # -- Liste 'Zu prüfen' ---------------------------------------------------
-    REVIEW_COLUMNS = [(_("Art"), 80), (_("Zeile in der Tabelle"), 170), (_("Neu in Gramps"), 130),
-                      (_("Person / Familie aus der Tabelle"), 300), (_("Mögliche Übereinstimmung"), 300),
-                      (_("Gramps-ID(s)"), 150), (_("Quote"), 55), (_("Begründung / Hinweis"), 300)]
+    REVIEW_COLUMNS = [(_("Type"), 80), (_("Row in the table"), 170), (_("New in Gramps"), 130),
+                      (_("Person / family from the table"), 300), (_("Possible match"), 300),
+                      (_("Gramps ID(s)"), 150), (_("Score"), 55), (_("Reasoning / note"), 300)]
 
     REVIEW_ID_COLUMNS = (2, 5)      # 'Neu in Gramps' und 'Gramps-ID(s)'
     REVIEW_ROW_COLUMN = 1           # 'Zeile in der Tabelle'
@@ -18375,21 +18433,19 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         scroll.add(self.review_tree)
         page.pack_start(scroll, True, True, 0)
         bar = Gtk.Box(spacing=6)
-        hint = Gtk.Label(label=_("Hier stehen Personen und Familien, die nach dem Schreiben nach Gramps noch "
-                               "auf Gleichheit zu prüfen sind (mit den Gramps-IDs). Ein Klick auf eine blaue "
-                               "Gramps-ID öffnet den Eintrag in Gramps (Familie zuerst), ein Klick auf die "
-                               "Zeilennummer springt zur Zeile in der Tabelle, ein Rechtsklick zeigt alles "
-                               "zur Zeile. Ein Doppelklick auf eine Zeile (oder der Knopf 'Treffer prüfen') "
-                               "stellt die Fakten beider Personen übersichtlich gegenüber."), xalign=0)
+        hint = Gtk.Label(label=_("Here are the people and families that still need to be checked for identity after "
+                                 "writing to Gramps (with the Gramps IDs). Clicking a blue Gramps ID opens the entry "
+                                 "in Gramps (family first), clicking the row number jumps to the row in the table, a "
+                                 "right click shows everything for the row. Double-clicking a row (or the 'Check "
+                                 "match' button) shows the facts of both people clearly side by side."), xalign=0)
         hint.set_line_wrap(True)
         bar.pack_start(hint, True, True, 0)
-        bar.pack_start(self._button(_("Treffer prüfen …"), self._open_review,
-                                    _("Öffnet das Prüf-Fenster: alle Fakten der beiden Personen nebeneinander, "
-                                      "mit Verschmelzen, Entfernen und Stammbaum. Doppelklick auf eine Zeile "
-                                      "öffnet es ebenfalls.")), False, False, 0)
-        bar.pack_start(self._button(_("Liste als CSV speichern …"), self._export_review), False, False, 0)
-        bar.pack_start(self._button(_("Auswahl entfernen"), self._remove_review), False, False, 0)
-        bar.pack_start(self._button(_("Alle entfernen"), self._clear_review), False, False, 0)
+        bar.pack_start(self._button(_("Check match …"), self._open_review,
+                                    _("Opens the check window: all facts of the two people side by side, with merge, "
+                                      "remove and family tree. Double-clicking a row opens it too.")), False, False, 0)
+        bar.pack_start(self._button(_("Save list as CSV …"), self._export_review), False, False, 0)
+        bar.pack_start(self._button(_("Remove selection"), self._remove_review), False, False, 0)
+        bar.pack_start(self._button(_("Remove all"), self._clear_review), False, False, 0)
         page.pack_start(bar, False, False, 0)
         return page
 
@@ -18425,16 +18481,16 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         menu = Gtk.Menu()
         index = _path_index(path)
         if index < len(getattr(self, "review_list", [])):
-            item = Gtk.MenuItem(label=_("Treffer prüfen (Fakten gegenüberstellen)"))
+            item = Gtk.MenuItem(label=_("Check match (compare facts)"))
             item.connect("activate", lambda widget, entry=self.review_list[index]: self._open_review(None, entry))
             menu.append(item)
         for line in parse_row_numbers(row[self.REVIEW_ROW_COLUMN]):
-            item = Gtk.MenuItem(label=_("Zeile %d in der Tabelle zeigen") % line)
+            item = Gtk.MenuItem(label=_("Show row %d in the table") % line)
             item.connect("activate", lambda widget, line=line: self._goto_row(line))
             menu.append(item)
         for column_number in self.REVIEW_ID_COLUMNS:
             for part, pair in zip(str(row[column_number]).split(","), parse_review_ids(row[column_number])):
-                item = Gtk.MenuItem(label=_("Öffnen: %s") % part.strip())
+                item = Gtk.MenuItem(label=_("Open: %s") % part.strip())
                 item.connect("activate", lambda widget, kind=pair[0], gid=pair[1]: self._open_in_gramps(kind, gid))
                 menu.append(item)
         if not menu.get_children():
@@ -18447,7 +18503,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         """Öffnet das Prüf-Fenster, beim gewählten Eintrag (sonst beim markierten oder ersten)."""
         self._review_cleanup()
         if not self.review_list:
-            self.log(_("Die Liste 'Zu prüfen' ist leer."))
+            self.log(_("The 'To review' list is empty."))
             return False
         if entry is None:
             model, paths = self.review_tree.get_selection().get_selected_rows()
@@ -18492,7 +18548,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if not handles:
             return
         try:
-            with self._busy(_("Der Stammbaum wird aufgebaut ...")):
+            with self._busy(_("The family tree is being built ...")):
                 data, nids, hits, index = self._pair_tree_data(handle_a, handle_b)
             old = getattr(self, "_tree_window", None)
             if old is not None:
@@ -18505,7 +18561,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             else:
                 self._tree_window.show_person(nids[0])
         except Exception:
-            self.log(_("Der Stammbaum konnte nicht aufgebaut werden:\n%s") % traceback.format_exc())
+            self.log(_("The family tree could not be built:\n%s") % traceback.format_exc())
 
     def _review_object(self, kind, gid):
         """Familie, Person oder Ereignis zu einer Gramps-ID: (Art, Objekt) oder None. Die gewünschte Art
@@ -18524,8 +18580,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         aktiven Eintrag (Ereignisse haben keinen aktiven Eintrag)."""
         found = self._review_object(kind, gid)
         if found is None:
-            self.log(_("Der Eintrag %s wurde in Gramps nicht gefunden (vielleicht gelöscht oder "
-                     "zusammengeführt).") % gid)
+            self.log(_("The record %s was not found in Gramps (perhaps deleted or merged).") % gid)
             return False
         name, obj = found
         if name != "Event":
@@ -18542,13 +18597,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             except WindowActiveError:
                 pass        # ist schon offen
         except Exception as err:
-            self.log(_("Der Gramps-Editor für %s konnte nicht geöffnet werden: %s") % (gid, err))
+            self.log(_("The Gramps editor for %s could not be opened: %s") % (gid, err))
         return False
 
     # -- Liste 'Geschrieben' -------------------------------------------------
-    WRITTEN_COLUMNS = [(_("Zeile"), 55), (_("Art"), 75), (_("Rolle / Ereignis"), 150), (_("Gramps-ID"), 85),
-                       (_("Name / Beschreibung"), 330), (_("Datum"), 90), (_("Ort"), 160),
-                       (_("Gehört zu"), 100), (_("Stand"), 150)]
+    WRITTEN_COLUMNS = [(_("Row"), 55), (_("Type"), 75), (_("Role / event"), 150), (_("Gramps ID"), 85),
+                       (_("Name / description"), 330), (_("Date"), 90), (_("Place"), 160),
+                       (_("Belongs to"), 100), (_("Status", "church book"), 150)]
     WRITTEN_ROW_COLUMN = 0
     WRITTEN_ID_COLUMNS = (3, 7)
 
@@ -18586,30 +18641,30 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         legend.set_line_wrap(True)
         legend.set_markup("  ".join(
             '<span background="%s" foreground="#000000"> %s </span>' % (WRITTEN_COLORS[key], GLib.markup_escape_text(text))
-            for key, text in (("neu", _("neu angelegt")), ("vorhanden", _("schon vorhanden (verbunden)")),
-                              ("geändert", _("in Gramps geändert")), ("fehlt", _("nicht mehr vorhanden")))))
+            for key, text in (("neu", _("newly created")), ("vorhanden", _("already existed (linked)")),
+                              ("geändert", _("changed in Gramps")), ("fehlt", _("no longer exists")))))
         page.pack_start(legend, False, False, 0)
         bar = Gtk.Box(spacing=6)
-        hint = Gtk.Label(label=_("Alles, was das Tool nach Gramps geschrieben hat. 'Aus Gramps neu einlesen' "
-                               "vergleicht mit dem Stand in Gramps und markiert Änderungen orange. Die Liste "
-                               "liegt als Datei neben der CSV-Datei."), xalign=0)
+        hint = Gtk.Label(label=_("Everything the tool has written to Gramps. 'Re-read from Gramps' compares with the "
+                                 "state in Gramps and marks changes in orange. The list is stored as a file next to "
+                                 "the CSV file."), xalign=0)
         hint.set_line_wrap(True)
         bar.pack_start(hint, True, True, 0)
-        b_reload = self._button(_("Aus Gramps neu einlesen"), self._written_reload)
-        b_reload.set_tooltip_text(_("Liest Namen, Familien, Ereignisse, Daten und Orte der Liste neu aus Gramps "
-                                  "ein. Was sich seit dem Schreiben geändert hat, wird markiert."))
+        b_reload = self._button(_("Re-read from Gramps"), self._written_reload)
+        b_reload.set_tooltip_text(_("Re-reads the names, families, events, dates and places of the list from Gramps. "
+                                    "Whatever has changed since writing is highlighted."))
         bar.pack_start(b_reload, False, False, 0)
-        b_ok = self._button(_("Markierungen zurücksetzen"), self._written_confirm)
-        b_ok.set_tooltip_text(_("Übernimmt den jetzigen Stand als neuen Ausgangspunkt für den nächsten Vergleich."))
+        b_ok = self._button(_("Reset highlights"), self._written_confirm)
+        b_ok.set_tooltip_text(_("Takes the current state as the new starting point for the next comparison."))
         bar.pack_start(b_ok, False, False, 0)
-        b_update = self._button(_("Geänderte Zeilen in Gramps aktualisieren …"), self._written_update)
-        b_update.set_tooltip_text(_("Liest die Tabellenzeilen der Liste noch einmal ein und zeigt, was in Gramps "
-                                  "anders ist als in der Tabelle: Namen, Beschreibungen, Daten, Orte und die "
-                                  "Familienzuordnung. Nach einer Vorschau mit Alt und Neu wird nur geändert, "
-                                  "was Sie ankreuzen. Es wird nichts gelöscht."))
+        b_update = self._button(_("Update changed rows in Gramps …"), self._written_update)
+        b_update.set_tooltip_text(_("Reads the table rows of the list again and shows what differs in Gramps from "
+                                    "the table: names, descriptions, dates, places and the family assignment. After "
+                                    "a preview with old and new values, only what you tick is changed. Nothing is "
+                                    "deleted."))
         bar.pack_start(b_update, False, False, 0)
-        bar.pack_start(self._button(_("Liste als CSV speichern …"), self._export_written), False, False, 0)
-        bar.pack_start(self._button(_("Liste leeren"), self._written_clear), False, False, 0)
+        bar.pack_start(self._button(_("Save list as CSV …"), self._export_written), False, False, 0)
+        bar.pack_start(self._button(_("Clear list"), self._written_clear), False, False, 0)
         page.pack_start(bar, False, False, 0)
         return page
 
@@ -18618,26 +18673,26 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
     def _written_state(self, entry):
         if entry.get("mark") == "geändert":
-            return _("geändert")
+            return _("changed")
         if entry.get("mark") == "fehlt":
-            return _("nicht mehr vorhanden")
-        return _("neu angelegt") if entry.get("origin") == "neu" else _("schon vorhanden")
+            return _("no longer exists")
+        return _("newly created") if entry.get("origin") == "neu" else _("already existed")
 
     def _refresh_written(self):
         self.written_store.clear()
-        kinds = {"Family": _("Familie"), "Person": _("Person"), "Event": _("Ereignis")}
+        kinds = {"Family": _("Family"), "Person": _("Person"), "Event": _("Event")}
         for entry in self.write_list:
             mark = entry.get("mark") or entry.get("origin") or "vorhanden"
             tip = ""
             if entry.get("old"):
                 old = entry["old"]
-                tip = _("Vorher: %s") % " | ".join(x for x in (old["text"], old["date"], old["place"], old["owner"]) if x)
+                tip = _("Before: %s") % " | ".join(x for x in (old["text"], old["date"], old["place"], old["owner"]) if x)
             self.written_store.append([
-                str(entry.get("row", "")), kinds.get(entry["kind"], entry["kind"]), entry.get("role", ""),
+                str(entry.get("row", "")), kinds.get(entry["kind"], entry["kind"]), shown_text(entry.get("role", "")),
                 entry["id"], entry.get("text", ""), entry.get("date", ""), entry.get("place", ""),
                 entry.get("owner", ""), self._written_state(entry), WRITTEN_COLORS.get(mark, WRITTEN_COLORS["vorhanden"]),
                 True, tip, entry["kind"]])
-        self.written_tab_label.set_text(_("Geschrieben (%d)") % len(self.write_list))
+        self.written_tab_label.set_text(_("Written (%d)") % len(self.write_list))
 
     def _save_written(self):
         auto = self.__dict__.get("_auto")
@@ -18654,7 +18709,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             elif os.path.exists(path):
                 os.remove(path)
         except OSError as err:
-            self.log(_("Die Liste 'Geschrieben' konnte nicht gespeichert werden: %s") % err)
+            self.log(_("The 'Written' list could not be saved: %s") % err)
 
     def _load_written(self):
         self.write_list, self.write_stand = [], ""
@@ -18686,7 +18741,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.write_stand = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
         self._refresh_written()
         self._save_written()
-        self.log(_("%d Einträge stehen im Reiter 'Geschrieben'.") % len(new_entries))
+        self.log(_("%d entries are in the 'Written' tab.") % len(new_entries))
 
     # -- Geänderte Tabellenzeilen nach Gramps übertragen ---------------------
     def _update_rows(self, rowkeys):
@@ -18718,21 +18773,20 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                             everything.setdefault(key_of(item), item)
                 parsed = everything.get(rowkey)
             if parsed is None:
-                notes.append(_("Zeile %d (%s): in der Tabelle nicht mehr gefunden, Seite oder Interne Nr. "
-                             "wurden wohl geändert.") % (number, rowkey.replace("|", " / ")))
+                notes.append(_("Row %d (%s): no longer found in the table, page or internal no. were probably changed.") % (number, rowkey.replace("|", " / ")))
                 continue
             found[rowkey] = parsed
         return found, notes
 
     def _written_update(self, *args):
         if not self.write_list:
-            self.log(_("Die Liste 'Geschrieben' ist leer."))
+            self.log(_("The 'Written' list is empty."))
             return
         if not self.header or len(self.store) == 0:
-            self.log(_("Zum Aktualisieren muss die Tabelle geladen sein, aus der geschrieben wurde."))
+            self.log(_("To update, the table that was written from must be loaded."))
             return
         if getattr(self.db, "readonly", False):
-            self.log(_("Die Datenbank ist schreibgeschützt."))
+            self.log(_("The database is read-only."))
             return
         by_row = {}
         for entry in self.write_list:
@@ -18748,14 +18802,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             try:
                 proposals.extend(update_proposals(self.db, by_row[rowkey], parsed, id_index, notes))
             except Exception:
-                self.log(_("Zeile %d konnte nicht verglichen werden:\n%s") % (parsed["number"], traceback.format_exc()))
+                self.log(_("Row %d could not be compared:\n%s") % (parsed["number"], traceback.format_exc()))
         proposals.sort(key=lambda p: (p["row"], p["art"]))
         for note in notes:
             self.log(note)
         if not proposals:
-            self._show_hint([_("Keine Unterschiede gefunden"),
-                             _("Die Tabellenzeilen der Liste 'Geschrieben' passen zu Gramps, es gibt nichts "
-                               "zu aktualisieren.")] + notes)
+            self._show_hint([_("No differences found"),
+                             _("The table rows of the 'Written' list match Gramps; there is nothing to update.")] + notes)
             return
         chosen = self._update_dialog(proposals, notes)
         if chosen:
@@ -18763,7 +18816,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
     def _update_dialog(self, proposals, notes):
         """Vorschau mit Alt und Neu. Gibt die angekreuzten Vorschläge zurück (leer bei Abbruch)."""
-        dialog = Gtk.Dialog(title=_("Geänderte Zeilen in Gramps aktualisieren"), transient_for=self.window, modal=True)
+        dialog = Gtk.Dialog(title=_("Update changed rows in Gramps"), transient_for=self.window, modal=True)
         try:
             screen = Gdk.Screen.get_default()
             width = max(800, min(1400, screen.get_width() - 120))
@@ -18774,11 +18827,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         box = dialog.get_content_area()
         box.set_spacing(6)
         box.set_border_width(8)
-        hint = Gtk.Label(label=_("Das ändert sich in Gramps, wenn Sie das Häkchen lassen. Vorgeschlagen ist nur, "
-                               "was sich in der Tabelle seit dem Schreiben geändert hat. Nicht vorgewählt sind "
-                               "Änderungen an Objekten, die es schon vorher gab oder die Sie in Gramps selbst "
-                               "geändert haben (Hinweis in der letzten Spalte). Gelöscht wird nichts; was in der "
-                               "Tabelle jetzt leer ist, bleibt in Gramps stehen."), xalign=0)
+        hint = Gtk.Label(label=_("This is what changes in Gramps if you leave the tick. Only what has changed in the "
+                                 "table since writing is proposed. Changes to objects that already existed before, "
+                                 "or that you changed yourself in Gramps, are not preselected (see the note in the "
+                                 "last column). Nothing is deleted; whatever is now empty in the table stays in "
+                                 "Gramps."), xalign=0)
         hint.set_line_wrap(True)
         hint.set_max_width_chars(120)
         box.pack_start(hint, False, False, 0)
@@ -18795,10 +18848,10 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             store[path][0] = not store[path][0]
 
         toggle.connect("toggled", on_toggle)
-        tree.append_column(Gtk.TreeViewColumn(_("Ändern"), toggle, active=0))
+        tree.append_column(Gtk.TreeViewColumn(_("Change"), toggle, active=0))
         for column_index, (title, col_width) in enumerate(
-                [(_("Zeile"), 60), (_("Art"), 90), (_("Was"), 200), (_("Jetzt in Gramps"), 330),
-                 (_("Neu laut Tabelle"), 330), (_("Hinweis"), 320)], start=1):
+                [(_("Row"), 60), (_("Type"), 90), (_("What"), 200), (_("Now in Gramps"), 330),
+                 (_("New per table"), 330), (_("Note", "church book"), 320)], start=1):
             renderer = Gtk.CellRendererText()
             renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
             column = Gtk.TreeViewColumn(title, renderer, text=column_index)
@@ -18811,7 +18864,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         scroll.add(tree)
         box.pack_start(scroll, True, True, 0)
         if notes:
-            note_label = Gtk.Label(label=_("Nicht automatisch änderbar:") + "\n" + "\n".join(notes), xalign=0)
+            note_label = Gtk.Label(label=_("Cannot be changed automatically:") + "\n" + "\n".join(notes), xalign=0)
             note_label.set_line_wrap(True)
             note_label.set_max_width_chars(120)
             box.pack_start(note_label, False, False, 0)
@@ -18821,11 +18874,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             for row in store:
                 row[0] = value
 
-        bar.pack_start(self._button(_("Alle auswählen"), lambda *a: set_all(True)), False, False, 0)
-        bar.pack_start(self._button(_("Keine auswählen"), lambda *a: set_all(False)), False, False, 0)
+        bar.pack_start(self._button(_("Select all"), lambda *a: set_all(True)), False, False, 0)
+        bar.pack_start(self._button(_("Select none"), lambda *a: set_all(False)), False, False, 0)
         box.pack_start(bar, False, False, 0)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Aktualisieren"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Update"), Gtk.ResponseType.OK)
         dialog.show_all()
         answer = dialog.run()
         chosen = [proposals[row[7]] for row in store if row[0]] if answer == Gtk.ResponseType.OK else []
@@ -18841,7 +18894,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         before_families = set(self.db.get_family_handles())
         self.db.disable_signals()
         try:
-            with DbTxn(_("Kirchenbuch Assistent: Zeilen aktualisieren"), self.db) as trans:
+            with DbTxn(_("Parish Register Assistant: update rows"), self.db) as trans:
                 writer = Writer(self.db, trans, None, stats, "")
                 lines, families = apply_update(self.db, writer, chosen, lambda rowkey: cits.get(rowkey))
         finally:
@@ -18858,21 +18911,20 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._refresh_written()
         self._save_written()
         done = len([p for p in chosen if p.get("done")])
-        self.log(_("%d von %d gewählten Änderungen in Gramps ausgeführt. Zurücknehmen ist über Bearbeiten > "
-                 "Rückgängig möglich. Die geänderten Einträge stehen orange im Reiter 'Geschrieben'.")
+        self.log(_("%d of %d selected changes were made in Gramps. Undo is possible via Edit > Undo. The changed "
+                   "entries appear in orange on the 'Written' tab.")
                  % (done, len(chosen)))
 
     def _written_reload(self, *args):
         if not self.write_list:
-            self.log(_("Die Liste 'Geschrieben' ist leer."))
+            self.log(_("The 'Written' list is empty."))
             return
         import datetime
         changed, missing = refresh_written(self.db, self.write_list)
         self.write_stand = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
         self._refresh_written()
         self._save_written()
-        self.log(_("Liste 'Geschrieben' aus Gramps neu eingelesen: %d Einträge geändert, %d nicht mehr "
-                 "vorhanden.") % (changed, missing))
+        self.log(_("'Written' list re-read from Gramps: %d entries changed, %d no longer exist.") % (changed, missing))
 
     def _written_confirm(self, *args):
         for entry in self.write_list:
@@ -18883,18 +18935,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._save_written()
 
     def _written_clear(self, *args):
-        if self.write_list and self._ask_yes_no(_("Liste leeren?"), _("Alle %d Einträge der Liste "
-                                                 "'Geschrieben' werden entfernt. In Gramps ändert sich "
-                                                 "nichts.") % len(self.write_list)):
+        if self.write_list and self._ask_yes_no(_("Clear the list?"), _("All %d entries of the 'Written' list will be "
+                                                                      "removed. Nothing changes in Gramps.") % len(self.write_list)):
             self.write_list = []
             self._refresh_written()
             self._save_written()
 
     def _export_written(self, *args):
         if not self.write_list:
-            self.log(_("Die Liste 'Geschrieben' ist leer."))
+            self.log(_("The 'Written' list is empty."))
             return
-        path = self._ask_file(_("Liste speichern unter"), Gtk.FileChooserAction.SAVE, [("CSV", ["*.csv"])],
+        path = self._ask_file(_("Save list as"), Gtk.FileChooserAction.SAVE, [("CSV", ["*.csv"])],
                               kind=("export", "csv"), name="geschrieben.csv")
         if not path:
             return
@@ -18903,15 +18954,15 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         try:
             with open(path, "w", encoding="utf-8-sig", newline="") as handle:
                 writer = csv.writer(handle, delimiter=";")
-                writer.writerow([title for title, _w in self.WRITTEN_COLUMNS] + [_("Vorher")])
+                writer.writerow([title for title, _w in self.WRITTEN_COLUMNS] + [_("Before", "church book")])
                 for row, entry in zip(self.written_store, self.write_list):
                     old = entry.get("old")
                     writer.writerow(list(row)[:9] + [
                         " | ".join(x for x in (old["text"], old["date"], old["place"], old["owner"]) if x)
                         if old else ""])
-            self.log(_("Liste 'Geschrieben' gespeichert: %s") % path)
+            self.log(_("'Written' list saved: %s") % path)
         except OSError as err:
-            self.log(_("Liste konnte nicht gespeichert werden: %s") % err)
+            self.log(_("The list could not be saved: %s") % err)
 
     def _on_written_press(self, tree, event):
         """Klick auf Zeilennummer oder Gramps-ID; Rechtsklick zeigt alle Sprungziele der Zeile."""
@@ -18937,15 +18988,15 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return False
         menu = Gtk.Menu()
         for line in parse_row_numbers(row[0]):
-            item = Gtk.MenuItem(label=_("Zeile %d in der Tabelle zeigen") % line)
+            item = Gtk.MenuItem(label=_("Show row %d in the table") % line)
             item.connect("activate", lambda widget, line=line: self._goto_row(line))
             menu.append(item)
         gid = row[3]
-        item = Gtk.MenuItem(label=_("Öffnen: %s") % gid)
+        item = Gtk.MenuItem(label=_("Open: %s") % gid)
         item.connect("activate", lambda widget: self._open_in_gramps(kind, gid))
         menu.append(item)
         for pair in parse_review_ids(row[7]):
-            item = Gtk.MenuItem(label=_("Öffnen: %s") % pair[1])
+            item = Gtk.MenuItem(label=_("Open: %s") % pair[1])
             item.connect("activate", lambda widget, pair=pair: self._open_in_gramps(pair[0], pair[1]))
             menu.append(item)
         menu.show_all()
@@ -18959,7 +19010,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _review_cells(entry):
         """Die Spalten eines Eintrags der Liste 'Zu prüfen'."""
         score = to_int(str(entry.get("score", "")))
-        return [_(entry.get("art", "")), entry.get("row", ""), entry.get("new_ids", ""),
+        return [shown_text(entry.get("art", "")), entry.get("row", ""), entry.get("new_ids", ""),
                 entry.get("text", ""), entry.get("cand_text", ""), entry.get("cand_ids", ""),
                 str(entry.get("score", "")) if entry.get("score", "") != "" else "",
                 entry.get("reasons", ""), score_color(score or 0) if score is not None else None]
@@ -18968,7 +19019,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.review_store.clear()
         for entry in self.review_list:
             self.review_store.append(self._review_cells(entry))
-        self.review_tab_label.set_text(_("Zu prüfen (%d)") % len(self.review_list))
+        self.review_tab_label.set_text(_("To review (%d)") % len(self.review_list))
 
     def _gramps_id_of(self, handle):
         try:
@@ -18982,19 +19033,19 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         (als vorläufige Einträge ohne neue Gramps-IDs). Nach dem Schreiben werden sie durch die endgültigen
         Einträge mit allen IDs ersetzt. Vorläufige Einträge werden nicht in Dateien gespeichert."""
         self.review_list = [e for e in self.review_list if not e.get("vorlaeufig")]
-        pending = _("noch nicht geschrieben")
+        pending = _("not yet written")
         for item in self.review_person:
             cand = item.get("cand") or ()
             self.review_list.append({
-                "art": _("Person"), "row": _("Zeile %s") % item["row"], "new_ids": pending,
-                "text": "%s: %s" % (_(item["role"]), item["spec"]), "cand_text": item["cand_text"],
+                "art": _("Person"), "row": _("Row %s") % item["row"], "new_ids": pending,
+                "text": "%s: %s" % (shown_text(item["role"]), item["spec"]), "cand_text": item["cand_text"],
                 "cand_ids": self._gramps_id_of(cand[1]) if cand and cand[0] == "db" else "",
                 "score": item["score"], "reasons": item["reasons"], "vorlaeufig": True,
                 "pos": (item["page"], item["key"]), "cand": tuple(cand), "item": item})
         for item in self.review_family:
             assign = item.get("assign") or {}
             self.review_list.append({
-                "art": _("Familie"), "row": _("Zeile %s") % item["row"], "new_ids": pending,
+                "art": _("Family"), "row": _("Row %s") % item["row"], "new_ids": pending,
                 "text": item["spec"], "cand_text": item["cand_text"], "cand_ids": self._review_family_ids(item),
                 "score": item["score"], "reasons": item["reasons"], "vorlaeufig": True,
                 "assign": dict(assign), "item": item})
@@ -19004,7 +19055,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _review_family_ids(self, item):
         """Gramps-IDs der vorgeschlagenen Eltern eines Familien-Vorschlags."""
         ids = []
-        for role, label in (("father", _("Vater %s")), ("mother", _("Mutter %s"))):
+        for role, label in (("father", _("Father %s")), ("mother", _("Mother %s"))):
             cand = (item.get("assign") or {}).get((item["page"], role))
             if cand and cand[0] == "db":
                 ids.append(label % self._gramps_id_of(cand[1]))
@@ -19051,8 +19102,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if getattr(self, "_tree_window", None) is not None:  # ein geöffneter Stammbaum zeigt gleich danach das Ergebnis
             self._review_reload_wanted = wanted = object()
             GLib.timeout_add(1500, self._review_reload_tree, wanted)
-        self.log(_("Vorgemerkt: %s. Beim Schreiben in Gramps wird die Person nicht neu angelegt, sondern mit dem "
-                   "Treffer verbunden.") % (text or _("Gleiche Person")))
+        self.log(_("Noted: %s. When writing to Gramps the person is not created anew but linked to the match.") % (text or _("Same person")))
         return changed
 
     def _review_reload_tree(self, wanted):
@@ -19065,7 +19115,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _review_reject(self, entry):
         """'Nicht gleich' vor dem Schreiben: den Vorschlag verwerfen (die Person bleibt eine neue Person)."""
         self._review_drop(entry)
-        self.log(_("Vorschlag verworfen: %s. Er kann beim nächsten Abgleich wieder auftauchen.")
+        self.log(_("Suggestion discarded: %s. It may appear again at the next matching.")
                  % (entry.get("text") or entry.get("row", "")))
 
     def _review_drop(self, entry, position=None):
@@ -19098,7 +19148,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             if same:
                 del store[index]
         if same:
-            self.review_tab_label.set_text(_("Zu prüfen (%d)") % len(self.review_list))
+            self.review_tab_label.set_text(_("To review (%d)") % len(self.review_list))
         else:
             self._refresh_review()
 
@@ -19134,12 +19184,12 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 del chosen[key]
                 choices += 1
         if proposals:
-            self.log(_("%d Vorschläge des Abgleichs entfernt: Der Treffer existiert in Gramps nicht mehr "
-                       "(verschmolzen oder gelöscht).") % proposals)
+            self.log(_("%d proposals of the comparison removed: the match no longer exists in Gramps (merged or "
+                       "deleted).") % proposals)
         if choices:
-            self.log(_("%d Auswahlen des Abgleichs verworfen: Die Person aus Gramps existiert nicht mehr "
-                       "(verschmolzen oder gelöscht). Diese Personen werden beim Schreiben neu angelegt; bei "
-                       "Bedarf den Abgleich wiederholen.") % choices)
+            self.log(_("%d selections of the comparison discarded: the person from Gramps no longer exists (merged "
+                       "or deleted). These persons will be created anew when writing; repeat the comparison if "
+                       "needed.") % choices)
         return proposals, choices
 
     def _review_cleanup(self):
@@ -19153,16 +19203,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             done = [e for e in self.review_list if not e.get("vorlaeufig") and review_entry_resolved(self.db, e)]
             proposals, choices = self._prune_dead_matches()
         except Exception:
-            self.log(_("Die Liste 'Zu prüfen' konnte nicht aufgeräumt werden:\n%s") % traceback.format_exc())
+            self.log(_("The 'To review' list could not be cleaned up:\n%s") % traceback.format_exc())
             return 0
         if done:
             for entry in done[:20]:
-                self.log(_("Zu prüfen: %s (%s ↔ %s) entfernt, weil die Personen schon verschmolzen oder gleich sind.")
+                self.log(_("To review: %s (%s ↔ %s) removed because the persons have already been merged or are the "
+                           "same.")
                          % (entry.get("row", ""), entry.get("new_ids", ""), entry.get("cand_ids", "")))
             if len(done) > 20:
-                self.log(_("... und %d weitere.") % (len(done) - 20))
-            self.log(_("%d Einträge aus 'Zu prüfen' entfernt: Es gibt nichts mehr zu prüfen, die Personen sind "
-                       "schon verschmolzen oder gleich.") % len(done))
+                self.log(_("... and %d more.") % (len(done) - 20))
+            self.log(_("%d entries removed from 'To review': there is nothing left to check, the persons have "
+                       "already been merged or are the same.") % len(done))
             self.review_list = [e for e in self.review_list if not any(e is d for d in done)]
         if proposals or choices:
             self._provisional_review()
@@ -19188,13 +19239,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         signature = (tuple(self.__dict__.get("targets") or ()), tuple(self.__dict__.get("col_active") or ()))
         if data is None or self.__dict__.get("_review_tree_signature") != signature:
             # ohne die Auswahl des Abgleichs: jede Tabellenperson steht für sich, nur mit den Angaben ihrer Zeile
-            with self._busy(_("Der Vergleich wird aufgebaut ...")):
+            with self._busy(_("The comparison is being built ...")):
                 try:
                     # Import-IDs aus dem eingelesenen Personenbestand, falls es ihn schon gibt (sonst einmal lesen)
                     ids = self._id_index() if self.__dict__.get("_hint_index") is not None else None
                     data = build_tree_data(self.db, self._collect_unwritten(), {}, id_index=ids, family_decisions={})
                 except Exception:
-                    self.log(_("Der Stammbaum konnte nicht aufgebaut werden:\n%s") % traceback.format_exc())
+                    self.log(_("The family tree could not be built:\n%s") % traceback.format_exc())
                     return None
             self._review_tree_cache = data
             self._review_tree_signature = signature
@@ -19212,7 +19263,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             elif os.path.exists(path):
                 os.remove(path)
         except OSError as err:
-            self.log(_("Die Liste 'Zu prüfen' konnte nicht gespeichert werden: %s") % err)
+            self.log(_("The 'To review' list could not be saved: %s") % err)
 
     def _load_review(self):
         self.review_list = []
@@ -19236,17 +19287,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._save_review()
 
     def _clear_review(self, *args):
-        if self.review_list and self._ask_yes_no(_("Liste leeren?"), _("Alle %d Einträge der Liste "
-                                                 "'Zu prüfen' werden entfernt.") % len(self.review_list)):
+        if self.review_list and self._ask_yes_no(_("Clear the list?"), _("All %d entries of the 'To review' list will be "
+                                                                       "removed.") % len(self.review_list)):
             self.review_list = []
             self._refresh_review()
             self._save_review()
 
     def _export_review(self, *args):
         if not self.review_list:
-            self.log(_("Die Liste 'Zu prüfen' ist leer."))
+            self.log(_("The 'To review' list is empty."))
             return
-        path = self._ask_file(_("Liste speichern unter"), Gtk.FileChooserAction.SAVE,
+        path = self._ask_file(_("Save list as"), Gtk.FileChooserAction.SAVE,
                               [("CSV", ["*.csv"])], kind=("export", "csv"), name="zu_pruefen.csv")
         if not path:
             return
@@ -19258,9 +19309,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 writer.writerow([title for title, _w in self.REVIEW_COLUMNS])
                 for row in self.review_store:
                     writer.writerow(list(row))
-            self.log(_("Liste 'Zu prüfen' gespeichert: %s") % path)
+            self.log(_("'To review' list saved: %s") % path)
         except OSError as err:
-            self.log(_("Liste konnte nicht gespeichert werden: %s") % err)
+            self.log(_("The list could not be saved: %s") % err)
 
     def _resolve_review(self, writer, written_pages):
         """Nach dem Schreiben: die Vorschläge, die nicht übernommen wurden, mit den Gramps-IDs eintragen."""
@@ -19292,8 +19343,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             other = cand_handle(item["cand"])
             if not mine or not other or mine == other:
                 continue
-            new_entry({"art": _("Person"), "row": _("Zeile %s") % item["row"], "new_ids": writer.gid(mine),
-                       "text": "%s: %s" % (_(item["role"]), item["spec"]),
+            new_entry({"art": _("Person"), "row": _("Row %s") % item["row"], "new_ids": writer.gid(mine),
+                       "text": "%s: %s" % (shown_text(item["role"]), item["spec"]),
                        "cand_text": item["cand_text"], "cand_ids": writer.gid(other),
                        "score": item["score"], "reasons": item["reasons"]})
         for item in self.review_family:
@@ -19309,26 +19360,26 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 continue
             ids = []
             if other_f:
-                ids.append(_("Vater %s") % writer.gid(other_f))
+                ids.append(_("Father %s") % writer.gid(other_f))
             if other_m:
-                ids.append(_("Mutter %s") % writer.gid(other_m))
+                ids.append(_("Mother %s") % writer.gid(other_m))
             other_family = writer.families.get((other_f or None, other_m or None))
             if other_family:
-                ids.append(_("Familie %s") % writer.fid(other_family))
+                ids.append(_("Family %s") % writer.fid(other_family))
             mine_ids = []
             if writer.row_family.get(page):
-                mine_ids.append(_("Familie %s") % writer.fid(writer.row_family[page]))
+                mine_ids.append(_("Family %s") % writer.fid(writer.row_family[page]))
             if mine_f:
-                mine_ids.append(_("Vater %s") % writer.gid(mine_f))
+                mine_ids.append(_("Father %s") % writer.gid(mine_f))
             if mine_m:
-                mine_ids.append(_("Mutter %s") % writer.gid(mine_m))
-            new_entry({"art": _("Familie"), "row": _("Zeile %s") % item["row"], "new_ids": ", ".join(mine_ids),
+                mine_ids.append(_("Mother %s") % writer.gid(mine_m))
+            new_entry({"art": _("Family"), "row": _("Row %s") % item["row"], "new_ids": ", ".join(mine_ids),
                        "text": item["spec"], "cand_text": item["cand_text"],
                        "cand_ids": ", ".join(ids), "score": item["score"],
                        "reasons": item["reasons"]})
         for issue in writer.issues:
             parsed = issue["parsed"]
-            new_entry({"art": issue.get("art") or _("Paten"), "row": _("Zeile %d") % parsed["number"],
+            new_entry({"art": issue.get("art") or _("Godparents"), "row": _("Row %d") % parsed["number"],
                        "new_ids": ", ".join(writer.gid(h) for h in issue["handles"]),
                        "text": issue["text"], "cand_text": "", "cand_ids": "", "score": "",
                        "reasons": issue["text"]})
@@ -19339,14 +19390,14 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if added:
             self._save_review()
             self.notebook.set_current_page(1)
-            self.log(_("%d Einträge zum Prüfen stehen im Reiter 'Zu prüfen' (mit Gramps-IDs).") % added)
+            self.log(_("%d entries to review are in the 'To review' tab (with Gramps IDs).") % added)
 
     def _on_main_button(self, window, event):
         """Zurück-/Vor-Taste der Maus blättert in den Seitenbildern (vorheriges/nächstes Bild)."""
         step = mouse_nav_step(event)
         if not step:
             if getattr(event, "button", 0) > 3 and event.button not in (4, 5, 8, 9):
-                self.log(_("Maustaste %d ist nicht belegt.") % event.button)
+                self.log(_("Mouse button %d is not assigned.") % event.button)
             return False
         if self.source.count:
             self.show_page(self.page + step)
@@ -19436,16 +19487,15 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if self.header and not getattr(self.db, "readonly", False) and not read_window_state().get("no_backup_hint"):
             dialog = Gtk.MessageDialog(transient_for=self.window, modal=True,
                                        message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
-                                       text=_("Vor dem Schreiben in Gramps"))
+                                       text=_("Before writing to Gramps"))
             dialog.format_secondary_text(
-                _("Die Tabelle wird jetzt in die geöffnete Gramps-Datenbank geschrieben. Bei größeren "
-                  "Tabellen empfiehlt sich vorher eine Sicherung der Datenbank mit dem Sicherungsbefehl von "
-                  "Gramps. Nach dem Schreiben lässt sich alles über Bearbeiten > Rückgängig zurücknehmen, "
-                  "solange Gramps geöffnet bleibt."))
-            hide = Gtk.CheckButton(label=_("Diesen Hinweis nicht mehr anzeigen"))
+                _("The table is now written to the open Gramps database. For larger tables a backup of the database "
+                  "with Gramps's backup command is recommended beforehand. After writing, everything can be undone "
+                  "via Edit > Undo as long as Gramps stays open."))
+            hide = Gtk.CheckButton(label=_("Do not show this notice again"))
             dialog.get_content_area().pack_start(hide, False, False, 6)
-            dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-            dialog.add_button(_("Jetzt schreiben"), Gtk.ResponseType.OK)
+            dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+            dialog.add_button(_("Write now"), Gtk.ResponseType.OK)
             dialog.show_all()
             answer = dialog.run()
             quiet = hide.get_active()
@@ -19515,7 +19565,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(text, -1)
         except Exception:
             note_error('_log_copy')
-        self.view_status.set_text(_("Protokoll in die Zwischenablage kopiert."))
+        self.view_status.set_text(_("Log copied to the clipboard."))
 
     # -- Statuszeile und nächster Schritt ---------------------------------------
     def _status_invalidate(self, *args):
@@ -19598,18 +19648,18 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 self._checked = False
             total, written, open_rows, skipped = self._status_counts()
             if not self.header:
-                text = _("Noch keine Tabelle geöffnet.")
+                text = _("No table opened yet.")
             else:
-                text = _("Tabelle: %d Zeilen, davon %d geschrieben, %d offen") % (total, written, open_rows)
+                text = _("Table: %d rows, %d written, %d open") % (total, written, open_rows)
                 if skipped:
-                    text += _(", %d übersprungen oder fehlerhaft") % skipped
+                    text += _(", %d skipped or faulty") % skipped
                 if self.decisions_family:
-                    text += _(" | Familien-Abgleich: %d Personen verbunden") % len(self.decisions_family)
+                    text += _(" | Family matching: %d people linked") % len(self.decisions_family)
                 if self.decisions:
-                    text += _(" | Personen-Abgleich: %d Personen verbunden") % len(self.decisions)
+                    text += _(" | People matching: %d people linked") % len(self.decisions)
                 review = len(self.review_store) if self.__dict__.get("review_store") is not None else 0
                 if review:
-                    text += _(" | zu prüfen: %d") % review
+                    text += _(" | to check: %d") % review
             self.status_label.set_text(text)
             want = self._next_step(total, open_rows)
             for key, button in self.step_buttons.items():
@@ -19630,42 +19680,40 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _after_source_loaded(self):
         count = self.source.count
         self.page_spin.set_range(1, max(1, count))
-        self.page_total.set_text(_("von %d") % count)
+        self.page_total.set_text(_("of %d") % count)
         if count:
             self.show_page(1)
         else:
-            self.view_status.set_text(_("Keine Seiten gefunden."))
+            self.view_status.set_text(_("No pages found."))
         if self.semi_tab_on:
             self._semi_enter()
 
     def _choose_folder(self, *args):
-        folder = self._ask_file(_("Ordner mit Seitenbildern"), Gtk.FileChooserAction.SELECT_FOLDER, kind="bilder")
+        folder = self._ask_file(_("Folder with page images"), Gtk.FileChooserAction.SELECT_FOLDER, kind="bilder")
         if not folder:
             return
         self.source.set_folder(folder)
         self.image_labels, self.layout_segments = {}, []              # andere Bilder: Zusatzbilder gelten nicht mehr
-        self.log(_("%d Seitenbilder in %s gefunden (alphabetisch/numerisch sortiert, "
-                 "das erste Bild ist Seite 1).") % (self.source.count, folder))
+        self.log(_("%d page images found in %s (sorted alphabetically/numerically, the first image is page 1).") % (self.source.count, folder))
         self._log_image_sheet()
         self._after_source_loaded()
 
     def _choose_pdf(self, *args):
-        path = self._ask_file(_("PDF öffnen"), Gtk.FileChooserAction.OPEN,
+        path = self._ask_file(_("Open PDF"), Gtk.FileChooserAction.OPEN,
                               [("PDF", ["*.pdf", "*.PDF"])], kind=("pdf", "bilder"))
         if not path:
             return
         render_dir = os.path.join(
             os.path.dirname(path), os.path.splitext(os.path.basename(path))[0] + "_Seiten")
         try:
-            with self._busy(_("Die PDF wird geöffnet ...")):
+            with self._busy(_("Opening the PDF ...")):
                 self.source.set_pdf(path, render_dir)
         except Exception as err:
-            self.log(_("PDF konnte nicht geöffnet werden: %s") % err)
-            self.log(_("Exportiere die Seiten in Acrobat als PNG oder JPG und wähle den Ordner "
-                     "mit 'Ordner mit Seitenbildern'."))
+            self.log(_("The PDF could not be opened: %s") % err)
+            self.log(_("Export the pages in Acrobat as PNG or JPG and choose the folder with 'Folder with page images'."))
             return
         self.image_labels, self.layout_segments = {}, []              # andere Bilder: Zusatzbilder gelten nicht mehr
-        self.log(_("PDF mit %d Seiten geöffnet.") % self.source.count)
+        self.log(_("PDF with %d pages opened.") % self.source.count)
         self._log_image_sheet()
         self._after_source_loaded()
 
@@ -19724,14 +19772,14 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return
         label = self.image_labels.get(self.page)
         if label:
-            self.page_info.set_text(_("zeigt Seite %s (Zusatzbild)") % label)
+            self.page_info.set_text(_("shows page %s (extra image)") % label)
             return
         per = self._layout_for_image(self.page)[0]
         first = self._first_page_of_image(self.page)
         if per == 1:
-            self.page_info.set_text(_("zeigt Buchseite %d") % first)
+            self.page_info.set_text(_("shows book page %d") % first)
         else:
-            self.page_info.set_text(_("zeigt Buchseiten %d und %d") % (first, first + 1))
+            self.page_info.set_text(_("shows book pages %d and %d") % (first, first + 1))
 
     def _on_layout_changed(self, *args):
         if self._layout_lock:
@@ -19751,7 +19799,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         try:
             self.image.set_from_pixbuf(self.source.display_pixbuf(number, self.zoom))
         except Exception as err:
-            self.log(_("Seite %d konnte nicht angezeigt werden: %s") % (number, err))
+            self.log(_("Page %d could not be displayed: %s") % (number, err))
 
     def _on_page_spin(self, spin):
         if not self._updating:
@@ -19827,7 +19875,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self.col_active = [title not in inactive for title in header]
         for index, title in enumerate(header):
             if index % 8 == 0:
-                tick(_("Spalten werden angelegt (%d von %d)") % (index + 1, len(header)), 0.02 + 0.28 * index / max(1, len(header)))
+                tick(_("Creating columns (%d of %d)") % (index + 1, len(header)), 0.02 + 0.28 * index / max(1, len(header)))
             renderer = Gtk.CellRendererText()
             renderer.set_property("editable", True)
             renderer.connect("edited", self._on_edited, index)
@@ -19857,13 +19905,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.tree.set_fixed_height_mode(True)
         for number, cells in enumerate(rows):
             if number % 100 == 0:
-                tick(_("Zeilen werden eingetragen (%d von %d)") % (number + 1, len(rows)), 0.30 + 0.20 * number / max(1, len(rows)))
+                tick(_("Entering rows (%d of %d)") % (number + 1, len(rows)), 0.30 + 0.20 * number / max(1, len(rows)))
             self.store.append([""] + list(cells))
         self._status_watch()
         self._sheets_setup(rows)
         if show_progress:
             def fit_progress(fraction):
-                tick(_("Spaltenbreiten werden angepasst (%d von %d)") % (int(fraction * len(header)) + 1, len(header)),
+                tick(_("Adjusting column widths (%d of %d)") % (int(fraction * len(header)) + 1, len(header)),
                      0.50 + 0.48 * fraction)
             self._fit_columns(rows=rows, progress=fit_progress)
         else:
@@ -19878,13 +19926,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         renderer = Gtk.CellRendererText()
         renderer.set_property("xalign", 1.0)
         renderer.set_property("foreground", "#777777")
-        column = Gtk.TreeViewColumn(_("Zeile"), renderer)
+        column = Gtk.TreeViewColumn(_("Row"), renderer)
         column.set_cell_data_func(renderer, self._row_number_data)
         column.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
         column.set_fixed_width(55)
-        label = Gtk.Label(label=_("Zeile"))
-        label.set_tooltip_text(_("Zeilennummer wie in Excel (Zeile 1 ist die Kopfzeile). Auf diese Nummer "
-                               "verweisen die Listen 'Zu prüfen' und 'Geschrieben'."))
+        label = Gtk.Label(label=_("Row"))
+        label.set_tooltip_text(_("Row number as in Excel (row 1 is the header row). The lists 'To check' and "
+                                 "'Written' refer to this number."))
         label.show()
         column.set_widget(label)
         return column
@@ -19900,7 +19948,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         """Springt in der Tabelle zur Zeile mit dieser Nummer (wie in Excel) und wählt sie aus."""
         index = int(number) - 2
         if index < 0 or index >= len(self.store):
-            self.log(_("Zeile %d gibt es in der Tabelle nicht (mehr).") % number)
+            self.log(_("Row %d does not (or no longer) exist in the table.") % number)
             return False
         path = self._view_path(Gtk.TreePath.new_from_indices([index]))
         if path is None:                                   # die Zeile gehört zu einem anderen Blatt: alle Blätter zeigen
@@ -19977,8 +20025,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return
         found = self._odd_variants()
         if found:
-            self.log(_("%d Vornamensvarianten sind ein anderer Name als der Vorname. Das Fenster 'Vornamensvarianten prüfen' "
-                       "führt zu den Einträgen.") % len(found))
+            self.log(_("%d first name variants are a different name from the first name. The window 'Check first "
+                       "name variants' leads to the entries.") % len(found))
             self._variant_window = VariantWindow(self.window, self)
 
     def _close_variants(self):
@@ -20071,9 +20119,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _auto_pattern_name(self):
         pending = getattr(self, "_pending_pattern_name", "")
         if pending:
-            return "Muster %s" % pending
-        base = os.path.splitext(os.path.basename(self.csv_path))[0] if self.csv_path else "Tabelle"
-        return "Muster %s" % base
+            return _("Pattern %s") % pending
+        base = os.path.splitext(os.path.basename(self.csv_path))[0] if self.csv_path else _("Table")
+        return _("Pattern %s") % base
 
     def _init_targets(self, use_catalog=True):
         positions = self._data_columns()
@@ -20087,28 +20135,28 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 self.pattern_id = pattern["id"]
                 self.catalog.touch(pattern)
                 self.catalog.save()
-                self.log(_("Tabellenmuster '%s' aus dem Katalog wird verwendet.") % pattern["name"])
+                self.log(_("Table pattern '%s' from the catalog is being used.") % pattern["name"])
             else:
                 similar = self.catalog.find_similar(columns)
                 if similar and self._ask_yes_no(
-                        _("Ähnliches Tabellenmuster gefunden"),
-                        _("Die Kopfzeile ist fast gleich wie das Muster '%s' (%d Spalten).\n\n"
-                        "Soll dessen Zuordnung als Grundlage genommen werden? Es entsteht dabei "
-                        "ein neues Muster im Katalog.") % (similar["name"], len(similar["columns"]))):
+                        _("Similar table pattern found"),
+                        _("The header row is almost the same as the pattern '%s' (%d columns).\n"
+                          "\n"
+                          "Should its mapping be used as a basis? A new pattern is then created in the catalog.") % (similar["name"], len(similar["columns"]))):
                     values = carry_targets(similar["columns"], similar["targets"], columns)
                     pattern = self.catalog.add(
-                        similar["name"] + " (angepasst)", columns, values,
+                        similar["name"] + _(" (adapted)"), columns, values,
                         carry_flags(similar["columns"], pattern_active(similar), columns))
                     self.pattern_id = pattern["id"]
                     self.catalog.save()
-                    self.log(_("Neues Tabellenmuster '%s' aus '%s' abgeleitet.")
+                    self.log(_("New table pattern '%s' derived from '%s'.")
                              % (pattern["name"], similar["name"]))
             if values is None:
                 values = [suggest_target(name) for name in columns]
                 pattern = self.catalog.add(self._auto_pattern_name(), columns, values)
                 self.pattern_id = pattern["id"]
                 self.catalog.save()
-                self.log(_("Neues Tabellenmuster '%s' mit %d Spalten wurde in den Katalog aufgenommen.")
+                self.log(_("New table pattern '%s' with %d columns was added to the catalog.")
                          % (pattern["name"], len(columns)))
                 self._log_unmapped(columns, values)
         else:
@@ -20125,15 +20173,14 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         unmapped = [c for c, t in zip(columns, values)
                     if not t and "kontroll" not in c.casefold()]
         if unmapped:
-            self.log(_("%d Spalten haben kein Ziel in Gramps und werden nicht übertragen (Einstellungen "
-                     "zeigt sie an): %s%s") % (len(unmapped), "; ".join(unmapped[:8]),
+            self.log(_("%d columns have no target in Gramps and are not transferred (Settings shows them): %s%s") % (len(unmapped), "; ".join(unmapped[:8]),
                                                 " …" if len(unmapped) > 8 else ""))
 
     def _ask_yes_no(self, title, text, default_no=False):
         dialog = Gtk.MessageDialog(parent=self.window, modal=True,
                                    message_type=Gtk.MessageType.QUESTION, text=title)
         dialog.format_secondary_text(text)
-        dialog.add_button(_("Nein"), Gtk.ResponseType.NO)
+        dialog.add_button(_("No"), Gtk.ResponseType.NO)
         dialog.add_button("Ja", Gtk.ResponseType.YES)
         if default_no:
             dialog.set_default_response(Gtk.ResponseType.NO)
@@ -20154,8 +20201,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         try:
             text = "\n".join(dup_diagnose_lines(getattr(self, "db", None)))
         except Exception:
-            text = _("Der Diagnosebericht konnte nicht erstellt werden:\n%s") % traceback.format_exc()
-        show_text_dialog(getattr(self, "window", None), _("Diagnose"), text)
+            text = _("The diagnostics report could not be created:\n%s") % traceback.format_exc()
+        show_text_dialog(getattr(self, "window", None), _("Diagnostics"), text)
 
     def _open_settings(self, *args):
         try:
@@ -20168,13 +20215,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             display_of[key] = "%s   →   %s" % (key, text)
         key_of = {value: key for key, value in display_of.items()}
 
-        dialog = Gtk.Dialog(title=_("Einstellungen"), transient_for=self.window, modal=True)
-        diag_button = dialog.add_button(_("Diagnose …"), 998)
-        diag_button.set_tooltip_text(_("Zeigt Versionen, vorhandene Gramps-Bausteine, Speicherorte und übergangene Fehler "
-                                       "zum Kopieren (hilfreich, wenn etwas nicht funktioniert)."))
+        dialog = Gtk.Dialog(title=_("Settings"), transient_for=self.window, modal=True)
+        diag_button = dialog.add_button(_("Diagnostics …"), 998)
+        diag_button.set_tooltip_text(_("Shows versions, available Gramps components, storage locations and skipped "
+                                       "errors, ready to copy (helpful when something does not work)."))
         dialog.add_button(_("Info …"), Gtk.ResponseType.HELP)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Übernehmen"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Apply", "church book"), Gtk.ResponseType.OK)
         screen = Gdk.Screen.get_default()
         width = min(1300, (screen.get_width() - 100) if screen else 1300)
         height = min(760, (screen.get_height() - 120) if screen else 760)
@@ -20199,17 +20246,16 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         store = Gtk.ListStore(str, str, str, str, str, str, bool)
         if has_table:
             top = Gtk.Box(spacing=6)
-            top.pack_start(Gtk.Label(label=_("Tabellenmuster dieser Tabelle:")), False, False, 0)
+            top.pack_start(Gtk.Label(label=_("Table pattern of this table:")), False, False, 0)
             current = self.catalog.get(self.pattern_id)
             pattern_name_entry.set_text(current["name"] if current else self._auto_pattern_name())
             pattern_name_entry.set_width_chars(40)
             top.pack_start(pattern_name_entry, False, False, 0)
             page1.pack_start(top, False, False, 0)
             hint = Gtk.Label(
-                label=_("Jede Zeile ist eine Spalte der CSV-Datei. Der Spaltenname (Mitte) und das Ziel in "
-                      "Gramps (rechts, Auswahlliste) lassen sich ändern. Ändert sich eine Überschrift "
-                      "in der CSV-Datei, trage hier den neuen Namen ein. Beim Übernehmen wird das "
-                      "Muster im Katalog gespeichert."), xalign=0)
+                label=_("Each row is a column of the CSV file. The column name (middle) and the target in Gramps "
+                        "(right, selection list) can be changed. If a heading changes in the CSV file, enter the new "
+                        "name here. When you apply, the pattern is saved in the catalog."), xalign=0)
             hint.set_line_wrap(True)
             page1.pack_start(hint, False, False, 0)
 
@@ -20229,9 +20275,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                     row[2] = display_of.get(target, NO_TARGET_TEXT)
                     row[3] = TARGETS.get(target, "")
                     if not target:
-                        row[5] = _("nicht übertragen")
+                        row[5] = _("not transferred")
                     elif counts[target] > 1:
-                        row[5] = _("mehrfach belegt (die erste nicht leere Spalte zählt)")
+                        row[5] = _("assigned several times (the first non-empty column counts)")
                     else:
                         row[5] = "✓"
                     row[6] = not target
@@ -20269,7 +20315,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 refresh_all()
 
             add_text("Nr.", 0, 45)
-            add_text(_("Spalte in der CSV-Datei"), 1, 300, True, on_name_edited)
+            add_text(_("Column in the CSV file"), 1, 300, True, on_name_edited)
             combo_model = Gtk.ListStore(str)
             for text in display_of.values():
                 combo_model.append([text])
@@ -20281,13 +20327,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             combo.set_property("foreground", "#999999")
             combo.set_property("ellipsize", Pango.EllipsizeMode.END)
             combo.connect("edited", on_target_edited)
-            combo_col = Gtk.TreeViewColumn(_("Ziel in Gramps (Auswahl)"), combo, text=2)
+            combo_col = Gtk.TreeViewColumn(_("Target in Gramps (selection)"), combo, text=2)
             combo_col.add_attribute(combo, "foreground-set", 6)
             combo_col.set_resizable(True)
             combo_col.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
             combo_col.set_fixed_width(420)
             tree.append_column(combo_col)
-            add_text(_("Beispiel aus der Tabelle"), 4, 200)
+            add_text(_("Example from the table"), 4, 200)
             add_text(_("Status"), 5, 160)
             scroll = Gtk.ScrolledWindow()
             scroll.add(tree)
@@ -20312,23 +20358,23 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                         work_targets[i] = NO_TARGET
                 refresh_all()
 
-            buttons.pack_start(self._button(_("Vorschlag für Spalten ohne Ziel"), suggest_empty), False, False, 0)
-            buttons.pack_start(self._button(_("Alle auf Vorschlag setzen"), suggest_all), False, False, 0)
-            buttons.pack_start(self._button(_("Kontroll-Spalten ohne Ziel"), disable_control), False, False, 0)
+            buttons.pack_start(self._button(_("Suggestion for columns without a target"), suggest_empty), False, False, 0)
+            buttons.pack_start(self._button(_("Set all to suggestion"), suggest_all), False, False, 0)
+            buttons.pack_start(self._button(_("Control columns without a target"), disable_control), False, False, 0)
             page1.pack_start(buttons, False, False, 0)
         else:
             page1.pack_start(Gtk.Label(
-                label=_("Bitte zuerst eine CSV-Datei öffnen, dann lässt sich ihre Spaltenzuordnung "
-                      "bearbeiten. Der Katalog der Tabellenmuster steht im zweiten Reiter.")),
+                label=_("Please open a CSV file first, then its column mapping can be edited. The catalog of table "
+                        "patterns is in the second tab.")),
                 False, False, 0)
-        notebook.append_page(page1, Gtk.Label(label=_("Spaltenzuordnung (aktuelle Tabelle)")))
+        notebook.append_page(page1, Gtk.Label(label=_("Column mapping (current table)")))
 
         # ---- Seite 2: Katalog
         page2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         page2.set_border_width(8)
         page2.pack_start(Gtk.Label(
-            label=_("Katalog der Tabellenmuster (gespeichert in: %s). Eine CSV-Datei mit einer bekannten "
-                  "Kopfzeile bekommt automatisch das passende Muster.") % self.catalog.path, xalign=0),
+            label=_("Catalog of table patterns (saved in: %s). A CSV file with a known header row automatically gets "
+                    "the matching pattern.") % self.catalog.path, xalign=0),
             False, False, 0)
         cat_store = Gtk.TreeStore(str, str, str, str, str, str, str, str)
         tree_holder = []
@@ -20338,7 +20384,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return [pattern["id"], pattern["name"], str(len(pattern["columns"])),
                     str(off) if off else "", "; ".join(pattern.get("tables", [])),
                     pattern.get("created", ""), pattern.get("used", ""),
-                    _("◀ aktuelle Tabelle") if pattern["id"] == self.pattern_id else ""]
+                    _("◀ current table") if pattern["id"] == self.pattern_id else ""]
 
         def fill_catalog():
             """Muster mit genau denselben Überschriften stehen gruppiert unter einer Gruppenzeile; ein
@@ -20349,8 +20395,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 if len(group) > 1:
                     tables = {t for p in group for t in p.get("tables", [])}
                     parent = cat_store.append(None, [
-                        "", _("Muster mit gleichen Überschriften (%d)") % len(group), "", "",
-                        _("%d Tabellen") % len(tables) if tables else "", "", "", ""])
+                        "", _("Patterns with identical headings (%d)") % len(group), "", "",
+                        _("%d tables") % len(tables) if tables else "", "", "", ""])
                 for pattern in group:
                     cat_store.append(parent, pattern_row(pattern))
             if tree_holder:
@@ -20368,11 +20414,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 self.catalog.save()
                 fill_catalog()
 
-        for title, column, editable, width in (("Nr.", 0, False, 50), (_("Name (änderbar)"), 1, True, 380),
-                                                ("Spalten", 2, False, 70), (_("Abgewählt"), 3, False, 80),
-                                                (_("Tabellen mit diesem Muster"), 4, False, 260),
-                                                ("Angelegt", 5, False, 140),
-                                                (_("Zuletzt verwendet"), 6, False, 140),
+        for title, column, editable, width in (("Nr.", 0, False, 50), (_("Name (editable)"), 1, True, 380),
+                                                (_("Columns"), 2, False, 70), (_("Deselected"), 3, False, 80),
+                                                (_("Tables using this pattern"), 4, False, 260),
+                                                (_("Created"), 5, False, 140),
+                                                (_("Last used"), 6, False, 140),
                                                 ("", 7, False, 150)):
             renderer = Gtk.CellRendererText()
             if editable:
@@ -20397,15 +20443,14 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             if not pattern:
                 return
             columns, targets = pattern["columns"], pattern["targets"]
-            view = Gtk.Dialog(title=_("Muster: %s") % pattern["name"], transient_for=dialog, modal=True)
-            view.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-            view.add_button(_("Übernehmen"), Gtk.ResponseType.OK)
+            view = Gtk.Dialog(title=_("Pattern: %s") % pattern["name"], transient_for=dialog, modal=True)
+            view.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+            view.add_button(_("Apply", "church book"), Gtk.ResponseType.OK)
             area = view.get_content_area()
             area.set_spacing(6)
             area.set_border_width(8)
             info = Gtk.Label(
-                label=_("Haken = Spalte wird importiert. Abgewählte Spalten sind für alle Tabellen mit "
-                      "diesem Muster voreingestellt."), xalign=0)
+                label=_("Checked = column is imported. Deselected columns are preset for all tables with this pattern."), xalign=0)
             info.set_line_wrap(True)
             info.set_max_width_chars(60)
             area.pack_start(info, False, False, 0)
@@ -20416,10 +20461,10 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 list_store.append([flag, str(number), name, target if known else NO_TARGET_TEXT,
                                    TARGETS[target] if known else ""])
             control_rows = [i for i, name in enumerate(columns) if "kontroll" in name.casefold()]
-            control = Gtk.CheckButton(label=_("Kontroll-Spalten abwählen"))
+            control = Gtk.CheckButton(label=_("Deselect control columns"))
             control.set_tooltip_text(
-                _("Deaktiviert alle Spalten, deren Name 'Kontroll' enthält (Kontrolle …, Kontrollformel …). "
-                "Beim Entfernen des Hakens werden sie wieder aktiviert. Andere Spalten bleiben unverändert."))
+                _("Deactivates all columns whose name contains 'Kontroll' (Kontrolle …, Kontrollformel …). Removing "
+                  "the tick activates them again. Other columns stay unchanged."))
             control.set_sensitive(bool(control_rows))
 
             def sync_control():
@@ -20439,8 +20484,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 sync_control()
 
             bar = Gtk.Box(spacing=6)
-            bar.pack_start(self._button(_("Alle aktivieren"), lambda *x: set_all(True)), False, False, 0)
-            bar.pack_start(self._button(_("Alle deaktivieren"), lambda *x: set_all(False)), False, False, 0)
+            bar.pack_start(self._button(_("Activate all"), lambda *x: set_all(True)), False, False, 0)
+            bar.pack_start(self._button(_("Deactivate all"), lambda *x: set_all(False)), False, False, 0)
             bar.pack_start(control, False, False, 8)
             area.pack_start(bar, False, False, 0)
             sync_control()
@@ -20453,7 +20498,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             def text_width(text):
                 layout.set_text(text, -1)
                 return int(layout.get_pixel_size()[0])
-            titles = (_("Import"), "Nr.", _("Überschrift"), _("Ziel in Gramps"))
+            titles = (_("Import", "church book"), "Nr.", _("Heading"), _("Target in Gramps"))
             total = 0
             for index, title in enumerate(titles):
                 if index == 0:
@@ -20489,7 +20534,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 flags = [bool(row[0]) for row in list_store]
                 set_pattern_active(pattern, flags)
                 if not self.catalog.save():
-                    self.log(_("Katalog konnte nicht gespeichert werden: %s") % self.catalog.error)
+                    self.log(_("The catalog could not be saved: %s") % self.catalog.error)
                 if has_table and pattern["id"] == self.pattern_id and len(positions) == len(flags):
                     for position, flag in zip(positions, flags):
                         work_active[position] = flag
@@ -20512,29 +20557,28 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
         def delete_pattern(*a):
             pattern = selected_pattern()
-            if pattern and self._ask_yes_no(_("Muster löschen?"), _("Das Muster '%s' wird aus dem Katalog "
-                                            "gelöscht.") % pattern["name"]):
+            if pattern and self._ask_yes_no(_("Delete pattern?"), _("The pattern '%s' will be deleted from the catalog.") % pattern["name"]):
                 self.catalog.remove(pattern["id"])
                 self.catalog.save()
                 fill_catalog()
 
         cat_buttons = Gtk.Box(spacing=6)
-        cat_buttons.pack_start(self._button(_("Zuordnung anzeigen und Spalten abwählen …"), show_pattern),
+        cat_buttons.pack_start(self._button(_("Show assignment and deselect columns …"), show_pattern),
                                False, False, 0)
         cat_tree.connect("row-activated", show_pattern)
         if has_table:
-            cat_buttons.pack_start(self._button(_("Auf die aktuelle Tabelle anwenden"), apply_pattern),
+            cat_buttons.pack_start(self._button(_("Apply to the current table"), apply_pattern),
                                    False, False, 0)
-        cat_buttons.pack_start(self._button(_("Muster löschen"), delete_pattern), False, False, 0)
+        cat_buttons.pack_start(self._button(_("Delete pattern"), delete_pattern), False, False, 0)
         page2.pack_start(cat_buttons, False, False, 0)
-        notebook.append_page(page2, Gtk.Label(label=_("Tabellenmuster-Katalog")))
+        notebook.append_page(page2, Gtk.Label(label=_("Table pattern catalog")))
 
         collect_filters = self._build_filter_page(notebook, dialog, width, height)
         collect_notes = self._build_notes_page(notebook, width, height)
         lists_book = Gtk.Notebook()
         collect_names = self._build_names_page(lists_book, height)
         collect_religion = self._build_religion_page(lists_book, height)
-        notebook.append_page(lists_book, Gtk.Label(label=_("Listen")))
+        notebook.append_page(lists_book, Gtk.Label(label=_("Lists")))
 
         dialog.show_all()
         self._widen_headers(notebook)
@@ -20548,7 +20592,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             if answer == 998:
                 self._diagnose()
             else:
-                show_info_dialog(dialog, _("Kirchenbuch Assistent"))
+                show_info_dialog(dialog, _("Parish Register Assistant"))
             answer = dialog.run()
         try:
             size = dialog.get_size()
@@ -20593,7 +20637,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if self.csv_path:
             self.catalog.note_table(pattern, os.path.basename(self.csv_path))
         if not self.catalog.save():
-            self.log(_("Katalog konnte nicht gespeichert werden: %s") % self.catalog.error)
+            self.log(_("The catalog could not be saved: %s") % self.catalog.error)
         for index in range(len(self.header)):
             self._style_column(index)
         self.tree.queue_draw()
@@ -20601,8 +20645,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self.dirty = True
         if renamed or active_changed:
             self._save_inactive()
-        self.log(_("Spaltenzuordnung übernommen, Tabellenmuster '%s' gespeichert%s.")
-                 % (name, (_(" (%d Spaltennamen geändert, bitte die CSV speichern)") % renamed)
+        self.log(_("Column mapping applied, table pattern '%s' saved%s.")
+                 % (name, (_(" (%d column names changed, please save the CSV)") % renamed)
                     if renamed else ""))
         self._log_unmapped(columns, values)
 
@@ -20610,8 +20654,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         title = GLib.markup_escape_text(self.header[index])
         label = self.col_labels[index]
         target = self.targets[index] if index < len(self.targets) else NO_TARGET
-        label.set_tooltip_text((_("Ziel in Gramps: ") + TARGETS[target]) if target in TARGETS
-                               else _("Wird nicht nach Gramps übertragen (Einstellungen: Spaltenzuordnung)"))
+        label.set_tooltip_text((_("Target in Gramps: ") + TARGETS[target]) if target in TARGETS
+                               else _("Not transferred to Gramps (Settings: column mapping)"))
         renderer = self.col_renderers[index]
         if self.col_active[index]:
             label.set_markup("☑ " + title)
@@ -20675,7 +20719,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             with open(path, "w", encoding="utf-8") as handle:
                 json.dump({"inactive": names}, handle, ensure_ascii=False, indent=1)
         except OSError as err:
-            self.log(_("Spaltenauswahl konnte nicht gespeichert werden: %s") % err)
+            self.log(_("The column selection could not be saved: %s") % err)
 
     def _row_dict(self, values):
         """Zeile als Wörterbuch; deaktivierte Spalten zählen als nicht vorhanden."""
@@ -20740,7 +20784,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             try:
                 self._after_edit(path, index, new_text, old)
             except Exception:
-                self.log(_("Eingabehilfe fehlgeschlagen:\n%s") % traceback.format_exc())
+                self.log(_("Input help failed:\n%s") % traceback.format_exc())
             if self.targets[index] == "Quelle: Seite" or self.header[index] == self.IMAGE_COLUMN:
                 self._on_row_selected(self.tree.get_selection())
 
@@ -20834,8 +20878,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         Variantenspalte, bleibt der Name, wie er ist (sonst ginge die Schreibweise aus dem Buch verloren)."""
         if original and variant_column is None:
             self._name_hint((role, variant_field), _(
-                "%s: Die Spalte '%s' fehlt. Ohne sie bleibt die Schreibweise aus dem Buch unverändert, auch wenn die "
-                "Namensliste sie als Variante kennt.") % (role, variant_field))
+                "%s: The column '%s' is missing. Without it the spelling from the parish register stays unchanged, "
+                "even if the name list knows it as a variant.") % (role, variant_field))
             return False
         changed = False
         if row[column + 1] != result:
@@ -20960,30 +21004,29 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _match_names(self, *args):
         """Menü: Alle Vornamen und Geburtsnamen der Tabelle mit den Namenslisten abgleichen."""
         if not self.header:
-            self.log(_("Bitte zuerst eine Tabelle öffnen oder anlegen."))
+            self.log(_("Please open or create a table first."))
             return
         if not any(NAME_BOOKS[kind].entries for kind in BOOK_KINDS):
-            self.log(_("Die Namenslisten sind noch leer. Du füllst sie in den Einstellungen (Strg+E) unter Listen, Namen."))
+            self.log(_("The name lists are still empty. You fill them in the settings (Ctrl+E) under Lists, Names."))
             return
         self._form_commit()
         if not self._ask_yes_no(
-                _("Namen abgleichen"),
-                _("Alle Vornamen und Geburtsnamen der Tabelle werden mit den Namenslisten verglichen. Eine abweichende "
-                  "Schreibweise wird durch den Standardnamen ersetzt, die bisherige Schreibweise kommt in die Spalte der "
-                  "Varianten. Fehlende Ehenamen der Frauen (Braut, Mutter) werden eingetragen. Fortfahren?")):
+                _("Match names"),
+                _("All first names and birth names in the table are compared with the name lists. A different "
+                  "spelling is replaced by the standard name, and the previous spelling goes into the variants "
+                  "column. Missing married names of the wives (bride, mother) are entered. Continue?")):
             return
         result = self._apply_names_to_table()
-        self.log(_("Namen abgeglichen: %d Vornamen und %d Geburtsnamen angepasst, %d Ehenamen eingetragen.")
+        self.log(_("Names matched: %d first names and %d birth names adjusted, %d married names entered.")
                  % (result["first"], result["surname"], result["marriage"]))
-        for text, found in ((_("Nicht in den Listen (Vornamen, %d): %s"), result["unknown_first"]),
-                            (_("Nicht in den Listen (Familiennamen, %d): %s"), result["unknown_surname"])):
+        for text, found in ((_("Not in the lists (first names, %d): %s"), result["unknown_first"]),
+                            (_("Not in the lists (surnames, %d): %s"), result["unknown_surname"])):
             if found:
                 names = sorted(found.values(), key=str.casefold)
                 self.log(text % (len(names), ", ".join(names[:25]) + (" …" if len(names) > 25 else "")))
         if (result["unknown_first"] or result["unknown_surname"]) and self._ask_yes_no(
-                _("Unbekannte Namen"),
-                _("Einige Namen stehen in keiner Namensliste. Sollen sie jetzt angesehen und in die Listen "
-                  "aufgenommen werden?")):
+                _("Unknown names"),
+                _("Some names are in none of the name lists. Do you want to look at them now and add them to the lists?")):
             self._unknown_names_dialog()
 
     # -- Unbekannte Namen in die Namenslisten aufnehmen ------------------------------------
@@ -21028,10 +21071,10 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         saved = save_name_books(data)
         if saved:
             if not quiet:
-                self.log(_("Namenslisten ergänzt: %d neue Standardnamen, %d neue Varianten. Gespeichert in %s")
+                self.log(_("Name lists extended: %d new standard names, %d new variants. Saved in %s")
                          % (added, extended, names_path()))
         else:
-            self.log(_("Die Namenslisten konnten nicht gespeichert werden (%s).") % names_path())
+            self.log(_("The name lists could not be saved (%s).") % names_path())
         return saved, added, extended
 
     def _auto_add_names(self, row, role, field):
@@ -21065,41 +21108,40 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         for kind, name in found:
             similar = hints.get((kind, name))
             if similar:
-                self.log(_("Neu in die Liste '%s' aufgenommen: %s (ähnlich: %s, vielleicht nur eine andere "
-                           "Schreibweise)") % (book_kind_label(kind), name, similar))
+                self.log(_("Added to the list '%s': %s (similar: %s, perhaps just another spelling)") % (book_kind_label(kind), name, similar))
             else:
-                self.log(_("Neu in die Liste '%s' aufgenommen: %s") % (book_kind_label(kind), name))
+                self.log(_("Added to the list '%s': %s") % (book_kind_label(kind), name))
         return len(found)
 
     def _toggle_auto_names(self, item, *args):
         on = bool(item.get_active())
         update_window_state(auto_names=on)
-        self.log(_("Neue Namen werden jetzt bei der Eingabe automatisch in die Listen aufgenommen.") if on
-                 else _("Neue Namen werden bei der Eingabe nicht mehr automatisch aufgenommen."))
+        self.log(_("New names are now added to the lists automatically when you type them.") if on
+                 else _("New names are no longer added to the lists automatically when you type them."))
 
     def _names_question(self, firsts, surnames, variants, unknown_gender):
         """Fenster nach dem Einlesen einer Tabelle: Neue Namen und Varianten in die Namenslisten übernehmen? Gibt
         ('yes' | 'choose' | 'no', Frage nicht mehr stellen) zurück."""
-        dialog = Gtk.Dialog(title=_("Neue Namen in die Namenslisten übernehmen?"), transient_for=self.window, modal=True)
-        dialog.add_button(_("Nein"), Gtk.ResponseType.NO)
-        dialog.add_button(_("Auswählen …"), Gtk.ResponseType.APPLY)
-        dialog.add_button(_("Alle übernehmen"), Gtk.ResponseType.YES)
+        dialog = Gtk.Dialog(title=_("Add new names to the name lists?"), transient_for=self.window, modal=True)
+        dialog.add_button(_("No"), Gtk.ResponseType.NO)
+        dialog.add_button(_("Choose …"), Gtk.ResponseType.APPLY)
+        dialog.add_button(_("Add all"), Gtk.ResponseType.YES)
         dialog.set_default_response(Gtk.ResponseType.APPLY)
         area = dialog.get_content_area()
         area.set_border_width(10)
         area.set_spacing(8)
-        text = _("In der Tabelle stehen Namen, die in den Namenslisten fehlen: %d Vornamen und %d Nachnamen "
-                 "(Geburtsnamen), dazu %d Varianten, also andere Schreibweisen aus den Variantenspalten.") % (
+        text = _("The table contains names that are missing from the name lists: %d first names and %d surnames "
+                 "(birth names), plus %d variants, i.e. other spellings from the variant columns.") % (
                      firsts, surnames, variants)
         if unknown_gender:
-            text += "\n" + _("Bei %d Vornamen ist das Geschlecht nicht erkennbar; sie nimmst Du unter 'Auswählen' selbst in "
-                            "eine Liste auf.") % unknown_gender
-        label = Gtk.Label(label=text + "\n\n" + _("Sollen sie in die Namenslisten übernommen werden?"), xalign=0)
+            text += "\n" + _("For %d first names the gender cannot be recognized; under 'Choose' you add them to a "
+                             "list yourself.") % unknown_gender
+        label = Gtk.Label(label=text + "\n\n" + _("Should they be added to the name lists?"), xalign=0)
         label.set_line_wrap(True)
         area.pack_start(label, False, False, 0)
-        remember = Gtk.CheckButton(label=_("Diese Frage nicht mehr stellen"))
-        remember.set_tooltip_text(_("Bei 'Nein' wird nichts mehr angeboten, bei 'Alle übernehmen' werden neue Namen künftig "
-                                    "ohne Rückfrage übernommen. Ändern lässt sich das im Menü bei den Namen."))
+        remember = Gtk.CheckButton(label=_("Do not ask this again"))
+        remember.set_tooltip_text(_("With 'No' nothing is offered any more; with 'Add all' new names are added "
+                                    "without asking in future. You can change this in the names menu."))
         area.pack_start(remember, False, False, 0)
         dialog.show_all()
         answer = dialog.run()
@@ -21134,27 +21176,27 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         for text in notes:
             self.log(text)
         if unknown_gender:
-            self.log(_("%d Vornamen ohne erkennbares Geschlecht wurden nicht übernommen. Sie lassen sich im Menü bei den "
-                       "Namen unter 'Unbekannte Namen' einer Liste zuordnen.") % unknown_gender)
+            self.log(_("%d first names without a recognizable gender were not added. You can assign them to a list "
+                       "in the names menu under 'Unknown names'.") % unknown_gender)
         if any(additions.values()):
             self._add_to_lists(additions)
 
     def _toggle_names_on_load(self, item, *args):
         on = bool(item.get_active())
         update_window_state(names_on_load="ask" if on else "never")
-        self.log(_("Nach dem Einlesen einer Tabelle werden neue Namen zur Übernahme in die Namenslisten angeboten.") if on
-                 else _("Nach dem Einlesen einer Tabelle werden keine neuen Namen mehr angeboten."))
+        self.log(_("After a table is read, new names are offered for adding to the name lists.") if on
+                 else _("After a table is read, no new names are offered any more."))
 
     def _unknown_names_dialog(self, *args):
         """Menü: Zeigt alle Namen der Tabelle, die in keiner Namensliste stehen, und nimmt die gewählten in die Listen
         auf. Danach wird die Tabelle noch einmal mit den Listen abgeglichen."""
         if not self.header:
-            self.log(_("Bitte zuerst eine Tabelle öffnen oder anlegen."))
+            self.log(_("Please open or create a table first."))
             return False
         self._form_commit()
         found = self._unknown_names()
         if not found:
-            self.log(_("Alle Namen der Tabelle stehen schon in den Namenslisten."))
+            self.log(_("All names in the table are already in the name lists."))
             return False
         labels = {kind: book_kind_label(kind) for kind in BOOK_KINDS}
         kind_of = {label: kind for kind, label in labels.items()}
@@ -21174,9 +21216,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             store.append([bool(kind), labels.get(kind, ""), item["name"], str(item["count"]), rows,
                           item["name"], similar, kind, ", ".join(item["variants"])])
 
-        dialog = Gtk.Dialog(title=_("Unbekannte Namen"), transient_for=self.window, modal=True)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("In die Listen aufnehmen"), Gtk.ResponseType.OK)
+        dialog = Gtk.Dialog(title=_("Unknown names"), transient_for=self.window, modal=True)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Add to the lists"), Gtk.ResponseType.OK)
         screen = Gdk.Screen.get_default()
         dialog.set_default_size(min(980, (screen.get_width() - 100) if screen else 980),
                                 min(600, (screen.get_height() - 120) if screen else 600))
@@ -21184,22 +21226,22 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         area.set_spacing(6)
         area.set_border_width(8)
         info = Gtk.Label(label=_(
-            "Diese Namen stehen in keiner Namensliste. Hake an, was in die Listen soll. Bei 'Standardname' steht zuerst "
-            "der Name selbst: Dann wird er ein neuer Standardname. Schreibst Du dort einen anderen Namen hin (auch einen "
-            "schon vorhandenen), wird der Name aus dem Buch eine Variante davon. Bei Vornamen ohne erkennbares "
-            "Geschlecht wählst Du die Liste selbst."), xalign=0)
+            "These names are in none of the name lists. Tick what should go into the lists. Under 'Standard name' "
+            "the name itself is entered first: then it becomes a new standard name. If you write a different name "
+            "there (even one that already exists), the name from the parish register becomes a variant of it. For "
+            "first names without a recognizable gender you choose the list yourself."), xalign=0)
         info.set_line_wrap(True)
         area.pack_start(info, False, False, 0)
         info2 = Gtk.Label(label=_(
-            "In der Spalte 'Varianten' stehen die Schreibweisen aus den Variantenspalten der Tabelle. Sie kommen als "
-            "Varianten des Standardnamens in die Liste; Du kannst sie ändern."), xalign=0)
+            "The 'Variants' column shows the spellings from the table's variant columns. They are added to the list "
+            "as variants of the standard name; you can change them."), xalign=0)
         info2.set_line_wrap(True)
         area.pack_start(info2, False, False, 0)
         status = Gtk.Label(label="", xalign=0)
 
         def refresh_status(*_args):
             checked = sum(1 for row in store if row[0])
-            status.set_text(_("%d von %d Namen angehakt.") % (checked, len(store)))
+            status.set_text(_("%d of %d names ticked.") % (checked, len(store)))
 
         tree = Gtk.TreeView(model=store)
         tree.set_grid_lines(Gtk.TreeViewGridLines.BOTH)
@@ -21223,7 +21265,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
         toggle = Gtk.CellRendererToggle()
         toggle.connect("toggled", on_toggled)
-        column = Gtk.TreeViewColumn(_("Aufnehmen"), toggle, active=0)
+        column = Gtk.TreeViewColumn(_("Add", "church book"), toggle, active=0)
         tree.append_column(column)
         kinds = Gtk.ListStore(str)
         for kind in BOOK_KINDS:
@@ -21234,12 +21276,12 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         combo.set_property("has-entry", False)
         combo.set_property("editable", True)
         combo.connect("edited", on_kind)
-        column = Gtk.TreeViewColumn(_("Liste"), combo, text=1)
+        column = Gtk.TreeViewColumn(_("List"), combo, text=1)
         column.set_resizable(True)
         tree.append_column(column)
-        for index, caption, editable in ((2, _("Name im Buch"), False), (3, _("Anzahl"), False),
-                                         (4, _("Zeilen"), False), (5, _("Standardname"), True),
-                                         (8, _("Varianten"), True), (6, _("Ähnlich"), False)):
+        for index, caption, editable in ((2, _("Name in the register"), False), (3, _("Count"), False),
+                                         (4, _("Rows"), False), (5, _("Standard name"), True),
+                                         (8, _("Variants"), True), (6, _("Similar"), False)):
             renderer = Gtk.CellRendererText()
             if editable:
                 renderer.set_property("editable", True)
@@ -21247,8 +21289,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             column = Gtk.TreeViewColumn(caption, renderer, text=index)
             column.set_resizable(True)
             tree.append_column(column)
-        tree.set_tooltip_text(_("'Standardname' darfst Du ändern: Ein anderer Name macht den Namen aus dem Buch zu seiner "
-                                "Variante. 'Ähnlich' zeigt einen ähnlich geschriebenen Namen aus den Listen."))
+        tree.set_tooltip_text(_("You may change 'Standard name': a different name makes the name from the register "
+                                "its variant. 'Similar' shows a similarly spelled name from the lists."))
         scroll = Gtk.ScrolledWindow()
         scroll.set_vexpand(True)
         scroll.add(tree)
@@ -21266,11 +21308,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
         buttons = Gtk.Box(spacing=4)
         for text, handler, tip in (
-                (_("Alle anhaken"), lambda *a: mark(True), _("Hakt alle Namen an, bei denen die Liste feststeht")),
-                (_("Keinen anhaken"), lambda *a: mark(False), _("Nimmt alle Haken weg")),
-                (_("Ähnliche einsetzen"), use_similar,
-                 _("Setzt bei allen angehakten Namen den ähnlichen Namen aus der Spalte 'Ähnlich' als Standardname ein. "
-                   "Der Name aus dem Buch wird dann dessen Variante."))):
+                (_("Tick all"), lambda *a: mark(True), _("Ticks all names for which the list is certain")),
+                (_("Tick none"), lambda *a: mark(False), _("Removes all ticks")),
+                (_("Use similar names"), use_similar,
+                 _("For all ticked names, enters the similar name from the 'Similar' column as the standard name. "
+                   "The name from the register then becomes its variant."))):
             buttons.pack_start(self._button(text, handler, tip), False, False, 0)
         area.pack_start(buttons, False, False, 0)
         area.pack_start(status, False, False, 0)
@@ -21283,7 +21325,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if answer != Gtk.ResponseType.OK:
             return False
         if skipped:
-            self.log(_("%d angehakte Namen haben keine Liste und wurden übersprungen.") % skipped)
+            self.log(_("%d ticked names have no list and were skipped.") % skipped)
         additions, notes = unknown_additions(chosen, NAME_BOOKS)
         for text in notes:
             self.log(text)
@@ -21291,7 +21333,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return False
         self._add_to_lists(additions)
         result = self._apply_names_to_table()
-        self.log(_("Namen abgeglichen: %d Vornamen und %d Geburtsnamen angepasst, %d Ehenamen eingetragen.")
+        self.log(_("Names matched: %d first names and %d birth names adjusted, %d married names entered.")
                  % (result["first"], result["surname"], result["marriage"]))
         return True
 
@@ -21319,7 +21361,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _open_form(self, *args):
         """Öffnet das Eingabeformular zur markierten Zeile (ohne Zeilen wird zuerst eine neue angelegt)."""
         if not self.header:
-            self.log(_("Bitte zuerst eine Tabelle öffnen oder anlegen."))
+            self.log(_("Please open or create a table first."))
             return
         form = getattr(self, "entry_form", None)
         if form is not None:
@@ -21364,13 +21406,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self._hint_reset()                                  # Personen wurden außerhalb des Werkzeugs geändert
         if getattr(self, "_hint_index", None) is None:
             try:
-                with self._busy(_("Der Personenbestand wird für die Hinweise eingelesen ..."), cancellable=True):
+                with self._busy(_("Reading the persons for the hints ..."), cancellable=True):
                     index = PersonIndex(self.db)
             except SearchCancelled:
-                self.log(_("Das Einlesen des Personenbestands wurde abgebrochen."))
+                self.log(_("Reading the persons was canceled."))
                 return None
             except Exception:
-                self.log(_("Der Personenbestand konnte nicht eingelesen werden:\n%s") % traceback.format_exc())
+                self.log(_("The persons could not be read:\n%s") % traceback.format_exc())
                 return None
             self._hint_set(index)
         return self._hint_index
@@ -21448,14 +21490,14 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         dann als dieselbe Person. Hat die andere Zeile noch keine ID, bekommen beide eine neue."""
         column = self._col_for(role + ": ID")
         if column is None:
-            self.log(_("%s: Die Tabelle hat keine ID-Spalte für diese Person.") % role)
+            self.log(_("%s: The table has no ID column for this person.") % role)
             return False
         if hit["kind"] == "db":
             ident = hit.get("import_id") or ""
         else:
             other = self._col_for((hit.get("role") or "") + ": ID")
             if other is None:
-                self.log(_("%s: Die Tabelle hat keine ID-Spalte für diese Person.") % (hit.get("role") or "?"))
+                self.log(_("%s: The table has no ID column for this person.") % (hit.get("role") or "?"))
                 return False
             ident = clean(self.store[hit["row"]][other + 1])
             if not ident:
@@ -21465,7 +21507,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if not ident:
             return False
         self._on_edited(None, number, ident, column)
-        self.log(_("%s: ID %s übernommen. Beide gelten beim Schreiben als dieselbe Person.") % (role, ident))
+        self.log(_("%s: ID %s taken over. When writing, both count as the same person.") % (role, ident))
         return True
 
     def _form_sync(self):
@@ -21476,7 +21518,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         try:
             form.refresh()
         except Exception:
-            self.log(_("Das Eingabeformular konnte nicht aktualisiert werden:\n%s") % traceback.format_exc())
+            self.log(_("The entry form could not be updated:\n%s") % traceback.format_exc())
 
     def _form_commit(self):
         """Übernimmt noch offene Eingaben aus dem Eingabeformular in die Tabelle (vor Speichern und Schreiben)."""
@@ -21485,7 +21527,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             try:
                 form.commit()
             except Exception:
-                self.log(_("Das Eingabeformular konnte nicht aktualisiert werden:\n%s") % traceback.format_exc())
+                self.log(_("The entry form could not be updated:\n%s") % traceback.format_exc())
 
     def _form_close(self):
         """Schließt das Eingabeformular (die Tabelle wird ersetzt oder geschlossen)."""
@@ -21518,11 +21560,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         """Liest einmal, welche Import-IDs in der Datenbank schon vergeben sind (Voraussetzung für neue IDs)."""
         if getattr(self, "_id_db", None) is not None:
             return
-        with self._busy(_("Die schon vergebenen IDs werden gelesen ...")):
+        with self._busy(_("Reading the IDs already in use ...")):
             try:
                 self._id_db = set(build_id_index(self.db).keys())
             except Exception:
-                self.log(_("Die IDs aus der Datenbank konnten nicht gelesen werden:\n%s") % traceback.format_exc())
+                self.log(_("The IDs could not be read from the database:\n%s") % traceback.format_exc())
                 self._id_db = set()
 
     def _next_id(self):
@@ -21557,7 +21599,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if not self.header:
             return
         if not self._id_columns():
-            self.log(_("Die Tabelle hat keine ID-Spalten."))
+            self.log(_("The table has no ID columns."))
             return
         self._prepare_ids()
         roles = []
@@ -21572,7 +21614,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                     count += 1
         if count:
             self.dirty = True
-        self.log(_("%d leere IDs wurden gefüllt.") % count)
+        self.log(_("%d empty IDs were filled.") % count)
 
     # -- Blatt-Reiter: eine Tabelle, je Excel-Blatt eine Ansicht mit eigenen Seitenbildern ---------------------
     SHEET_COLUMNS = ("Blatt", "Excel-Blatt")
@@ -21635,10 +21677,10 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return
         self._sheet_updating = True
         try:
-            for title, name in [(_("Alle Blätter"), None)] + [(n if len(n) <= 30 else n[:29] + "…", n) for n in self._sheet_names]:
+            for title, name in [(_("All sheets"), None)] + [(n if len(n) <= 30 else n[:29] + "…", n) for n in self._sheet_names]:
                 total = len(rows) if name is None else counts[name]
                 label = Gtk.Label(label="%s (%d)" % (title, total))
-                label.set_tooltip_text(name or _("Alle Blätter"))
+                label.set_tooltip_text(name or _("All sheets"))
                 page = Gtk.Box()
                 bar.append_page(page, label)
                 label.show()
@@ -21749,13 +21791,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return
         count = self.source.count
         self.page_spin.set_range(1, max(1, count))
-        self.page_total.set_text(_("von %d") % count)
+        self.page_total.set_text(_("of %d") % count)
         if count:
             self.show_page(self.page or 1)
         else:
             self.image.clear()
             self.page_info.set_text("")
-            self.view_status.set_text(_("Für das Blatt '%s' sind noch keine Seitenbilder geöffnet.") % name)
+            self.view_status.set_text(_("No page images have been opened for sheet '%s' yet.") % name)
         if self.semi_tab_on:
             self._semi_enter()
 
@@ -21766,8 +21808,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
     def _log_image_sheet(self):
         if self._sheet_names and self._image_sheet:
-            self.log(_("Diese Seitenbilder gelten für das Blatt '%s'. Für ein anderes Blatt wählen Sie zuerst dessen "
-                     "Reiter oder eine seiner Zeilen und öffnen dann die Bilder.") % self._image_sheet)
+            self.log(_("These page images apply to sheet '%s'. For another sheet, first choose its tab or one of its "
+                       "rows and then open the images.") % self._image_sheet)
 
     def _any_images(self):
         return self.source.count > 0 or any(state["source"].count > 0 for state in self._image_states().values())
@@ -21801,10 +21843,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             elif src.get("pdf") and os.path.exists(src["pdf"]):
                 state["source"].set_pdf(src["pdf"], src["render_dir"])
             elif src.get("folder") or src.get("pdf"):
-                self.log(_("Die Bilder/PDF aus dem Arbeitsstand wurden nicht gefunden (%s). "
-                         "Bitte erneut auswählen.") % (src.get("folder") or src.get("pdf")))
+                self.log(_("The images/PDF from the session were not found (%s). Please select them again.") % (src.get("folder") or src.get("pdf")))
         except Exception as err:
-            self.log(_("Seitenbilder konnten nicht geladen werden: %s") % err)
+            self.log(_("The page images could not be loaded: %s") % err)
             state["source"] = PageSource()
         state["page"] = int(to_int(data.get("page")) or 1)
         state["per"] = 1 if data.get("per") == 1 else 0
@@ -21880,7 +21921,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         it = self._selected_iter()
         column = self._image_column()
         if it is None or column is None or not self.source.count:
-            self.log(_("Bitte zuerst eine Tabellenzeile wählen und ein Bild öffnen."))
+            self.log(_("Please select a table row first and open an image."))
             return
         self.store[it][column + 1] = str(self.page)
         self.dirty = True
@@ -21898,15 +21939,16 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _clear_all_images(self, *args):
         column = self._image_column()
         if column is None or not self.header:
-            self.log(_("Es ist keine Tabelle geöffnet."))
+            self.log(_("No table is open."))
             return
         count = sum(1 for row in self.store if clean(row[column + 1]))
         if not self._ask_yes_no(
-                _("Alle Bildzuordnungen löschen?"),
-                _("In %d Zeilen steht eine eigene Bild-Nr.; sie wird in allen Zeilen geleert. Außerdem "
-                "werden 'Ein Bild zeigt' auf 1 Buchseite und der Versatz auf 0 zurückgesetzt.\n\n"
-                "Danach gilt wieder die normale Reihenfolge nach der Seitenzahl, und Du kannst die "
-                "Bilder von vorne zuordnen.") % count):
+                _("Clear all image assignments?"),
+                _("In %d rows there is an own 'Bild-Nr.'; it will be cleared in all rows. In addition 'An image "
+                  "shows' is reset to 1 book page and the offset to 0.\n"
+                  "\n"
+                  "After that the normal order by page number applies again, and you can assign the images from "
+                  "scratch.") % count):
             return
         for row in self.store:
             row[column + 1] = ""
@@ -21918,7 +21960,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._updating = False
         if count:
             self.dirty = True
-        self.log(_("Alle Bildzuordnungen gelöscht (%d Zeilen geleert, Versatz 0, 1 Buchseite pro Bild).") % count)
+        self.log(_("All image assignments cleared (%d rows emptied, offset 0, 1 book page per image).") % count)
         self._update_page_info()
         self._on_row_selected(self.tree.get_selection())
 
@@ -21927,12 +21969,12 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         column = self._image_column()
         page_col = self._page_column()
         if it is None or column is None or not self.source.count:
-            self.log(_("Bitte zuerst eine Tabellenzeile wählen und ein Bild öffnen."))
+            self.log(_("Please select a table row first and open an image."))
             return
         self.store[it][column + 1] = str(self.page)
         base_page = to_int(self.store[it][page_col + 1]) if page_col is not None else None
         if base_page is None:
-            self.log(_("Die gewählte Zeile hat keine numerische Seite; nur diese Zeile wurde zugeordnet."))
+            self.log(_("The selected row has no numeric page; only this row was assigned."))
             self.dirty = True
             return
         base_image = self._image_for_page(base_page)
@@ -21948,8 +21990,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 changed += 1
             row = self.store.iter_next(row)
         self.dirty = True
-        self.log(_("Bild %d gilt für die gewählte Zeile; %d folgende Zeilen wurden in der normalen "
-                 "Reihenfolge weitergeführt (Spalte 'Bild-Nr.').") % (self.page, changed))
+        self.log(_("Image %d applies to the selected row; %d following rows were continued in the normal order "
+                   "(column 'Bild-Nr.').") % (self.page, changed))
         self._on_row_selected(self.tree.get_selection())
 
     # -- Halbautomatische Zuordnung -----------------------------------------
@@ -21997,61 +22039,60 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             if self.semi is None:
                 self.semi_note = ""
             else:
-                self.semi_note = _("%d Seitenzahlen in der Tabelle (%d bis %d).") % (
+                self.semi_note = _("%d page numbers in the table (%d to %d).") % (
                     len(pages), pages[0], pages[-1])
                 self.show_page(self._image_for_page(self.semi.current))
         self._semi_refresh(navigate=True)
 
     def _semi_layout_text(self):
         if self.semi.per == 2:
-            return _("Ein Bild zeigt 2 Buchseiten (Doppelseite), Versatz %d.") % self.semi.offset
-        return _("Ein Bild zeigt 1 Buchseite, Versatz %d.") % self.semi.offset
+            return _("One image shows 2 book pages (double page), offset %d.") % self.semi.offset
+        return _("One image shows 1 book page, offset %d.") % self.semi.offset
 
     def _semi_refresh(self, navigate=False):
         s = self.semi
         visible = ("restart",)
         number_row = False
         if s is None:
-            prompt = _("Bitte zuerst eine Tabelle mit Seitenzahlen (Spalte 'Quelle: Seite') und die "
-                     "Seitenbilder oder die PDF öffnen. Danach 'Neu beginnen' wählen.")
+            prompt = _("Please open a table with page numbers (column 'Quelle: Seite') and the page images or the "
+                       "PDF first. Then choose 'Start over'.")
         else:
             while s.phase in ("check", "back") and s.image_of(s.current) > self.source.count:
-                self.semi_note = _("Seite %d müsste auf Bild %d stehen. So viele Bilder gibt es nicht (%d).") % (
+                self.semi_note = _("Page %d should be on image %d. There are not that many images (%d).") % (
                     s.current, s.image_of(s.current), self.source.count)
                 s.deny()
             half_hint = ""
             if s.phase in ("check", "back", "find"):
                 if s.half_of(s.current) == "left":
-                    half_hint = " " + _("Sie sollte auf der linken Bildhälfte stehen.")
+                    half_hint = " " + _("It should be on the left half of the image.")
                 elif s.half_of(s.current) == "right":
-                    half_hint = " " + _("Sie sollte auf der rechten Bildhälfte stehen.")
+                    half_hint = " " + _("It should be on the right half of the image.")
             if s.phase == "anchor":
-                prompt = _("Wo steht die Seitenzahl %d? Klicke im Bild auf diese Seite. Steht sie auf einem "
-                         "anderen Bild, blättere zuerst mit ◀ ▶.") % s.current
+                prompt = _("Where is page number %d? Click on this page in the image. If it is on another image, "
+                           "first browse with ◀ ▶.") % s.current
                 visible = ("skip", "undo", "restart")
             elif s.phase == "check":
                 image = s.image_of(s.current)
-                prompt = _("Stichprobe %d von %d: Steht Seite %d auf diesem Bild (Bild %d)?") % (
+                prompt = _("Spot check %d of %d: Is page %d on this image (image %d)?") % (
                     s.check_number(), s.total_checks, s.current, image) + half_hint
                 if navigate:
                     self.show_page(image)
                 visible = ("yes", "no", "skip_check", "stop", "restart")
             elif s.phase == "back":
                 image = s.image_of(s.current)
-                prompt = _("Die Seitenzahlen stimmen bei Seite %d nicht mehr mit den Bildern überein. Ich gehe Seite "
-                         "für Seite zurück, bis es wieder stimmt. Steht Seite %d auf diesem Bild (Bild %d)?") % (
+                prompt = _("The page numbers no longer match the images at page %d. I go back page by page until it "
+                           "matches again. Is page %d on this image (image %d)?") % (
                     s.sample, s.current, image) + half_hint
                 if navigate:
                     self.show_page(image)
                 visible = ("yes", "no", "skip_page", "cancel", "restart")
             elif s.phase == "find":
                 image = s.image_of(s.current)
-                prompt = _("Fehlersuche, vorwärts: Klicke im Bild auf die Seitenzahl und tippe sie unten ein. Gesucht "
-                         "ist Seite %d, sie sollte auf Bild %d stehen.") % (s.current, image) + half_hint + " " + _(
-                    "Es müssen %d Seiten hintereinander stimmen, bisher: %d.") % (s.RUN, s.run) + " " + _(
-                    "Steht auf dem Bild keine Seitenzahl, blättere mit ◀ ▶ zu einem Bild mit Seitenzahl. Ist es "
-                    "dieselbe Seite wie auf dem Bild davor (doppelt fotografiert), tippe sie mit Buchstaben ein, "
-                    "z. B. 95 b.")
+                prompt = _("Error search, forward: click the page number in the image and type it in below. Looking "
+                           "for page %d, it should be on image %d.") % (s.current, image) + half_hint + " " + _(
+                    "%d pages in a row must match, so far: %d.") % (s.RUN, s.run) + " " + _(
+                    "If there is no page number on the image, use ◀ ▶ to go to an image with a page number. If it is "
+                    "the same page as on the previous image (photographed twice), type it with a letter, e.g. 95 b.")
                 if navigate:
                     self.show_page(image)
                 visible = ("skip_page", "cancel", "restart")
@@ -22061,14 +22102,14 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                     self.__dict__["_semi_step"] = step
                     self.semi_half_combo.set_active(1 if s.half_of(s.current) == "right" else 0)
             elif s.per is None:
-                prompt = _("Es wurde keine Seitenzahl angeklickt. Es wurde nichts geändert.")
+                prompt = _("No page number was clicked. Nothing was changed.")
             elif s.total_checks == 0:
-                prompt = _("Fertig. Es gibt zu wenige Seitenzahlen für Stichproben. %s") % self._semi_layout_text()
+                prompt = _("Done. There are too few page numbers for spot checks. %s") % self._semi_layout_text()
             else:
-                prompt = _("Fertig: %d Stichproben stimmten, Korrekturen des Versatzes: %d. %s") % (
+                prompt = _("Done: %d samples were correct, corrections of the offset: %d. %s") % (
                     s.checked, s.fixed, self._semi_layout_text())
                 if s.skipped_checks:
-                    prompt += " " + _("Übersprungen (bitte in der Tabelle prüfen): Seite %s.") % ", ".join(
+                    prompt += " " + _("Skipped (please check in the table): page %s.") % ", ".join(
                         str(p) for p in s.skipped_checks)
         self.semi_prompt.set_text(prompt)
         self.semi_note_label.set_text(self.semi_note)
@@ -22115,17 +22156,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if good is not None:                      # die Bilder bis zur zuletzt geprüften Seite zeigen weiter ihre Seiten
             self._add_layout_segment(max(1, -(-(good + old_offset) // s.per)), s.per, old_offset)
         self._semi_apply_layout(s.per, s.offset)
-        self.semi_note = _("Gefunden: Bis Seite %d stimmen die Seitenzahlen mit den Bildern. Ab Seite %d gilt der "
-                         "Versatz %d statt %d. %d frühere Zeilen behalten ihre bisherige Bildnummer.") % (
+        self.semi_note = _("Found: Up to page %d the page numbers match the images. From page %d the offset is %d "
+                           "instead of %d. %d earlier rows keep their previous image number.") % (
             good if good is not None else 0, page, s.offset, old_offset, frozen)
         between = [p for p in s.pages if good is not None and good < p < page]
         if between:
-            self.semi_note += " " + _("Die Seiten %d bis %d dazwischen sind nicht einzeln geprüft.") % (
+            self.semi_note += " " + _("Pages %d to %d in between have not been checked individually.") % (
                 between[0], between[-1])
         if label_info:
-            self.semi_note += " " + _("Bild %d heißt jetzt 'Seite %s' (Zusatzbild). Tabellenzeilen mit dieser "
-                                    "Seitenangabe finden das Bild.") % label_info
-        self.log(_("Halbautomatische Zuordnung: %s") % self.semi_note)
+            self.semi_note += " " + _("Image %d is now called 'Page %s' (extra image). Table rows with this page "
+                                      "entry find the image.") % label_info
+        self.log(_("Semi-automatic assignment: %s") % self.semi_note)
 
     def _semi_click(self, event):
         """Klick ins Bild: bei der gefragten Seitenzahl oder bei der Suche nach der Fehlerstelle."""
@@ -22136,13 +22177,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         alloc = self.image.get_allocation()
         fraction = click_fraction(event.x, alloc.x, alloc.width, pixbuf.get_width() if pixbuf else 0)
         half = "left" if fraction < 0.5 else "right"
-        half_text = _("linke Bildhälfte") if half == "left" else _("rechte Bildhälfte")
+        half_text = _("left half of the image") if half == "left" else _("right half of the image")
         if s.phase == "find":                 # Fehlersuche: der Klick zeigt die Seitenzahl, getippt wird sie unten
             if s.per == 2:
                 self.semi_half_combo.set_active(0 if half == "left" else 1)
-                self.semi_note = _("Angeklickt: %s. Tippe jetzt die Seitenzahl ein und drücke Enter.") % half_text
+                self.semi_note = _("Clicked: %s. Now type the page number and press Enter.") % half_text
             else:
-                self.semi_note = _("Tippe jetzt die Seitenzahl ein und drücke Enter.")
+                self.semi_note = _("Now type the page number and press Enter.")
             self.semi_number_entry.grab_focus()
             self._semi_refresh()
             return
@@ -22150,17 +22191,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         kind, extra = s.click(image, half)
         navigate = False
         if kind == "conflict":
-            self.semi_note = _("Das passt nicht zu den bisherigen Klicks (Seite %d auf Bild %d). "
-                             "Bitte noch einmal klicken oder 'Neu beginnen' wählen.") % (page, image)
+            self.semi_note = _("This does not fit the previous clicks (page %d on image %d). Please click again or "
+                               "choose 'Start over'.") % (page, image)
         elif kind == "next":
-            self.semi_note = _("Seite %d liegt auf Bild %d (%s).") % (page, image, half_text)
+            self.semi_note = _("Page %d is on image %d (%s).") % (page, image, half_text)
         elif kind == "exhausted":
             self._semi_ask_layout()
             navigate = True
         elif kind == "determined":
             self._semi_apply_layout(s.per, s.offset)
-            self.semi_note = _("Erkannt: %s") % self._semi_layout_text()
-            self.log(_("Halbautomatische Zuordnung: %s") % self._semi_layout_text())
+            self.semi_note = _("Detected: %s") % self._semi_layout_text()
+            self.log(_("Semi-automatic assignment: %s") % self._semi_layout_text())
             navigate = True
         self._semi_refresh(navigate=navigate)
 
@@ -22171,8 +22212,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return
         parsed = parse_page_label(self.semi_number_entry.get_text())
         if parsed is None:
-            self.semi_note = _("Bitte die Seitenzahl eintippen, zum Beispiel 95. Bei einem doppelt fotografierten "
-                             "Bild mit Buchstaben: 95 b.")
+            self.semi_note = _("Please type the page number, for example 95. For an image photographed twice, with a "
+                               "letter: 95 b.")
             self._semi_refresh()
             return
         written, suffix = parsed
@@ -22191,12 +22232,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self._semi_changed(extra, label_info)
         elif kind == "match":
             if s.phase == "find":
-                self.semi_note = _("Seitenzahl %s auf Bild %d stimmt: %d von %d Seiten hintereinander.") % (
+                self.semi_note = _("Page number %s on image %d is correct: %d of %d pages in a row.") % (
                     written_text, image, s.run, s.RUN)
             else:
-                self.semi_note = _("Fehlersuche beendet: %d Seiten hintereinander stimmen. Weiter mit den "
-                                 "Stichproben.") % s.run
-                self.log(_("Halbautomatische Zuordnung: %s") % self.semi_note)
+                self.semi_note = _("Error search finished: %d pages in a row match. Continuing with the spot checks.") % s.run
+                self.log(_("Semi-automatic assignment: %s") % self.semi_note)
         self._semi_refresh(navigate=True)
 
     def _semi_ask_layout(self):
@@ -22206,13 +22246,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             s.stop()
             return
         two = self._ask_yes_no(
-            _("Eine oder zwei Seiten pro Bild?"),
-            _("Aus den Klicks lässt sich nicht erkennen, ob ein Bild eine einzelne Seite oder eine "
-            "Doppelseite zeigt. Zeigt ein Bild zwei Buchseiten (Doppelseite)?"))
+            _("One or two pages per image?"),
+            _("The clicks do not show whether an image contains a single page or a double page. Does an image show "
+              "two book pages (double page)?"))
         if s.finish_undetermined(2 if two else 1):
             self._semi_apply_layout(s.per, s.offset)
-            self.semi_note = _("Erkannt: %s") % self._semi_layout_text()
-            self.log(_("Halbautomatische Zuordnung: %s") % self._semi_layout_text())
+            self.semi_note = _("Detected: %s") % self._semi_layout_text()
+            self.log(_("Semi-automatic assignment: %s") % self._semi_layout_text())
 
     def _semi_yes(self, *args):
         if self.semi is not None:
@@ -22230,18 +22270,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if self.semi is not None:
             page = self.semi.skip_page()
             if page is not None:
-                self.semi_note = _("Seite %d wird bei der Suche übergangen.") % page
-                self.log(_("Halbautomatische Zuordnung: Seite %d bei der Fehlersuche übergangen "
-                         "(Seitenzahl in der Tabelle prüfen).") % page)
+                self.semi_note = _("Page %d is skipped in the search.") % page
+                self.log(_("Semi-automatic assignment: page %d skipped in the error search (check the page number in "
+                           "the table).") % page)
             self._semi_refresh(navigate=True)
 
     def _semi_skip_check(self, *args):
         if self.semi is not None:
             page = self.semi.skip_check()
             if page is not None:
-                self.semi_note = _("Stichprobe zu Seite %d übersprungen.") % page
-                self.log(_("Halbautomatische Zuordnung: Stichprobe zu Seite %d übersprungen "
-                         "(Seitenzahl in der Tabelle prüfen).") % page)
+                self.semi_note = _("Sample for page %d skipped.") % page
+                self.log(_("Semi-automatic assignment: sample for page %d skipped (check the page number in the table).") % page)
             self._semi_refresh(navigate=True)
 
     def _semi_cancel(self, *args):
@@ -22258,7 +22297,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if s.skip() == "exhausted":
             self._semi_ask_layout()
         else:
-            self.semi_note = _("Seite %d übersprungen.") % page
+            self.semi_note = _("Page %d skipped.") % page
         self._semi_refresh(navigate=s.phase == "check")
 
     def _semi_undo(self, *args):
@@ -22294,7 +22333,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if image is not None:
             self.show_page(image)
             if own:
-                self.page_info.set_text(_("Bild %d (manuell zugeordnet)") % image)
+                self.page_info.set_text(_("Image %d (assigned manually)") % image)
 
     def _open_house_book(self, path=""):
         """Öffnet das Fenster 'Häuserbuch einlesen' (haeuserbuch_fenster.py), auf Wunsch gleich mit einer Datei."""
@@ -22307,9 +22346,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             haeuserbuch_fenster.HaeuserbuchTool(self.dbstate, self.user, haeuserbuch_fenster.HaeuserbuchOptionen,
                                                 "werkzeug_haeuserbuch", datei=path)
         except WindowActiveError:
-            self.log(_("Das Fenster 'Häuserbuch einlesen' ist schon offen."))
+            self.log(_("The 'Import house book' window is already open."))
         except Exception:
-            text = _("Das Fenster 'Häuserbuch einlesen' konnte nicht geöffnet werden:\n%s") % traceback.format_exc()
+            text = _("The 'Import house book' window could not be opened:\n%s") % traceback.format_exc()
             self.log(text)
             self._show_hint([text])
 
@@ -22318,13 +22357,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         excel = ["*.xlsx", "*.XLSX", "*.xlsm", "*.XLSM"]
         opendoc = ["*.ods", "*.ODS", "*.ots", "*.OTS", "*.fods", "*.FODS"]
         path = self._ask_file(
-            _("CSV- oder Excel-Datei öffnen"), Gtk.FileChooserAction.OPEN,
-            [(_("Alle Tabellen (CSV, Excel, OpenOffice/LibreOffice)"), tables + excel + opendoc), ("CSV / TXT", tables),
-             (_("Excel-Arbeitsmappe"), excel), (_("OpenOffice/LibreOffice-Tabelle"), opendoc)], kind="csv")
+            _("Open CSV or Excel file"), Gtk.FileChooserAction.OPEN,
+            [(_("All tables (CSV, Excel, OpenOffice/LibreOffice)"), tables + excel + opendoc), ("CSV / TXT", tables),
+             (_("Excel workbook"), excel), (_("OpenOffice/LibreOffice spreadsheet"), opendoc)], kind="csv")
         if not path:
             return
         if is_house_book(path):                               # keine Kirchenbuch-Tabelle: eigenes Fenster
-            self.log(_("'%s' ist ein Häuserbuch und wird im Fenster 'Häuserbuch einlesen' geöffnet.") % os.path.basename(path))
+            self.log(_("'%s' is a house book and will be opened in the 'Import house book' window.") % os.path.basename(path))
             self._open_house_book(path)
             return
         if not self._confirm_discard():
@@ -22333,17 +22372,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self._open_excel(path)
             return
         if path.lower().endswith((".xls", ".xlsb", ".xlt", ".numbers", ".gnumeric", ".et")):
-            self.log(_("Dieses Tabellenformat kann nicht direkt gelesen werden. Bitte in Excel, OpenOffice oder "
-                     "LibreOffice mit 'Speichern unter' als 'Excel-Arbeitsmappe (.xlsx)', als 'OpenDocument-Tabelle "
-                     "(.ods)' oder als 'CSV UTF-8 (durch Trennzeichen getrennt)' speichern und diese Datei öffnen."))
-            self._show_hint([_("Dieses Tabellenformat (%s) kann nicht direkt gelesen werden.") % os.path.basename(path),
-                             _("Bitte in Excel, OpenOffice oder LibreOffice mit 'Speichern unter' als "
-                               "'Excel-Arbeitsmappe (.xlsx)', als 'OpenDocument-Tabelle (.ods)' oder als 'CSV UTF-8 "
-                               "(durch Trennzeichen getrennt)' speichern und diese Datei öffnen.")])
+            self.log(_("This spreadsheet format cannot be read directly. Please use 'Save As' in Excel, OpenOffice "
+                       "or LibreOffice to save as 'Excel Workbook (.xlsx)', as 'OpenDocument Spreadsheet (.ods)' or "
+                       "as 'CSV UTF-8 (comma delimited)' and open that file."))
+            self._show_hint([_("This spreadsheet format (%s) cannot be read directly.") % os.path.basename(path),
+                             _("Please use 'Save As' in Excel, OpenOffice or LibreOffice to save as 'Excel Workbook "
+                               "(.xlsx)', as 'OpenDocument Spreadsheet (.ods)' or as 'CSV UTF-8 (comma delimited)' "
+                               "and open that file.")])
             return
         header, rows, delimiter, encoding = read_raw_table(path)
         if not header:
-            self.log(_("Die Datei ist leer."))
+            self.log(_("The file is empty."))
             return
         hint = table_encoding_hint(encoding, header, rows)
         if hint:
@@ -22356,7 +22395,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.delimiter = delimiter
         self.encoding = encoding or "utf-8-sig"
         self._load_table(header, rows)
-        self.log(_("%d Spalten und %d Zeilen geladen aus %s") % (len(header), len(rows), path))
+        self.log(_("%d columns and %d rows loaded from %s") % (len(header), len(rows), path))
         self._autofill_source()
         self._offer_names()
 
@@ -22372,25 +22411,25 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         """Öffnet eine Excel-Arbeitsmappe (.xlsx): Blätter wählen, Kopfzeile finden (auch wenn sie nicht in Zeile 1
         steht), die Daten wie eine CSV-Tabelle laden. Die Excel-Datei wird nie verändert; gespeichert wird als CSV."""
         opendoc = path.lower().endswith((".ods", ".ots", ".fods"))          # OpenOffice/LibreOffice statt Excel
-        reading = _("Die OpenOffice/LibreOffice-Tabelle wird gelesen ...") if opendoc else _("Die Excel-Arbeitsmappe wird gelesen ...")
+        reading = _("Reading the OpenOffice/LibreOffice spreadsheet ...") if opendoc else _("Reading the Excel workbook ...")
         self.log(reading)
         known = self._known_header_names()
         try:
             with self._busy(reading, cancellable=True,
-                            cancel_tip=_("Bricht das Einlesen ab. Es wird nichts geöffnet.")):
+                            cancel_tip=_("Cancels reading. Nothing will be opened.")):
                 with progress_span(0.0, 0.85):
                     sheets = (read_ods if opendoc else read_xlsx)(
                         path, lambda fraction, text: progress_tick(text, fraction))
                 guessed, tables = [], []
                 for number, sheet in enumerate(sheets):
-                    progress_tick(_("Kopfzeile und Spalten von Blatt '%s' werden gesucht") % sheet["name"],
+                    progress_tick(_("Looking for the header row and columns of sheet '%s'") % sheet["name"],
                                   0.85 + 0.15 * number / max(1, len(sheets)))
                     row = xlsx_guess_header(sheet["rows"], known)
                     guessed.append(row)
                     tables.append(xlsx_sheet_table(sheet["rows"], row))
         except SearchCancelled:
-            self.log(_("Das Einlesen der OpenOffice/LibreOffice-Tabelle wurde abgebrochen.") if opendoc
-                     else _("Das Einlesen der Excel-Arbeitsmappe wurde abgebrochen."))
+            self.log(_("Reading the OpenOffice/LibreOffice spreadsheet was canceled.") if opendoc
+                     else _("Reading the Excel workbook was canceled."))
             return
         except (ValueError, OSError) as err:
             self.log(str(err))
@@ -22398,8 +22437,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return
         chosen = xlsx_default_sheets(sheets, tables)
         if not chosen:
-            self.log(_("In der Arbeitsmappe wurde kein sichtbares Tabellenblatt mit Daten gefunden."))
-            self._show_hint([_("In der Arbeitsmappe wurde kein sichtbares Tabellenblatt mit Daten gefunden.")])
+            self.log(_("No visible worksheet with data was found in the workbook."))
+            self._show_hint([_("No visible worksheet with data was found in the workbook.")])
             return
         shown = [i for i, sheet in enumerate(sheets) if not sheet["hidden"] and sheet["rows"]]
         override = 0
@@ -22417,9 +22456,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 added_columns += [name for name in added if name not in added_columns]
                 parts.append((sheets[i]["name"], header, rows))
             elif override or not rows:
-                self.log(_("Blatt '%s': keine Daten unterhalb der Kopfzeile.") % sheets[i]["name"])
+                self.log(_("Sheet '%s': no data below the header row.") % sheets[i]["name"])
         if not parts:
-            self.log(_("Es wurden keine Daten übernommen."))
+            self.log(_("No data was imported."))
             return
         header, rows, notes = xlsx_combine(parts)
         for note in notes:
@@ -22432,7 +22471,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self._excel_suggest = (os.path.dirname(path), stem + ".csv")
         self.delimiter = ";"
         self.encoding = "utf-8-sig"
-        with self._busy(_("Die Tabelle wird aufgebaut ...")) as busy:
+        with self._busy(_("Building the table ...")) as busy:
             self._busy_window = busy.win
             try:
                 self._load_table(header, rows, show_progress=True)
@@ -22441,17 +22480,17 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         self.dirty = True
         self._refresh_status()
         skipped = [i for i in chosen if not override and guessed[i] > 0]
-        self.log((_("%d Spalten und %d Zeilen aus der OpenOffice/LibreOffice-Tabelle %s geladen (%d Blatt/Blätter).") if opendoc
-                  else _("%d Spalten und %d Zeilen aus der Excel-Arbeitsmappe %s geladen (%d Blatt/Blätter)."))
+        self.log((_("%d columns and %d rows loaded from the OpenOffice/LibreOffice spreadsheet %s (%d sheet(s)).") if opendoc
+                  else _("%d columns and %d rows loaded from the Excel workbook %s (%d sheet(s))."))
                  % (len(header), len(rows), os.path.basename(path), len(parts)))
         if skipped:
-            self.log(_("Die Kopfzeile steht nicht in Zeile 1; die Zeilen darüber wurden nicht übernommen."))
+            self.log(_("The header row is not in row 1; the rows above it were not imported."))
         if added_columns:
-            self.log(_("Die Angaben über der Kopfzeile gelten für alle Zeilen und stehen jetzt als Spalten am Ende: %s")
+            self.log(_("The details above the header row apply to all rows and are now added as columns at the end: %s")
                      % ", ".join(added_columns))
-        self.log((_("Die OpenOffice/LibreOffice-Datei bleibt unverändert. Mit 'Speichern' legen Sie die CSV-Datei an "
-                    "(Vorschlag: %s).") if opendoc else
-                  _("Die Excel-Datei bleibt unverändert. Mit 'Speichern' legen Sie die CSV-Datei an (Vorschlag: %s)."))
+        self.log((_("The OpenOffice/LibreOffice file remains unchanged. Use 'Save' to create the CSV file "
+                    "(suggestion: %s).") if opendoc else
+                  _("The Excel file remains unchanged. Use 'Save' to create the CSV file (suggestion: %s)."))
                  % self._excel_suggest[1])
         self._autofill_source()
         self._offer_names()
@@ -22459,37 +22498,37 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _ask_excel(self, path, sheets, guessed, tables, defaults):
         """Fragt, welche Blätter einer Arbeitsmappe eingelesen werden und in welcher Zeile die Kopfzeile steht.
         Gibt (Liste der Blattnummern, Kopfzeile oder 0 für 'automatisch') oder None bei Abbruch zurück."""
-        dialog = Gtk.Dialog(title=_("Tabellenmappe öffnen (Excel, OpenOffice, LibreOffice)"), transient_for=self.window, modal=True)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Öffnen"), Gtk.ResponseType.OK)
+        dialog = Gtk.Dialog(title=_("Open workbook (Excel, OpenOffice, LibreOffice)"), transient_for=self.window, modal=True)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Open"), Gtk.ResponseType.OK)
         dialog.set_default_size(760, 560)
         area = dialog.get_content_area()
         area.set_border_width(10)
         area.set_spacing(8)
-        intro = Gtk.Label(label=_("%s: Welche Tabellenblätter sollen eingelesen werden? Blätter mit gleichen Spalten "
-                                  "werden untereinander zusammengefasst; die Spalte 'Blatt' nennt dann den Blattnamen. Jedes Blatt kommt in Gramps in "
-                                  "seine eigene Quelle, wenn sich 'Quelle: Titel/Buch' unterscheidet.")
+        intro = Gtk.Label(label=_("%s: Which worksheets should be read? Sheets with the same columns are combined "
+                                  "one below the other; the column 'Sheet' then gives the sheet name. Each sheet "
+                                  "goes into its own source in Gramps if 'Quelle: Titel/Buch' differs.")
                           % os.path.basename(path), xalign=0)
         intro.set_line_wrap(True)
         area.pack_start(intro, False, False, 0)
-        area.pack_start(Gtk.Label(label=_("Es ist kein Blatt vorgewählt: Haken Sie die Blätter an, die eingelesen werden "
-                                          "sollen. 'Öffnen' geht erst danach."), xalign=0), False, False, 0)
+        area.pack_start(Gtk.Label(label=_("No sheet is preselected: tick the sheets to be read. 'Open' only works "
+                                          "afterwards."), xalign=0), False, False, 0)
         pick_bar = Gtk.Box(spacing=6)
-        pick_all = Gtk.Button(label=_("Alle Blätter mit Daten ankreuzen"))
-        pick_none = Gtk.Button(label=_("Keines"))
+        pick_all = Gtk.Button(label=_("Tick all sheets with data"))
+        pick_none = Gtk.Button(label=_("None", "church book"))
         pick_bar.pack_start(pick_all, False, False, 0)
         pick_bar.pack_start(pick_none, False, False, 0)
         area.pack_start(pick_bar, False, False, 0)
         checks, box = [], Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         for i, sheet in enumerate(sheets):
             if sheet["hidden"]:
-                info = _("ausgeblendet")
+                info = _("hidden")
             elif not tables[i][1]:
-                info = _("keine Daten")
+                info = _("no data")
             else:
-                info = _("%d Zeilen, Kopfzeile in Zeile %d") % (len(tables[i][1]), guessed[i] + 1)
+                info = _("%d rows, header row in row %d") % (len(tables[i][1]), guessed[i] + 1)
                 if i not in defaults:
-                    info += ", " + _("andere Spalten")
+                    info += ", " + _("different columns")
             check = Gtk.CheckButton(label="%s  -  %s" % (sheet["name"], info))
             check.set_active(False)                       # nichts vorgewählt
             checks.append(check)
@@ -22499,14 +22538,14 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         scroll.add(box)
         area.pack_start(scroll, False, True, 0)
         row = Gtk.Box(spacing=8)
-        row.pack_start(Gtk.Label(label=_("Kopfzeile steht in Zeile")), False, False, 0)
+        row.pack_start(Gtk.Label(label=_("Header row is in row")), False, False, 0)
         spin = Gtk.SpinButton.new_with_range(0, 500, 1)
         spin.set_value(0)
-        spin.set_tooltip_text(_("0 = automatisch erkennen (je Blatt). Eine Zahl gilt für alle gewählten Blätter."))
+        spin.set_tooltip_text(_("0 = detect automatically (per sheet). A number applies to all selected sheets."))
         row.pack_start(spin, False, False, 0)
-        row.pack_start(Gtk.Label(label=_("(0 = automatisch erkennen)")), False, False, 0)
+        row.pack_start(Gtk.Label(label=_("(0 = detect automatically)")), False, False, 0)
         area.pack_start(row, False, False, 0)
-        area.pack_start(Gtk.Label(label=_("Vorschau (erstes gewähltes Blatt, ab der Kopfzeile):"), xalign=0), False, False, 0)
+        area.pack_start(Gtk.Label(label=_("Preview (first selected sheet, starting at the header row):"), xalign=0), False, False, 0)
         preview = Gtk.TextView()
         preview.set_editable(False)
         preview.set_monospace(True)
@@ -22518,7 +22557,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             picked = [i for i, check in enumerate(checks) if check.get_active()]
             dialog.set_response_sensitive(Gtk.ResponseType.OK, bool(picked))
             if not picked:
-                preview.get_buffer().set_text(_("(Haken Sie ein Blatt an, dann erscheint hier die Vorschau.)"))
+                preview.get_buffer().set_text(_("(Tick a sheet and the preview appears here.)"))
                 return
             index = picked[0]
             start = (spin.get_value_as_int() - 1) if spin.get_value_as_int() else guessed[index]
@@ -22526,7 +22565,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             for number, cells in enumerate(sheets[index]["rows"][start:start + 7], start + 1):
                 text = "  |  ".join(clean(cell)[:28] for cell in cells[:12]) + ("  |  ..." if len(cells) > 12 else "")
                 lines.append("%s %3d: %s" % (">" if number == start + 1 else " ", number, text))
-            preview.get_buffer().set_text("\n".join(lines) if lines else _("(keine Zeilen)"))
+            preview.get_buffer().set_text("\n".join(lines) if lines else _("(no rows)"))
 
         def tick(value):
             for i, check in enumerate(checks):
@@ -22546,7 +22585,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if answer != Gtk.ResponseType.OK:
             return None
         if not picked:
-            self.log(_("Es wurde kein Tabellenblatt gewählt."))
+            self.log(_("No worksheet was selected."))
             return None
         return picked, override
 
@@ -22554,11 +22593,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         """Entfernt die aktuelle Tabelle samt Abgleich-Auswahl, Listen und Spaltenzuordnung aus dem Fenster.
         Die CSV-Datei, ihre Begleitdateien und Gramps werden nicht verändert."""
         if not self.header:
-            self.log(_("Es ist keine Tabelle geöffnet."))
+            self.log(_("No table is open."))
             return
         if not self._confirm_discard():
             return
-        name = os.path.basename(self.csv_path) if self.csv_path else _("(ohne Namen)")
+        name = os.path.basename(self.csv_path) if self.csv_path else _("(unnamed)")
         auto = self.__dict__.get("_auto")
         if auto is not None:
             auto.forget()
@@ -22601,7 +22640,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if self.semi_tab_on:
             self._semi_restart()
         self._refresh_status()
-        self.log(_("Tabelle geschlossen: %s") % name)
+        self.log(_("Table closed: %s") % name)
 
     def _show_hint(self, lines):
         """Hinweisfenster (zusätzlich zum Protokoll, damit der Hinweis nicht übersehen wird)."""
@@ -22662,18 +22701,18 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
     def _ask_source_name(self):
         """Nur wenn die Tabelle keinen Quellennamen enthält: einmal nach dem Namen fragen."""
-        dialog = Gtk.Dialog(title=_("Name der Quelle"), transient_for=self.window, modal=True)
-        dialog.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL, "OK", Gtk.ResponseType.OK)
+        dialog = Gtk.Dialog(title=_("Name of the source"), transient_for=self.window, modal=True)
+        dialog.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, "OK", Gtk.ResponseType.OK)
         area = dialog.get_content_area()
         area.set_border_width(10)
         area.set_spacing(6)
         area.pack_start(Gtk.Label(
-            label=_("In der Tabelle steht kein Name der Quelle (Spalte 'Quelle: Titel' oder 'Quelle: Buch').\n"
-                    "Bitte den Namen des Kirchenbuchs eintragen:"), xalign=0), False, False, 0)
+            label=_("The table contains no source name (column 'Quelle: Titel' or 'Quelle: Buch').\n"
+                    "Please enter the name of the church book:"), xalign=0), False, False, 0)
         entry = Gtk.Entry()
         entry.set_width_chars(50)
         entry.set_text(self.source_entry.get_text())
-        entry.set_placeholder_text(_("z. B. Taufbuch Pfarrei X 1750-1800"))
+        entry.set_placeholder_text(_("e.g. Baptism register Parish X 1750-1800"))
         entry.set_activates_default(True)
         area.pack_start(entry, False, False, 0)
         dialog.set_default_response(Gtk.ResponseType.OK)
@@ -22689,21 +22728,21 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
     def _autofill_source(self):
         found = self._source_from_table()
         if not found:
-            self.log(_("In den Spalten 'Quelle: Titel/Buch/Ort' stehen keine Angaben. "
-                     "Der Name der Quelle wird beim Schreiben abgefragt."))
+            self.log(_("The columns 'Quelle: Titel/Buch/Ort' contain no data. The name of the source will be asked "
+                       "for when writing."))
             return
         self.source_entry.set_text(found[0]["title"])
-        self.log(_("Name der Quelle aus der Tabelle: %s") % found[0]["title"])
+        self.log(_("Name of the source from the table: %s") % found[0]["title"])
         if found[0]["repo_name"]:
-            self.log(_("Aufbewahrungsort (Archiv): %s%s") % (
+            self.log(_("Repository (archive): %s%s") % (
                 found[0]["repo_name"],
                 (", " + found[0]["repo_address"])
                 if found[0]["repo_address"] and found[0]["repo_address"] != found[0]["repo_name"]
                 else ""))
         titles = list(dict.fromkeys(f["title"] for f in found))
         if len(titles) > 1:
-            self.log(_("Die Tabelle enthält %d verschiedene Quellen (z. B. mehrere Excel-Blätter). Jede Zeile kommt "
-                     "in die Quelle aus ihren Spalten 'Quelle: Titel/Buch': %s")
+            self.log(_("The table contains %d different sources (e.g. several Excel sheets). Each row goes into the "
+                       "source given in its columns 'Quelle: Titel/Buch': %s")
                      % (len(titles), "; ".join(titles[:4]) + (" ..." if len(titles) > 4 else "")))
 
     # -- Arbeitsstand -------------------------------------------------------
@@ -22770,12 +22809,12 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
     def _save_session(self, *args):
         if not self.header:
-            self.log(_("Es gibt noch keine Tabelle zum Speichern."))
+            self.log(_("There is no table to save yet."))
             return False
         path = self._session_default()
         if not path:
-            path = self._ask_file(_("Arbeitsstand speichern unter"), Gtk.FileChooserAction.SAVE,
-                                  [("Arbeitsstand", ["*.json"])], kind=("arbeitsstand", "csv"),
+            path = self._ask_file(_("Save session as"), Gtk.FileChooserAction.SAVE,
+                                  [(_("Session"), ["*.json"])], kind=("arbeitsstand", "csv"),
                                   name="arbeitsstand.json")
             if not path:
                 return False
@@ -22786,12 +22825,12 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             with open(path, "w", encoding="utf-8") as handle:
                 json.dump(data, handle, ensure_ascii=False)
         except OSError as err:
-            self.log(_("Arbeitsstand konnte nicht gespeichert werden: %s") % err)
+            self.log(_("The session could not be saved: %s") % err)
             return False
         self.session_path = path
         remember_folder("arbeitsstand", os.path.dirname(path))
         self._choice_safe()
-        self.log(_("Arbeitsstand gespeichert: %s (Gramps wurde nicht verändert).") % path)
+        self.log(_("Session saved: %s (Gramps was not changed).") % path)
         return True
 
     def _restore_image_names(self, data):
@@ -22814,8 +22853,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if not self._confirm_discard():
             return
         current = self.session_path or self._session_default()      # zuletzt gespeichert/geöffnet, sonst neben der Tabelle
-        path = self._ask_file(_("Arbeitsstand öffnen"), Gtk.FileChooserAction.OPEN,
-                              [("Arbeitsstand", ["*.json"])], kind=("arbeitsstand", "csv"),
+        path = self._ask_file(_("Open session"), Gtk.FileChooserAction.OPEN,
+                              [(_("Session"), ["*.json"])], kind=("arbeitsstand", "csv"),
                               start=os.path.dirname(current) if current else "", select=current)
         if path:
             self._load_session(path)
@@ -22828,7 +22867,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             header = data["header"]
             rows = data["rows"]
         except (OSError, ValueError, KeyError) as err:
-            self.log(_("Arbeitsstand konnte nicht gelesen werden: %s") % err)
+            self.log(_("The session could not be read: %s") % err)
             return False
         self.csv_path = data.get("csv_path", "")
         self.delimiter = data.get("delimiter", ";")
@@ -22844,7 +22883,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 saved_targets = [saved_targets[i] for i in order]
             if active and len(active) == len(order):
                 active = [active[i] for i in order]
-        with self._busy(_("Der Arbeitsstand wird geöffnet ...")) as busy:
+        with self._busy(_("Opening the working state ...")) as busy:
             self._busy_window = busy.win
             try:
                 self._load_table(header, [r[1:] for r in rows], use_catalog=False, show_progress=True)
@@ -22907,17 +22946,16 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             elif src.get("pdf") and os.path.exists(src["pdf"]):
                 self.source.set_pdf(src["pdf"], src["render_dir"])
             elif src.get("folder") or src.get("pdf"):
-                self.log(_("Die Bilder/PDF aus dem Arbeitsstand wurden nicht gefunden (%s). "
-                         "Bitte erneut auswählen.") % (src.get("folder") or src.get("pdf")))
+                self.log(_("The images/PDF from the session were not found (%s). Please select them again.") % (src.get("folder") or src.get("pdf")))
         except Exception as err:
-            self.log(_("Seitenbilder konnten nicht geladen werden: %s") % err)
+            self.log(_("The page images could not be loaded: %s") % err)
             self.source = PageSource()
         self.session_path = "" if auto else path
         self._restore_sheet_images(data.get("sheet_images") if isinstance(data.get("sheet_images"), dict) else {})
         self._after_source_loaded()
         if self.source.count:
             self.show_page(int(data.get("page", 1)))
-        self.log(_("Arbeitsstand geöffnet: %s (%d Zeilen, %d Seitenbilder).")
+        self.log(_("Session opened: %s (%d rows, %d page images).")
                  % (path, len(rows), self.source.count))
         return True
 
@@ -22934,7 +22972,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         path = self.csv_path
         if ask or not path:
             suggest = getattr(self, "_excel_suggest", None) if not self.csv_path else None     # aus Excel geöffnet
-            path = self._ask_file(_("Speichern unter"), Gtk.FileChooserAction.SAVE,
+            path = self._ask_file(_("Save as"), Gtk.FileChooserAction.SAVE,
                                   [("CSV", ["*.csv"])], kind="csv",
                                   name=os.path.basename(self.csv_path) if self.csv_path else (suggest[1] if suggest else "tabelle.csv"),
                                   start=os.path.dirname(self.csv_path) if self.csv_path else (suggest[0] if suggest else ""))
@@ -22949,9 +22987,9 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             try:
                 import shutil
                 shutil.copy2(path, path + ".bak")
-                self.log(_("Sicherungskopie der ursprünglichen Datei: %s.bak") % path)
+                self.log(_("Backup copy of the original file: %s.bak") % path)
             except OSError as err:
-                self.log(_("Sicherungskopie nicht möglich: %s") % err)
+                self.log(_("Backup copy not possible: %s") % err)
             self.backup_done = True
         lines = [self.header] + [list(row)[1:] for row in self.store]
         encoding = self.encoding
@@ -22965,16 +23003,16 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             csv.writer(handle, delimiter=self.delimiter).writerows(lines)
             data = handle.getvalue().encode(encoding)
             self.encoding = encoding
-            self.log(_("Die Datei enthält Zeichen, die in der ursprünglichen Kodierung nicht möglich "
-                     "sind. Sie wird als UTF-8 gespeichert."))
+            self.log(_("The file contains characters that are not possible in the original encoding. It is saved as "
+                       "UTF-8."))
         try:
             with open(path, "wb") as out:
                 out.write(data)
         except OSError as err:
-            self.log(_("Speichern nicht möglich (Datei in Excel geöffnet?): %s") % err)
+            self.log(_("Saving not possible (file open in Excel?): %s") % err)
             return False
         self.dirty = False
-        self.log(_("Tabelle gespeichert: %s") % path)
+        self.log(_("Table saved: %s") % path)
         return True
 
     def _confirm_discard(self):
@@ -22986,10 +23024,10 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return self._confirm_choice()
         dialog = Gtk.MessageDialog(
             parent=self.window, modal=True, message_type=Gtk.MessageType.QUESTION,
-            text=_("Die Tabelle hat ungespeicherte Änderungen."))
-        dialog.add_button(_("Verwerfen"), Gtk.ResponseType.REJECT)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Speichern"), Gtk.ResponseType.OK)
+            text=_("The table has unsaved changes."))
+        dialog.add_button(_("Discard"), Gtk.ResponseType.REJECT)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Save"), Gtk.ResponseType.OK)
         answer = dialog.run()
         dialog.destroy()
         if answer == Gtk.ResponseType.OK:
@@ -23008,13 +23046,13 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if (self.decisions, self.decisions_family) == self.__dict__.get("_safe_choice"):
             return True
         dialog = Gtk.MessageDialog(transient_for=self.window, modal=True, message_type=Gtk.MessageType.QUESTION,
-                                   buttons=Gtk.ButtonsType.NONE, text=_("Auswahl aus den Abgleichen speichern?"))
+                                   buttons=Gtk.ButtonsType.NONE, text=_("Save the selections from the matching?"))
         dialog.format_secondary_text(
-            _("Im Familien- und Personen-Abgleich sind %d Personen verbunden. Das steht nicht in der CSV-Datei, sondern nur "
-              "im Arbeitsstand, und geht sonst verloren.") % len({**self.decisions, **self.decisions_family}))
-        dialog.add_button(_("Nicht speichern"), Gtk.ResponseType.REJECT)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Arbeitsstand speichern"), Gtk.ResponseType.OK)
+            _("%d people are linked in the family and person matching. This is not in the CSV file but only in the "
+              "working state, and will otherwise be lost.") % len({**self.decisions, **self.decisions_family}))
+        dialog.add_button(_("Don't save"), Gtk.ResponseType.REJECT)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Save session"), Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.OK)
         answer = dialog.run()
         dialog.destroy()
@@ -23024,8 +23062,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
     def _new_row(self, *args):
         if not self.header:
-            self.log(_("Bitte zuerst eine CSV-Datei mit der Kopfzeile öffnen "
-                     "(auch eine Datei nur mit Kopfzeile genügt)."))
+            self.log(_("Please open a CSV file with a header row first (a file with only a header row is enough)."))
             return
         values = [""] * len(self.header)
         index = self._page_column()
@@ -23062,11 +23099,11 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
 
     def _paste(self, *args):
         if not self.header:
-            self.log(_("Bitte zuerst eine CSV-Datei mit der Kopfzeile öffnen."))
+            self.log(_("Please open a CSV file with a header row first."))
             return
         text = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()
         if not text:
-            self.log(_("Die Zwischenablage enthält keinen Text."))
+            self.log(_("The clipboard contains no text."))
             return
         added = 0
         for cells in csv.reader(io.StringIO(text), delimiter="\t"):
@@ -23084,7 +23121,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             self.store.append([""] + values)
             added += 1
         self.dirty = self.dirty or added > 0
-        self.log(_("%d Zeilen aus der Zwischenablage eingefügt (Spalten von links nach rechts, die Spalte Bild-Nr. bleibt frei).") % added)
+        self.log(_("%d rows pasted from the clipboard (columns from left to right, the 'Bild-Nr.' column stays empty).") % added)
 
     # -- Abgleich -----------------------------------------------------------
     def _abgleich_nochmal(self, which, row_count):
@@ -23096,30 +23133,28 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return True
         chosen = self.decisions_family if which == "F" else self.decisions
         if which == "F":
-            title = _("Familien-Abgleich noch einmal ausführen?")
-            text = _("Der Familien-Abgleich wurde für diese Tabelle schon durchgeführt. "
-                     "Willst Du ihn wirklich noch einmal ausführen?")
+            title = _("Run the family matching again?")
+            text = _("The family matching has already been run for this table. Do you really want to run it again?")
         else:
-            title = _("Personen-Abgleich noch einmal ausführen?")
-            text = _("Der Personen-Abgleich wurde für diese Tabelle schon durchgeführt. "
-                     "Willst Du ihn wirklich noch einmal ausführen?")
+            title = _("Run the person matching again?")
+            text = _("The person matching has already been run for this table. Do you really want to run it again?")
         if chosen:
-            text += "\n\n" + (_("Bisher sind %d Personen verbunden. Eine neue Auswahl ersetzt die bisherige; "
-                                 "brichst Du das Auswahlfenster ab, bleibt die bisherige bestehen.") % len(chosen))
+            text += "\n\n" + (_("So far %d people are linked. A new selection replaces the previous one; if you "
+                                "cancel the selection window, the previous one is kept.") % len(chosen))
         if self._ask_yes_no(title, text, default_no=True):
             return True
-        self.log(_("Abgleich nicht wiederholt, die bisherige Auswahl bleibt bestehen."))
+        self.log(_("Matching not repeated; the previous selection is kept."))
         return False
 
     def _match(self, *args):
         if not self.header or not self._kind():
-            self.log(_("Bitte zuerst eine Tauf-, Heirats- oder Sterbetabelle öffnen."))
+            self.log(_("Please open a baptism, marriage or death table first."))
             return
         self._apply_time_rules()
         if not (FC["scope_eltern"] or FC["scope_gp"] or FC["scope_paten"] or FC["scope_haupt"]):
-            self.log(_("Der Personen-Abgleich ist abgeschaltet: Unter 'Im Abgleich berücksichtigen' (und in den "
-                       "Abgleich-Kriterien, Thema 'Wer wird abgeglichen') ist keine Personengruppe angehakt. "
-                       "Es werden keine gleichen Personen gesucht."))
+            self.log(_("The person matching is switched off: under 'Include in matching' (and in the matching "
+                       "criteria, topic 'Who is matched') no group of persons is ticked. No identical persons are "
+                       "searched for."))
             return
         sources = RowSources(self.db, self._source_title())
         parsed_rows = []
@@ -23135,15 +23170,15 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 continue
             parsed_rows.append(parsed)
         if not parsed_rows:
-            self.log(_("Keine noch nicht geschriebenen Zeilen zum Abgleichen."))
+            self.log(_("No rows not yet written that could be matched."))
             return
         if not self._abgleich_nochmal("P", len(parsed_rows)):
             return
         self._apply_time_rules()
         self._matched = True
-        with self._busy(_("Der Personen-Abgleich läuft ...")) as busy:
+        with self._busy(_("The person matching is running ...")) as busy:
             proposals = find_proposals(self.db, parsed_rows, busy.wrap(self.log))
-        self.log(_("%d Vorschläge gefunden.") % len(proposals))
+        self.log(_("%d suggestions found.") % len(proposals))
         if not proposals:
             self.decisions = {}
             self.review_person = []
@@ -23152,7 +23187,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return
         decisions = self._show_proposals(proposals)
         if decisions is None:
-            self.log(_("Abgleich abgebrochen, bisherige Auswahl bleibt bestehen."))
+            self.log(_("Matching canceled, the previous selection remains."))
             return
         self.decisions = decisions
         self._abg_done["P"] = len(parsed_rows)
@@ -23162,8 +23197,8 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             if (item["score"] >= limit or item.get("vettern"))
             and (item["role"] in ("Vater", "Mutter") or item["cand"][0] == "db")]
         self._provisional_review()
-        self.log(_("%d Personen werden verbunden. Mit 'Prüfen' siehst Du die Familien, "
-                 "mit 'In Gramps schreiben' wird die Auswahl umgesetzt.") % len(decisions))
+        self.log(_("%d people will be linked. With 'Check' you see the families, with 'Write to Gramps' the "
+                   "selection is carried out.") % len(decisions))
 
     def _collect_unwritten(self):
         """Alle noch nicht geschriebenen Zeilen als ausgewertete Einträge."""
@@ -23186,7 +23221,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         """Öffnet das Stammbaum-Fenster mit den Verbindungen aus Familien- und Personen-Abgleich. Mit 'focus'
         = ((Seite, Schlüssel), Hinweistext, Ereignisse zeigen) wird gleich diese Person gezeigt."""
         if not self.header or not self._kind():
-            self.log(_("Bitte zuerst eine Tauf-, Heirats- oder Sterbetabelle öffnen."))
+            self.log(_("Please open a baptism, marriage or death table first."))
             return
         old = getattr(self, "_tree_window", None)
         if old is not None:
@@ -23196,16 +23231,16 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         if data is None:
             return
         if not data["groups"]:
-            self.log(_("Keine noch nicht geschriebenen Zeilen für einen Stammbaum."))
+            self.log(_("No rows that have not yet been written for a family tree."))
             return
         if not self.decisions and not self.decisions_family:
-            self.log(_("Hinweis: Es wurde noch kein Abgleich ausgeführt. Der Stammbaum zeigt nur die Beziehungen "
-                       "innerhalb der einzelnen Zeilen."))
+            self.log(_("Note: no matching has been run yet. The family tree only shows the relationships within the "
+                       "individual rows."))
         self._tree_window = FamilyTreeWindow(getattr(self, "window", None), data, self)
         if focus is not None:
             if not self._tree_window.focus_person(*focus):
-                self.log(_("Diese Person kommt im Stammbaum nicht vor (nur Zeilen, die noch nicht geschrieben sind, "
-                           "und Personen mit Namen)."))
+                self.log(_("This person does not appear in the family tree (only rows not yet written and people "
+                           "with names are included)."))
 
     def _on_table_press(self, tree, event):
         """Rechtsklick in die Tabelle: Menü mit Neue Zeile, Zeile löschen, Einfügen, Spalten anpassen und, bei
@@ -23231,51 +23266,51 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                 menu.append(item)
                 menu.append(Gtk.SeparatorMenuItem())
         for text, handler, tip, needs_row in (
-                (_("Neue Zeile"), self._new_row, _("Fügt eine leere Zeile ein"), False),
-                (_("Eingabeformular …"), self._open_form,
-                 _("Öffnet das Eingabeformular zur markierten Zeile (F4)"), True),
-                (_("Zeile löschen"), self._delete_row, _("Löscht die markierte Zeile aus der Tabelle"), True),
-                (_("Zeilen aus der Zwischenablage einfügen"), self._paste,
-                 _("Fügt Zeilen aus der Zwischenablage ein (z. B. aus Excel)"), False)):
+                (_("New row"), self._new_row, _("Inserts an empty row"), False),
+                (_("Entry form …"), self._open_form,
+                 _("Opens the entry form for the selected row (F4)"), True),
+                (_("Delete row"), self._delete_row, _("Deletes the selected row from the table"), True),
+                (_("Paste rows from the clipboard"), self._paste,
+                 _("Pastes rows from the clipboard (e.g. from Excel)"), False)):
             item = Gtk.MenuItem(label=text)
             item.set_tooltip_text(tip)
             item.set_sensitive(path is not None or not needs_row)
             item.connect("activate", handler)
             menu.append(item)
         menu.append(Gtk.SeparatorMenuItem())
-        ids_item = Gtk.MenuItem(label=_("Leere IDs füllen"))
-        ids_item.set_tooltip_text(_("Gibt allen Personen mit Namen, deren ID-Zelle leer ist, eine neue, noch nicht "
-                                    "vergebene ID. Gleiche Personen können Sie danach mit derselben ID versehen."))
+        ids_item = Gtk.MenuItem(label=_("Fill empty IDs"))
+        ids_item.set_tooltip_text(_("Gives every person with a name whose ID cell is empty a new, unused ID. "
+                                    "Afterwards you can give the same persons the same ID."))
         ids_item.connect("activate", self._fill_empty_ids)
         menu.append(ids_item)
-        names_item = Gtk.MenuItem(label=_("Namen mit den Listen abgleichen"))
-        names_item.set_tooltip_text(_("Gleicht alle Vornamen und Geburtsnamen der Tabelle mit den Namenslisten ab: "
-                                      "Varianten werden durch den Standardnamen ersetzt, die Schreibweise aus dem "
-                                      "Buch kommt in die Spalte der Varianten."))
+        names_item = Gtk.MenuItem(label=_("Match names with the lists"))
+        names_item.set_tooltip_text(_("Matches all first names and birth names in the table with the name lists: "
+                                      "variants are replaced by the standard name, and the spelling from the parish "
+                                      "register goes into the variants column."))
         names_item.connect("activate", self._match_names)
         menu.append(names_item)
-        unknown_item = Gtk.MenuItem(label=_("Unbekannte Namen aufnehmen …"))
-        unknown_item.set_tooltip_text(_("Zeigt alle Namen der Tabelle, die in keiner Namensliste stehen, und nimmt die "
-                                        "angehakten als Standardnamen oder Varianten in die Listen auf."))
+        unknown_item = Gtk.MenuItem(label=_("Add unknown names …"))
+        unknown_item.set_tooltip_text(_("Shows all names in the table that are in none of the name lists and adds "
+                                        "the ticked ones to the lists as standard names or variants."))
         unknown_item.connect("activate", self._unknown_names_dialog)
         menu.append(unknown_item)
-        auto_item = Gtk.CheckMenuItem(label=_("Neue Namen automatisch aufnehmen"))
-        auto_item.set_tooltip_text(_("Ein Vor- oder Nachname, der bei der Eingabe noch in keiner Namensliste steht, "
-                                     "kommt gleich als Standardname in die Liste. Vornamen brauchen ein bekanntes "
-                                     "Geschlecht. Abkürzungen mit Punkt, Zahlen und Namen mit Fragezeichen werden "
-                                     "nicht aufgenommen."))
+        auto_item = Gtk.CheckMenuItem(label=_("Add new names automatically"))
+        auto_item.set_tooltip_text(_("A first name or surname that is not yet in any name list when you type it is "
+                                     "put into the list right away as a standard name. First names need a known "
+                                     "gender. Abbreviations with a full stop, numbers and names with a question mark "
+                                     "are not added."))
         auto_item.set_active(auto_names_enabled())
         auto_item.connect("toggled", self._toggle_auto_names)
         menu.append(auto_item)
-        load_item = Gtk.CheckMenuItem(label=_("Neue Namen nach dem Einlesen anbieten"))
-        load_item.set_tooltip_text(_("Nach dem Einlesen einer Tabelle werden die neuen Vornamen und Nachnamen "
-                                     "(Geburtsnamen) mit ihren Varianten aus den Variantenspalten zur Übernahme in die "
-                                     "Namenslisten angeboten."))
+        load_item = Gtk.CheckMenuItem(label=_("Offer new names after reading"))
+        load_item.set_tooltip_text(_("After a table is read, the new first names and surnames (birth names) with "
+                                     "their variants from the variant columns are offered for adding to the name "
+                                     "lists."))
         load_item.set_active(names_on_load() != "never")
         load_item.connect("toggled", self._toggle_names_on_load)
         menu.append(load_item)
-        fit = Gtk.MenuItem(label=_("Spalten anpassen"))
-        fit.set_tooltip_text(_("Macht jede Spalte so breit, dass ihr Inhalt ganz sichtbar ist"))
+        fit = Gtk.MenuItem(label=_("Fit columns"))
+        fit.set_tooltip_text(_("Makes every column wide enough to show its content completely"))
         fit.connect("activate", self._fit_columns)
         menu.append(fit)
         menu.show_all()
@@ -23288,17 +23323,16 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             return False
         menu = Gtk.Menu()
         active = index < len(self.col_active) and self.col_active[index]
-        item = Gtk.MenuItem(label=_("Diese Spalte ignorieren") if active else _("Diese Spalte importieren"))
+        item = Gtk.MenuItem(label=_("Ignore this column") if active else _("Import this column"))
         item.connect("activate", lambda *a: self._on_header_clicked(None, index))
         menu.append(item)
         menu.append(Gtk.SeparatorMenuItem())
         for text, handler, tip in (
-                (_("Alle Spalten importieren"), self._activate_all, _("Alle Spalten werden nach Gramps importiert")),
-                (_("Keine Spalte importieren"), self._deactivate_all,
-                 _("Keine Spalte wird importiert (danach einzelne per Klick auf die Spaltenüberschrift "
-                   "einschalten)")),
-                (_("Spalten anpassen"), self._fit_columns,
-                 _("Macht jede Spalte so breit, dass ihr Inhalt ganz sichtbar ist"))):
+                (_("Import all columns"), self._activate_all, _("All columns are imported into Gramps")),
+                (_("Import no column"), self._deactivate_all,
+                 _("No column is imported (then switch on single columns by clicking the column heading)")),
+                (_("Fit columns"), self._fit_columns,
+                 _("Makes every column wide enough to show its content completely"))):
             entry = Gtk.MenuItem(label=text)
             entry.set_tooltip_text(tip)
             entry.connect("activate", handler)
@@ -23312,45 +23346,45 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         title = self.header[index]
         target = self.targets[index] if index < len(self.targets) else NO_TARGET
         if not kind or not target or not self.col_active[index]:
-            return _("Diese Spalte wird nicht übertragen, daher gibt es keine Person im Stammbaum"), False, None
+            return _("This column is not transferred, so there is no person in the family tree"), False, None
         row = self.store[number - 2]
         if row[0] == "✓":
-            return _("Zeile %d ist schon geschrieben und nicht im Stammbaum") % number, False, None
+            return _("Row %d has already been written and is not in the family tree") % number, False, None
         key, direct = table_cell_person(kind, target)
         parsed, _warn = self._parse(self._row_dict(list(row)[1:]), number)
         spec = spec_of(parsed, key) if parsed is not None and key else None
         if spec is None:
-            return _("In Zeile %d ist die Person zu dieser Spalte nicht angegeben") % number, False, None
-        name = clean(spec.get("label")) or _("(ohne Namen)")
+            return _("In row %d the person for this column is not given") % number, False, None
+        name = clean(spec.get("label")) or _("(unnamed)")
         role = role_label(key)
-        text = _("%s (%s, Zeile %d) im Stammbaum mit allen Verbindungen zeigen") % (name, role, number)
+        text = _("Show %s (%s, row %d) in the family tree with all connections") % (name, role, number)
         event = target.split(":", 1)[0].strip() if not direct else ""
-        info = _("Zeile %d, Spalte '%s': %s") % (number, title, clean(row[index + 1]))
+        info = _("Row %d, column '%s': %s") % (number, title, clean(row[index + 1]))
         info += "\n" + (_("Person: %s (%s)") % (name, role))
         if event:
-            info += "\n" + _("Die Spalte gehört zum Ereignis '%s' der Hauptperson der Zeile.") % event
+            info += "\n" + _("The column belongs to the event '%s' of the main person of the row.") % event
         return text, True, ((parsed["page"], key), info, not direct)
 
     def _tree_build(self):
         """Baut die Daten für den Stammbaum aus den noch nicht geschriebenen Zeilen und der Auswahl."""
-        with self._busy(_("Der Stammbaum wird aufgebaut ...")):
+        with self._busy(_("The family tree is being built ...")):
             parsed_rows = self._collect_unwritten()
             try:                                           # Import-IDs aus dem Zwischenspeicher: kein Durchlauf über alle Personen
                 return build_tree_data(self.db, parsed_rows, self.decisions, id_index=self._id_index(),
                                        family_decisions=self.decisions_family)
             except Exception:
-                self.log(_("Der Stammbaum konnte nicht aufgebaut werden:\n%s") % traceback.format_exc())
+                self.log(_("The family tree could not be built:\n%s") % traceback.format_exc())
                 return None
 
     def _undo_matches(self, which):
         """Nimmt alle Auswahlen des Familien-Abgleichs ('F') oder des Personen-Abgleichs ('P') zurück."""
         chosen = self.decisions_family if which == "F" else self.decisions
         if not chosen:
-            self.log(_("Es gibt keine Auswahlen aus dem Abgleich, die zurückgenommen werden könnten."))
+            self.log(_("There are no choices from the matching that could be undone."))
             return
-        title = (_("Familien-Abgleich zurücknehmen") if which == "F" else _("Personen-Abgleich zurücknehmen"))
-        text = (_("%d Auswahlen werden verworfen, die Personen bleiben getrennt. Bereits in Gramps geschriebene "
-                  "Daten ändern sich dadurch nicht.") % len(chosen))
+        title = (_("Undo family matching") if which == "F" else _("Undo person matching"))
+        text = (_("%d choices will be discarded and the people stay separate. Data already written to Gramps is not "
+                  "changed by this.") % len(chosen))
         if not self._ask_yes_no(title, text):
             return
         keys = list(chosen)
@@ -23386,8 +23420,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
             if family_keys and not self.decisions_family:
                 done["F"] = None
         self._provisional_review()
-        self.log(_("%d Verbindungen aus dem Abgleich zurückgenommen. Die Personen werden beim Schreiben "
-                   "nicht mehr zusammengeführt.") % count)
+        self.log(_("%d links from the matching undone. The people will no longer be merged when writing.") % count)
         return count
 
     def _person_merged(self, removed, survivor):
@@ -23421,7 +23454,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
                     assign[key] = new
                     touched = True
         if count:
-            self.log(_("%d Auswahlen des Abgleichs zeigen jetzt auf die verbliebene Person.") % count)
+            self.log(_("%d selections of the matching now point to the remaining person.") % count)
         if touched:
             self._provisional_review()
 
@@ -23448,8 +23481,7 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         """Merkt Verschmelzungen aus dem Stammbaum-Fenster als Auswahl des Personen-Abgleichs vor."""
         for key, cand in new.items():
             self.decisions[key] = cand
-        self.log(_("%d Personen aus dem Stammbaum zum Verschmelzen vorgemerkt. Sie werden beim Schreiben in "
-                   "Gramps zusammengeführt.") % len(new))
+        self.log(_("%d people from the family tree marked for merging. They will be merged when writing to Gramps.") % len(new))
         return len(new)
 
     TIME_FILTERS = ("p_alter", "p_verstorben", "p_abstand", "f_kinderspanne", "f_heirat", "f_eltern_alter")
@@ -23495,68 +23527,73 @@ class KirchenbuchErfassungTool(tool.Tool, ManagedWindow):
         FSTATE["custom"] = result["custom"]
         FSTATE["presets_seen"] = [e["id"] for e in PRESET_FILTERS]
         if not save_filter_state():
-            self.log(_("Die Filter konnten nicht gespeichert werden (%s).") % filter_path())
+            self.log(_("The filters could not be saved (%s).") % filter_path())
         apply_filter_state()
         self._filters_to_ui()
         self._log_filter_errors()
         active = len([c for c in result["custom"] if c.get("enabled")])
-        self.log(_("Filter übernommen (%d eigene aktiv). Gespeichert in %s") % (active, filter_path()))
+        self.log(_("Filters applied (%d custom active). Saved in %s") % (active, filter_path()))
 
-    FILTER_HELP = _("""\
-ANLEITUNG: EIGENE FILTER
+    FILTER_HELP = _("GUIDE: CUSTOM FILTERS\n"
+                    "\n"
+                    "During matching, a filter checks whether two people (person filter) or two families (family "
+                    "filter) really belong together. If the condition of a custom filter is met, the chosen effect "
+                    "happens:\n"
+                    "  ausschließen   (exclude) the suggestion is not offered at all\n"
+                    "  zu prüfen      (to review) the suggestion is offered, but never preselected (family: role "
+                    "\"Family (to review)\")\n"
+                    "  Bonus/Abzug    (bonus/deduction) person filters only: the points of the \"Points\" column are "
+                    "added to the score (negative = deduction)\n"
+                    "\n"
+                    "1. Click \"New filter\" in the group. 2. Enter name and description. 3. Write the condition in "
+                    "the \"Filter\" column. 4. Choose the effect and tick \"Active\". 5. \"Check filter\" shows "
+                    "typing errors.\n"
+                    "If a value is missing (e.g. no death year), the condition simply does not apply.\n"
+                    "\n"
+                    "STANDARD FILTERS have parameters instead of a condition: name=value; name=value (numbers, comma "
+                    "or dot).\n"
+                    "Change only the values. \"Reset selected to default\" restores the original values.\n"
+                    "\n"
+                    "SYNTAX OF THE CONDITION\n"
+                    "  Comparisons: ==  !=  <  <=  >  >=      Combining: und, oder, nicht (also and, or, not)\n"
+                    "  Arithmetic: + - * / ( )                Text goes in quotation marks: 'Müller'\n"
+                    "  check for empty: z.jahr ist leer  /  z.jahr ist nicht leer\n"
+                    "  Lists: 'Pate 1' in z.rolle, f.kinder_jahre, len(f.kinder_jahre) > 10\n"
+                    "  Functions: gleich(a, b) = written identically (case ignored), aehnlich(a, b) = similarity 0 "
+                    "to 1,\n"
+                    "             klang(a, b) = sounds the same (Cologne phonetics), enthaelt(text or list, part),\n"
+                    "             aehnlich_in(list1, list2, limit) = a name from list 1 resembles one from list 2,\n"
+                    "             gleicher_ort(places1, places2), ort_in(places, 'Kallendorf') = place equal or "
+                    "contained,\n"
+                    "             abs, min, max, len, round, any, all, sum\n"
+                    "\n"
+                    "EXAMPLES\n"
+                    "  Person filter:  k.alter > 80                              (candidate would be over 80)\n"
+                    "                  z.ist_pate und k.quelle == 'gramps' und k.sterbejahr und z.jahr > k.sterbejahr"
+                    "\n"
+                    "                  z.rolle == 'Vater' und k.geburtsjahr und z.jahr - k.geburtsjahr < 20\n"
+                    "  Family filter:  f.alter_mutter > 45                       (mother would be over 45)\n"
+                    "                  z.jahr - f.letztes_kind > 25 und f.anzahl_kinder > 3\n"
+                    "                  nicht gleich(z.vater_vorname, f.vater_vorname) und aehnlich(z.vater_vorname, "
+                    "f.vater_vorname) < 0.9\n"
+                    "\n"
+                    "FIELDS\n")
 
-Ein Filter prüft beim Abgleich, ob zwei Personen (Personenfilter) oder zwei Familien (Familienfilter) wirklich
-zusammenpassen. Trifft die Bedingung eines eigenen Filters zu, passiert die gewählte Wirkung:
-  ausschließen   der Vorschlag wird gar nicht erst angeboten
-  zu prüfen      der Vorschlag wird angeboten, aber nie vorgewählt (Familie: Rolle "Familie (zu prüfen)")
-  Bonus/Abzug    nur Personenfilter: die Punkte der Spalte "Punkte" werden zur Quote addiert (negativ = Abzug)
-
-1. "Neuer Filter" in der Gruppe klicken. 2. Name und Beschreibung eintragen. 3. In der Spalte "Filter" die
-Bedingung schreiben. 4. Wirkung wählen und den Haken "Aktiv" setzen. 5. "Filter prüfen" zeigt Schreibfehler.
-Fehlt eine Angabe (z. B. kein Sterbejahr), trifft die Bedingung einfach nicht zu.
-
-STANDARD-FILTER haben Parameter statt einer Bedingung: name=wert; name=wert (Zahlen, Komma oder Punkt).
-Nur die Werte ändern. Mit "Auf Standard zurücksetzen" kommen die Originalwerte wieder.
-
-SCHREIBWEISE DER BEDINGUNG
-  Vergleiche: ==  !=  <  <=  >  >=      Verknüpfen: und, oder, nicht (auch and, or, not)
-  Rechnen: + - * / ( )                  Text steht in Anführungszeichen: 'Müller'
-  leer prüfen: z.jahr ist leer  /  z.jahr ist nicht leer
-  Listen: 'Pate 1' in z.rolle, f.kinder_jahre, len(f.kinder_jahre) > 10
-  Funktionen: gleich(a, b) = gleich geschrieben (Groß/Klein egal), aehnlich(a, b) = Ähnlichkeit 0 bis 1,
-              klang(a, b) = gleich klingend (Kölner Phonetik), enthaelt(text oder liste, teil),
-              aehnlich_in(liste1, liste2, grenze) = ein Name aus Liste 1 ähnelt einem aus Liste 2,
-              gleicher_ort(orte1, orte2), ort_in(orte, 'Kallendorf') = Ort gleich oder enthalten,
-              abs, min, max, len, round, any, all, sum
-
-BEISPIELE
-  Personenfilter: k.alter > 80                              (Kandidat wäre über 80)
-                  z.ist_pate und k.quelle == 'gramps' und k.sterbejahr und z.jahr > k.sterbejahr
-                  z.rolle == 'Vater' und k.geburtsjahr und z.jahr - k.geburtsjahr < 20
-  Familienfilter: f.alter_mutter > 45                       (Mutter wäre über 45)
-                  z.jahr - f.letztes_kind > 25 und f.anzahl_kinder > 3
-                  nicht gleich(z.vater_vorname, f.vater_vorname) und aehnlich(z.vater_vorname, f.vater_vorname) < 0.9
-
-FELDER
-""")
-
-    FILTER_HELP_NEW = _("""\
-BEDIENUNG DER KRITERIEN-TABELLE
-Jedes Kriterium hat eine Zeile. Der Haken schaltet es ein oder aus. Markierst Du eine Zeile, erscheinen unter
-der Liste die Werte dieses Kriteriums, jeder in einem eigenen, beschrifteten Feld. Änderungen gelten nach
-'Übernehmen' und werden gespeichert. Die Schalter der Schnellauswahl auf der ersten Seite sind
-dieselben Einstellungen wie die entsprechenden Kriterien hier.
-Die folgende Anleitung beschreibt noch die alte Tabelle: 'Spalte Filter' bedeutet jetzt das Feld 'Bedingung'
-unter der Liste, 'Spalte Punkte' das Feld 'Punkte', 'Auf Standard zurücksetzen' den Knopf 'Markiertes auf
-Standard' und 'Neuer Filter' den Knopf 'Neues eigenes Kriterium'. Die Werte der Standard-Kriterien änderst Du
-nicht mehr als Text 'name=wert', sondern in den Feldern.
-
-""")
+    FILTER_HELP_NEW = _("OPERATING THE CRITERIA TABLE\n"
+                        "Each criterion has a row. The tick switches it on or off. If you select a row, the values "
+                        "of this criterion appear below the list, each in its own labeled field. Changes apply after "
+                        "'Apply' and are saved. The switches of the quick selection on the first page are the same "
+                        "settings as the corresponding criteria here.\n"
+                        "The following instructions still describe the old table: 'Filter column' now means the "
+                        "'Condition' field below the list, 'Points column' the 'Points' field, 'Reset to standard' "
+                        "the button 'Selected to standard' and 'New filter' the button 'New own criterion'. You no "
+                        "longer change the values of the standard criteria as text 'name=value' but in the fields.\n"
+                        "\n")
 
     def _filter_help_text(self):
         lines = [self.FILTER_HELP_NEW, self.FILTER_HELP]
-        labels = {"person": {"z": _("z  = Person aus der Tabellenzeile"), "k": _("k  = mögliche gleiche Person (Kandidat)")},
-                  "family": {"z": _("z  = Familie aus der Tabellenzeile"), "f": _("f  = mögliche gleiche Familie (Kandidat)")}}
+        labels = {"person": {"z": _("z  = person from the table row"), "k": _("k  = possible same person (candidate)")},
+                  "family": {"z": _("z  = family from the table row"), "f": _("f  = possible same family (candidate)")}}
         for group, title in FILTER_GROUPS:
             lines.append("%s:" % title)
             for obj, fields in FILTER_FIELDS[group].items():
@@ -23578,9 +23615,9 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
         for tid, state in result.items():
             NSTATE[tid] = state
         if not save_note_state():
-            self.log(_("Die Bemerkungsvorlagen konnten nicht gespeichert werden (%s).") % notes_path())
+            self.log(_("The note templates could not be saved (%s).") % notes_path())
         used = len([t for t in NSTATE.values() if t["template"].strip()])
-        self.log(_("Bemerkungsvorlagen übernommen (%d mit Vorlage). Gespeichert in %s") % (used, notes_path()))
+        self.log(_("Note templates applied (%d with a template). Saved in %s") % (used, notes_path()))
 
     def _store_names(self, result):
         """Übernimmt die Namenslisten aus den Einstellungen und speichert sie (nur bei Änderung)."""
@@ -23590,34 +23627,35 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
         if all(key(new[kind]) == key(NAME_BOOKS[kind].entries) for kind in BOOK_KINDS):
             return
         if not save_name_books(new):
-            self.log(_("Die Namenslisten konnten nicht gespeichert werden (%s).") % names_path())
+            self.log(_("The name lists could not be saved (%s).") % names_path())
             return
-        self.log(_("Namenslisten übernommen (%d männliche und %d weibliche Vornamen, %d Familiennamen). "
-                   "Gespeichert in %s")
+        self.log(_("Name lists applied (%d male and %d female first names, %d surnames). Saved in %s")
                  % (len(NAME_BOOKS["male"].entries), len(NAME_BOOKS["female"].entries),
                     len(NAME_BOOKS["surname"].entries), names_path()))
         for kind in BOOK_KINDS:
             for name, first, second in NAME_BOOKS[kind].conflicts[:10]:
-                self.log(_("Mehrdeutig in den Namenslisten: '%s' steht bei '%s' und bei '%s'. Es gilt '%s'.")
+                self.log(_("Ambiguous in the name lists: '%s' appears under '%s' and under '%s'. '%s' applies.")
                          % (name, first, second, first))
 
     def _store_religion(self, text):
         if parse_religion_text(text) == RELIGION_MAP:
             return
         if not save_religion_list(text):
-            self.log(_("Die Religionsliste konnte nicht gespeichert werden (%s).") % religion_path())
-        self.log(_("Religionsliste übernommen (%d Einträge). Gespeichert in %s")
+            self.log(_("The religion list could not be saved (%s).") % religion_path())
+        self.log(_("Religion list applied (%d entries). Saved in %s")
                  % (len(RELIGION_MAP), religion_path()))
 
     RELIGION_HELP = _(
-        "Hier legst Du fest, wie Abkürzungen in den Religionsspalten ausgeschrieben werden, bevor sie nach "
-        "Gramps kommen. Ein Eintrag pro Zeile, Abkürzung = Text, zum Beispiel:\n"
-        "     kath = katholisch\n     ev = evangelisch\n     luth. = lutherisch\n"
-        "Es werden nur ganze Wörter ersetzt, Groß- und Kleinschreibung ist egal, ein Punkt hinter der "
-        "Abkürzung gehört dazu. Zeilen mit # am Anfang werden übersprungen.\n"
-        "Die Ersetzung gilt nur für die Religionsspalten (Religion der Person, 'Taufe: Religion', "
-        "'Heirat: Konfession') und für den Text des Religionsereignisses der Heirat. In Bemerkungen "
-        "(Zusatzbemerkungen und Bemerkungsvorlagen) bleibt alles so, wie es in der Tabelle steht.")
+        "Here you define how abbreviations in the religion columns are written out before they go to Gramps. One "
+        "entry per line, abbreviation = text, for example:\n"
+        "     kath = katholisch\n"
+        "     ev = evangelisch\n"
+        "     luth. = lutherisch\n"
+        "Only whole words are replaced, upper/lower case does not matter, and a period after the abbreviation "
+        "belongs to it. Lines starting with # are skipped.\n"
+        "The replacement applies only to the religion columns (person's religion, 'Taufe: Religion', 'Heirat: "
+        "Konfession') and to the text of the marriage religion event. In remarks (additional remarks and remark "
+        "templates) everything stays as it is in the table.")
 
     def _build_religion_page(self, notebook, height):
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -23639,7 +23677,7 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
             return buf.get_text(buf.get_start_iter(), buf.get_end_iter(), True)
 
         test_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        test_box.pack_start(Gtk.Label(label=_("Text prüfen:")), False, False, 0)
+        test_box.pack_start(Gtk.Label(label=_("Check text:")), False, False, 0)
         test_entry = Gtk.Entry()
         test_result = Gtk.Label(label="", xalign=0)
 
@@ -23659,16 +23697,16 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
         return text_now
 
     NAMES_HELP = (
-        _("Hier pflegst Du Deine Namenslisten. Links steht der Standardname in der Schreibweise, die Du in Gramps haben "
-          "willst, rechts seine Varianten, so wie sie in den Büchern stehen (mehrere durch Komma getrennt). "
-          "Tippst Du in der Tabelle einen Vornamen oder Geburtsnamen ein, wird er mit diesen Listen verglichen: Ein "
-          "Standardname bleibt stehen. Eine Variante wird durch den Standardnamen ersetzt, die eingetippte "
-          "Schreibweise steht danach in der Spalte der Varianten (Vornamensvarianten, Stammname). "
-          "Das Geschlecht ergibt sich aus der Liste, in der der Vorname steht (Standardname oder Variante). Eigene "
-          "Einträge haben Vorrang vor der eingebauten Liste. Steht ein Vorname in beiden Listen, bleibt das Geschlecht "
-          "unklar. Die Liste lässt sich aus Excel einfügen: zwei Spalten, links der Standardname, rechts die Varianten.")
-        + " " + _("Namen, die noch in keiner Liste stehen, sammelt das Menü der Tabelle (Rechtsklick) unter 'Unbekannte "
-                  "Namen aufnehmen …'."))
+        _("Here you maintain your name lists. On the left is the standard name in the spelling you want in Gramps, "
+          "on the right its variants as they appear in the books (several separated by commas). When you type a "
+          "first name or birth name in the table, it is compared with these lists: a standard name stays as it is. A "
+          "variant is replaced by the standard name, and the spelling you typed then appears in the variants column "
+          "(Vornamensvarianten, Stammname). The gender is taken from the list in which the first name appears "
+          "(standard name or variant). Your own entries take precedence over the built-in list. If a first name "
+          "appears in both lists, the gender stays unclear. The list can be pasted from Excel: two columns, the "
+          "standard name on the left, the variants on the right.")
+        + " " + _("Names that are not in any list yet are collected by the table menu (right click) under 'Add "
+                  "unknown names …'."))
 
     def _build_book_page(self, book, kind, title, height):
         """Eine Namensliste als zweispaltige Tabelle (Standardname | Varianten). Gibt (Speicher, Statustext) zurück."""
@@ -23682,16 +23720,16 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
 
         def refresh_status(*_args):
             current = NameBook(book_rows(store))
-            text = _("%d Einträge.") % len(current.entries)
+            text = _("%d entries.") % len(current.entries)
             if current.conflicts:
-                shown = "; ".join(_("%s (%s und %s)") % item for item in current.conflicts[:4])
-                text += "  " + _("Mehrdeutig, es gilt der erste Eintrag: %s") % shown
+                shown = "; ".join(_("%s (%s and %s)") % item for item in current.conflicts[:4])
+                text += "  " + _("Ambiguous, the first entry applies: %s") % shown
             status.set_text(text)
 
         search_row = Gtk.Box(spacing=4)
-        search_row.pack_start(Gtk.Label(label=_("Suchen:")), False, False, 0)
+        search_row.pack_start(Gtk.Label(label=_("Search:")), False, False, 0)
         search = Gtk.Entry()
-        search.set_tooltip_text(_("Sucht in Standardnamen und Varianten. Enter springt zum nächsten Treffer."))
+        search.set_tooltip_text(_("Searches standard names and variants. Enter jumps to the next hit."))
         search_row.pack_start(search, False, False, 0)
         box.pack_start(search_row, False, False, 0)
 
@@ -23702,8 +23740,8 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
             store[path][column] = clean(text) if column == 0 else ", ".join(parse_variants(text))
             refresh_status()
 
-        for column, caption, width in ((0, _("Standardname"), 240),
-                                       (1, _("Varianten (so wie im Buch geschrieben, durch Komma getrennt)"), 520)):
+        for column, caption, width in ((0, _("Standard name"), 240),
+                                       (1, _("Variants (as written in the parish register, separated by commas)"), 520)):
             renderer = Gtk.CellRendererText()
             renderer.set_property("editable", True)
             renderer.connect("edited", on_edited, column)
@@ -23731,7 +23769,7 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
                     tree.set_cursor(path, None, False)
                     tree.scroll_to_cell(path, None, True, 0.5, 0)
                     return
-            status.set_text(_("Nicht gefunden."))
+            status.set_text(_("Not found."))
 
         search.connect("activate", find_next)
 
@@ -23757,29 +23795,31 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
             text = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()
             entries = parse_book_text(text)
             if not entries:
-                status.set_text(_("Die Zwischenablage enthält keine Namensliste (links Standardname, rechts Varianten)."))
+                status.set_text(_("The clipboard does not contain a name list (standard name on the left, variants "
+                                  "on the right)."))
                 return
             merged, added, extended = merge_book_entries(book_rows(store), entries)
             fill(merged)
-            status.set_text(status.get_text() + "  " + _("Eingefügt: %d neue Einträge, %d neue Varianten bei vorhandenen.")
+            status.set_text(status.get_text() + "  " + _("Pasted: %d new entries, %d new variants added to existing "
+                                                         "ones.")
                             % (added, extended))
 
         def copy_all(*_args):
             Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(book_text(book_rows(store)), -1)
-            status.set_text(status.get_text() + "  " + _("Die Liste ist in der Zwischenablage (für Excel)."))
+            status.set_text(status.get_text() + "  " + _("The list is on the clipboard (for Excel)."))
 
         def sort_all(*_args):
             fill(sorted(book_rows(store), key=lambda entry: entry[0].casefold()))
 
         buttons = Gtk.Box(spacing=4)
         for text, handler, tip in (
-                (_("Neuer Eintrag"), new_entry, _("Fügt unten einen leeren Eintrag an")),
-                (_("Eintrag löschen"), delete_entry, _("Löscht den markierten Eintrag")),
-                (_("Aus Zwischenablage einfügen"), paste,
-                 _("Fügt eine Liste aus Excel ein (links Standardname, rechts Varianten). Vorhandene Standardnamen "
-                   "bekommen nur die neuen Varianten dazu.")),
-                (_("Alle kopieren"), copy_all, _("Kopiert die ganze Liste in die Zwischenablage (zum Einfügen in Excel)")),
-                (_("A–Z sortieren"), sort_all, _("Sortiert die Liste nach dem Standardnamen"))):
+                (_("New entry"), new_entry, _("Adds an empty entry at the bottom")),
+                (_("Delete entry"), delete_entry, _("Deletes the selected entry")),
+                (_("Paste from clipboard"), paste,
+                 _("Pastes a list from Excel (standard name on the left, variants on the right). Existing standard "
+                   "names only get the new variants added.")),
+                (_("Copy all", "church book"), copy_all, _("Copies the whole list to the clipboard (to paste into Excel)")),
+                (_("Sort A–Z"), sort_all, _("Sorts the list by standard name"))):
             buttons.pack_start(self._button(text, handler, tip), False, False, 0)
         box.pack_start(buttons, False, False, 0)
         box.pack_start(status, False, False, 0)
@@ -23795,13 +23835,13 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
         page.pack_start(info, False, False, 0)
         book = Gtk.Notebook()
         stores = {}
-        for kind, title in (("male", _("Männliche Vornamen")), ("female", _("Weibliche Vornamen")),
-                            ("surname", _("Familiennamen"))):
+        for kind, title in (("male", _("Male first names")), ("female", _("Female first names")),
+                            ("surname", _("Surnames", "church book"))):
             stores[kind] = self._build_book_page(book, kind, title, height)
         page.pack_start(book, True, True, 0)
 
         test_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        test_box.pack_start(Gtk.Label(label=_("Name prüfen:")), False, False, 0)
+        test_box.pack_start(Gtk.Label(label=_("Check name:")), False, False, 0)
         test_entry = Gtk.Entry()
         test_result = Gtk.Label(label="", xalign=0)
         test_result.set_line_wrap(True)
@@ -23815,58 +23855,63 @@ nicht mehr als Text 'name=wert', sondern in den Feldern.
         test_box.pack_start(test_result, True, True, 0)
         page.pack_start(test_box, False, False, 0)
 
-        expander = Gtk.Expander(label=_("Eingebaute Liste anzeigen"))
+        expander = Gtk.Expander(label=_("Show built-in list"))
         built_in = Gtk.TextView()
         built_in.set_editable(False)
         built_in.set_wrap_mode(Gtk.WrapMode.WORD)
         built_in.get_buffer().set_text(
-            _("Männlich: ") + ", ".join(sorted(BASE_MALE_NAMES)) + _("\n\nWeiblich: ") + ", ".join(sorted(BASE_FEMALE_NAMES)))
+            _("Male: ") + ", ".join(sorted(BASE_MALE_NAMES)) + _("\n\nFemale: ") + ", ".join(sorted(BASE_FEMALE_NAMES)))
         built_scroll = Gtk.ScrolledWindow()
         built_scroll.set_min_content_height(120)
         built_scroll.add(built_in)
         expander.add(built_scroll)
         page.pack_start(expander, False, False, 0)
-        notebook.append_page(page, Gtk.Label(label=_("Namen")))
+        notebook.append_page(page, Gtk.Label(label=_("Names")))
         return lambda: {kind: book_rows(stores[kind]) for kind in stores}
 
-    NOTES_HELP = _("""\
-ANLEITUNG: BEMERKUNGEN
-
-Für jedes Ziel (Person oder Ereignis) kannst Du festlegen, wie der Text der Bemerkung in Gramps entsteht.
-Die Bemerkung steht immer als Ereignis 'Bemerkung' (Text im Feld Beschreibung): bei einer Person ohne Datum, bei einem Ereignis
-mit dem Datum und Ort dieses Ereignisses. Es gibt keine Notiz.
-Ist die Vorlage leer, wird nur die Zusatzbemerkung aus der Tabelle übernommen (so war es bisher).
-Die Vorlagen für Taufen, Heiraten und Sterbefälle gelten jeweils für die passende Tabelle. Die Vorschau
-zeigt das Ergebnis mit der Tabellenzeile, die Du unten wählst (die passende Tabelle muss geöffnet sein).
-
-Zwei Arten von Vorlagen:
-  1. EINFACHER TEXT (empfohlen): Du schreibst den Text und setzt Spalten in [eckigen Klammern] ein:
-       Taufe von [Kind: Vorname] [Kind: Familienname] am [Taufe: Tag]. [Taufe: Monat] [Taufe: Jahr]: [Pate 1: Zusatzbemerkung]
-     Die Spalte wählst Du im Auswahlfeld unten und klickst 'Spalte einfügen'.
-       [A|B|C]     Ersatz: der Wert der ersten ausgefüllten Spalte, z. B.
-                   [Kind: Familienname|Vater: Familienname|Mutter: Geburtsname]
-       {Text}      Optionaler Teil: erscheint nur, wenn alle Spalten darin ausgefüllt sind, z. B.
-                   Taufe von [Kind: Vorname]{ am [Taufe: Tag].[Taufe: Monat].[Taufe: Jahr]}
-                   (ohne Datum fällt der ganze Teil ' am ...' weg)
-  2. FORMEL wie in Excel/Gedtool: beginnt mit =  und verknüpft Texte mit &. Gedtool-Formeln kannst Du
-     unverändert hineinkopieren (siehe unten).
-
-PLATZHALTER   [Spaltenname] wird durch den Wert der Spalte in der Tabellenzeile ersetzt, auch innerhalb von
-              "Anführungszeichen" in einer Formel. Die Namen der Spalten sind die Gramps-Ziele aus der
-              Spaltenzuordnung. Eine leere Spalte ergibt leeren Text. Das Auswahlfeld zeigt nur die Spalten,
-              die zur Gruppe des markierten Ziels passen.
-
-FORMEL        Texte in Anführungszeichen, & verbindet, ; trennt Angaben (auch , ist erlaubt).
-              Vergleiche: =  <>  <  >  <=  >=       Rechnen: + - * /
-  WENN(Bedingung; dann; sonst)     UND(a; b)   ODER(a; b)   NICHT(a)
-  GLÄTTEN(text)   LÄNGE(text)   LINKS(text; n)   RECHTS(text; n)   TEIL(text; start; anzahl)
-  GROSS(text)   KLEIN(text)   WECHSELN(text; alt; neu)   VERKETTEN(a; b; ...)   ISTLEER(text)
-
-BEISPIEL      ="Bemerkung zum Paten: " & WENN("[Pate 4: Zusatzbemerkung]"<>"";"[Pate 4: Zusatzbemerkung]";"ohne Angabe")
-
-'Nur wenn Zusatzbemerkung ausgefüllt': ist die Spalte 'Zusatzbemerkung' des Ziels leer, wird keine Bemerkung
-angelegt. Ohne Haken entsteht die Bemerkung immer.
-""")
+    NOTES_HELP = _("GUIDE: NOTES\n"
+                   "\n"
+                   "For each target (person or event) you can define how the text of the note in Gramps is created.\n"
+                   "The remark is always stored as an event 'Bemerkung' (text in the Description field): for a "
+                   "person without a date, for an event\n"
+                   "with the date and place of that event. There is no note.\n"
+                   "If the template is empty, only the additional remark from the table is used (as before).\n"
+                   "The templates for baptisms, marriages and deaths each apply to the matching table. The preview\n"
+                   "shows the result with the table row you choose below (the matching table must be open).\n"
+                   "\n"
+                   "Two kinds of templates:\n"
+                   "  1. SIMPLE TEXT (recommended): you write the text and insert columns in [square brackets]:\n"
+                   "       Baptism of [Kind: Vorname] [Kind: Familienname] on [Taufe: Tag]. [Taufe: Monat] [Taufe: "
+                   "Jahr]: [Pate 1: Zusatzbemerkung]\n"
+                   "     You choose the column in the selection field below and click 'Insert column'.\n"
+                   "       [A|B|C]     Substitute: the value of the first filled column, e.g.\n"
+                   "                   [Kind: Familienname|Vater: Familienname|Mutter: Geburtsname]\n"
+                   "       {Text}      Optional part: appears only if all columns in it are filled, e.g.\n"
+                   "                   Baptism of [Kind: Vorname]{ on [Taufe: Tag].[Taufe: Monat].[Taufe: Jahr]}\n"
+                   "                   (without a date the whole part ' on ...' is omitted)\n"
+                   "  2. FORMULA as in Excel/Gedtool: starts with = and joins texts with &. You can copy Gedtool "
+                   "formulas\n"
+                   "     in unchanged (see below).\n"
+                   "\n"
+                   "PLACEHOLDER   [Column name] is replaced by the value of the column in the table row, also inside"
+                   "\n"
+                   "              \"quotation marks\" in a formula. The column names are the Gramps targets from the"
+                   "\n"
+                   "              column mapping. An empty column gives empty text. The selection field only shows "
+                   "the columns\n"
+                   "              that fit the group of the selected target.\n"
+                   "\n"
+                   "FORMULA       Texts in quotation marks, & joins, ; separates arguments (a , is also allowed).\n"
+                   "              Comparisons: =  <>  <  >  <=  >=       Arithmetic: + - * /\n"
+                   "  WENN(condition; then; else)     UND(a; b)   ODER(a; b)   NICHT(a)\n"
+                   "  GLÄTTEN(text)   LÄNGE(text)   LINKS(text; n)   RECHTS(text; n)   TEIL(text; start; count)\n"
+                   "  GROSS(text)   KLEIN(text)   WECHSELN(text; old; new)   VERKETTEN(a; b; ...)   ISTLEER(text)\n"
+                   "\n"
+                   "EXAMPLE       =\"Bemerkung zum Paten: \" & WENN(\"[Pate 4: Zusatzbemerkung]\"<>\"\";\"[Pate 4: "
+                   "Zusatzbemerkung]\";\"ohne Angabe\")\n"
+                   "\n"
+                   "'Only if filled in': if the 'Zusatzbemerkung' column of the target is empty, no note is\n"
+                   "created. Without the tick the note is always created.\n")
 
     def _build_notes_page(self, notebook, width, height):
         """Reiter 'Bemerkungen': Vorlagen für die Notizen. Gibt eine Funktion zurück, die beim Übernehmen
@@ -23874,10 +23919,9 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         page.set_border_width(6)
         intro = Gtk.Label(
-            label=_("Wie entstehen die Bemerkungen (Notizen) in Gramps? Ziel markieren, unten die Vorlage "
-                  "bearbeiten. Leere Vorlage = nur die Zusatzbemerkung der Tabelle. Einfach: Text schreiben und "
-                  "Spalten mit 'Spalte einfügen' in [eckigen Klammern] einsetzen. Excel-/Gedtool-Formeln "
-                  "(mit =) gehen weiterhin."), xalign=0)
+            label=_("How are the notes created in Gramps? Select a target, edit the template below. Empty template = "
+                    "only the table's additional remark. Simple: write the text and insert columns in [square "
+                    "brackets] with 'Insert column'. Excel/Gedtool formulas (starting with =) still work."), xalign=0)
         intro.set_line_wrap(True)
         page.pack_start(intro, False, False, 0)
 
@@ -23898,8 +23942,8 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             column.set_fixed_width(col_width)
             tree.append_column(column)
 
-        add_text(_("Ziel"), 1, 170)
-        add_text(_("Spalte der Zusatzbemerkung"), 2, 230)
+        add_text(_("Target"), 1, 170)
+        add_text(_("Column of the additional remark"), 2, 230)
         toggle = Gtk.CellRendererToggle()
 
         def on_toggle(renderer, path):
@@ -23907,16 +23951,16 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             refresh_preview()
 
         toggle.connect("toggled", on_toggle)
-        tree.append_column(Gtk.TreeViewColumn(_("Nur wenn ausgefüllt"), toggle, active=3))
-        add_text(_("Vorlage"), 4, 420)
-        add_text(_("Vorschau (Tabellenzeile unten)"), 5, 380)
+        tree.append_column(Gtk.TreeViewColumn(_("Only if filled in"), toggle, active=3))
+        add_text(_("Template"), 4, 420)
+        add_text(_("Preview (table row below)"), 5, 380)
 
         scroll = Gtk.ScrolledWindow()
         scroll.set_min_content_height(190 if height < 800 else 250)
         scroll.add(tree)
         page.pack_start(scroll, True, True, 0)
 
-        editor_box = Gtk.Frame(label=_("Vorlage des markierten Ziels"))
+        editor_box = Gtk.Frame(label=_("Template of the selected target"))
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
         inner.set_border_width(4)
         editor = Gtk.TextView()
@@ -23929,14 +23973,14 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         inner.pack_start(editor_scroll, True, True, 0)
 
         row_box = Gtk.Box(spacing=6)
-        row_box.pack_start(Gtk.Label(label=_("Vorschau mit Tabellenzeile Nr.")), False, False, 0)
+        row_box.pack_start(Gtk.Label(label=_("Preview with table row no.")), False, False, 0)
         spin = Gtk.SpinButton.new_with_range(1, max(1, len(self.store) if self.header else 1), 1)
         row_box.pack_start(spin, False, False, 0)
         columns = Gtk.ComboBoxText()
         for key in TARGETS:
             columns.append_text(key)
         columns.set_active(0)
-        row_box.pack_start(Gtk.Label(label=_("   Spalte:")), False, False, 0)
+        row_box.pack_start(Gtk.Label(label=_("   Column:")), False, False, 0)
         row_box.pack_start(columns, False, False, 0)
         result_view = Gtk.TextView()
         result_view.set_editable(False)
@@ -23957,23 +24001,23 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             group = NOTE_BY_ID[row[0]][3]
             wanted = {"Taufen": "taufe", "Heiraten": "heirat", "Sterbefälle": "tod"}[group]
             if self.header and self._kind() != wanted:
-                return _("(Vorschau mit einer geöffneten Tabelle für %s)") % group, ""
+                return _("(preview with an open table for %s)") % shown_text(group), ""
             sample = self._sample_row(spin.get_value())
             raw = cell_text(sample.get(row[2], ""))
             if not template.strip():
-                return raw or _("(Zusatzbemerkung der Tabelle: in dieser Zeile leer)"), ""
+                return raw or _("(additional remark of the table: empty in this row)"), ""
             error = check_template(template)
             if error and not error.startswith(HINT_PREFIX):
                 return "", error
             if not sample:
-                return _("(keine Tabelle geöffnet: Vorschau nicht möglich)"), error
+                return _("(no table open: preview not possible)"), error
             try:
                 text = render_template(template, sample)[0].strip()
             except FormulaError as err:
                 return "", str(err)
             note = ""
             if row[3] and not raw:
-                note = _("In dieser Zeile ist die Zusatzbemerkung leer, deshalb würde keine Bemerkung angelegt.")
+                note = _("In this row the additional remark is empty, so no note would be created.")
             return text, (note or error)
 
         def refresh_preview(*a):
@@ -24051,24 +24095,24 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 error = check_template(row[4], True)
                 if error:
                     problems.append("%s: %s" % (row[1], error))
-            status.set_text(_("Alle Vorlagen sind in Ordnung.") if not problems else " | ".join(problems))
+            status.set_text(_("All templates are fine.") if not problems else " | ".join(problems))
 
         buttons = Gtk.Box(spacing=6)
-        buttons.pack_start(self._button(_("Spalte einfügen"), insert_column), False, False, 0)
-        buttons.pack_start(self._button(_("Mit Ersatz-Spalte [A|…]"), insert_alternative), False, False, 0)
-        buttons.pack_start(self._button(_("Optionaler Teil { }"), insert_optional), False, False, 0)
-        buttons.pack_start(self._button(_("Alle prüfen"), check_all), False, False, 12)
-        buttons.pack_start(self._button(_("Markierte auf Standard"), reset_selected), False, False, 0)
-        buttons.pack_start(self._button(_("Markierte leeren (nur Zusatzbemerkung)"), clear_selected), False, False, 0)
+        buttons.pack_start(self._button(_("Insert column"), insert_column), False, False, 0)
+        buttons.pack_start(self._button(_("With substitute column [A|…]"), insert_alternative), False, False, 0)
+        buttons.pack_start(self._button(_("Optional part { }"), insert_optional), False, False, 0)
+        buttons.pack_start(self._button(_("Check all"), check_all), False, False, 12)
+        buttons.pack_start(self._button(_("Reset selected to default"), reset_selected), False, False, 0)
+        buttons.pack_start(self._button(_("Clear selected (additional remark only)"), clear_selected), False, False, 0)
         inner.pack_start(row_box, False, False, 0)
         inner.pack_start(buttons, False, False, 0)
-        inner.pack_start(Gtk.Label(label=_("Ergebnis der Vorschau:"), xalign=0), False, False, 0)
+        inner.pack_start(Gtk.Label(label=_("Preview result:"), xalign=0), False, False, 0)
         inner.pack_start(result_scroll, False, False, 0)
         inner.pack_start(status, False, False, 0)
         editor_box.add(inner)
         page.pack_start(editor_box, False, False, 0)
 
-        expander = Gtk.Expander(label=_("Anleitung: Vorlagen und Formeln"))
+        expander = Gtk.Expander(label=_("Guide: templates and formulas"))
         help_view = Gtk.TextView()
         help_view.set_editable(False)
         help_view.set_monospace(True)
@@ -24078,7 +24122,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         help_scroll.add(help_view)
         expander.add(help_scroll)
         page.pack_start(expander, False, False, 0)
-        notebook.append_page(page, Gtk.Label(label=_("Bemerkungen")))
+        notebook.append_page(page, Gtk.Label(label=_("Notes", "church book")))
         refresh_preview()
 
         def collect():
@@ -24086,8 +24130,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             for row in store:
                 error = check_template(row[4], False)
                 if error and not error.startswith(HINT_PREFIX):
-                    self.log(_("Bemerkungsvorlage '%s' ist fehlerhaft (%s): beim Import wird die "
-                             "Zusatzbemerkung verwendet.") % (row[1], error))
+                    self.log(_("Note template '%s' is faulty (%s): the additional remark will be used on import.") % (row[1], error))
                 result[row[0]] = {"template": row[4], "only_filled": bool(row[3])}
             return result
 
@@ -24100,21 +24143,20 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         page.set_border_width(6)
         intro = Gtk.Label(
-            label=_("Nach diesen Kriterien werden gleiche Personen und Familien gesucht und zusammengeführt. "
-                  "Haken = Kriterium ist aktiv. Markiere ein Kriterium, dann kannst Du darunter seine Werte "
-                  "ändern. Die Schalter der Schnellauswahl auf der ersten Seite sind dieselben "
-                  "Einstellungen wie die entsprechenden Kriterien hier. Eigene Kriterien schreibst Du als "
-                  "Bedingung (Anleitung unten)."), xalign=0)
+            label=_("Equal people and families are searched for and merged according to these criteria. Tick = "
+                    "criterion is active. Select a criterion and you can change its values below. The switches of "
+                    "the quick selection on the first page are the same settings as the corresponding criteria here. "
+                    "You write your own criteria as a condition (instructions below)."), xalign=0)
         intro.set_line_wrap(True)
         page.pack_start(intro, False, False, 0)
         preset_bar = Gtk.Box(spacing=6)
-        preset_bar.pack_start(Gtk.Label(label=_("Voreinstellung:")), False, False, 0)
+        preset_bar.pack_start(Gtk.Label(label=_("Preset:")), False, False, 0)
         preset_combo = Gtk.ComboBoxText()
         for preset in CRITERIA_PRESETS:
             preset_combo.append_text(_(preset[1]))
         preset_combo.set_active(0)
         preset_bar.pack_start(preset_combo, False, False, 0)
-        preset_bar.pack_start(Gtk.Label(label=_("Fett = vom Standard abweichend.")), False, False, 12)
+        preset_bar.pack_start(Gtk.Label(label=_("Bold = differs from the standard.")), False, False, 12)
         page.pack_start(preset_bar, False, False, 0)
         stores = {}
         trees = {}
@@ -24147,7 +24189,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 return row[4]
             flt = BUILTIN_BY_ID[row[0]]
             if not flt["params"]:
-                return _("(keine Werte)")
+                return _("(no values)")
             values, error = parse_params(row[4], flt["params"])
             if values is None:
                 return row[4]
@@ -24164,7 +24206,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         def make_row(flt, custom):
             if not custom:
                 state = FSTATE["builtin"][flt["id"]]
-                text = format_params(state["params"]) if flt["params"] else _("(keine Parameter)")
+                text = format_params(state["params"]) if flt["params"] else _("(no parameters)")
                 row = [flt["id"], True if flt.get("locked") else state["enabled"], flt["name"],
                        flt["description"], text, flt["effect"], "", "Standard", False,
                        not flt.get("locked"), ""]
@@ -24173,7 +24215,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                        flt.get("expr", ""), flt.get("effect", "zu prüfen"),
                        str(flt.get("points", 0)) if flt.get("effect") == "Bonus/Abzug" else "",
                        "Eigen", True, True, ""]
-            row.extend([400, _(THEME_OF.get(flt["id"], "Eigene")) if not custom else _("Eigene")])
+            row.extend([400, _(THEME_OF.get(flt["id"], "Own")) if not custom else _("Own")])
             row[10] = summary_of(row)
             refresh_flags(row)
             return row
@@ -24182,7 +24224,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             store = stores[group]
             store.clear()
             members = [f for f in BUILTIN_BY_ID.values() if f["group"] == group]
-            members.sort(key=lambda f: THEME_ORDER.index(THEME_OF.get(f["id"], "Eigene")))   # stabil
+            members.sort(key=lambda f: THEME_ORDER.index(THEME_OF.get(f["id"], "Own")))   # stabil
             for flt in members:
                 store.append(make_row(flt, False))
             for flt in FSTATE["custom"]:
@@ -24206,8 +24248,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 box.remove(child)
             model, it = trees[group].get_selection().get_selected()
             if it is None:
-                box.pack_start(Gtk.Label(label=_("Kriterium in der Liste markieren: hier erscheinen seine "
-                                               "Einstellungen."), xalign=0), False, False, 0)
+                box.pack_start(Gtk.Label(label=_("Select a criterion in the list: its settings appear here."), xalign=0), False, False, 0)
                 box.show_all()
                 return
             path = model.get_path(it)
@@ -24224,7 +24265,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 about.set_selectable(True)
                 box.pack_start(about, False, False, 2)
                 if not flt["params"]:
-                    box.pack_start(Gtk.Label(label=_("Dieses Kriterium hat keine Werte, nur den Haken."),
+                    box.pack_start(Gtk.Label(label=_("This criterion has no values, only the tick."),
                                              xalign=0), False, False, 0)
                 values, error = parse_params(row[4], flt["params"])
                 values = values or dict(flt["params"])
@@ -24276,7 +24317,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 box.pack_start(grid, False, False, 2)
                 return
             # eigenes Kriterium
-            fields = [(_("Name"), 2), (_("Beschreibung"), 3), (_("Bedingung"), 4)]
+            fields = [(_("Name"), 2), (_("Description"), 3), (_("Condition"), 4)]
             for number, (label_text, column) in enumerate(fields):
                 grid.attach(Gtk.Label(label=label_text, xalign=0), 0, number, 1, 1)
                 entry = Gtk.Entry()
@@ -24284,35 +24325,35 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 entry.set_width_chars(70)
                 entry.set_hexpand(True)
                 if column == 4:
-                    entry.set_property("tooltip-text", _("Schreibweise siehe Anleitung unten, z. B. "
-                                                         "z.ist_pate und z.jahr - f.erstes_kind > 10"))
+                    entry.set_property("tooltip-text", _("For the syntax see the instructions below, e.g. z.ist_pate "
+                                                         "und z.jahr - f.erstes_kind > 10"))
 
                 def on_custom(widget, column=column, path=path, store=store, group=group):
                     store[path][column] = widget.get_text()
                     if column == 4:
                         store[path][10] = widget.get_text()
                         error = validate_expression(group, widget.get_text())
-                        message((_("Kriterium '%s': %s") % (store[path][2], error)) if error
-                                else _("Kriterium '%s': in Ordnung.") % store[path][2])
+                        message((_("Criterion '%s': %s") % (store[path][2], error)) if error
+                                else _("Criterion '%s': OK.") % store[path][2])
 
                 entry.connect("changed", on_custom)
                 grid.attach(entry, 1, number, 1, 1)
-            grid.attach(Gtk.Label(label=_("Wirkung"), xalign=0), 0, 3, 1, 1)
+            grid.attach(Gtk.Label(label=_("Effect"), xalign=0), 0, 3, 1, 1)
             combo = Gtk.ComboBoxText()
             for number, effect in enumerate(CUSTOM_EFFECTS[group]):
-                combo.append_text(effect)
+                combo.append_text(shown_text(effect))
                 if effect == row[5]:
                     combo.set_active(number)
 
-            def on_effect(widget, path=path, store=store):
-                text = widget.get_active_text()
-                if text:
-                    store[path][5] = text
+            def on_effect(widget, path=path, store=store, store_group=group):
+                number = widget.get_active()
+                if number >= 0:
+                    store[path][5] = CUSTOM_EFFECTS[store_group][number]
 
             combo.connect("changed", on_effect)
             grid.attach(combo, 1, 3, 1, 1)
             if group == "person":
-                grid.attach(Gtk.Label(label=_("Punkte (bei Bonus/Abzug)"), xalign=0), 0, 4, 1, 1)
+                grid.attach(Gtk.Label(label=_("Points (for bonus/deduction)"), xalign=0), 0, 4, 1, 1)
                 points = Gtk.Entry()
                 points.set_text(row[6])
                 points.set_width_chars(8)
@@ -24322,7 +24363,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     try:
                         float(text or 0)
                     except ValueError:
-                        message(_("Punkte müssen eine Zahl sein."))
+                        message(_("Points must be a number."))
                         return
                     store[path][6] = text
                     message("")
@@ -24351,13 +24392,18 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     refresh_flags(store[path])
 
             toggle.connect("toggled", on_toggle)
-            tree.append_column(Gtk.TreeViewColumn(_("Aktiv"), toggle, active=1, activatable=9))
+            tree.append_column(Gtk.TreeViewColumn(_("Active"), toggle, active=1, activatable=9))
+
+            def show_value(column, renderer, model, it, number):
+                renderer.set_property("text", shown_text(model[it][number]))
 
             def add_text(title, number, col_width, edited=None):
                 renderer = Gtk.CellRendererText()
                 renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
                 column = Gtk.TreeViewColumn(title, renderer, text=number)
                 column.add_attribute(renderer, "weight", 11)
+                if number in (5, 7):              # gespeicherter deutscher Wert, nur die Anzeige ist übersetzt
+                    column.set_cell_data_func(renderer, show_value, number)
                 if edited is not None:
                     renderer.connect("edited", edited, number)
                     column.add_attribute(renderer, "editable", 8)
@@ -24370,11 +24416,11 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             def on_name_edit(renderer, path, text, number, store=store):
                 store[path][number] = text
 
-            add_text(_("Thema"), 12, 120)
-            add_text(_("Kriterium"), 2, 280, on_name_edit)
-            add_text(_("Wirkung"), 5, 170)
-            add_text(_("Einstellung"), 10, max(300, width - 700))
-            add_text(_("Art"), 7, 70)
+            add_text(_("Topic"), 12, 120)
+            add_text(_("Criterion"), 2, 280, on_name_edit)
+            add_text(_("Effect"), 5, 170)
+            add_text(_("Setting"), 10, max(300, width - 700))
+            add_text(_("Type"), 7, 70)
 
             scroll = Gtk.ScrolledWindow()
             scroll.set_min_content_height(130 if height < 800 else 170)
@@ -24384,7 +24430,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             detail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             detail.set_border_width(4)
             details[group] = detail
-            detail_frame = Gtk.Frame(label=_("Einstellungen des markierten Kriteriums"))
+            detail_frame = Gtk.Frame(label=_("Settings of the selected criterion"))
             detail_frame.add(detail)
             box.pack_start(detail_frame, False, False, 0)
             tree.get_selection().connect("changed", lambda selection, group=group: rebuild_detail(group))
@@ -24395,18 +24441,17 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             def add_filter(*a, group=group, store=store, tree=tree):
                 numbers = [to_int(str(r[0])[1:]) or 0 for g in stores.values() for r in g if r[8]]
                 new_id = "C%d" % (max(numbers or [0]) + 1)
-                it = store.append([new_id, False, _("Neues Kriterium"), "", "", _("zu prüfen"), "", "Eigen",
-                                   True, True, "", 400, _("Eigene")])
+                it = store.append([new_id, False, _("New criterion"), "", "", "zu prüfen", "", "Eigen",
+                                   True, True, "", 400, _("Own")])
                 tree.set_cursor(store.get_path(it))
-                message(_("Neues Kriterium: Name, Beschreibung und Bedingung unten eintragen, dann den Haken "
-                        "'Aktiv' setzen."))
+                message(_("New criterion: enter name, description and condition below, then set the 'Active' tick."))
 
             def delete_filter(*a, store=store, tree=tree, group=group):
                 model, it = tree.get_selection().get_selected()
                 if it is None:
                     return
                 if not model[it][8]:
-                    message(_("Standard-Kriterien lassen sich nicht löschen, nur abschalten."))
+                    message(_("Standard criteria cannot be deleted, only switched off."))
                     return
                 model.remove(it)
                 rebuild_detail(group)
@@ -24414,11 +24459,11 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             def reset_filter(*a, store=store, tree=tree, group=group):
                 model, it = tree.get_selection().get_selected()
                 if it is None or model[it][8]:
-                    message(_("Bitte ein Standard-Kriterium markieren."))
+                    message(_("Please select a standard criterion."))
                     return
                 flt = BUILTIN_BY_ID[model[it][0]]
                 model[it][1] = True if flt.get("locked") else flt["on"]
-                model[it][4] = format_params(flt["params"]) if flt["params"] else _("(keine Parameter)")
+                model[it][4] = format_params(flt["params"]) if flt["params"] else _("(no parameters)")
                 model[it][10] = summary_of(model[it])
                 refresh_flags(model[it])
                 rebuild_detail(group)
@@ -24428,7 +24473,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     if not row[8]:
                         flt = BUILTIN_BY_ID[row[0]]
                         row[1] = True if flt.get("locked") else flt["on"]
-                        row[4] = format_params(flt["params"]) if flt["params"] else _("(keine Parameter)")
+                        row[4] = format_params(flt["params"]) if flt["params"] else _("(no parameters)")
                         row[10] = summary_of(row)
                         refresh_flags(row)
                 rebuild_detail(group)
@@ -24440,13 +24485,13 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                         error = validate_expression(group, row[4])
                         if error:
                             problems.append("%s: %s" % (row[2], error))
-                message(_("Alle eigenen Kriterien sind in Ordnung.") if not problems else " | ".join(problems))
+                message(_("All your own criteria are OK.") if not problems else " | ".join(problems))
 
-            buttons.pack_start(self._button(_("Neues eigenes Kriterium"), add_filter), False, False, 0)
-            buttons.pack_start(self._button(_("Eigenes Kriterium löschen"), delete_filter), False, False, 0)
-            buttons.pack_start(self._button(_("Eigene prüfen"), check_filters), False, False, 0)
-            buttons.pack_start(self._button(_("Markiertes auf Standard"), reset_filter), False, False, 12)
-            buttons.pack_start(self._button(_("Alle Standardwerte zurücksetzen"), reset_all), False, False, 0)
+            buttons.pack_start(self._button(_("New own criterion"), add_filter), False, False, 0)
+            buttons.pack_start(self._button(_("Delete own criterion"), delete_filter), False, False, 0)
+            buttons.pack_start(self._button(_("Check own"), check_filters), False, False, 0)
+            buttons.pack_start(self._button(_("Selected to standard"), reset_filter), False, False, 12)
+            buttons.pack_start(self._button(_("Reset all standard values"), reset_all), False, False, 0)
             box.pack_start(buttons, False, False, 0)
             frame.add(box)
             page.pack_start(frame, True, True, 0)
@@ -24464,13 +24509,13 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     params = dict(flt["params"])
                     params.update(change.get("params", {}))
                     row[1] = True if flt.get("locked") else change.get("on", flt["on"])
-                    row[4] = format_params(params) if params else _("(keine Parameter)")
+                    row[4] = format_params(params) if params else _("(no parameters)")
                     row[10] = summary_of(row)
                     refresh_flags(row)
             for group in stores:
                 rebuild_detail(group)
-            message(_("Voreinstellung '%s' ist eingetragen: %s Mit 'Übernehmen' gilt sie, mit 'Abbrechen' "
-                    "bleibt alles wie vorher.") % (_(preset[1]), _(preset[2])))
+            message(_("Preset '%s' has been entered: %s Click 'Apply' to make it valid, 'Cancel' leaves everything "
+                      "as before.") % (_(preset[1]), _(preset[2])))
 
         def all_off(*a):
             """Schaltet alle Kriterien ab (auch 'Wer wird abgeglichen'); nur die festen Grundlagen bleiben."""
@@ -24481,21 +24526,21 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     refresh_flags(row)
             for group in stores:
                 rebuild_detail(group)
-            message(_("Alle Kriterien sind abgeschaltet; nur die festen Grundlagen (Namensähnlichkeit, Quoten, "
-                      "'Vater gleich') bleiben. Haken Sie jetzt an, was gelten soll, zum Beispiel 'Eltern abgleichen' "
-                      "und 'Familien-Abgleich durchführen'. Mit 'Übernehmen' gilt es, mit 'Abbrechen' bleibt alles "
-                      "wie vorher. Wer nichts anhakt, übernimmt die Tabelle 1 zu 1."))
+            message(_("All criteria are switched off; only the fixed basics (name similarity, quotas, 'same father') "
+                      "remain. Now tick what should apply, for example 'Match parents' and 'Run the family "
+                      "matching'. 'Apply' makes it valid, 'Cancel' leaves everything as before. If you tick nothing, "
+                      "the table is transferred one to one."))
 
         def probe(*a):
             """Probelauf: vergleicht die Zahl der Vorschläge mit den bisherigen und den eingestellten Werten."""
             if not self.header or not self._kind():
-                message(_("Für den Probelauf bitte zuerst eine Tauf-, Heirats- oder Sterbetabelle öffnen."))
+                message(_("For the trial run, please open a baptism, marriage or burial table first."))
                 return
             rows = self._collect_unwritten()[:PROBE_ROWS]
             if not rows:
-                message(_("Keine noch nicht geschriebenen Zeilen für den Probelauf."))
+                message(_("No unwritten rows for the trial run."))
                 return
-            message(_("Probelauf läuft (%d Zeilen), bitte warten ...") % len(rows))
+            message(_("Trial run in progress (%d rows), please wait ...") % len(rows))
             while Gtk.events_pending():
                 Gtk.main_iteration()
             quiet = lambda *x: None
@@ -24508,7 +24553,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     for key in ("alter_on", "verstorben_on", "abstand_on", "span_on", "heirat_on",
                                 "eltern_alter_on"):
                         FC[key] = False
-                with self._busy(_("Der Probelauf der Kriterien läuft ...")):
+                with self._busy(_("The trial run of the criteria is running ...")):
                     persons = find_proposals(self.db, rows, quiet)
                     chosen = len([p for p in persons if p["score"] >= AUTO_SELECT])
                     families = []
@@ -24523,12 +24568,12 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 new_state = collect()
                 before = run(old_builtin, old_custom)
                 after = run(new_state["builtin"], new_state["custom"])
-                text = (_("Probelauf mit den ersten %d offenen Zeilen. Bisher: %d Personenvorschläge "
-                          "(%d vorgewählt), %d Familienvorschläge (%d sicher). Mit den eingestellten "
-                          "Kriterien: %d Personenvorschläge (%d vorgewählt), %d Familienvorschläge (%d sicher).")
+                text = (_("Trial run with the first %d open rows. So far: %d people suggestions (%d preselected), %d "
+                          "family suggestions (%d certain). With the set criteria: %d people suggestions (%d "
+                          "preselected), %d family suggestions (%d certain).")
                         % ((len(rows),) + before + after))
             except Exception as err:
-                text = _("Der Probelauf ist fehlgeschlagen: %s") % err
+                text = _("The trial run failed: %s") % err
             finally:
                 FSTATE["builtin"], FSTATE["custom"] = old_builtin, old_custom
                 apply_filter_state()
@@ -24538,19 +24583,18 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                         FC[key] = False
             message(text)
 
-        preset_bar.pack_start(self._button(_("Voreinstellung eintragen"), apply_preset,
-                                           _("Setzt alle Standard-Kriterien auf die gewählte Voreinstellung. "
-                                             "Eigene Kriterien bleiben unverändert.")), False, False, 0)
-        preset_bar.pack_start(self._button(_("Alle Filter aus"), all_off,
-                                           _("Schaltet alle Kriterien ab, auch die Auswahl, wer abgeglichen wird. "
-                                             "Nur die festen Grundlagen bleiben. Danach haken Sie an, was gelten soll "
-                                             "(zum Beispiel nur die Eltern).")), False, False, 12)
-        preset_bar.pack_start(self._button(_("Probelauf mit der geöffneten Tabelle"), probe,
-                                           _("Zählt die Vorschläge für die ersten offenen Zeilen, einmal mit "
-                                             "den bisherigen und einmal mit den hier eingestellten Kriterien. "
-                                             "Es wird nichts verändert oder gespeichert.")), False, False, 12)
+        preset_bar.pack_start(self._button(_("Enter preset"), apply_preset,
+                                           _("Sets all standard criteria to the selected preset. Own criteria stay "
+                                             "unchanged.")), False, False, 0)
+        preset_bar.pack_start(self._button(_("All filters off"), all_off,
+                                           _("Switches off all criteria, including the choice of who is matched. "
+                                             "Only the fixed basics remain. Then tick what should apply (for example "
+                                             "only the parents).")), False, False, 12)
+        preset_bar.pack_start(self._button(_("Trial run with the open table"), probe,
+                                           _("Counts the suggestions for the first open rows, once with the previous "
+                                             "and once with the criteria set here. Nothing is changed or saved.")), False, False, 12)
         page.pack_start(status, False, False, 0)
-        expander = Gtk.Expander(label=_("Anleitung: eigene Kriterien erstellen, Schreibweise und Felder"))
+        expander = Gtk.Expander(label=_("Instructions: creating own criteria, syntax and fields"))
         expander.set_expanded(False)
         help_view = Gtk.TextView()
         help_view.set_editable(False)
@@ -24564,7 +24608,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         outer = Gtk.ScrolledWindow()
         outer.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         outer.add(page)
-        notebook.append_page(outer, Gtk.Label(label=_("Abgleich-Kriterien")))
+        notebook.append_page(outer, Gtk.Label(label=_("Matching criteria")))
 
         def collect():
             builtin = {}
@@ -24575,7 +24619,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                         flt = BUILTIN_BY_ID[row[0]]
                         values, error = parse_params(row[4], flt["params"]) if flt["params"] else ({}, "")
                         if error:
-                            self.log(_("Filter '%s': %s – es gelten die bisherigen Werte.") % (row[2], error))
+                            self.log(_("Filter '%s': %s – the previous values apply.") % (row[2], error))
                             values = dict(FSTATE["builtin"][row[0]]["params"])
                         builtin[row[0]] = {"enabled": bool(row[1]), "params": values}
                         continue
@@ -24590,39 +24634,38 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     error = validate_expression(group, row[4])
                     if error and entry["enabled"]:
                         entry["enabled"] = False
-                        self.log(_("Eigener Filter '%s' wurde abgeschaltet: %s") % (entry["name"], error))
+                        self.log(_("Custom filter '%s' was switched off: %s") % (entry["name"], error))
                     custom.append(entry)
             return {"builtin": builtin, "custom": custom}
 
         return collect
     def _match_family(self, *args):
         if self._kind() in ("heirat", "tod"):
-            self.log(_("Der Familienabgleich gilt nur für Tauftabellen. Bei Heiraten und Sterbefällen werden "
-                     "die Personen mit 'Personen abgleichen' einzeln verglichen; die Familien entstehen "
-                     "beim Schreiben."))
+            self.log(_("Family matching only applies to baptism tables. For marriages and deaths the people are "
+                       "compared individually with 'Person matching'; the families are created when writing."))
             return
         if not self.header or self._col_for("Kind: Vorname") is None:
-            self.log(_("Bitte zuerst eine Tauftabelle öffnen."))
+            self.log(_("Please open a baptism table first."))
             return
         self._apply_time_rules()
         if not FC["scope_familien"]:
-            self.log(_("Der Familien-Abgleich ist abgeschaltet (Haken 'Familien-Abgleich' unter 'Im Abgleich "
-                       "berücksichtigen' oder in den Abgleich-Kriterien). Es werden keine gleichen Familien gesucht."))
+            self.log(_("The family matching is switched off (tick 'Family matching' under 'Include in matching' or "
+                       "in the matching criteria). No identical families are searched for."))
             return
         parsed_rows = self._collect_unwritten()
         if not parsed_rows:
-            self.log(_("Keine noch nicht geschriebenen Zeilen zum Abgleichen."))
+            self.log(_("No rows not yet written that could be matched."))
             return
         if not self._abgleich_nochmal("F", len(parsed_rows)):
             return
         self._matched = True
         mode = ("all", "parents", "pate1")[max(0, self.mode_combo.get_active())]
-        with self._busy(_("Der Familien-Abgleich läuft ...")) as busy:
+        with self._busy(_("The family matching is running ...")) as busy:
             proposals = find_family_proposals(
                 self.db, parsed_rows, busy.wrap(self.log), self.tolerant_check.get_active(), mode,
                 self.gp_check.get_active(), self.soft_check.get_active(),
                 self.mother_sur_check.get_active())
-        self.log(_("%d Familienvorschläge gefunden.") % len(proposals))
+        self.log(_("%d family suggestions found.") % len(proposals))
         if not proposals:
             self.decisions_family = {}
             self.review_family = []
@@ -24631,21 +24674,21 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             return
         decisions = self._show_proposals(proposals)
         if decisions is None:
-            self.log(_("Familien-Abgleich abgebrochen, bisherige Auswahl bleibt bestehen."))
+            self.log(_("Family matching canceled, the previous selection remains."))
             return
         self.decisions_family = decisions
         self._abg_done["F"] = len(parsed_rows)
         self.review_family = list(self.last_leftover)
         self._provisional_review()
         if self.review_family:
-            self.log(_("%d Familien stehen zum Prüfen im Reiter 'Zu prüfen' (vorläufig, ohne neue "
-                     "Gramps-IDs; nach dem Schreiben mit allen IDs).") % len(self.review_family))
-        self.log(_("%d Personen werden über den Familien-Abgleich verbunden. Mit 'Prüfen' siehst "
-                 "Du die Familien, mit 'In Gramps schreiben' wird die Auswahl umgesetzt.")
+            self.log(_("%d families are listed for checking in the 'To check' tab (provisional, without new Gramps "
+                       "IDs; with all IDs after writing).") % len(self.review_family))
+        self.log(_("%d people will be linked via the family matching. With 'Check' you see the families, with 'Write "
+                   "to Gramps' the selection is carried out.")
                  % len(decisions))
 
     def _show_proposals(self, proposals):
-        dialog = Gtk.Dialog(title=_("Abgleich: mögliche gleiche Personen"),
+        dialog = Gtk.Dialog(title=_("Matching: possible same people"),
                             transient_for=self.window, modal=True)
         try:
             screen = Gdk.Screen.get_default()
@@ -24658,10 +24701,9 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         box.set_spacing(6)
         box.set_border_width(8)
         hint = Gtk.Label(
-            label=_("Haken setzen = Eltern und Paten sind dieselben Personen und bilden eine Familie. "
-                  "Die Kinder werden nie verbunden: Jedes Kind bleibt eine eigene Person und wird nur "
-                  "in die Familie aufgenommen. Pro Familie ist nur ein Vorschlag wählbar. "
-                  "Der volle Text einer Zeile steht im Tooltip (Maus darüber halten)."),
+            label=_("Tick = parents and godparents are the same people and form a family. The children are never "
+                    "linked: each child stays a separate person and is only added to the family. Only one suggestion "
+                    "per family can be selected. The full text of a row is in the tooltip (hold the mouse over it)."),
             xalign=0)
         hint.set_line_wrap(True)
         hint.set_max_width_chars(110)
@@ -24674,10 +24716,10 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 best[item["group"]] = number
         for number, item in enumerate(proposals):
             selected = best[item["group"]] == number and item["score"] >= AUTO_SELECT
-            store.append([selected, str(item["row"]), _(item["role"]), item["spec"],
+            store.append([selected, str(item["row"]), shown_text(item["role"]), item["spec"],
                           item["cand_text"], item["score"], item["reasons"],
                           item["group"], number,
-                          item.get("detail") or _("%s\nVorschlag: %s\nBegründung: %s") % (
+                          item.get("detail") or _("%s\nSuggestion: %s\nReasoning: %s") % (
                               item["spec"], item["cand_text"], item["reasons"]),
                           score_color(item["score"])])
 
@@ -24689,7 +24731,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
 
         def update_count():
             chosen = len([r for r in store if r[0]])
-            count_label.set_text(_("Gewählt: %d von %d Vorschlägen") % (chosen, len(store)))
+            count_label.set_text(_("Selected: %d of %d suggestions") % (chosen, len(store)))
 
         def on_toggle(renderer, path):
             row = store[path]
@@ -24701,10 +24743,10 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
             update_count()
 
         toggle.connect("toggled", on_toggle)
-        tree.append_column(Gtk.TreeViewColumn(_("Verbinden"), toggle, active=0))
+        tree.append_column(Gtk.TreeViewColumn(_("Link", "church book"), toggle, active=0))
         for column_index, (title, col_width) in enumerate(
-                [(_("Zeilen"), 110), (_("Rolle"), 120), (_("In der Tabelle"), 420),
-                 ("Vorschlag", 380), ("Quote", 55), ("Begründung", 260)], start=1):
+                [(_("Rows"), 110), (_("Role"), 120), (_("In the table"), 420),
+                 (_("Proposal"), 380), (_("Score"), 55), (_("Reason"), 260)], start=1):
             renderer = Gtk.CellRendererText()
             renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
             column = Gtk.TreeViewColumn(title, renderer, text=column_index)
@@ -24723,7 +24765,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         box.pack_start(scroll, True, True, 0)
 
         bar = Gtk.Box(spacing=6)
-        bar.pack_start(Gtk.Label(label=_("Beste Vorschläge ab Quote")), False, False, 0)
+        bar.pack_start(Gtk.Label(label=_("Best suggestions from score")), False, False, 0)
         spin = Gtk.SpinButton.new_with_range(0, 100, 5)
         spin.set_value(AUTO_SELECT)
         bar.pack_start(spin, False, False, 0)
@@ -24750,17 +24792,17 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 r[0] = False
             update_count()
 
-        bar.pack_start(self._button(_("auswählen"), select_from), False, False, 0)
-        bar.pack_start(self._button(_("Alle mit Quote 100 wählen"), select_sure,
-                                    _("Wählt nur die Vorschläge mit der Quote 100, je Familie den besten")),
+        bar.pack_start(self._button(_("select"), select_from), False, False, 0)
+        bar.pack_start(self._button(_("Select all with score 100"), select_sure,
+                                    _("Selects only the suggestions with score 100, the best one per family")),
                        False, False, 8)
-        bar.pack_start(self._button(_("Alle abwählen"), deselect_all), False, False, 0)
+        bar.pack_start(self._button(_("Deselect all"), deselect_all), False, False, 0)
         bar.pack_start(count_label, False, False, 12)
         box.pack_start(bar, False, False, 0)
         update_count()
 
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Auswahl übernehmen"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Accept selection"), Gtk.ResponseType.OK)
         dialog.show_all()
         self._widen_headers(dialog)
         response = dialog.run()
@@ -24784,27 +24826,26 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         if not dry:
             self._hint_reset()                      # nach dem Schreiben ist der eingelesene Bestand veraltet
         if not self.header:
-            self.log(_("Bitte zuerst eine CSV-Datei öffnen."))
+            self.log(_("Please open a CSV file first."))
             return
         if not self._kind():
-            self.log(_("Die Tabelle ist weder eine Tauf-, Heirats- noch Sterbetabelle (keine Spalte ist auf "
-                     "'Kind: Vorname', 'Bräutigam: Vorname' oder 'Verstorbene/r: Vorname' zugeordnet, "
-                     "siehe Einstellungen)."))
+            self.log(_("The table is neither a baptism, marriage nor death table (no column is mapped to 'Kind: "
+                       "Vorname', 'Bräutigam: Vorname' or 'Verstorbene/r: Vorname', see Settings)."))
             return
         table_sources = self._source_from_table()
         title = self._source_title() or self._ask_source_name()
         if not title:
-            self.log(_("Ohne Namen der Quelle (des Kirchenbuchs) kann nicht geschrieben werden."))
+            self.log(_("Cannot write without the name of the source (church book)."))
             return
-        with self._busy(_("Die Tabelle wird geprüft ...") if dry else
-                        _("Die Tabelle wird nach Gramps geschrieben ...")):
+        with self._busy(_("The table is being checked ...") if dry else
+                        _("The table is being written to Gramps ...")):
             self._process_run(dry, title, table_sources)
         if dry:
             self._show_variants()
 
     def _process_run(self, dry, title, table_sources):
         if not dry and getattr(self.db, "readonly", False):
-            self.log(_("Die Datenbank ist schreibgeschützt."))
+            self.log(_("The database is read-only."))
             return
 
         sources = RowSources(self.db, title)
@@ -24812,7 +24853,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
 
         off_count = len([a for a in self.col_active if not a])
         if off_count:
-            self.log(_("%d Spalten sind deaktiviert und werden nicht importiert.") % off_count)
+            self.log(_("%d columns are deactivated and will not be imported.") % off_count)
         use_media = self.media_check.get_active() and self._any_images()
         store = PageImageStore(self.db, self.log) if use_media and not dry else None
         todo = []
@@ -24830,14 +24871,14 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                 number = index + 2
                 parsed, warnings = self._parse(rowdict, number)
                 for text in warnings:
-                    self.log(_("Zeile %d: %s") % (number, text))
+                    self.log(_("Row %d: %s") % (number, text))
                 if parsed is None:
                     row[0] = "!"
                     continue
                 row_title = sources.title_of(rowdict)
                 if row_key(parsed) in sources.existing(row_title):
                     row[0] = "vorh."
-                    self.log(_("Zeile %d: '%s' ist schon in Gramps, wird übersprungen.")
+                    self.log(_("Row %d: '%s' is already in Gramps, skipped.")
                              % (number, parsed["cit_page"]))
                     continue
                 row[0] = ""
@@ -24845,17 +24886,17 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                     try:
                         bild, bild_file, bild_label = self._row_image_file(values, store, row_title)   # Bilder ihres Blatts
                         if bild is None:
-                            self.log(_("Zeile %d: Seite nicht numerisch, kein Seitenbild.") % number)
+                            self.log(_("Row %d: page not numeric, no page image.") % number)
                         elif bild_file:
                             parsed["media_path"] = bild_file
                             if bild_label:                          # Zusatzbild: Titel in Gramps mit der Bezeichnung
                                 parsed["media_label"] = bild_label
                         elif self._image_sheet and self._image_sheet not in no_images:
                             no_images.add(self._image_sheet)
-                            self.log(_("Für das Blatt '%s' sind keine Seitenbilder geöffnet: Die Zeilen dieses Blatts "
-                                     "bekommen kein Seitenbild.") % self._image_sheet)
+                            self.log(_("No page images are open for sheet '%s': the rows of this sheet get no page "
+                                       "image.") % self._image_sheet)
                     except Exception as err:
-                        self.log(_("Zeile %d: Seitenbild nicht erzeugt: %s") % (number, err))
+                        self.log(_("Row %d: page image not created: %s") % (number, err))
                 todo.append((index, parsed))
                 row_titles[index] = row_title
         finally:
@@ -24865,11 +24906,11 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
 
         if store:
             store.report()
-        self.log(_("Zu schreiben: %d Einträge.") % len(todo))
+        self.log(_("To write: %d entries.") % len(todo))
         per_source = Counter(row_titles[i] for i, _parsed in todo)
         if len(per_source) > 1:
-            self.log(_("Die Tabelle gehört zu %d Quellen. Jede Zeile kommt in die Quelle aus ihren Spalten "
-                     "'Quelle: Titel/Buch':") % len(per_source))
+            self.log(_("The table belongs to %d sources. Each row goes into the source given in its columns 'Quelle: "
+                       "Titel/Buch':") % len(per_source))
             for name, number in per_source.items():
                 self.log("  %s: %d" % (name, number))
         parsed_list = [parsed for _index, parsed in todo]
@@ -24880,19 +24921,19 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
         if dry:
             counts = Counter(rel["kind"] for p in parsed_list for rel in p["god_relations"])
             if counts:
-                self.log(_("Paten-Beziehungen in den Bemerkungen: %s") % ", ".join(
-                    "%d × %s" % (n, GOD_REL_TEXT[k]) for k, n in counts.items()))
+                self.log(_("Godparent relations in the notes: %s") % ", ".join(
+                    "%d × %s" % (n, shown_text(GOD_REL_TEXT[k])) for k, n in counts.items()))
             if self._kind() == "heirat":
                 heirat_report(self.db, parsed_list, self.log)
             elif self._kind() == "tod":
-                self.log(_("Sterbefälle: %d Einträge, die Familien entstehen beim Schreiben aus "
-                         "Eltern und Ehepartner der verstorbenen Personen.") % len(parsed_list))
+                self.log(_("Deaths: %d entries, the families are created when writing from the parents and spouses "
+                           "of the deceased.") % len(parsed_list))
             else:
                 family_report(self.db, parsed_list, self.log)
             if self.tag_check.get_active():
-                self.log(_("Beim Schreiben bekommen alle Personen und Familien dieser Tabelle das Etikett '%s'.")
+                self.log(_("When writing, all people and families of this table get the tag '%s'.")
                          % title)
-            self.log(_("Prüfung beendet, es wurde nichts geschrieben."))
+            self.log(_("Check finished, nothing was written."))
             self._checked = True
             return
         if not todo:
@@ -24903,7 +24944,7 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                   "Event": set(self.db.get_event_handles())}
         self.db.disable_signals()
         try:
-            with DbTxn(_("Kirchenbuch Assistent"), self.db) as trans:
+            with DbTxn(_("Parish Register Assistant"), self.db) as trans:
                 by_title = {}                            # eine Gruppe je Quelle (meist nur eine), in der Reihenfolge der Tabelle
                 for item in todo:
                     by_title.setdefault(row_titles[item[0]], []).append(item)
@@ -24952,10 +24993,9 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                             skipped = writer.write_row(parsed)
                         except Exception:
                             self.store[index][0] = "Fehler"
-                            self.log(_("FEHLER in Zeile %d, Abbruch:\n%s")
+                            self.log(_("ERROR in row %d, aborted:\n%s")
                                      % (parsed["number"], traceback.format_exc()))
-                            self.log(_("Bereits Geschriebenes lässt sich über Bearbeiten > "
-                                     "Rückgängig zurücknehmen."))
+                            self.log(_("What has already been written can be undone via Edit > Undo."))
                             aborted = True
                             break
                         if skipped:
@@ -24965,14 +25005,14 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
                         written_pages.add(parsed["page"])
                         progress_tick(None, count / float(max(1, len(todo))))
                         if count % 20 == 0:
-                            self.log(_("%d von %d Einträgen verarbeitet ...") % (count, len(todo)))
+                            self.log(_("%d of %d entries processed ...") % (count, len(todo)))
                     if tag_name:
                         try:
                             n_people, n_families = writer.apply_tag({parsed["page"] for _index, parsed in items}
                                                                     if several else None)
-                            self.log(_("Etikett '%s': %d Personen, %d Familien.") % (tag_name, n_people, n_families))
+                            self.log(_("Tag '%s': %d people, %d families.") % (tag_name, n_people, n_families))
                         except Exception:
-                            self.log(_("Das Etikett konnte nicht angeheftet werden:\n%s") % traceback.format_exc())
+                            self.log(_("The tag could not be attached:\n%s") % traceback.format_exc())
                     if aborted:
                         break
                 todo = ordered
@@ -24982,17 +25022,17 @@ angelegt. Ohne Haken entsteht die Bemerkung immer.
 
         for message in writer.messages:
             self.log(message)
-        self.log(_("Fertig. Ergebnis:"))
+        self.log(_("Done. Result:"))
         for key in sorted(stats):
-            self.log("  %s: %d" % (key, stats[key]))
+            self.log("  %s: %d" % (shown_text(key), stats[key]))
         try:
             self._record_written(writer, [p for i, p in todo if self.store[i][0] == "✓"], before)
         except Exception:
-            self.log(_("Die Liste 'Geschrieben' konnte nicht ergänzt werden:\n%s") % traceback.format_exc())
+            self.log(_("The 'Written' list could not be updated:\n%s") % traceback.format_exc())
         try:
             self._resolve_review(writer, written_pages)
         except Exception:
-            self.log(_("Die Liste 'Zu prüfen' konnte nicht ergänzt werden:\n%s") % traceback.format_exc())
+            self.log(_("The 'To review' list could not be extended:\n%s") % traceback.format_exc())
         if not aborted:
             self._choice_safe()                     # alle Zeilen sind geschrieben, die Auswahl ist damit in Gramps
         if self.csv_path:
@@ -25009,36 +25049,36 @@ class FormulaError(Exception):
 
 # Ziele der Bemerkungen: Schlüssel, Anzeigename, Spaltenpräfix der Zusatzbemerkung
 NOTE_TARGETS = [
-    ("child", _("Kind (Person)"), "Kind", "Taufen"),
-    ("father", _("Vater"), "Vater", "Taufen"), ("mother", _("Mutter"), "Mutter", "Taufen"),
-    ("ff", _("Großvater (väterlich)"), "Vater des Vater", "Taufen"),
-    ("fm", _("Großmutter (väterlich)"), "Mutter des Vater", "Taufen"),
-    ("mf", _("Großvater (mütterlich)"), "Vater der Mutter", "Taufen"),
-    ("mm", _("Großmutter (mütterlich)"), "Mutter der Mutter", "Taufen"),
-    ("pate1", _("Pate 1"), "Pate 1", "Taufen"), ("pate2", _("Pate 2"), "Pate 2", "Taufen"),
-    ("pate3", _("Pate 3"), "Pate 3", "Taufen"), ("pate4", _("Pate 4"), "Pate 4", "Taufen"),
-    ("baptism", _("Taufe (Ereignis)"), "Taufe", "Taufen"), ("birth", _("Geburt (Ereignis)"), "Geburt", "Taufen"),
+    ("child", _("Child (person)"), "Kind", "Taufen"),
+    ("father", _("Father"), "Vater", "Taufen"), ("mother", _("Mother"), "Mutter", "Taufen"),
+    ("ff", _("Grandfather (paternal)"), "Vater des Vater", "Taufen"),
+    ("fm", _("Grandmother (paternal)"), "Mutter des Vater", "Taufen"),
+    ("mf", _("Grandfather (maternal)"), "Vater der Mutter", "Taufen"),
+    ("mm", _("Grandmother (maternal)"), "Mutter der Mutter", "Taufen"),
+    ("pate1", _("Godparent 1"), "Pate 1", "Taufen"), ("pate2", _("Godparent 2"), "Pate 2", "Taufen"),
+    ("pate3", _("Godparent 3"), "Pate 3", "Taufen"), ("pate4", _("Godparent 4"), "Pate 4", "Taufen"),
+    ("baptism", _("Baptism (event)"), "Taufe", "Taufen"), ("birth", _("Birth (event)"), "Geburt", "Taufen"),
     # Heiraten (wird mit der Tabelle für Trauungen verwendet)
-    ("h_braeutigam", _("Heirat: Bräutigam"), "Bräutigam", "Heiraten"),
-    ("h_braut", _("Heirat: Braut"), "Braut", "Heiraten"),
-    ("h_vb", _("Heirat: Vater des Bräutigams"), "Vater des Bräutigams", "Heiraten"),
-    ("h_mb", _("Heirat: Mutter des Bräutigams"), "Mutter des Bräutigams", "Heiraten"),
-    ("h_vbm", _("Heirat: Vater der Mutter des Bräutigams"), "Vater der Mutter des Bräutigams", "Heiraten"),
-    ("h_mbm", _("Heirat: Mutter der Mutter des Bräutigams"), "Mutter der Mutter des Bräutigams", "Heiraten"),
-    ("h_vbr", _("Heirat: Vater der Braut"), "Vater der Braut", "Heiraten"),
-    ("h_mbr", _("Heirat: Mutter der Braut"), "Mutter der Braut", "Heiraten"),
-    ("h_vbrm", _("Heirat: Vater der Mutter der Braut"), "Vater der Mutter der Braut", "Heiraten"),
-    ("h_mbrm", _("Heirat: Mutter der Mutter der Braut"), "Mutter der Mutter der Braut", "Heiraten"),
-    ("h_z1", _("Heirat: Zeuge 1"), "Zeuge 1", "Heiraten"), ("h_z2", _("Heirat: Zeuge 2"), "Zeuge 2", "Heiraten"),
-    ("h_z3", _("Heirat: Zeuge 3"), "Zeuge 3", "Heiraten"), ("h_z4", _("Heirat: Zeuge 4"), "Zeuge 4", "Heiraten"),
-    ("h_religion", _("Heirat: Familienereignis Religion"), "Heirat", "Heiraten"),
+    ("h_braeutigam", _("Marriage: groom"), "Bräutigam", "Heiraten"),
+    ("h_braut", _("Marriage: bride"), "Braut", "Heiraten"),
+    ("h_vb", _("Marriage: groom's father"), "Vater des Bräutigams", "Heiraten"),
+    ("h_mb", _("Marriage: groom's mother"), "Mutter des Bräutigams", "Heiraten"),
+    ("h_vbm", _("Marriage: father of the groom's mother"), "Vater der Mutter des Bräutigams", "Heiraten"),
+    ("h_mbm", _("Marriage: mother of the groom's mother"), "Mutter der Mutter des Bräutigams", "Heiraten"),
+    ("h_vbr", _("Marriage: bride's father"), "Vater der Braut", "Heiraten"),
+    ("h_mbr", _("Marriage: bride's mother"), "Mutter der Braut", "Heiraten"),
+    ("h_vbrm", _("Marriage: father of the bride's mother"), "Vater der Mutter der Braut", "Heiraten"),
+    ("h_mbrm", _("Marriage: mother of the bride's mother"), "Mutter der Mutter der Braut", "Heiraten"),
+    ("h_z1", _("Marriage: witness 1"), "Zeuge 1", "Heiraten"), ("h_z2", _("Marriage: witness 2"), "Zeuge 2", "Heiraten"),
+    ("h_z3", _("Marriage: witness 3"), "Zeuge 3", "Heiraten"), ("h_z4", _("Marriage: witness 4"), "Zeuge 4", "Heiraten"),
+    ("h_religion", _("Marriage: family event Religion"), "Heirat", "Heiraten"),
     # Sterbefälle (wird mit der Tabelle für Sterbefälle verwendet)
-    ("t_person", _("Sterbefall: Verstorbene/r"), "Verstorbene/r", "Sterbefälle"),
-    ("t_vater", _("Sterbefall: Vater des Verstorbenen"), "Vater des Verstorbenen", "Sterbefälle"),
-    ("t_mutter", _("Sterbefall: Mutter des Verstorbenen"), "Mutter des Verstorbenen", "Sterbefälle"),
-    ("t_ehe", _("Sterbefall: Ehepartner"), "Ehepartner", "Sterbefälle"),
-    ("t_z1", _("Sterbefall: Zeuge 1"), "Zeuge 1", "Sterbefälle"), ("t_z2", _("Sterbefall: Zeuge 2"), "Zeuge 2", "Sterbefälle"),
-    ("t_z3", _("Sterbefall: Zeuge 3"), "Zeuge 3", "Sterbefälle"), ("t_z4", _("Sterbefall: Zeuge 4"), "Zeuge 4", "Sterbefälle"),
+    ("t_person", _("Death: deceased"), "Verstorbene/r", "Sterbefälle"),
+    ("t_vater", _("Death: deceased's father"), "Vater des Verstorbenen", "Sterbefälle"),
+    ("t_mutter", _("Death: deceased's mother"), "Mutter des Verstorbenen", "Sterbefälle"),
+    ("t_ehe", _("Death: spouse"), "Ehepartner", "Sterbefälle"),
+    ("t_z1", _("Death: witness 1"), "Zeuge 1", "Sterbefälle"), ("t_z2", _("Death: witness 2"), "Zeuge 2", "Sterbefälle"),
+    ("t_z3", _("Death: witness 3"), "Zeuge 3", "Sterbefälle"), ("t_z4", _("Death: witness 4"), "Zeuge 4", "Sterbefälle"),
 ]
 NOTE_BY_ID = {t[0]: t for t in NOTE_TARGETS}
 
@@ -25313,7 +25353,7 @@ def _ftokens(text):
     while pos < len(text):
         match = _FTOKEN_RE.match(text, pos)
         if not match or match.end() == pos:
-            raise FormulaError(_("Unerwartetes Zeichen an Stelle %d: '%s'") % (pos + 1, text[pos:pos + 12]))
+            raise FormulaError(_("Unexpected character at position %d: '%s'") % (pos + 1, text[pos:pos + 12]))
         kind = match.lastgroup
         out.append((kind, match.group(kind)))
         pos = match.end()
@@ -25336,14 +25376,14 @@ class _FParser:
     def expect(self, op):
         kind, value = self.take()
         if kind != "op" or value != op:
-            raise FormulaError(_("'%s' erwartet, gefunden: %s") % (op, value if value else _("Ende der Formel")))
+            raise FormulaError(_("'%s' expected, found: %s") % (op, value if value else _("End of the formula")))
 
     def parse(self):
         if not self.tokens:
-            raise FormulaError(_("Die Formel ist leer."))
+            raise FormulaError(_("The formula is empty."))
         node = self.comparison()
         if self.pos < len(self.tokens):
-            raise FormulaError(_("Unerwartet: '%s'") % self.peek()[1])
+            raise FormulaError(_("Unexpected: '%s'") % self.peek()[1])
         return node
 
     def comparison(self):
@@ -25404,12 +25444,12 @@ class _FParser:
                 return ("bool", True)
             if upper in ("FALSCH", "FALSE"):
                 return ("bool", False)
-            raise FormulaError(_("Unbekanntes Wort '%s' (Texte stehen in Anführungszeichen, Spalten in [eckigen Klammern])") % value)
+            raise FormulaError(_("Unknown word '%s' (texts go in quotation marks, columns in [square brackets])") % value)
         if kind == "op" and value == "(":
             node = self.comparison()
             self.expect(")")
             return node
-        raise FormulaError(_("Unerwartet: '%s'") % (value if value else _("Ende der Formel")))
+        raise FormulaError(_("Unexpected: '%s'") % (value if value else _("End of the formula")))
 
 
 def _to_text(value):
@@ -25428,7 +25468,7 @@ def _to_num(value):
     try:
         return float(str(value).replace(",", "."))
     except ValueError:
-        raise FormulaError(_("'%s' ist keine Zahl") % value)
+        raise FormulaError(_("'%s' is not a number") % value)
 
 
 def _truthy(value):
@@ -25470,7 +25510,7 @@ def _eval_formula(node, ctx):
         if node[1] == "*":
             return a * b
         if b == 0:
-            raise FormulaError(_("Division durch 0"))
+            raise FormulaError(_("Division by 0"))
         return a / b
     name, args = node[1], node[2]
 
@@ -25478,7 +25518,7 @@ def _eval_formula(node, ctx):
         if position < len(args):
             return _eval_formula(args[position], ctx)
         if default is None:
-            raise FormulaError(_("%s: Angabe %d fehlt") % (name, position + 1))
+            raise FormulaError(_("%s: argument %d is missing") % (name, position + 1))
         return default
 
     if name in ("WENN", "IF"):
@@ -25511,8 +25551,8 @@ def _eval_formula(node, ctx):
         return "".join(_to_text(_eval_formula(a, ctx)) for a in args)
     if name in ("ISTLEER", "ISBLANK"):
         return _to_text(arg(0)) == ""
-    raise FormulaError(_("Unbekannte Funktion '%s' (erlaubt: WENN, UND, ODER, NICHT, GLÄTTEN, LÄNGE, LINKS, "
-                       "RECHTS, TEIL, GROSS, KLEIN, WECHSELN, VERKETTEN, ISTLEER)") % name)
+    raise FormulaError(_("Unknown function '%s' (allowed: WENN, UND, ODER, NICHT, GLÄTTEN, LÄNGE, LINKS, RECHTS, "
+                         "TEIL, GROSS, KLEIN, WECHSELN, VERKETTEN, ISTLEER)") % name)
 
 
 def _lookup(name, ctx):
@@ -25569,14 +25609,14 @@ def check_template(template, report_unknown=True):
     if not template.strip().startswith("="):
         for open_, close in ("{}", "[]"):
             if template.count(open_) != template.count(close):
-                return "Klammer fehlt: zu jedem %s gehört ein %s" % (open_, close)
+                return _("Bracket missing: every %s needs a %s") % (open_, close)
     try:
         _text, used, _missing = render_template(template, {})
     except FormulaError as err:
         return str(err)
     unknown = sorted(name for name in used if name not in TARGETS)
     if unknown and report_unknown:
-        return HINT_PREFIX + ": " + _("Diese Spalten sind nicht bekannt: %s") % ", ".join("[%s]" % u for u in unknown)
+        return HINT_PREFIX + ": " + _("These columns are not known: %s") % ", ".join("[%s]" % u for u in unknown)
     return ""
 
 
@@ -25592,7 +25632,7 @@ def note_for(target_id, row, raw, warn):
     try:
         text = render_template(template, row)[0]
     except FormulaError as err:
-        warn.append("Bemerkungsvorlage '%s' ist fehlerhaft (%s), es wird die Zusatzbemerkung verwendet"
+        warn.append(_("Note template '%s' is faulty (%s), the additional remark is used")
                     % (NOTE_BY_ID[target_id][1], err))
         return raw
     return text.strip()
@@ -25656,11 +25696,11 @@ apply_filter_state()
 # Eigener Menüeintrag: Doppelte Personen in Gramps suchen
 # ---------------------------------------------------------------------------
 # Texte der Registrierung (gpr-Datei); hier markiert, damit sie in den Übersetzungen landen
-GPR_TEXTS = (_N("Kirchenbuch Assistent"), _N("Doppelte Personen suchen"),
-             _N("Erfasst Kirchenbuch-Tabellen (CSV/Excel) mit der Buchseite als Bild: Taufen, Heiraten und Sterbefälle, "
-                "mit Personen- und Familienabgleich"),
-             _N("Sucht in der geöffneten Gramps-Datenbank nach doppelten Personen, stellt die Fakten beider "
-                "Personen gegenüber und verschmilzt sie über den Gramps-Dialog"))
+GPR_TEXTS = (N_("Parish Register Assistant"), N_("Find duplicate people"),
+             N_("Captures church register tables (CSV/Excel) with the book page as an image: baptisms, marriages and "
+                "deaths, with person and family matching"),
+             N_("Searches the open Gramps database for duplicate people, compares the facts of both and merges them "
+                "with the Gramps dialog"))
 
 
 class DoppelteSuchenOptions(tool.ToolOptions):
@@ -25682,7 +25722,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
     _backup_choice = None
 
     def __init__(self, dbstate, user, options_class, name, callback=None):
-        self.label = _("Doppelte Personen suchen")
+        self.label = _("Find duplicate people")
         self.uistate = user.uistate
         self.dbstate = dbstate
         tool.Tool.__init__(self, dbstate, options_class, name)
@@ -25702,7 +25742,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         self.show()
 
     def build_menu_names(self, obj):
-        return (_("Tool"), self.label)
+        return (_("Tool", "church book"), self.label)
 
     # -- Aufbau ---------------------------------------------------------------
     def _button(self, text, handler, tip=None):
@@ -25719,26 +25759,26 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         box.set_border_width(8)
         win.add(box)
         intro = Gtk.Label(label=_(
-            "Sucht in der ganzen geöffneten Gramps-Datenbank nach Personen, die dieselbe Person sein könnten: "
-            "gleicher oder ähnlicher Name, passende Lebensdaten, Eltern, Ehepartner, Kinder und Paten. Eltern, "
-            "Kinder und Ehepartner einer Person werden nie als ihre Dublette angezeigt."), xalign=0)
+            "Searches the whole open Gramps database for people who could be the same person: same or similar name, "
+            "matching dates, parents, spouses, children and godparents. Parents, children and spouses of a person "
+            "are never shown as its duplicate."), xalign=0)
         intro.set_line_wrap(True)
         box.pack_start(intro, False, False, 0)
         top = Gtk.Box(spacing=6)
-        self.btn_search = self._button(_("Suchen"), self._search,
-                                       _("Durchsucht die Datenbank. Bei großen Beständen dauert das einige Minuten."))
+        self.btn_search = self._button(_("Search", "church book"), self._search,
+                                       _("Searches the database. For large databases this takes a few minutes."))
         top.pack_start(self.btn_search, False, False, 0)
-        self.btn_load = self._button(_("Letzte Suche laden"), self._load_result,
-                                     _("Lädt das Ergebnis der letzten Suche in dieser Datenbank. Personen, die es "
-                                       "inzwischen nicht mehr gibt (verschmolzen), werden übersprungen."))
+        self.btn_load = self._button(_("Load last search"), self._load_result,
+                                     _("Loads the result of the last search in this database. Persons that no longer "
+                                       "exist (merged) are skipped."))
         top.pack_start(self.btn_load, False, False, 0)
-        top.pack_start(self._button(_("Einstellungen …"), self._settings,
-                                    _("Öffnet die Regeln und Einstellungen: Quote ab, Jahres-Toleranz, Mädchen- und "
-                                      "Ehenamen, Sicherung, Schnellmodus und die Diagnose.")), False, False, 0)
+        top.pack_start(self._button(_("Settings …"), self._settings,
+                                    _("Opens the rules and settings: minimum score, year tolerance, maiden and "
+                                      "married names, backup, quick mode and diagnostics.")), False, False, 0)
         self.min_spin = Gtk.SpinButton.new_with_range(DUP_MIN_SCORE, 100, 5)
         self.min_spin.set_value(DUP_SHOW_SCORE)
-        self.min_spin.set_tooltip_text(_("Zeigt nur Paare ab dieser Quote (%). Niedrigere Werte zeigen mehr, aber "
-                                         "unsicherere Treffer."))
+        self.min_spin.set_tooltip_text(_("Shows only pairs from this score (%). Lower values show more, but less "
+                                         "certain matches."))
         self.min_spin.connect("value-changed", lambda *a: self._refresh())
         self.status = Gtk.Label(label="", xalign=0)
         top.pack_start(self.status, False, False, 12)
@@ -25747,9 +25787,9 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         self.tree = Gtk.TreeView(model=self.store)
         self.tree.set_grid_lines(Gtk.TreeViewGridLines.BOTH)
         self.tree.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)     # Umschalt: von bis, Strg: einzeln
-        for number, (title, width) in enumerate(((_("Quote"), 60), (_("Person A"), 230), (_("Lebensdaten A"), 140),
-                                                 (_("Person B"), 230), (_("Lebensdaten B"), 140),
-                                                 (_("Begründung / Hinweis"), 520))):
+        for number, (title, width) in enumerate(((_("Score"), 60), (_("Person A"), 230), (_("Dates A"), 140),
+                                                 (_("Person B"), 230), (_("Dates B"), 140),
+                                                 (_("Reasoning / note"), 520))):
             renderer = Gtk.CellRendererText()
             if number == 0:
                 renderer.set_property("foreground", "#000000")
@@ -25763,35 +25803,35 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         scroll = Gtk.ScrolledWindow()
         scroll.add(self.tree)
         box.pack_start(scroll, True, True, 0)
-        hint = Gtk.Label(label=_("Mehrere Zeilen markieren: Umschalt für von–bis, Strg für einzelne Zeilen; "
-                                 "dann „Markierte verschmelzen …“."), xalign=0)
+        hint = Gtk.Label(label=_("To select several rows: Shift for a range, Ctrl for single rows; then “Merge "
+                                 "selected …”."), xalign=0)
         box.pack_start(hint, False, False, 0)
         bottom = Gtk.Box(spacing=6)
         for text, handler, tip in (
-                (_("Treffer prüfen …"), self._open_review,
-                 _("Öffnet das Prüf-Fenster: alle Fakten beider Personen nebeneinander, mit Verschmelzen, "
-                   "Stammbaum und Blättern durch alle Treffer. Doppelklick auf eine Zeile öffnet es ebenfalls.")),
-                (_("Verschmelzen …"), self._merge_selected,
-                 _("Öffnet den Gramps-Dialog zum Verschmelzen der markierten Personen; dort wählen Sie die Hauptperson. "
-                   "Sind mehrere Zeilen markiert, werden alle auf einmal verschmolzen (wie 'Markierte verschmelzen').")),
-                (_("Markierte verschmelzen …"), self._merge_many,
-                 _("Verschmilzt alle markierten Paare auf einmal (mehrere Zeilen mit Umschalt oder Strg markieren). "
-                   "Vorher zeigt eine Übersicht alle Verschmelzungen; dort lässt sich die Hauptperson wählen, und "
-                   "gleiche Ehepartner, Eltern und Großeltern werden zum Mitverschmelzen angeboten.")),
-                (_("Nicht gleich (merken)"), self._not_same_selected,
-                 _("Die markierten Paare sind verschiedene Personen. Sie werden gemerkt und bei der nächsten Suche "
-                   "nicht mehr angezeigt.")),
-                (_("Stammbaum beider …"), self._tree_selected,
-                 _("Zeigt Vorfahren und Kinder beider Personen nebeneinander.")),
-                (_("Quote erklären …"), self._explain_selected,
-                 _("Zeigt, woraus sich die Quote des markierten Paares zusammensetzt: Name, Ereignisse, Eltern, "
-                   "Ehepartner, Abzüge und Obergrenzen.")),
-                (_("Gemerkte Paare …"), self._manage_rejected,
-                 _("Zeigt die als 'nicht gleich' gemerkten Paare dieser Datenbank. Dort lassen sich einzelne oder "
-                   "alle wieder aktivieren.")),
+                (_("Check match …"), self._open_review,
+                 _("Opens the check window: all facts of both people side by side, with merge, family tree and "
+                   "paging through all matches. Double-clicking a row opens it too.")),
+                (_("Merge …"), self._merge_selected,
+                 _("Opens the Gramps dialog for merging the selected persons; you choose the main person there. If "
+                   "several rows are selected, all are merged at once (like 'Merge selected').")),
+                (_("Merge selected …"), self._merge_many,
+                 _("Merges all selected pairs at once (select several rows with Shift or Ctrl). Beforehand an "
+                   "overview lists all merges; there you can choose the main person, and matching spouses, parents "
+                   "and grandparents are offered for merging as well.")),
+                (_("Not the same (remember)"), self._not_same_selected,
+                 _("The selected pairs are different persons. They are remembered and no longer shown in the next "
+                   "search.")),
+                (_("Family tree of both …"), self._tree_selected,
+                 _("Shows ancestors and children of both people side by side.")),
+                (_("Explain score …"), self._explain_selected,
+                 _("Shows what the score of the selected pair is made of: name, events, parents, spouses, deductions "
+                   "and upper limits.")),
+                (_("Remembered pairs …"), self._manage_rejected,
+                 _("Shows the pairs of this database remembered as 'not the same'. There you can reactivate single "
+                   "ones or all.")),
         ):
             bottom.pack_start(self._button(text, handler, tip), False, False, 0)
-        bottom.pack_end(self._button(_("Schließen"), lambda *a: self.close()), False, False, 0)
+        bottom.pack_end(self._button(_("Close"), lambda *a: self.close()), False, False, 0)
         box.pack_start(bottom, False, False, 0)
         win.connect("delete-event", self._on_delete)
         self.set_window(win, None, self.label)
@@ -25800,10 +25840,10 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
     def _settings(self, *args):
         """Regeln und Einstellungen: Quote ab (wirkt sofort auf die Liste), Jahres-Toleranz, Mädchen- und Ehenamen,
         Sicherung, gleiche Ereignisse, Schnellmodus (wirken ab der nächsten Suche bzw. dem nächsten Verschmelzen)."""
-        dialog = Gtk.Dialog(title=_("Einstellungen und Regeln"), transient_for=getattr(self, "window", None), modal=True)
-        dialog.add_button(_("Diagnose …"), 998)
+        dialog = Gtk.Dialog(title=_("Settings and rules"), transient_for=getattr(self, "window", None), modal=True)
+        dialog.add_button(_("Diagnostics …"), 998)
         dialog.add_button(_("Info …"), Gtk.ResponseType.HELP)
-        dialog.add_button(_("Schließen"), Gtk.ResponseType.CLOSE)
+        dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
         area = dialog.get_content_area()
         area.set_border_width(10)
         area.set_spacing(8)
@@ -25814,44 +25854,44 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             area.pack_start(label, False, False, 0)
 
         row = Gtk.Box(spacing=8)
-        row.pack_start(Gtk.Label(label=_("Quote ab")), False, False, 0)
+        row.pack_start(Gtk.Label(label=_("Score from")), False, False, 0)
         row.pack_start(self.min_spin, False, False, 0)
         area.pack_start(row, False, False, 0)
-        note(_("Zeigt nur Paare ab dieser Quote (%). Niedrigere Werte zeigen mehr, aber unsicherere Treffer."))
+        note(_("Shows only pairs from this score (%). Lower values show more, but less certain matches."))
         slack_row = Gtk.Box(spacing=8)
-        slack_row.pack_start(Gtk.Label(label=_("Jahres-Toleranz")), False, False, 0)
+        slack_row.pack_start(Gtk.Label(label=_("Year tolerance")), False, False, 0)
         slack = Gtk.SpinButton.new_with_range(0, 5, 1)
         slack.set_value(self.rules["year_slack"])
         slack_row.pack_start(slack, False, False, 0)
         area.pack_start(slack_row, False, False, 0)
-        note(_("So viele Jahre dürfen Lebensdaten zweier Personen noch auseinanderliegen (0 = streng, 1 = Vorgabe). "
-               "Gilt ab der nächsten Suche."))
-        maiden = Gtk.CheckButton(label=_("Auch Mädchenname und Ehename vergleichen"))
+        note(_("By this many years the life dates of two persons may still differ (0 = strict, 1 = default). Applies "
+               "from the next search."))
+        maiden = Gtk.CheckButton(label=_("Also compare maiden name and married name"))
         maiden.set_active(self.rules["maiden"])
         area.pack_start(maiden, False, False, 0)
-        note(_("Findet Frauen, die einmal mit dem Mädchennamen und einmal mit dem Namen ihres Mannes eingetragen sind. "
-               "Ohne gleichen Ehemann oder gleiche Eltern bleibt die Quote niedrig."))
-        events = Gtk.CheckButton(label=_("Gleiche Ereignisse nach dem Verschmelzen zusammenführen"))
+        note(_("Finds women who are entered once with their maiden name and once with their husband's name. Without "
+               "the same husband or the same parents the score stays low."))
+        events = Gtk.CheckButton(label=_("Merge identical events after merging"))
         events.set_active(self.rules["events"])
         area.pack_start(events, False, False, 0)
-        note(_("Zwei Ereignisse der bleibenden Person mit gleichem Typ, Datum, Ort und gleicher Beschreibung werden zu "
-               "einem. Jeder Schritt lässt sich in Gramps rückgängig machen."))
-        quick = Gtk.CheckButton(label=_("Schnellmodus: nur neue oder geänderte Personen prüfen"))
+        note(_("Two events of the remaining person with the same type, date, place and description become one. Every "
+               "step can be undone in Gramps."))
+        quick = Gtk.CheckButton(label=_("Quick mode: check only new or changed persons"))
         quick.set_active(self.rules["quick"])
         area.pack_start(quick, False, False, 0)
-        note(_("Die Suche prüft nur Paare mit mindestens einer Person, die seit der letzten Suche neu oder geändert "
-               "ist; die übrigen Paare werden übernommen. Das geht schnell, übersieht aber Paare, bei denen sich nur "
-               "Eltern, Ehepartner oder Kinder geändert haben. Ab und zu die volle Suche (Schnellmodus aus)."))
+        note(_("The search checks only pairs with at least one person who is new or changed since the last search; "
+               "the other pairs are carried over. This is fast, but misses pairs where only parents, spouses or "
+               "children have changed. Run the full search now and then (quick mode off)."))
         backup_row = Gtk.Box(spacing=8)
-        backup_row.pack_start(Gtk.Label(label=_("Sicherung vor großen Verschmelzungen")), False, False, 0)
+        backup_row.pack_start(Gtk.Label(label=_("Backup before large merges")), False, False, 0)
         backup = Gtk.ComboBoxText()
-        for mode, text in (("ask", _("fragen")), ("always", _("immer sichern")), ("never", _("nie sichern"))):
+        for mode, text in (("ask", _("ask")), ("always", _("always back up")), ("never", _("never back up"))):
             backup.append(mode, text)
         backup.set_active_id(self.rules["backup"])
         backup_row.pack_start(backup, False, False, 0)
         area.pack_start(backup_row, False, False, 0)
-        note(_("Ab %d Verschmelzungen auf einmal wird die ganze Datenbank vorher als .gramps-Datei gesichert "
-               "(Ordner 'Sicherungen' bei den Merkdateien).") % DUP_BACKUP_MIN)
+        note(_("From %d merges at once, the whole database is first backed up as a .gramps file (folder "
+               "'Sicherungen' next to the saved files).") % DUP_BACKUP_MIN)
         dialog.show_all()
         try:
             while True:
@@ -25868,7 +25908,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
                       "backup": backup.get_active_id() or "ask"}
             self.rules = dup_settings_apply(values)
             if not dup_settings_save(self.rules):
-                self.log(_("Die Einstellungen konnten nicht gespeichert werden."))
+                self.log(_("The settings could not be saved."))
             row.remove(self.min_spin)          # das Eingabefeld bleibt erhalten und wird beim nächsten Mal wieder eingesetzt
             dialog.destroy()
 
@@ -25877,8 +25917,8 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         try:
             text = "\n".join(dup_diagnose_lines(self.db))
         except Exception:
-            text = _("Der Diagnosebericht konnte nicht erstellt werden:\n%s") % traceback.format_exc()
-        self._text_dialog(_("Diagnose"), text)
+            text = _("The diagnostics report could not be created:\n%s") % traceback.format_exc()
+        self._text_dialog(_("Diagnostics"), text)
 
     def _text_dialog(self, title, text):
         show_text_dialog(getattr(self, "window", None), title, text)
@@ -25887,17 +25927,17 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         """'Quote erklären' für das erste markierte Paar."""
         entry = self._selected_entry()
         if entry is None or not entry.get("pair"):
-            self.log(_("Bitte zuerst ein Paar in der Liste markieren."))
+            self.log(_("Please select a pair in the list first."))
             return
         handle_a, handle_b = entry["pair"]
         try:
-            with self._busy(_("Die Quote wird berechnet ...")):
+            with self._busy(_("Calculating the score ...")):
                 lines = dup_explain_pair(self.db, self._person_index(), handle_a, handle_b, entry.get("score"))
         except Exception:
-            self.log(_("Die Quote konnte nicht erklärt werden:\n%s") % traceback.format_exc())
+            self.log(_("The score could not be explained:\n%s") % traceback.format_exc())
             return
         title = "%s  ↔  %s" % (self._person_label(handle_a), self._person_label(handle_b))
-        self._text_dialog(_("Quote erklären"), title + "\n\n" + "\n".join(lines))
+        self._text_dialog(_("Explain score"), title + "\n\n" + "\n".join(lines))
 
     def _ensure_backup(self, count):
         """Vor großen Verschmelzungen (ab DUP_BACKUP_MIN) die Datenbank sichern, je nach Einstellung nach einmaliger
@@ -25909,15 +25949,14 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             return True
         if mode == "ask" and self._backup_choice is None:
             dialog = Gtk.MessageDialog(transient_for=getattr(self, "window", None), modal=True,
-                                       message_type=Gtk.MessageType.QUESTION, text=_("Vorher sichern?"))
+                                       message_type=Gtk.MessageType.QUESTION, text=_("Back up first?"))
             dialog.format_secondary_text(_(
-                "Es werden %d Personen verschmolzen. Soll die ganze Datenbank vorher als .gramps-Datei gesichert "
-                "werden? Das dauert bei großen Beständen einige Minuten. Jede Verschmelzung lässt sich in Gramps auch "
-                "einzeln rückgängig machen.") % count)
-            dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-            dialog.add_button(_("Ohne Sicherung"), Gtk.ResponseType.NO)
-            dialog.add_button(_("Sichern"), Gtk.ResponseType.YES)
-            remember = Gtk.CheckButton(label=_("Diese Antwort merken (nicht mehr fragen)"))
+                "%d persons will be merged. Should the whole database be backed up as a .gramps file first? With "
+                "large databases this takes a few minutes. Each merge can also be undone individually in Gramps.") % count)
+            dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+            dialog.add_button(_("Without backup"), Gtk.ResponseType.NO)
+            dialog.add_button(_("Back up"), Gtk.ResponseType.YES)
+            remember = Gtk.CheckButton(label=_("Remember this answer (do not ask again)"))
             dialog.get_content_area().pack_start(remember, False, False, 0)
             dialog.set_default_response(Gtk.ResponseType.YES)
             dialog.show_all()
@@ -25932,19 +25971,20 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
                 dup_settings_save(self.rules)
             if answer == Gtk.ResponseType.NO:
                 return True
-        with self._busy(_("Die Datenbank wird gesichert ...")):
+        with self._busy(_("Backing up the database ...")):
             ok, result = dup_backup_make(self.db)
         if ok:
-            self.log(_("Sicherung gespeichert: %s") % result)
+            self.log(_("Backup saved: %s") % result)
             return True
-        self.log(_("Die Sicherung ist fehlgeschlagen: %s") % result)
+        self.log(_("The backup failed: %s") % result)
         return self._ask_yes_no(
-            _("Sicherung fehlgeschlagen"),
-            _("Die Datenbank konnte nicht gesichert werden (%s).\n\nBitte sichern Sie sie von Hand (Gramps: "
-              "Familienstammbaum → Exportieren). Trotzdem verschmelzen?") % result)
+            _("Backup failed"),
+            _("The database could not be backed up (%s).\n"
+              "\n"
+              "Please back it up by hand (Gramps: Family Trees → Export). Merge anyway?") % result)
 
     def _info(self, *args):
-        show_info_dialog(getattr(self, "window", None), _("Doppelte Personen suchen"))
+        show_info_dialog(getattr(self, "window", None), _("Find duplicate people"))
 
     def _on_delete(self, window, event):
         self.close()
@@ -25976,14 +26016,14 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             if since:
                 carry = dup_result_load(self.db)[1]
             else:
-                self.log(_("Schnellmodus: Es gibt noch keine gespeicherte Suche; es wird vollständig gesucht."))
+                self.log(_("Quick mode: there is no saved search yet; a full search will be run."))
         try:
-            with self._busy(_("Die Datenbank wird nach doppelten Personen durchsucht ..."), True):
+            with self._busy(_("The database is being searched for duplicate people ..."), True):
                 found, _index = find_duplicate_pairs(self.db, None, DUP_MIN_SCORE, (), since=since or None)
             if since:
                 found, changed, kept = dup_quick_merge(found, carry, _index, since)
-                self.log(_("Schnellmodus: %d neue oder geänderte Personen geprüft, %d unveränderte Paare der letzten "
-                           "Suche übernommen.") % (changed, kept))
+                self.log(_("Quick mode: %d new or changed persons checked, %d unchanged pairs from the last search "
+                           "carried over.") % (changed, kept))
             self.__dict__["_pindex"] = _index              # für den Vergleich gleicher Eltern und Großeltern
             self.__dict__["_search_started"] = started
             rejected = dup_rejected_load(self.db)
@@ -25991,10 +26031,10 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             self.hidden = [p for p in found if tuple(sorted((p["a"], p["b"]))) in rejected]
             self.__dict__["_entries"] = {}                 # Quote und Gründe der Einträge stammen aus dieser Suche
         except SearchCancelled:
-            self.log(_("Die Suche wurde abgebrochen. Die bisherige Liste bleibt unverändert."))
+            self.log(_("The search was canceled. The existing list stays unchanged."))
             return
         except Exception:
-            self.log(_("Die Suche nach doppelten Personen ist fehlgeschlagen:\n%s") % traceback.format_exc())
+            self.log(_("The search for duplicate people failed:\n%s") % traceback.format_exc())
             return
         self._refresh()
         self._save_result()
@@ -26004,10 +26044,10 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         try:
             searched = self.__dict__.pop("_search_started", None)          # nur nach einer Suche neu setzen
             if not dup_result_save(self.db, self.pairs + self.hidden, searched):
-                self.log(_("Das Ergebnis der Suche konnte nicht gespeichert werden."))
+                self.log(_("The result of the search could not be saved."))
                 return False
         except Exception:
-            self.log(_("Das Ergebnis der Suche konnte nicht gespeichert werden:\n%s") % traceback.format_exc())
+            self.log(_("The result of the search could not be saved:\n%s") % traceback.format_exc())
             return False
         self._update_load_button()
         return True
@@ -26020,11 +26060,11 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             stamp, found = "", []
         self.btn_load.set_sensitive(bool(found))
         if found:
-            self.btn_load.set_tooltip_text(_("Lädt die Suche vom %s (%d Paare). Personen, die es inzwischen nicht "
-                                             "mehr gibt (verschmolzen), werden übersprungen.")
+            self.btn_load.set_tooltip_text(_("Loads the search from %s (%d pairs). Persons that no longer exist "
+                                             "(merged) are skipped.")
                                            % (dup_stamp_text(stamp), len(found)))
             if announce and not self.pairs:
-                self.status.set_text(_("Gespeicherte Suche vom %s (%d Paare): 'Letzte Suche laden' zeigt sie an.")
+                self.status.set_text(_("Saved search from %s (%d pairs): 'Load last search' shows it.")
                                      % (dup_stamp_text(stamp), len(found)))
 
     def _load_result(self, *args):
@@ -26032,7 +26072,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         try:
             stamp, found = dup_result_load(self.db)
             if not found:
-                self.log(_("Für diese Datenbank ist keine Suche gespeichert."))
+                self.log(_("No search is saved for this database."))
                 self._update_load_button()
                 return
             rejected = dup_rejected_load(self.db)
@@ -26041,9 +26081,9 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             self.__dict__["_entries"] = {}
             self._refresh()
         except Exception:
-            self.log(_("Die gespeicherte Suche konnte nicht geladen werden:\n%s") % traceback.format_exc())
+            self.log(_("The saved search could not be loaded:\n%s") % traceback.format_exc())
             return
-        self.log(_("Gespeicherte Suche vom %s geladen: %d Paare, davon noch vorhanden: %d.")
+        self.log(_("Saved search from %s loaded: %d pairs, still present: %d.")
                  % (dup_stamp_text(stamp), len(found), len(self.pairs) + len(self.hidden)))
         self._save_result()
 
@@ -26144,10 +26184,10 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         for row in rows:
             self.store.append(row)
         self.pairs = alive
-        self.status.set_text(_("%d Paare ab %d %% (insgesamt %d gefunden)") % (
-            len(self.review_list), minimum, len(self.pairs)) if self.pairs else _("Noch nicht gesucht oder keine Paare gefunden."))
+        self.status.set_text(_("%d pairs from %d %% (%d found in total)") % (
+            len(self.review_list), minimum, len(self.pairs)) if self.pairs else _("Not searched yet or no pairs found."))
         if failed:
-            self.log(_("%d Paare konnten nicht angezeigt werden. Erster Fehler:\n%s") % (len(failed), failed[0]))
+            self.log(_("%d pairs could not be displayed. First error:\n%s") % (len(failed), failed[0]))
         if keep is not None:
             self._restore_position(*keep)
             GLib.idle_add(self._restore_position, *keep)      # nochmals, wenn die Zeilenhöhen berechnet sind
@@ -26191,7 +26231,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
 
     def _open_review(self, widget=None, entry=None):
         if not self.review_list:
-            self.log(_("Es gibt keine Paare zum Prüfen. Zuerst suchen oder die Quote senken."))
+            self.log(_("There are no pairs to check. Search first or lower the score."))
             return False
         entry = entry or self._selected_entry() or self.review_list[0]
         window = getattr(self, "_review_window", None)
@@ -26212,7 +26252,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             return
         entry = self._selected_entry()
         if entry is None:
-            self.log(_("Bitte zuerst ein Paar in der Liste markieren."))
+            self.log(_("Please select a pair in the list first."))
             return
         handle_a, handle_b = self._handles_of(entry)
         related = self._related_before_merge(handle_a, handle_b)         # nach dem Verschmelzen anbieten
@@ -26221,7 +26261,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             call_gramps_merge(self, MergePerson, handle_b, handle_a,
                               lambda *a: self._after_merge(entry, related, (handle_a, handle_b)))
         except Exception:
-            self.log(_("Der Gramps-Dialog zum Verschmelzen konnte nicht geöffnet werden:\n%s") % traceback.format_exc())
+            self.log(_("The Gramps merge dialog could not be opened:\n%s") % traceback.format_exc())
 
     def _after_merge(self, entry, related=(), handles=()):
         """Nach dem Verschmelzen in Gramps: das Paar fällt aus der Liste. Weitere Paare mit der gelöschten Person
@@ -26233,7 +26273,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             self._refresh(keep)
             self._save_result()
         except Exception:
-            self.log(_("Die Liste konnte nach dem Verschmelzen nicht aktualisiert werden:\n%s") % traceback.format_exc())
+            self.log(_("The list could not be updated after merging:\n%s") % traceback.format_exc())
         if related and handles:
             self._offer_related(related, handles)
 
@@ -26249,7 +26289,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         return "%s (%s%s)" % (person_name_text(person) or "?", person.get_gramps_id(), ", " + years if years else "")
 
     def _main_text(self, members, main):
-        return _("Hauptperson: %s  ←  %s") % (self._person_label(main), " + ".join(
+        return _("Main person: %s  ←  %s") % (self._person_label(main), " + ".join(
             self._person_label(m) for m in members if m != main))
 
     def _ask_yes_no(self, title, text):
@@ -26291,7 +26331,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
     def _related_items(self, related):
         """Zeilen der Übersicht für gleiche Ehepartner, Eltern und Großeltern (angehakt, abwählbar)."""
         return [{"title": "%s: %s ↔ %s  (%s %d %%)" % (item["relation"], self._person_label(item["a"]),
-                                                     self._person_label(item["b"]), _("Quote"), item["score"]),
+                                                     self._person_label(item["b"]), _("Score"), item["score"]),
                  "members": [item["a"], item["b"]], "optional": True,
                  "reasons": ", ".join(item.get("reasons") or [])} for item in related]
 
@@ -26299,10 +26339,10 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         """Gleiche Ehepartner, Eltern und Großeltern zweier Personen, bevor diese verschmolzen werden (danach gibt es
         die zweite Person nicht mehr). Bei einem Fehler: leere Liste."""
         try:
-            with self._busy(_("Gleiche Ehepartner und Vorfahren werden gesucht ...")):
+            with self._busy(_("Looking for matching spouses and ancestors ...")):
                 return self._find_related([(handle_a, handle_b)])
         except Exception:
-            self.log(_("Die Vorfahren konnten nicht verglichen werden:\n%s") % traceback.format_exc())
+            self.log(_("The ancestors could not be compared:\n%s") % traceback.format_exc())
             return []
 
     def _offer_related(self, related, handles):
@@ -26322,12 +26362,12 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         try:
             self._merge_run(chosen, alive)
         except Exception:
-            self.log(_("Das Verschmelzen ist fehlgeschlagen:\n%s") % traceback.format_exc())
+            self.log(_("Merging failed:\n%s") % traceback.format_exc())
         try:
             self._refresh(keep)
             self._save_result()
         except Exception:
-            self.log(_("Die Liste konnte nach dem Verschmelzen nicht aktualisiert werden:\n%s") % traceback.format_exc())
+            self.log(_("The list could not be updated after merging:\n%s") % traceback.format_exc())
         return True
 
     def _merge_overview(self, items):
@@ -26336,24 +26376,24 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         Großeltern) sind angehakt und lassen sich abwählen. Gibt [{'members', 'main'}] der gewählten Zeilen zurück,
         bei Abbruch None."""
         after = not any(not item["optional"] for item in items)       # nur Angebote: die Personen sind schon verschmolzen
-        dialog = Gtk.Dialog(title=_("Gleiche Ehepartner, Eltern und Großeltern verschmelzen") if after
-                            else _("Markierte Personen verschmelzen"),
+        dialog = Gtk.Dialog(title=_("Merge matching spouses, parents and grandparents") if after
+                            else _("Merge selected persons"),
                             transient_for=getattr(self, "window", None), modal=True)
         dialog.set_default_size(980, 560)
-        dialog.add_button(_("Abbrechen"), Gtk.ResponseType.CANCEL)
-        dialog.add_button(_("Verschmelzen"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Merge", "church book"), Gtk.ResponseType.OK)
         area = dialog.get_content_area()
         area.set_border_width(10)
         area.set_spacing(6)
         head = Gtk.Label(label=_(
-            "Die Personen sind verschmolzen. Diese gleichen Ehepartner, Eltern und Großeltern sind wahrscheinlich "
-            "ebenfalls dieselben Personen. Angehakte werden ohne weitere Gramps-Dialoge verschmolzen; die Hauptperson "
-            "lässt sich in jeder Zeile ändern (vorgeschlagen: kleinere Gramps-ID). Jede Verschmelzung steht einzeln im "
-            "Rückgängig-Verlauf von Gramps.") if after else _(
-            "Die markierten Paare werden auf einmal verschmolzen, ohne weitere Gramps-Dialoge. Die Hauptperson bleibt "
-            "erhalten, die übrigen gehen in ihr auf. Vorgeschlagen ist die Person mit der kleineren Gramps-ID; Sie können "
-            "die Hauptperson in jeder Zeile ändern. Jede Verschmelzung steht einzeln im Rückgängig-Verlauf von Gramps. "
-            "Bei vielen Verschmelzungen vorher eine Sicherung der Datenbank anlegen."), xalign=0)
+            "The persons have been merged. These matching spouses, parents and grandparents are probably the same "
+            "persons, too. Checked entries are merged without further Gramps dialogs; you can change the main person "
+            "in every row (suggested: the smaller Gramps ID). Each merge appears as a separate step in the Gramps "
+            "undo history.") if after else _(
+            "The selected pairs are merged all at once, without further Gramps dialogs. The main person is kept, the "
+            "others are merged into it. The person with the smaller Gramps ID is suggested; you can change the main "
+            "person in every row. Each merge appears as a separate step in the Gramps undo history. For many merges, "
+            "make a backup of the database first."), xalign=0)
         head.set_line_wrap(True)
         area.pack_start(head, False, False, 0)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -26362,8 +26402,8 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         for item in items:
             if item["optional"] and not optional_shown and not after:
                 optional_shown = True
-                note = Gtk.Label(label=_("Auch diese gleichen Ehepartner, Eltern und Großeltern der markierten Personen sind "
-                                         "wahrscheinlich dieselben Personen. Angehakte werden mitverschmolzen:"), xalign=0)
+                note = Gtk.Label(label=_("The matching spouses, parents and grandparents of the selected persons are "
+                                         "probably the same persons, too. Checked entries are merged as well:"), xalign=0)
                 note.set_line_wrap(True)
                 box.pack_start(note, False, False, 6)
             line = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -26408,17 +26448,17 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         entries = self._selected_entries()
         pairs = [tuple(e["pair"]) for e in entries if e.get("pair")]
         if not pairs:
-            self.log(_("Bitte zuerst ein oder mehrere Paare in der Liste markieren (Umschalt oder Strg gedrückt halten)."))
+            self.log(_("Please select one or more pairs in the list first (hold Shift or Ctrl)."))
             return
         pairs = [pair for pair in pairs if all(db_person(self.db, h) is not None for h in pair)]
         if not pairs:
-            self.log(_("Es gibt nichts zu verschmelzen: Die markierten Personen gibt es nicht mehr."))
+            self.log(_("Nothing to merge: the selected persons no longer exist."))
             return
         keep = self._position(entries[0])
         try:
-            with self._busy(_("Gleiche Ehepartner und Vorfahren werden gesucht ...")):
+            with self._busy(_("Looking for matching spouses and ancestors ...")):
                 related = self._find_related(pairs)
-            items = [{"title": _("Verschmelzung %d (%d Personen)") % (number, len(members)), "members": members,
+            items = [{"title": _("Merge %d (%d persons)") % (number, len(members)), "members": members,
                       "optional": False, "reasons": ""} for number, members in enumerate(dup_groups(pairs), 1)]
             items += self._related_items(related)
             chosen = self._merge_overview(items)
@@ -26426,12 +26466,12 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
                 return
             self._merge_run(chosen)
         except Exception:
-            self.log(_("Das Verschmelzen ist fehlgeschlagen:\n%s") % traceback.format_exc())
+            self.log(_("Merging failed:\n%s") % traceback.format_exc())
         try:
             self._refresh(keep)
             self._save_result()
         except Exception:
-            self.log(_("Die Liste konnte nach dem Verschmelzen nicht aktualisiert werden:\n%s") % traceback.format_exc())
+            self.log(_("The list could not be updated after merging:\n%s") % traceback.format_exc())
 
     def _merge_run(self, chosen, extra_survivors=()):
         """Führt die gewählten Verschmelzungen nacheinander aus und meldet das Ergebnis im Protokoll. extra_survivors:
@@ -26439,10 +26479,10 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         merged, errors, survivors = 0, [], list(extra_survivors)
         plan = list(dup_merge_plan(chosen))
         if not self._ensure_backup(sum(len(members) - 1 for _main, members in plan)):
-            self.log(_("Verschmelzen abgebrochen: Es wurde nichts verändert."))
+            self.log(_("Merge canceled: nothing was changed."))
             return
         events_done = 0
-        with self._busy(_("Die Personen werden verschmolzen ...")):
+        with self._busy(_("Merging the persons ...")):
             for main, members in plan:
                 for other in members[1:]:
                     if db_person(self.db, main) is None or db_person(self.db, other) is None:
@@ -26450,7 +26490,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
                     try:
                         merge_persons_auto(self.dbstate, main, other)
                     except Exception as exc:
-                        errors.append(_("Nicht verschmolzen: %s ← %s: %s") % (
+                        errors.append(_("Not merged: %s ← %s: %s") % (
                             self._person_label(main), self._person_label(other), str(exc) or exc.__class__.__name__))
                         continue
                     merged += 1
@@ -26459,22 +26499,21 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
                 if self.rules.get("events", True) and db_person(self.db, main) is not None:
                     count, event_errors = dup_merge_person_events(self.dbstate, main, self.db)
                     events_done += count
-                    errors += [_("Gleiche Ereignisse nicht zusammengeführt (%s): %s") % (self._person_label(main), text)
+                    errors += [_("Identical events not merged (%s): %s") % (self._person_label(main), text)
                                for text in event_errors]
-        self.log(_("Verschmelzen beendet: %d Personen verschmolzen, %d Fehler.") % (merged, len(errors)))
+        self.log(_("Merging finished: %d persons merged, %d errors.") % (merged, len(errors)))
         if events_done:
-            self.log(_("%d gleiche Ereignisse zusammengeführt.") % events_done)
+            self.log(_("%d identical events merged.") % events_done)
         for text in errors[:10]:
             self.log(text)
         if len(errors) > 10:
-            self.log(_("... und %d weitere.") % (len(errors) - 10))
+            self.log(_("... and %d more.") % (len(errors) - 10))
         families = dup_family_pairs(self.db, survivors)
         if families and self._ask_yes_no(
-                _("Doppelte Familien"),
-                _("Nach dem Verschmelzen gibt es %d Familien mit denselben Eltern. Sollen sie ebenfalls verschmolzen "
-                  "werden?") % len(families)):
+                _("Duplicate families"),
+                _("After merging there are %d families with the same parents. Should they be merged as well?") % len(families)):
             done, failed = 0, []
-            with self._busy(_("Die Familien werden verschmolzen ...")):
+            with self._busy(_("Merging the families ...")):
                 for first, second in families:
                     if db_family(self.db, first) is None or db_family(self.db, second) is None:
                         continue
@@ -26483,7 +26522,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
                         done += 1
                     except Exception as exc:
                         failed.append(str(exc) or exc.__class__.__name__)
-            self.log(_("%d Familien verschmolzen, %d Fehler.") % (done, len(failed)))
+            self.log(_("%d families merged, %d errors.") % (done, len(failed)))
             for text in failed[:5]:
                 self.log(text)
 
@@ -26531,7 +26570,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
     def _not_same_selected(self, *args):
         entries = self._selected_entries()
         if not entries:
-            self.log(_("Bitte zuerst ein Paar in der Liste markieren."))
+            self.log(_("Please select a pair in the list first."))
             return
         keep = self._position(entries[0])
         for entry in entries:
@@ -26542,7 +26581,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
     def _tree_selected(self, *args):
         entry = self._selected_entry()
         if entry is None:
-            self.log(_("Bitte zuerst ein Paar in der Liste markieren."))
+            self.log(_("Please select a pair in the list first."))
             return
         self._open_pair_tree(*self._handles_of(entry))
 
@@ -26555,7 +26594,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             for handle in pair:
                 person = db_person(self.db, handle)
                 texts.append("%s (%s)" % (person_name_text(person) or "?", person.get_gramps_id()) if person is not None
-                             else _("nicht mehr vorhanden"))
+                             else _("no longer exists"))
             rows.append((pair, texts[0], texts[1], str(scores.get(pair, ""))))
         return rows
 
@@ -26563,9 +26602,9 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         """Fenster mit den gemerkten 'nicht gleich'-Paaren: einzelne oder alle wieder aktivieren."""
         rows = self._rejected_rows()
         if not rows:
-            self.log(_("Es sind keine 'nicht gleich'-Paare gemerkt."))
+            self.log(_("No 'not the same' pairs are remembered."))
             return
-        dialog = Gtk.Dialog(title=_("Gemerkte 'nicht gleich'-Paare"), transient_for=getattr(self, "window", None),
+        dialog = Gtk.Dialog(title=_("Remembered 'not the same' pairs"), transient_for=getattr(self, "window", None),
                             modal=True)
         dialog.set_default_size(820, 420)
         store = Gtk.ListStore(str, str, str, int)
@@ -26573,7 +26612,7 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             store.append([text_a, text_b, score, number])
         view = Gtk.TreeView(model=store)
         view.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
-        for number, (title, width) in enumerate(((_("Person A"), 330), (_("Person B"), 330), (_("Quote"), 60))):
+        for number, (title, width) in enumerate(((_("Person A"), 330), (_("Person B"), 330), (_("Score"), 60))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=number)
             column.set_min_width(width)
             column.set_resizable(True)
@@ -26582,12 +26621,12 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         scroll.add(view)
         scroll.set_vexpand(True)
         area = dialog.get_content_area()
-        area.pack_start(Gtk.Label(label=_("Diese Paare werden bei der Suche nicht angezeigt. Markieren Sie die "
-                                          "Paare, die wieder erscheinen sollen."), xalign=0), False, False, 6)
+        area.pack_start(Gtk.Label(label=_("These pairs are not shown in the search. Select the pairs that should "
+                                          "appear again."), xalign=0), False, False, 6)
         area.pack_start(scroll, True, True, 0)
-        dialog.add_button(_("Schließen"), Gtk.ResponseType.CLOSE)
-        dialog.add_button(_("Ausgewählte wieder aktivieren"), Gtk.ResponseType.OK)
-        dialog.add_button(_("Alle wieder aktivieren"), Gtk.ResponseType.APPLY)
+        dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
+        dialog.add_button(_("Reactivate selected"), Gtk.ResponseType.OK)
+        dialog.add_button(_("Reactivate all"), Gtk.ResponseType.APPLY)
         dialog.show_all()
         response = dialog.run()
         chosen = []
@@ -26604,13 +26643,13 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
         """Macht gemerkte Paare wieder sichtbar: gefundene erscheinen sofort, andere bei der nächsten Suche."""
         wanted = {tuple(sorted(p)) for p in pairs}
         if not dup_rejected_remove(self.db, wanted):
-            self.log(_("Die gemerkten Paare konnten nicht gespeichert werden."))
+            self.log(_("The remembered pairs could not be saved."))
             return
         back = [p for p in self.hidden if tuple(sorted((p["a"], p["b"]))) in wanted]
         self.hidden = [p for p in self.hidden if p not in back]
         self.pairs = sorted(self.pairs + back, key=lambda p: -p["score"])
         self._refresh()
-        self.log(_("%d Paare wieder aktiviert; %d davon erscheinen sofort in der Liste, die übrigen bei der nächsten Suche.")
+        self.log(_("%d pairs reactivated; %d of them appear in the list immediately, the others in the next search.")
                  % (len(wanted), len(back)))
 
     def _on_press(self, tree, event):
@@ -26631,12 +26670,12 @@ class DoppelteSuchenTool(tool.Tool, ManagedWindow):
             selection.unselect_all()
             selection.select_path(hit[0])
         menu = Gtk.Menu()
-        for text, handler in ((_("Treffer prüfen (Fakten gegenüberstellen)"), lambda *a: self._open_review(None, entry)),
-                              (_("Verschmelzen …"), self._merge_selected),
-                              (_("Markierte verschmelzen …"), self._merge_many),
-                              (_("Nicht gleich (merken)"), self._not_same_selected),
-                              (_("Stammbaum beider …"), self._tree_selected),
-                              (_("Quote erklären …"), self._explain_selected),
+        for text, handler in ((_("Check match (compare facts)"), lambda *a: self._open_review(None, entry)),
+                              (_("Merge …"), self._merge_selected),
+                              (_("Merge selected …"), self._merge_many),
+                              (_("Not the same (remember)"), self._not_same_selected),
+                              (_("Family tree of both …"), self._tree_selected),
+                              (_("Explain score …"), self._explain_selected),
                               (_("Person A in Gramps"), lambda *a: self._open_in_gramps("person", entry["new_ids"])),
                               (_("Person B in Gramps"), lambda *a: self._open_in_gramps("person", entry["cand_ids"]))):
             item = Gtk.MenuItem(label=text)

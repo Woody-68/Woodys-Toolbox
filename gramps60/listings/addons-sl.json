@@ -4,87 +4,87 @@
   "i": "eichenbaum_view",
   "t": 8,
   "d": "Klasični rodovnik kot star hrast: moška linija od praočeta do izbranega potomca, bratje in sestre s partnerji in potomci na vejah, trak s priimkom.",
-  "v": "0.3.4",
+  "v": "0.3.5",
   "g": "6.0",
   "s": 3,
   "z": "Diagramm_Eichenstammbaum.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Zemljevid dogodkov",
   "i": "grampsmodern_eventmap",
   "t": 10,
   "d": "Zemljevid z vsemi dogodki aktivne osebe (po želji z družino), povezanimi kot življenjska pot.",
-  "v": "0.30.0",
+  "v": "0.31.0",
   "g": "6.0",
   "s": 3,
   "z": "Gramplet_Ereigniskarte.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Modern view",
   "i": "grampsmodern_relview",
   "t": 8,
   "d": "Pogled odnosov v treh oblikah: kartice (stari starši, starši, družina, otroci), mreža in vrtljiva krogla z vsemi povezavami. Desno dogodki, botri, viri.",
-  "v": "0.30.0",
+  "v": "0.32.0",
   "g": "6.0",
   "s": 3,
   "z": "Beziehungsansicht_Modern.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Iskanje podvojenih oseb",
   "i": "kirchenbuchdoppelte",
   "t": 2,
   "d": "V odprti zbirki podatkov Gramps išče podvojene osebe, primerja dejstva obeh oseb in ju združi prek pogovornega okna Gramps",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "6.0",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Pomočnik za cerkvene matične knjige",
   "i": "kirchenbucherfassung",
   "t": 2,
   "d": "Zajema tabele cerkvenih matičnih knjig (CSV/Excel) s stranjo knjige kot sliko: krsti, poroke in smrti, s primerjavo oseb in družin",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "6.0",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
-  "n": "Ortshierarchie",
+  "n": "Place Hierarchy",
   "i": "ortshierarchie",
   "t": 2,
-  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
-  "v": "1.34.0",
+  "d": "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, checks existing hierarchies and finds duplicate places. Existing data is not overwritten.",
+  "v": "1.36.0",
   "g": "6.0",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Delavnica tem",
   "i": "themenwerkstatt_tool",
   "t": 2,
   "d": "Izbira tem s predogledom, lastna tema, samodejno svetlo/temno, prilagoditev barv oznak, ikone, skladne s temo.",
-  "v": "1.7.1",
+  "v": "1.8.0",
   "g": "6.0",
   "s": 3,
   "z": "Themen_Werkstatt.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Botrske povezave",
   "i": "werkzeug_patenverbindungen",
   "t": 2,
   "d": "Najde družine z istim botrom ali pričo in išče povezave med njimi prek prednikov, potomcev in zakonov – z namigi in rodovnikom.",
-  "v": "1.2.2",
+  "v": "1.3.0",
   "g": "6.0",
   "s": 3,
   "z": "Werkzeug_Patenverbindungen.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  }
 ]

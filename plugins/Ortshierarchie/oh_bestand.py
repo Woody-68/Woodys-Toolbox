@@ -26,12 +26,19 @@ import json
 import re
 import urllib.parse
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceRef
 
 import oh_kern as kern
 import oh_luecke as luecke
 import oh_namen as namen
 from oh_zeiten import ZEITEN
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 WIKIDATA = "https://www.wikidata.org/wiki/"
 TECHNIK = "https://www.wikidata.org/w/api.php?"
@@ -49,12 +56,12 @@ class Bestand:
 
     def text(self):
         if self.von is None:
-            return "bis %d" % self.bis
-        return "ab %d" % self.von if self.bis is None else "%d–%d" % (self.von, self.bis)
+            return _("until %d") % self.bis
+        return _("from %d") % self.von if self.bis is None else "%d–%d" % (self.von, self.bis)
 
     def beleg(self):
-        text = "laut %s" % self.quelle
-        return text + ", dort stehen mehrere Jahre" if self.unsicher else text
+        text = _("according to %s") % self.quelle
+        return text + _(", several years are given there") if self.unsicher else text
 
     def spanne(self):
         """Zeitraum in Tagen, das ganze erste und letzte Jahr zählen mit"""
@@ -108,7 +115,7 @@ def _brauchbar(name, von, bis):
 
 
 def _gross(place):
-    return kern.RANG.get(int(place.get_type()), 9) <= 5
+    return kern.RANG.get(kern.grund(place.get_type()), 9) <= 5
 
 
 def _volle_namen(place):
@@ -122,7 +129,7 @@ def _vereint(liste):
     bis = None if any(b.bis is None for b in liste) else max(b.bis for b in liste)
     if von is None and bis is None:
         return None
-    quellen = " und ".join(dict.fromkeys(b.quelle for b in liste))
+    quellen = _(" and ").join(dict.fromkeys(b.quelle for b in liste))
     return Bestand(von, bis, quellen, liste[0].adresse, any(b.unsicher for b in liste))
 
 
@@ -150,7 +157,7 @@ class Kenner:
 
     def suche(self, orte, gov, wiki, holen=None, melden=lambda text: None):
         """Im GOV und bei Wikipedia nachschlagen; liefert die Namen ohne Ergebnis."""
-        holen = holen or (lambda adresse: kern.netz_holen(adresse, "Server von Wikidata"))
+        holen = holen or (lambda adresse: kern.netz_holen(adresse, _("Wikidata server")))
         offen, ohne = {}, []
         for place in orte:
             if not _gross(place):
@@ -174,7 +181,7 @@ class Kenner:
         alle = sorted({w for worte in offen.values() for w in worte if not set(w) & set("|#<>[]{}")})
         artikel = {}
         for nummer in range(0, len(alle), 40):
-            melden("Wikipedia und Wikidata")
+            melden(_("Wikipedia and Wikidata"))
             artikel.update(_aus_wikipedia(alle[nummer : nummer + 40], wiki, holen))
         for handle, worte in offen.items():
             funde = [artikel.get(kern.norm(w)) for w in worte]
@@ -204,7 +211,7 @@ def _aus_wikipedia(worte, wiki, holen):
     try:
         gebiete = json.loads(holen(adresse)).get("entities") or {}
     except ValueError:
-        raise kern.GovFehler("Die Antwort von Wikidata ist nicht lesbar.")
+        raise kern.GovFehler(_("The answer from Wikidata cannot be read."))
     ergebnis = {}
     for kennung, name in kennungen.items():
         von, bis, unsicher = lies_wikidata(gebiete.get(kennung) or {})
@@ -283,16 +290,20 @@ def pruefe(db, place, kenner, auch_namen=False):
         offen = any(None in kern.wirksam(r.get_date_object()) for r in lang)
         befund = kern.Befund(
             kern.WARNUNG if offen else kern.HINWEIS, place,
-            "„%s“ gab es nur %s (%s). Eingetragen ist es hier: %s."
+            _("“%s” existed only %s (%s). Here it is entered: %s.")
             % (
                 ziel.get_name().get_value(), bestand.text(), bestand.beleg(),
                 ", ".join(kern.kurz_datum(r.get_date_object()) for r in lang),
             ),
-            "Diesen Oberort nur %s gelten lassen. Für die übrige Zeit fehlt dann noch der "
-            "richtige" % luecke.zeiten(teile)
+            _(
+                "Let this enclosing place apply only %s. The right one is then still missing "
+                "for the rest of the time"
+            ) % luecke.zeiten(teile)
             if teile
-            else "In dieser Zeit steht schon etwas anderes oder es gab ihn nicht. Bitte den "
-            "Eintrag von Hand prüfen",
+            else _(
+                "Something else is already entered for this time, or it did not exist. "
+                "Please check the entry by hand"
+            ),
             _begrenze(oben, spanne) if teile else None,
         )  # fmt: skip
         befund.an = False
@@ -303,10 +314,12 @@ def pruefe(db, place, kenner, auch_namen=False):
         if bestand and bestand.bis is not None:
             befund = kern.Befund(
                 kern.HINWEIS, place,
-                "Der Name hat kein Datum. Das Gebiet gab es %s (%s)."
+                _("The name has no date. The territory existed %s (%s).")
                 % (bestand.text(), bestand.beleg()),
-                "Auch dem Namen diese Zeit geben. Außerhalb davon und bei Ereignissen ohne "
-                "Datum zeigt Gramps dann ein Fragezeichen",
+                _(
+                    "Give the name this period as well. Outside of it and for events without "
+                    "a date, Gramps then shows a question mark"
+                ),
                 _datiere_namen(bestand.spanne()),
             )  # fmt: skip
             befund.an = False

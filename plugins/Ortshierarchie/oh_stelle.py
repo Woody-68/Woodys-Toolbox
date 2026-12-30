@@ -23,9 +23,17 @@ import re
 import urllib.parse
 from html.parser import HTMLParser
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
 import oh_kern as kern
 import oh_namen as namen
 import oh_wiki as wiki
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 BRUCH = "\x00"  # hier stehen im Artikel Fußnoten, neue Zeilen oder Zellen
 BLOCK = {"p", "li", "dd", "dt", "tr", "caption", "blockquote", "figcaption", "h2", "h3", "h4"}
@@ -284,7 +292,7 @@ class Leser:
             )  # fmt: skip
             inhalt = antwort.get("parse") if isinstance(antwort, dict) else None
             if not inhalt or not isinstance(inhalt.get("text"), str):
-                raise kern.GovFehler("Den Artikel „%s“ gibt es nicht." % titel)
+                raise kern.GovFehler(_("The article “%s” does not exist.") % titel)
             if len(self._artikel) >= MERKEN:
                 del self._artikel[next(iter(self._artikel))]
             self._artikel[rechner, titel] = (
@@ -302,7 +310,9 @@ class Leser:
         try:
             name, stellen = self._lade(rechner, titel)
         except kern.GovFehler as err:
-            return adresse, "Die Stelle ließ sich nicht suchen, der Artikel öffnet oben. %s" % err
+            return adresse, _(
+                "The passage could not be searched for, the article opens at the top. %s"
+            ) % err
         # nach einer Weiterleitung gilt die Adresse des Zielartikels
         adresse = "https://%s/wiki/%s" % (rechner, urllib.parse.quote(name.replace(" ", "_")))
         stelle = finde(stellen, name, orte, von, bis, weitere)
@@ -310,17 +320,17 @@ class Leser:
 
 
 def erklaere(stelle, orte, von, bis):
-    ort = "„%s“" % orte[0] if orte else "Der Ort"
+    ort = _("“%s”") % orte[0] if orte else _("The place")
     zeit = "–".join(str(j) for j in dict.fromkeys((von, bis)) if j is not None)
-    wo = "Abschnitt „%s“" % stelle.titel if stelle.titel else "Einleitung"
+    wo = _("section “%s”") % stelle.titel if stelle.titel else _("introduction")
     if not stelle.satz:
-        text = "Im Artikel steht weder %s noch eine passende Jahreszahl%s." % (
+        text = _("The article contains neither %s nor a matching year%s.") % (
             ort, " (%s)" % zeit if zeit else "",
         )  # fmt: skip
-        return text + (" Geöffnet ist der %s." % wo if stelle.marke else "")
-    text = "Stelle im Artikel, %s: „… %s …“" % (wo, stelle.satz)
+        return text + (_(" Opened is the %s.") % wo if stelle.marke else "")
+    text = _("Passage in the article, %s: “… %s …”") % (wo, stelle.satz)
     if not stelle.ort:
-        text += " %s steht im Artikel nicht zusammen mit dieser Zeit." % ort
+        text += _(" %s does not appear in the article together with this period.") % ort
     elif stelle.jahr is None:
-        text += " Eine Jahreszahl aus der Zeit %s steht nicht dabei." % zeit if zeit else ""
+        text += _(" There is no year from the period %s next to it.") % zeit if zeit else ""
     return text

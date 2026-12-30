@@ -33,9 +33,16 @@ import time
 import urllib.error
 import urllib.request
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.const import USER_DATA
 
 import oh_kern as kern
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 ADRESSE = "https://api.anthropic.com/v1/messages"
 KONSOLE = "https://platform.claude.com/keys/api-keys"
@@ -43,9 +50,9 @@ KONSOLE = "https://platform.claude.com/keys/api-keys"
 DATEI = os.path.join(USER_DATA, "ortshierarchie_claude.key")
 # Kennung: (Name, Dollar je Million Eingabe-Token, je Million Ausgabe-Token)
 MODELLE = {
-    "claude-opus-5-6": ("Claude Opus 5.6 (am gründlichsten)", 4.0, 20.0),
-    "claude-sonnet-5-6": ("Claude Sonnet 5.6 (halber Preis)", 2.0, 10.0),
-    "claude-haiku-5-5": ("Claude Haiku 5.5 (am billigsten)", 0.1, 0.5),
+    "claude-opus-5-6": (_("Claude Opus 5.6 (most thorough)"), 4.0, 20.0),
+    "claude-sonnet-5-6": (_("Claude Sonnet 5.6 (half the price)"), 2.0, 10.0),
+    "claude-haiku-5-5": (_("Claude Haiku 5.5 (cheapest)"), 0.1, 0.5),
 }
 STANDARD_MODELL = "claude-opus-5-6"
 VERSUCHE = 3
@@ -82,7 +89,7 @@ def _windows_schutz(daten, sperren):
     if not funktion(
         ctypes.byref(ein), None, None, None, None, ohne_rueckfrage, ctypes.byref(aus)
     ):
-        raise OSError("Windows konnte den Schlüssel nicht ver- oder entschlüsseln.")
+        raise OSError(_("Windows could not encrypt or decrypt the key."))
     try:
         return ctypes.string_at(aus.daten, aus.laenge)
     finally:
@@ -151,23 +158,25 @@ def _fehlertext(code, daten):
     except (ValueError, KeyError, TypeError, AttributeError):
         meldung, art = "", None
     if code == 401:
-        text = "Der API-Schlüssel ist ungültig oder abgelaufen."
+        text = _("The API key is invalid or has expired.")
     elif code == 402 or "credit balance" in meldung:
         text = (
-            "Auf dem Konto ist kein Guthaben. Aufladen lässt es sich auf "
-            "platform.claude.com unter Billing."
+            _(
+                "There is no credit on the account. You can add some at platform.claude.com "
+                "under Billing."
+            )
         )
     elif art == "enforced_spend_limit_reached":
-        text = "Das monatliche Ausgabenlimit des Kontos ist erreicht."
+        text = _("The monthly spending limit of the account has been reached.")
     elif code == 429:
-        text = "Zu viele Anfragen in kurzer Zeit. Bitte etwas später noch einmal."
+        text = _("Too many requests in a short time. Please try again a little later.")
     elif code in (403, 404):
-        text = "Dieser Schlüssel darf das gewählte Modell nicht benutzen."
+        text = _("This key is not allowed to use the chosen model.")
     elif code >= 500:
-        text = "Claude ist gerade überlastet oder gestört. Bitte später noch einmal."
+        text = _("Claude is overloaded or disrupted right now. Please try again later.")
     else:
-        text = "Claude hat die Anfrage nicht angenommen (Fehler %s)." % code
-    return text + ("\n\nMeldung von Claude: " + meldung if meldung else "")
+        text = _("Claude did not accept the request (error %s).") % code
+    return text + (_("\n\nMessage from Claude: ") + meldung if meldung else "")
 
 
 def _oeffnen(anfrage, abbruch, oeffne, warte):
@@ -185,7 +194,7 @@ def _oeffnen(anfrage, abbruch, oeffne, warte):
                 pause = 2.0**versuch
             if not nochmal or versuch == VERSUCHE or pause > 60:
                 raise ClaudeFehler(_fehlertext(err.code, err.read())) from err
-        for _ in range(int(pause * 5)):
+        for _nr in range(int(pause * 5)):
             if abbruch():
                 raise Abgebrochen()
             warte(0.2)
@@ -226,13 +235,13 @@ def frage(text, schluessel, modell, abbruch=lambda: False, oeffne=_netz, warte=t
                 elif art == "error":
                     raise ClaudeFehler(_fehlertext(500, zeile[5:]))
     except (OSError, ValueError, KeyError) as err:
-        raise ClaudeFehler("Die Verbindung zu Claude ist gescheitert: %s" % err) from err
+        raise ClaudeFehler(_("The connection to Claude failed: %s") % err) from err
     if grund == "refusal":
-        raise ClaudeFehler("Claude hat die Auswertung dieses Artikels abgelehnt.")
+        raise ClaudeFehler(_("Claude declined to evaluate this article."))
     if not fertig or grund != "end_turn":
         raise ClaudeFehler(
-            "Die Antwort von Claude ist unvollständig (%s). Es wurde nichts übernommen."
-            % (grund or "Verbindung abgebrochen")
+            _("Claude's answer is incomplete (%s). Nothing was applied.")
+            % (grund or _("Connection lost"))
         )
     _name, preis_ein, preis_aus = MODELLE[modell]
     return "".join(teile), (ein * preis_ein + aus * preis_aus) / 1e6

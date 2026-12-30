@@ -1,9 +1,9 @@
-Gramplet Ereigniskarte – für Gramps 5.2, 6.0 und 6.1 – Version 0.30.0
+Gramplet Ereigniskarte – für Gramps 5.2, 6.0 und 6.1 – Version 0.31.0
 (Windows, Linux, macOS)
 
 Ordner:   Gramplet_Ereigniskarte
 Dateien:  gramplet_ereigniskarte.py      das Gramplet
-          ereigniskarte_sprache.py       Übersetzungen (16 Sprachen)
+          po, locale                       Übersetzungen (16 Sprachen)
           gramplet_ereigniskarte.gpr.py  Anmeldung bei Gramps
 In Gramps: Gramplet-Leiste > Rechtsklick > Gramplet hinzufügen > "Ereigniskarte"
 (früher Teil des Plugins "Gramps Modern")
@@ -32,7 +32,7 @@ Bedienung der Beziehungsansicht
 - Rechtsklick auf eine Karte: Menü
 - Doppelklick auf die Heiratsangabe: Familieneditor
 - gestrichelte Karten: Eltern, Partner oder Kind hinzufügen
-- rechte Spalte, Doppelklick:
+- Gramplet "Ereignisse und Quellen" (rechte Leiste), Doppelklick:
     Lebensereignis / vorderer Teil "Taufe · Pate" -> Ereigniseditor
     Name -> Personeneditor dieser Person (einfacher Klick: zur Mitte)
     Quelle -> Fundstelleneditor
@@ -58,8 +58,8 @@ werden, steht der Grund im Gramps-Protokoll.
 
 Wird beim ersten Öffnen der Beziehungsansicht "Modern" automatisch in die
 untere Leiste gesetzt. Falls die untere Leiste ausgeblendet ist:
-Menü Ansicht > Untere Leiste. Entfernt man das Gramplet später, kommt es
-nicht wieder (Merker: ereigniskarte_eingerichtet.txt im Plugin-Ordner).
+Menü Ansicht > Fußleiste. Entfernt man das Gramplet später, kommt es
+nicht wieder.
 Der Knopf "Alle Ereignisse zeigen" stellt die Karte wieder auf alle Orte ein.
 Die Karte zeigt alle Ereignisse der aktiven Person (Häkchen "Familie
 einbeziehen" für Partner und Kinder) mit Lebensweg-Linie. Klick auf einen

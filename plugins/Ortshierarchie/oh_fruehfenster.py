@@ -23,6 +23,7 @@ import html
 
 from gi.repository import Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gui.display import display_url
 from gramps.gui.utils import process_pending_events
 
@@ -34,6 +35,12 @@ import oh_stelle as stelle
 import oh_stufen as stufen
 import oh_vorschau as vorschau
 from oh_diagramm import Diagramm
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 GRENZE = kern.gov_tag("1806", False)  # Lücken, die davor beginnen, führen hierher
 WIKIPEDIA, SELBST, NEU, KLAEREN, EIGENE = 2, 3, 5, 6, 7
@@ -60,25 +67,27 @@ def _punkt(fen, place, plan):
         place.set_longitude(str(obj.lon))
         punkt = frueh.lage(place)
         if punkt:
-            return punkt, "Lage laut GOV."
-    plan.meldung.set_text("Suche die Lage in Wikipedia …")
+            return punkt, _("Location according to GOV.")
+    plan.meldung.set_text(_("Looking up the location in Wikipedia …"))
     process_pending_events()
     funde, eindeutig = fen.lagen(place)
     if funde and not eindeutig:
         nummer = fen._auswahl(
-            "Welcher Ort ist es?",
-            [("Artikel", 260), ("Beschreibung", 400), ("Breite", 80), ("Länge", 80)],
+            _("Which place is it?"),
+            [(_("Article"), 260), (_("Description"), 400), (_("Latitude", "field label"), 80), (_("Longitude", "field label"), 80)],
             [[t, text, "%.2f" % b, "%.2f" % l] for t, text, b, l in funde],
-            "Diesen nehmen",
+            _("Use this one"),
         )
         funde = [] if nummer is None else [funde[nummer]]
     if funde:
-        return funde[0][2:], "Lage laut Wikipedia-Artikel „%s“." % funde[0][0]
+        return funde[0][2:], _("Location according to the Wikipedia article “%s”.") % funde[0][0]
     # ersatzweise der nächste Oberort mit Koordinaten
     for handle in frueh.bezugsorte(db, fen.place)[0]:
         oben = kern.ort(db, handle)
         if frueh.lage(oben):
-            return frueh.lage(oben), "Ohne eigene Koordinaten, darum gilt die Lage von „%s“." % (
+            return frueh.lage(oben), _(
+                "Has no coordinates of its own, so the location of “%s” applies."
+            ) % (
                 oben.get_name().get_value()
             )
     return None, ""
@@ -94,7 +103,7 @@ def _suche_stufen(fen, plan):
         return gemerkt[fen.place]
 
     def melden(text):
-        plan.meldung.set_text("Suche Herrschaften und Ämter bei %s …" % text)
+        plan.meldung.set_text(_("Looking for dominions and offices near %s …") % text)
         process_pending_events()
 
     seiten = {s: fen.netz[s] for s in fen.seiten_zuerst if s in fen.netz}
@@ -107,18 +116,18 @@ def _suche_stufen(fen, plan):
 def _frage_stufe(eltern, ortsname, stufe=None):
     """Name und Jahre einer Herrschaft erfragen; Stufe oder None"""
     dialog = Gtk.Dialog(
-        title="Jahre ändern" if stufe else "Herrschaft oder Amt eintragen",
+        title=_("Change years") if stufe else _("Enter dominion or office"),
         transient_for=eltern, modal=True,
     )  # fmt: skip
-    dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-    dialog.add_button("Vorschlagen", Gtk.ResponseType.OK)
+    dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+    dialog.add_button(_("Suggest"), Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
     gitter = Gtk.Grid(row_spacing=8, column_spacing=8, border_width=12)
     felder = []
     for zeile, (text, wert, hinweis) in enumerate((
-        ("„%s“ gehörte zu:" % ortsname, stufe.name if stufe else "", "zum Beispiel Herrschaft Joslowitz"),
-        ("vom Jahr:", str(stufe.von or "") if stufe else "", "leer, wenn unbekannt"),
-        ("bis zum Jahr:", str(stufe.bis or "") if stufe else "", "leer, wenn unbekannt"),
+        (_("“%s” belonged to:") % ortsname, stufe.name if stufe else "", _("for example Herrschaft Joslowitz")),
+        (_("from the year:"), str(stufe.von or "") if stufe else "", _("empty if unknown")),
+        (_("to the year:"), str(stufe.bis or "") if stufe else "", _("empty if unknown")),
     )):  # fmt: skip
         feld = Gtk.Entry(text=wert, placeholder_text=hinweis, activates_default=True)
         feld.set_width_chars(36 if not zeile else 22)
@@ -134,18 +143,18 @@ def _frage_stufe(eltern, ortsname, stufe=None):
         while dialog.run() == Gtk.ResponseType.OK:
             name, von, bis = (" ".join(f.get_text().split()) for f in felder)
             if not name:
-                meldung.set_text("Bitte einen Namen eintragen.")
+                meldung.set_text(_("Please enter a name."))
             elif any(j and not (j.isdigit() and 1 <= int(j) <= stufen.LETZTES) for j in (von, bis)):
-                meldung.set_text("Bitte nur Jahreszahlen bis %d eintragen." % stufen.LETZTES)
+                meldung.set_text(_("Please enter only years up to %d.") % stufen.LETZTES)
             elif von and bis and int(von) > int(bis):
-                meldung.set_text("Das erste Jahr liegt nach dem letzten.")
+                meldung.set_text(_("The first year is after the last one."))
             else:
                 von, bis = int(von) if von else None, int(bis) if bis else None
                 if stufe is None:
                     return stufen.Stufe(name, von, bis, "", None)
                 if (von, bis) != (stufe.von, stufe.bis):
                     stufe.von, stufe.bis = von, bis
-                    stufe.hinweis = "Jahre von dir geändert."
+                    stufe.hinweis = _("Years changed by you.")
                 return stufe
         return None
     finally:
@@ -165,7 +174,7 @@ def zeige(fen, plan, rueckgaengig, spitze=None):
         if punkt and not spitze:
             zwischen = _suche_stufen(fen, plan)
     except kern.GovFehler as err:
-        punkt, herkunft, fehler = None, "", "Die Abfrage hat nicht geklappt: %s" % err
+        punkt, herkunft, fehler = None, "", _("The query did not work: %s") % err
     finally:
         fen.inhalt.set_sensitive(True)
         plan.meldung.set_text("")
@@ -173,10 +182,12 @@ def zeige(fen, plan, rueckgaengig, spitze=None):
         return  # Fenster oder Ort während der Abfrage gewechselt
     if punkt is None:
         fen._fehler(
-            "Lage unbekannt",
-            "Für die Geschichtskarte braucht der Ort Koordinaten (Breite und Länge). Trage "
-            "sie mit „Ort bearbeiten“ ein oder ordne den Ort im Reiter „Aus GOV aufbauen“ "
-            "zu. " + fehler,
+            _("Location unknown"),
+            _(
+                "The historical map needs coordinates (latitude and longitude) for the "
+                "place. Enter them with “Edit place” or assign the place on the “Build from "
+                "GOV” tab. "
+            ) + fehler,
         )
         return
     def bezug():
@@ -218,7 +229,7 @@ def zeige(fen, plan, rueckgaengig, spitze=None):
             oben = fen._waehle_ort()
             hindernis = oben and suche.eigener(oben.handle)
             if hindernis:
-                fen._fehler("Geht nicht", hindernis)
+                fen._fehler(_("Not possible"), hindernis)
         else:
             break
     if antwort == WIKIPEDIA:
@@ -226,15 +237,14 @@ def zeige(fen, plan, rueckgaengig, spitze=None):
         fen._netz_suchen(None)
     elif antwort == Gtk.ResponseType.OK:
         geaendert, neu = rueckgaengig.ausfuehren(
-            db, "Zeit vor 1806 bei %s" % kern.bezeichnung(suche.ort), suche.ausfuehren
+            db, _("Before 1806 for %s") % kern.bezeichnung(suche.ort), suche.ausfuehren
         )
         fen.auffrischen()
         plan.meldung.set_text(
-            "%d %s übernommen, %d %s neu angelegt. Zurück geht es mit „Rückgängig“ oben "
-            "rechts."
+            _("%d %s applied, %d %s created. You can go back with “Undo” at the top right.")
             % (
-                geaendert, "Eintrag" if geaendert == 1 else "Einträge",
-                neu, "Ort" if neu == 1 else "Orte",
+                geaendert, _("entry") if geaendert == 1 else _("entries"),
+                neu, _("place", "one") if neu == 1 else _("places"),
             )
             + _rest(db, suche, fen.place)
         )  # fmt: skip
@@ -246,12 +256,12 @@ def _rest(db, suche, wurzel):
     """Ein Satz zu den Lücken, die nach dem Übernehmen noch da sind"""
     offen = vorschau.luecken(db, wurzel, suche.handle)
     if not offen:
-        return " Die Hierarchie hat keine Lücken mehr."
+        return _(" The hierarchy has no more gaps.")
     text = ", ".join(
         "%s %s" % (kern.ort(db, l.ort).get_name().get_value(), l.zeit())
         for l in offen[:ZEILEN]
     )
-    return " Noch offen: %s%s." % (text, " …" if len(offen) > ZEILEN else "")
+    return _(" Still open: %s%s.") % (text, " …" if len(offen) > ZEILEN else "")
 
 
 def _lies_nach(fen, suche, orte, vorschlag, meldung):
@@ -283,15 +293,18 @@ def _passe_an(fen, dialog, bild):
 def _ohne_stufen(zwischen, name):
     """Was die Suche nach Herrschaften ergab, wenn es keinen Vorschlag gibt"""
     if zwischen.fehler:
-        return "Die Suche hat nicht ganz geklappt: %s" % " ".join(dict.fromkeys(zwischen.fehler))
+        return _("The search did not work completely: %s") % " ".join(dict.fromkeys(zwischen.fehler))
     if not zwischen.quellen:
-        return "In den Einstellungen ist keine Webseite zum Suchen angehakt."
+        return _("No website for searching is checked in the settings.")
     if zwischen.stufen:
-        return "Alles Gefundene steht schon in Gramps."
-    gelesen = ", ".join("„%s“" % a.titel for a in zwischen.gelesen[:3])
-    return "%s für „%s“ keine Herrschaft und kein Amt mit Jahr. Weißt du mehr, dann „%s“." % (
-        "Gelesen: %s. Dort steht" % gelesen if gelesen else "Die Webseiten nennen", name,
-        "Herrschaft selbst eintragen …",
+        return _("Everything found is already in Gramps.")
+    gelesen = ", ".join(_("“%s”") % a.titel for a in zwischen.gelesen[:3])
+    return _(
+        "%s no dominion and no administrative office with a year for “%s”. If you know more, "
+        "then use “%s”."
+    ) % (
+        _("Read: %s. There is") % gelesen if gelesen else _("On the websites there is"), name,
+        _("Enter dominion yourself …"),
     )  # fmt: skip
 
 
@@ -301,21 +314,21 @@ def baue(fen, suche, orte, herkunft, fein):
     zwischen = getattr(suche, "zwischen", None)
     suche.aendern = None
     dialog = Gtk.Dialog(
-        title="Zeit vor 1806 bei „%s“" % kern.ort(db, fen.place).get_name().get_value(),
+        title=_("Before 1806 for “%s”") % kern.ort(db, fen.place).get_name().get_value(),
         transient_for=fen.window, modal=True,
     )  # fmt: skip
-    dialog.add_button("In Wikipedia und Webseiten suchen", WIKIPEDIA)
+    dialog.add_button(_("Search Wikipedia and websites"), WIKIPEDIA)
     if zwischen is not None:
-        dialog.add_button("Herrschaft selbst eintragen …", EIGENE).set_tooltip_text(
-            "Wenn du aus einem Buch oder einer Urkunde weißt, wozu der Ort gehörte"
+        dialog.add_button(_("Enter dominion yourself …"), EIGENE).set_tooltip_text(
+            _("If you know from a book or a document what the place belonged to")
         )
     if suche.leer:
-        dialog.add_button("Oberort selbst wählen …", SELBST).set_tooltip_text(
-            "Für die Zeit ohne Angabe (%s) einen vorhandenen Ort aus Gramps setzen"
+        dialog.add_button(_("Choose enclosing place yourself …"), SELBST).set_tooltip_text(
+            _("Set an existing place from Gramps for the period without information (%s)")
             % lueckensuche.zeiten(suche.leer)
         )
-    dialog.add_button("Schließen", Gtk.ResponseType.CANCEL)
-    ok = dialog.add_button("Angehaktes übernehmen", Gtk.ResponseType.OK)
+    dialog.add_button(_("Close"), Gtk.ResponseType.CANCEL)
+    ok = dialog.add_button(_("Apply checked ones"), Gtk.ResponseType.OK)
     kopf, box, unten = fen._seite(), fen._seite(), fen._seite()
     kaesten = {}  # Vorschlag -> Kästchen in der Liste
 
@@ -328,40 +341,51 @@ def baue(fen, suche, orte, herkunft, fein):
         )
         box.pack_start(zeile, False, False, 4 if fett else 0)
 
-    absatz("Wozu gehörte der Ort bis zum Jahr %d?" % suche.letztes, True, box=kopf)
+    absatz(_("What did the place belong to until the year %d?") % suche.letztes, True, box=kopf)
     wahl = Gtk.ComboBoxText()
     for handle in orte:
         wahl.append(handle, kern.bezeichnung(kern.ort(db, handle)))
     wahl.set_active_id(suche.handle)
     wahl.set_tooltip_text(
-        "Bei einem Oberort wie „Mähren“ gelten die Einträge auch für alle anderen Orte darin."
+        _(
+            "For an enclosing place such as “Mähren” the entries also apply to all other "
+            "places in it."
+        )
     )
     wahl.connect("changed", lambda _w: dialog.response(NEU))
-    haken = Gtk.CheckButton(label="Auch kleinere Herrschaften innerhalb eines Reiches")
+    haken = Gtk.CheckButton(label=_("Also smaller dominions within a realm"))
     haken.set_active(fein)
     haken.set_tooltip_text(
-        "Zum Beispiel Königreich Böhmen im Heiligen Römischen Reich. Hier ist die Karte "
-        "deutlich ungenauer, bitte besonders gut prüfen."
+        _(
+            "For example the Kingdom of Bohemia in the Holy Roman Empire. The map is much "
+            "less accurate here, please check very carefully."
+        )
     )
     haken.connect("toggled", lambda _h: dialog.response(NEU))
-    kuerzen = Gtk.CheckButton(label="Lange Namen kürzen")
+    kuerzen = Gtk.CheckButton(label=_("Shorten long names"))
     kuerzen.set_active(namen.KUERZEN)
     kuerzen.set_tooltip_text(
-        "Neue Orte heißen dann „Kgr. Böhmen“ oder „HRR“. Der ausgeschriebene Name bleibt "
-        "als weiterer Name am Ort. Für vorhandene Orte gibt es „Namen kürzen …“ "
-        "im Reiter „Hierarchie prüfen“."
+        _(
+            "New places are then called “Kgr. Böhmen” or “HRR”. The full name is kept as an "
+            "additional name of the place. For existing places use “Shorten names …” on the "
+            "“Check hierarchy” tab."
+        )
     )
-    kopf.pack_start(fen._zeile(fen._text("Reiche eintragen bei:"), wahl, haken, kuerzen), False, False, 0)
+    kopf.pack_start(fen._zeile(fen._text(_("Enter realms at:")), wahl, haken, kuerzen), False, False, 0)
     absatz(
-        "Die Karte ist grob und enthält Fehler. Darum ist nichts vorab angehakt. Prüfe jeden "
-        "Vorschlag, bevor du ihn übernimmst. " + herkunft,
+        _(
+            "The map is coarse and contains errors. That is why nothing is checked in "
+            "advance. Check every suggestion before you apply it. "
+        ) + herkunft,
         klein=True, box=kopf,
     )  # fmt: skip
     pause = suche.unterbrochen(fen.place)
     if pause:
         absatz(
-            "Achtung: In der Zeit %s führt in Gramps kein Weg von „%s“ zu „%s“. Einträge "
-            "dort wirken dann nicht für deinen Ort."
+            _(
+                "Caution: In the period %s there is no path in Gramps from “%s” to “%s”. "
+                "Entries there then have no effect for your place."
+            )
             % (
                 lueckensuche.zeiten(pause),
                 kern.ort(db, fen.place).get_name().get_value(), suche.name,
@@ -371,7 +395,7 @@ def baue(fen, suche, orte, herkunft, fein):
 
     def zaehle():
         anzahl = len(suche.gewaehlt())
-        ok.set_label("Angehaktes übernehmen (%d)" % anzahl)
+        ok.set_label(_("Apply checked ones (%d)") % anzahl)
         ok.set_sensitive(anzahl > 0)
 
     # Lücken, an denen auch alle Vorschläge zusammen nichts ändern
@@ -390,13 +414,13 @@ def baue(fen, suche, orte, herkunft, fein):
         offen = vorschau.luecken(
             vorschau.probiere(suche, an), fen.place, suche.handle, fen.verwendung
         )
-        titel = "Abgleich mit deinen Daten (Bestand und Angehaktes, bis heute): "
+        titel = _("Comparison with your data (existing and checked, until today): ")
         if not offen:
-            text = "<b>%sKeine Lücke mehr.</b>" % titel
+            text = _("<b>%sNo gap left.</b>") % titel
         else:
             zeilen = vorschau.abgleich(suche, offen)
-            text = "<b>%snoch %d %s</b>\n<small>%s</small>" % (
-                titel, len(zeilen), "Lücke" if len(zeilen) == 1 else "Lücken",
+            text = _("<b>%s%d %s left</b>\n<small>%s</small>") % (
+                titel, len(zeilen), _("Gap") if len(zeilen) == 1 else _("gaps"),
                 "\n".join("• " + html.escape(z) for z in zeilen),
             )  # fmt: skip
         ergebnis.set_markup(text)
@@ -464,10 +488,10 @@ def baue(fen, suche, orte, herkunft, fein):
 
     dazwischen = [v for v in suche.vorschlaege if v.zwischen]
     dazwischen.sort(key=lambda v: (v.aktion.handle != fen.place, v.teil[0]))
-    gruppen = [("Herrschaften, Klöster und Ämter zwischen Ort und Land", dazwischen)]
+    gruppen = [(_("Dominions, monasteries and offices between place and country"), dazwischen)]
     for aendert, titel in (
-        (False, "Große Reiche: fehlt in Gramps"),
-        (True, "Große Reiche: anders als jetzt in Gramps"),
+        (False, _("Great realms: missing in Gramps")),
+        (True, _("Great realms: different from what is now in Gramps")),
     ):
         gruppen.append(
             (titel, [v for v in suche.vorschlaege if v.aendert == aendert and not v.zwischen])
@@ -477,9 +501,12 @@ def baue(fen, suche, orte, herkunft, fein):
             absatz(titel, True)
         if gruppe is dazwischen and gruppe:
             absatz(
-                "Gelesen in den Artikeln, der Satz steht dabei. Fehlt ein Jahr oder ist es nur "
-                "angenommen, kannst du es ändern. Hakst du mehrere für dieselbe Zeit an, gilt das "
-                "kleinere Gebiet, bei gleich großen das spätere.",
+                _(
+                    "Read in the articles, the sentence is shown with it. If a year is "
+                    "missing or only assumed, you can change it. If you check several for "
+                    "the same period, the smaller territory applies, or the later one if "
+                    "they are of equal size."
+                ),
                 klein=True,
             )
         elif gruppe is dazwischen and zwischen is not None:
@@ -506,15 +533,17 @@ def baue(fen, suche, orte, herkunft, fein):
                 fundstelle.set_margin_start(28)
                 fundstelle.set_no_show_all(True)  # erscheint erst nach dem Klick
                 knopf = fen._knopf(
-                    "Nachlesen",
+                    _("Read up"),
                     lambda _k, v=vorschlag, f=fundstelle: _lies_nach(fen, suche, orte, v, f),
-                    "Öffnet Wikipedia an der Stelle, an der etwas über den Ort oder diese "
-                    "Zeit steht. Der Browser markiert den Satz farbig",
+                    _(
+                        "Opens Wikipedia at the passage that says something about the place "
+                        "or this period. The browser highlights the sentence in color"
+                    ),
                 )
                 knopf.set_valign(Gtk.Align.START)
                 reihe.pack_start(knopf, False, False, 0)
             if vorschlag.stufe is not None:
-                knopf = fen._knopf("Jahre ändern …", lambda _k, v=vorschlag: aendere(v))
+                knopf = fen._knopf(_("Change years …"), lambda _k, v=vorschlag: aendere(v))
                 knopf.set_valign(Gtk.Align.START)
                 reihe.pack_start(knopf, False, False, 0)
             if vorschlag.unklar:
@@ -523,47 +552,53 @@ def baue(fen, suche, orte, herkunft, fein):
             if vorschlag.adresse:
                 box.pack_start(fundstelle, False, False, 0)
     if not any(not v.zwischen for v in suche.vorschlaege):
-        absatz("Die Karte hat hier keinen Vorschlag, der nicht schon in Gramps steht.")
+        absatz(_("The map has no suggestion here that is not already in Gramps."))
     if suche.stimmt:
         absatz(
-            "Stimmt schon mit Gramps überein: %s."
+            _("Already matches Gramps: %s.")
             % lueckensuche.zeiten(lueckensuche._vereint(suche.stimmt)),
             klein=True,
         )
     if suche.leer:
-        absatz("Ohne Angabe", True)
+        absatz(_("No information"), True)
         absatz(
-            "Für %s zeigt die Karte hier kein Reich. Oft lebten dort Stämme ohne festen "
-            "Staat, oder es ist nichts überliefert. Weißt du mehr, dann „Oberort selbst "
-            "wählen …“." % lueckensuche.zeiten(suche.leer)
+            _(
+                "For %s the map shows no realm here. Often tribes without a fixed state "
+                "lived there, or nothing has been handed down. If you know more, then "
+                "“Choose enclosing place yourself …”."
+            ) % lueckensuche.zeiten(suche.leer)
         )
     quelle = Gtk.Box(spacing=8)
     text = fen._text()
     text.set_max_width_chars(85)
     text.set_markup("<small>%s</small>" % html.escape(frueh.NENNUNG))
     quelle.pack_start(text, True, True, 0)
-    knopf = fen._knopf("Zur Quelle", lambda _k: display_url(frueh.ADRESSE))
+    knopf = fen._knopf(_("To the source"), lambda _k: display_url(frueh.ADRESSE))
     knopf.set_valign(Gtk.Align.START)
     quelle.pack_start(knopf, False, False, 0)
     legende = fen._text()
     legende.set_max_width_chars(110)
     legende.set_markup(
-        "<small>Grün: fehlt in Gramps. Blau: anders als jetzt in Gramps. Grau: steht schon "
-        "in Gramps. Orange: bitte klären. ⚠: besonders gut prüfen, die Erklärung erscheint "
-        "beim Daraufzeigen. Klick auf ein Kästchen wählt eine Zeit, Klick auf ein Gebiet "
-        "alle seine Zeiten.</small>"
+        _(
+            "<small>Green: missing in Gramps. Blue: different from what is now in Gramps. "
+            "Gray: already in Gramps. Orange: please clarify. ⚠: check very carefully, the "
+            "explanation appears when you point at it. Clicking a small box selects a "
+            "period, clicking a territory selects all its periods.</small>"
+        )
     )
     knoepfe = fen._zeile(
         fen._knopf(
-            "Alles Fehlende anhaken",
+            _("Check everything missing"),
             lambda _k: setze([v for v in suche.vorschlaege if not v.aendert and not v.zwischen], True),
-            "Hakt alle fehlenden Reiche an. Herrschaften und Ämter wählst du einzeln, weil du "
-            "dort den Satz und die Jahre prüfen solltest",
+            _(
+                "Checks all missing realms. Dominions and offices are chosen one by one, "
+                "because you should check the sentence and the years there"
+            ),
         ),
-        fen._knopf("Nichts anhaken", lambda _k: setze(suche.vorschlaege, False)),
+        fen._knopf(_("Check nothing"), lambda _k: setze(suche.vorschlaege, False)),
     )
     for text, tun in (
-        ("Alles zeigen", lambda _k: bild.alles_zeigen()),
+        (_("Show all", "button"), lambda _k: bild.alles_zeigen()),
         ("+", lambda _k: bild.vergroessern(1.2)),
         ("−", lambda _k: bild.vergroessern(1 / 1.2)),
     ):
@@ -578,8 +613,8 @@ def baue(fen, suche, orte, herkunft, fein):
     rahmen.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     rahmen.add(box)
     buch = Gtk.Notebook()
-    buch.append_page(seite, Gtk.Label(label="Flussdiagramm"))
-    buch.append_page(rahmen, Gtk.Label(label="Liste mit Erklärungen"))
+    buch.append_page(seite, Gtk.Label(label=_("Flowchart")))
+    buch.append_page(rahmen, Gtk.Label(label=_("List with explanations")))
     # feste Höhe: sonst verschiebt sich beim Anhaken das Diagramm unter der Maus
     ergebnis.set_valign(Gtk.Align.START)
     platz = Gtk.ScrolledWindow()

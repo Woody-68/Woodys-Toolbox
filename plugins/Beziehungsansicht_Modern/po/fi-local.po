@@ -1,0 +1,688 @@
+# Beziehungsansicht_Modern for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Beziehungsansicht_Modern\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fi\n"
+
+#: beziehungsansicht_info.py
+msgid "Version"
+msgstr "Versio"
+
+#: beziehungsansicht_info.py
+msgid "Files dated"
+msgstr "Tiedostojen päiväys"
+
+#: beziehungsansicht_info.py
+msgid "Authors"
+msgstr "Tekijät"
+
+#: beziehungsansicht_info.py
+msgid "License"
+msgstr "Lisenssi"
+
+#: beziehungsansicht_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versio 2 tai uudempi"
+
+#: beziehungsansicht_info.py
+msgid "Folder"
+msgstr "Kansio"
+
+#: beziehungsansicht_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Tiedosto %s puuttuu."
+
+#: beziehungsansicht_info.py
+msgid "Close"
+msgstr "Sulje"
+
+#: beziehungsansicht_info.py
+msgid "License text …"
+msgstr "Lisenssiteksti …"
+
+#: beziehungsansicht_info.py
+msgid "Manual …"
+msgstr "Ohje …"
+
+#: beziehungsansicht_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tämä liitännäinen on vapaa ohjelma: saat käyttää, jakaa ja muuttaa sitä. Sillä ei ole mitään takuuta."
+
+#: beziehungsansicht_info.py
+msgid "About …"
+msgstr "Tietoja …"
+
+#: beziehungsansicht_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Näytä tämän liitännäisen versio, tekijät ja lisenssi"
+
+#: beziehungsansicht_kugel.py
+#, python-format
+msgid "%d more not shown"
+msgstr "%d lisää ei näytetä"
+
+#: beziehungsansicht_leiste.py beziehungsansicht_modern.py
+msgid "No active person selected."
+msgstr "Aktiivista henkilöä ei ole valittu."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship view in three styles: cards (grandparents, parents, family, children), network and a rotatable sphere with all connections. Events, godparents and sources on the right."
+msgstr "Suhdenäkymä kolmessa muodossa: kortit (isovanhemmat, vanhemmat, perhe, lapset), verkosto ja pyöritettävä pallo kaikkine yhteyksineen. Oikealla tapahtumat, kummit, lähteet."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Relationship network and rotatable relationship sphere around the active person."
+msgstr "Suhdeverkosto ja pyöritettävä suhdepallo aktiivisen henkilön ympärillä."
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Events and sources"
+msgstr "Tapahtumat ja lähteet"
+
+#: beziehungsansicht_modern.gpr.py
+msgid "Life events, godparents and witnesses, other names, attributes, associations and sources of the active person. Part of Modern view."
+msgstr "Aktiivisen henkilön elämäntapahtumat, kummit ja todistajat, muut nimet, määritteet, yhteydet ja lähteet. Osa Modern view -näkymää."
+
+#: beziehungsansicht_modern.py
+msgid "Parish register page"
+msgstr "Kirkonkirjan sivu"
+
+#: beziehungsansicht_modern.py
+msgid "Fit"
+msgstr "Sovita"
+
+#: beziehungsansicht_modern.py
+msgid "Open with default application"
+msgstr "Avaa oletusohjelmalla"
+
+#: beziehungsansicht_modern.py
+msgid "image cannot be loaded"
+msgstr "kuvaa ei voi ladata"
+
+#: beziehungsansicht_modern.py
+msgid "not an image: open with default application"
+msgstr "ei kuva: avaa oletusohjelmalla"
+
+#: beziehungsansicht_modern.py
+msgid "Modern Relationships"
+msgstr "Modernit suhteet"
+
+#: beziehungsansicht_modern.py
+msgid "Close (Esc)"
+msgstr "Sulje (Esc)"
+
+#: beziehungsansicht_modern.py
+msgid "Close full screen and show it in Gramps again"
+msgstr "Sulje koko näyttö ja näytä taas Grampsissa"
+
+#: beziehungsansicht_modern.py
+msgid "Show full screen when opening"
+msgstr "Näytä koko näytöllä avattaessa"
+
+#: beziehungsansicht_modern.py
+msgid "Show the network and Sphere on the whole screen right away when the view opens"
+msgstr "Näytä verkko ja Sphere heti koko näytöllä, kun näkymä avataan"
+
+#: beziehungsansicht_modern.py
+msgid "Full screen"
+msgstr "Koko näyttö"
+
+#: beziehungsansicht_modern.py
+msgid "Show on the whole screen (Esc closes, + and − change the size)"
+msgstr "Näytä koko näytöllä (Esc sulkee, + ja − muuttavat kokoa)"
+
+#: beziehungsansicht_modern.py
+msgid "The picture is open in full screen."
+msgstr "Kuva on auki koko näytöllä."
+
+#: beziehungsansicht_modern.py
+msgid "Show here again"
+msgstr "Näytä taas tässä"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Lisää vanhemmat"
+
+#: beziehungsansicht_modern.py
+msgid "unknown"
+msgstr "tuntematon"
+
+#: beziehungsansicht_modern.py
+msgid "Grandparents"
+msgstr "Isovanhemmat"
+
+#: beziehungsansicht_modern.py
+msgid "Parents"
+msgstr "Vanhemmat"
+
+#: beziehungsansicht_modern.py
+msgid "Other parents"
+msgstr "Muut vanhemmat"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings:"
+msgstr "Sisarukset:"
+
+#: beziehungsansicht_modern.py
+msgid "Family"
+msgstr "Perhe"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add partner"
+msgstr "+ Lisää puoliso"
+
+#: beziehungsansicht_modern.py
+msgid "+ Child"
+msgstr "+ Lapsi"
+
+#: beziehungsansicht_modern.py
+msgid "Cards"
+msgstr "Kortit"
+
+#: beziehungsansicht_modern.py
+msgid "View 1: family as cards"
+msgstr "Näkymä 1: perhe kortteina"
+
+#: beziehungsansicht_modern.py
+msgid "Network"
+msgstr "Verkosto"
+
+#: beziehungsansicht_modern.py
+msgid "View 2: relationship network around the person"
+msgstr "Näkymä 2: suhdeverkosto henkilön ympärillä"
+
+#: beziehungsansicht_modern.py
+msgid "View 3: relationship sphere – drag with the mouse button to rotate"
+msgstr "Näkymä 3: suhdepallo – pyöritä hiiren painike pohjassa"
+
+#: beziehungsansicht_modern.py
+msgid "Small"
+msgstr "Pieni"
+
+#: beziehungsansicht_modern.py
+msgid "Medium"
+msgstr "Keskikoko"
+
+#: beziehungsansicht_modern.py
+msgid "Large"
+msgstr "Suuri"
+
+#: beziehungsansicht_modern.py
+msgid "Font and box size"
+msgstr "Tekstin ja laatikoiden koko"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more siblings"
+msgstr "%d sisarusta lisää"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more ancestors"
+msgstr "%d esivanhempaa lisää"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more descendants"
+msgstr "%d jälkeläistä lisää"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%d more connections"
+msgstr "%d yhteyttä lisää"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Marriage"
+msgstr "Avioliitto"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest"
+msgstr "Kummit, todistajat, pappi"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Associations"
+msgstr "Liitokset"
+
+#: beziehungsansicht_modern.py
+msgid "“Godparent → Baptism” = the active person was godparent at this person's event"
+msgstr "”Kummi → Kaste” = aktiivinen henkilö oli tämän henkilön kummi"
+
+#: beziehungsansicht_modern.py
+msgid "Levels"
+msgstr "Tasot"
+
+#: beziehungsansicht_modern.py
+msgid "How many levels of connections the sphere shows (3 in front, the rest behind)"
+msgstr "Kuinka monta yhteystasoa pallo näyttää (3 edessä, loput takana)"
+
+#: beziehungsansicht_modern.py
+msgid "Back"
+msgstr "Takaisin"
+
+#: beziehungsansicht_modern.py
+msgid "Back to the previous main person of the sphere"
+msgstr "Takaisin pallon edelliseen päähenkilöön"
+
+#: beziehungsansicht_modern.py
+msgid "Realign"
+msgstr "Kohdista"
+
+#: beziehungsansicht_modern.py
+msgid "Turn the sphere back to the person"
+msgstr "Käännä pallo takaisin henkilöön"
+
+#: beziehungsansicht_modern.py
+msgid "Simple"
+msgstr "Yksinkertainen"
+
+#: beziehungsansicht_modern.py
+msgid "Simple display for less powerful PCs: no grid, blur or photos. While rotating, the sphere switches to it automatically if needed."
+msgstr "Yksinkertainen näkymä heikommille tietokoneille: ilman ruudukkoa, sumennusta ja kuvia. Pyöritettäessä pallo vaihtaa siihen tarvittaessa itse."
+
+#: beziehungsansicht_modern.py
+msgid "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · Double-click: edit · Wheel: size"
+msgstr "Vedä: pyöritä palloa · Päästä irti: etummainen henkilö lukittuu · Napsautus: henkilö eteen · Kaksoisnapsautus: muokkaa · Rulla: koko"
+
+#: beziehungsansicht_modern.py
+msgid "Keys + − 0, Esc closes"
+msgstr "Näppäimet + − 0, Esc sulkee"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents, witnesses, priest, associations"
+msgstr "Kummit, todistajat, pappi, liitokset"
+
+#: beziehungsansicht_modern.py
+msgid "Mother"
+msgstr "Äiti"
+
+#: beziehungsansicht_modern.py
+msgid "Father"
+msgstr "Isä"
+
+#: beziehungsansicht_modern.py
+msgid "Uncle"
+msgstr "Setä/eno"
+
+#: beziehungsansicht_modern.py
+msgid "Aunt"
+msgstr "Täti"
+
+#: beziehungsansicht_modern.py
+msgid "Nephew"
+msgstr "Veljenpoika/sisarenpoika"
+
+#: beziehungsansicht_modern.py
+msgid "Niece"
+msgstr "Veljentytär/sisarentytär"
+
+#: beziehungsansicht_modern.py
+msgid "Father-in-law"
+msgstr "Appi"
+
+#: beziehungsansicht_modern.py
+msgid "Mother-in-law"
+msgstr "Anoppi"
+
+#: beziehungsansicht_modern.py
+msgid "Son-in-law"
+msgstr "Vävy"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter-in-law"
+msgstr "Miniä"
+
+#: beziehungsansicht_modern.py
+msgid "Brother-in-law"
+msgstr "Lanko"
+
+#: beziehungsansicht_modern.py
+msgid "Sister-in-law"
+msgstr "Käly"
+
+#: beziehungsansicht_modern.py
+msgid "Cousin"
+msgstr "Serkku"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Cousin"
+msgstr "Serkku"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "%s of %s"
+msgstr "%s: %s"
+
+#: beziehungsansicht_modern.py
+msgid "active person"
+msgstr "aktiivinen henkilö"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestors"
+msgstr "Esivanhemmat"
+
+#: beziehungsansicht_modern.py
+msgid "Descendants"
+msgstr "Jälkeläiset"
+
+#: beziehungsansicht_modern.py
+msgid "Number of generations shown in the network (at most 10)"
+msgstr "Verkostossa näytettävien sukupolvien määrä (enintään 10)"
+
+#: beziehungsansicht_modern.py
+msgid "Automatically fit the network to the visible area"
+msgstr "Sovita verkosto automaattisesti näkyvään alueeseen"
+
+#: beziehungsansicht_modern.py
+msgid "Reset size to 100 %"
+msgstr "Palauta koko 100 %:iin"
+
+#: beziehungsansicht_modern.py
+msgid "Mouse wheel: change size · drag with mouse button: move"
+msgstr "Hiiren rulla: muuta kokoa · vedä hiiren painikkeella: siirrä"
+
+#: beziehungsansicht_modern.py
+msgid "Choose which links the network and Sphere show"
+msgstr "Valitse, mitkä yhteydet verkko ja Sphere näyttävät"
+
+#: beziehungsansicht_modern.py
+msgid "Links"
+msgstr "Yhteydet"
+
+#: beziehungsansicht_modern.py
+msgid "Siblings"
+msgstr "Sisarukset"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide brothers and sisters"
+msgstr "Näytä tai piilota veljet ja sisaret"
+
+#: beziehungsansicht_modern.py
+msgid "Godparents"
+msgstr "Kummit"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide godparents (in both directions)"
+msgstr "Näytä tai piilota kummit (molempiin suuntiin)"
+
+#: beziehungsansicht_modern.py
+msgid "Witnesses"
+msgstr "Todistajat"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide marriage witnesses and other witnesses"
+msgstr "Näytä tai piilota vihkitodistajat ja muut todistajat"
+
+#: beziehungsansicht_modern.py
+msgid "Others"
+msgstr "Muut"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide priest, midwife, other roles and associations"
+msgstr "Näytä tai piilota pappi, kätilö, muut roolit ja liitokset"
+
+#: beziehungsansicht_modern.py
+msgid "Grandfather"
+msgstr "Isoisä"
+
+#: beziehungsansicht_modern.py
+msgid "Grandmother"
+msgstr "Isoäiti"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandfather"
+msgstr "Isoisoisä"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandmother"
+msgstr "Isoisoäiti"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandfather"
+msgstr "Isoisoisoisä"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandmother"
+msgstr "Isoisoisoäiti"
+
+#: beziehungsansicht_modern.py
+msgid "Ancestor"
+msgstr "Esi-isä"
+
+#: beziehungsansicht_modern.py
+msgctxt "female"
+msgid "Ancestor"
+msgstr "Esiäiti"
+
+#: beziehungsansicht_modern.py
+msgid "Grandson"
+msgstr "Lapsenlapsi"
+
+#: beziehungsansicht_modern.py
+msgid "Granddaughter"
+msgstr "Lapsenlapsi"
+
+#: beziehungsansicht_modern.py
+msgid "Great-grandson"
+msgstr "Lapsenlapsenlapsi"
+
+#: beziehungsansicht_modern.py
+msgid "Great-granddaughter"
+msgstr "Lapsenlapsenlapsi"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-grandson"
+msgstr "Lapsenlapsenlapsenlapsi"
+
+#: beziehungsansicht_modern.py
+msgid "2x great-granddaughter"
+msgstr "Lapsenlapsenlapsenlapsi"
+
+#: beziehungsansicht_modern.py
+msgid "Descendant"
+msgstr "Jälkeläinen"
+
+#: beziehungsansicht_modern.py
+msgid "associated"
+msgstr "liitetty"
+
+#: beziehungsansicht_modern.py
+msgid "Sister"
+msgstr "Sisar"
+
+#: beziehungsansicht_modern.py
+msgid "Brother"
+msgstr "Veli"
+
+#: beziehungsansicht_modern.py
+msgid "Sibling"
+msgstr "Sisarus"
+
+#: beziehungsansicht_modern.py
+msgid "Daughter"
+msgstr "Tytär"
+
+#: beziehungsansicht_modern.py
+msgid "Son"
+msgstr "Poika"
+
+#: beziehungsansicht_modern.py
+msgid "Child"
+msgstr "Lapsi"
+
+#: beziehungsansicht_modern.py
+msgid "Wife"
+msgstr "Vaimo"
+
+#: beziehungsansicht_modern.py
+msgid "Husband"
+msgstr "Aviomies"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Partner"
+msgstr "Puoliso"
+
+#: beziehungsansicht_modern.py
+msgid "Life events"
+msgstr "Elämäntapahtumat"
+
+#: beziehungsansicht_modern.py
+msgid "Participants in own events"
+msgstr "Osalliset omissa tapahtumissa"
+
+#: beziehungsansicht_modern.py
+msgid "Involved in events of others"
+msgstr "Osallisena muiden tapahtumissa"
+
+#: beziehungsansicht_modern.py
+msgctxt "relationship view"
+msgid "Other names"
+msgstr "Muut nimet"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Names tab)"
+msgstr "Kaksoisnapsautus: muokkaa henkilöä (välilehti Nimet)"
+
+#: beziehungsansicht_modern.py
+msgid "Attributes"
+msgstr "Ominaisuudet"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Attributes tab)"
+msgstr "Kaksoisnapsautus: muokkaa henkilöä (välilehti Ominaisuudet)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit person (Associations tab)"
+msgstr "Kaksoisnapsautus: muokkaa henkilöä (välilehti Liitokset)"
+
+#: beziehungsansicht_modern.py
+msgid "Associated by others"
+msgstr "Muiden liittämä"
+
+#: beziehungsansicht_modern.py
+msgid "Sources"
+msgstr "Lähteet"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit citation"
+msgstr "Kaksoisnapsautus: muokkaa lähdeviitettä"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Notes %d"
+msgstr "Muistiinpanot %d"
+
+#: beziehungsansicht_modern.py
+msgid "Notes"
+msgstr "Lisätiedot"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Media %d"
+msgstr "Media %d"
+
+#: beziehungsansicht_modern.py
+msgid "Gallery"
+msgstr "Galleria"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Citations %d"
+msgstr "Lähdeviitteet %d"
+
+#: beziehungsansicht_modern.py
+msgid "Source Citations"
+msgstr "Lähdeviitteet"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Double-click: edit person (%s tab)"
+msgstr "Kaksoisnapsautus: muokkaa henkilöä (välilehti %s)"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit event"
+msgstr "Kaksoisnapsautus: muokkaa tapahtumaa"
+
+#: beziehungsansicht_modern.py
+msgid "Show parish register page"
+msgstr "Näytä kirkonkirjan sivu"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "and %d more – click to show all"
+msgstr "ja %d lisää – napsauta nähdäksesi kaikki"
+
+#: beziehungsansicht_modern.py
+msgid "Click: show all entries"
+msgstr "Napsautus: näytä kaikki merkinnät"
+
+#: beziehungsansicht_modern.py
+msgid "Source"
+msgstr "Lähde"
+
+#: beziehungsansicht_modern.py
+msgid "Double-click: edit family"
+msgstr "Kaksoisnapsautus: muokkaa perhettä"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit"
+msgstr "Napsautus: keskelle · Kaksoisnapsautus: muokkaa"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Napsautus: keskelle · Kaksoisnapsautus: muokkaa henkilöä"
+
+#: beziehungsansicht_modern.py
+msgid "Edit person …"
+msgstr "Muokkaa henkilöä …"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections of this person …"
+msgstr "Tämän henkilön kummiyhteydet …"
+
+#: beziehungsansicht_modern.py
+msgid "This person was never a godparent or witness"
+msgstr "Henkilö ei ollut koskaan kummi tai todistaja"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center (active person)"
+msgstr "Keskelle (aktiivinen henkilö)"
+
+#: beziehungsansicht_modern.py
+msgid "Godparent connections"
+msgstr "Kummiyhteydet"
+
+#: beziehungsansicht_modern.py
+msgid "The tool “Godparent connections” is not installed. It is part of Woodys-Toolbox (folder Werkzeug_Patenverbindungen)."
+msgstr "Työkalua ”Kummiyhteydet” ei ole asennettu. Se kuuluu Woodys-Toolboxiin (kansio Werkzeug_Patenverbindungen)."
+
+#: beziehungsansicht_modern.py
+msgid "Network diagram"
+msgstr "Verkostokaavio"
+
+#: beziehungsansicht_modern.py
+msgid "Show in Gramps"
+msgstr "Näytä Grampsissa"
+
+#: beziehungsansicht_modern.py
+msgid "Switch to the relationship view and show this person's network there"
+msgstr "Siirry suhdenäkymään ja näytä tämän henkilön verkosto siellä"
+
+#: beziehungsansicht_modern.py
+msgid "Move to center"
+msgstr "Keskelle"
+
+#: beziehungsansicht_referenzen.py
+msgid "Open network diagram"
+msgstr "Avaa verkostokaavio"
+
+#: beziehungsansicht_referenzen.py
+#, python-format
+msgid "Open network diagram of %s"
+msgstr "Avaa verkostokaavio: %s"

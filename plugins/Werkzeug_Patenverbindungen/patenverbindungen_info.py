@@ -33,7 +33,13 @@ import time
 
 from gi.repository import Gtk, Pango
 
-from patenverbindungen_sprache import _
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
 
 LOG = logging.getLogger(".woodys_toolbox_info")
 ORDNER = os.path.dirname(os.path.abspath(__file__))
@@ -93,10 +99,10 @@ def angaben(plugin_id):
     authors = getattr(data, "authors", None) or ["Stefan Fleischmann", "Claude (Anthropic)"]
     return str(name), str(getattr(data, "description", None) or ""), [
         (_("Version"), str(version)),
-        (_("Dateien vom"), _dateistand()),
-        (_("Autoren"), ", ".join(str(a) for a in authors)),
-        (_("Lizenz"), _("GNU General Public License (GPL), Version 2 oder später")),
-        (_("Ordner"), ORDNER),
+        (_("Files dated"), _dateistand()),
+        (_("Authors"), ", ".join(str(a) for a in authors)),
+        (_("License"), _("GNU General Public License (GPL), version 2 or later")),
+        (_("Folder"), ORDNER),
         ("Gramps", _gramps_version()),
     ]
 
@@ -105,10 +111,10 @@ def _zeige_text(parent, title, name):
     """Lizenztext oder Anleitung zum Lesen."""
     text = lies(name)
     if text is None:
-        text = _("Die Datei %s fehlt.") % name
+        text = _("The file %s is missing.") % name
     dialog = Gtk.Dialog(title=title, transient_for=parent, modal=True)
     dialog.set_default_size(760, 560)
-    dialog.add_button(_("Schließen"), Gtk.ResponseType.CLOSE)
+    dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
     view = Gtk.TextView()
     view.set_editable(False)
     view.set_cursor_visible(False)
@@ -124,14 +130,23 @@ def _zeige_text(parent, title, name):
     dialog.destroy()
 
 
+def _anleitung():
+    """Datei mit der Anleitung: deutsch LIESMICH.txt, sonst die englische README.md."""
+    deutsch = str(getattr(glocale, "lang", "") or "").startswith("de")
+    for name in ("LIESMICH.txt", "README.md") if deutsch else ("README.md", "LIESMICH.txt"):
+        if os.path.exists(os.path.join(ORDNER, name)):
+            return name
+    return None
+
+
 def baue_info(parent, plugin_id):
     """Das Info-Fenster, noch nicht angezeigt."""
     name, description, rows = angaben(plugin_id)
     dialog = Gtk.Dialog(title=name, transient_for=parent, modal=True)
-    dialog.add_button(_("Lizenztext …"), 1)
-    if os.path.exists(os.path.join(ORDNER, "LIESMICH.txt")):
-        dialog.add_button(_("Anleitung …"), 2)
-    dialog.add_button(_("Schließen"), Gtk.ResponseType.CLOSE)
+    dialog.add_button(_("License text …"), 1)
+    if _anleitung():
+        dialog.add_button(_("Manual …"), 2)
+    dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
     dialog.set_default_response(Gtk.ResponseType.CLOSE)
     area = dialog.get_content_area()
     area.set_border_width(14)
@@ -160,8 +175,7 @@ def baue_info(parent, plugin_id):
         grid.attach(shown, 1, line, 1, 1)
     area.pack_start(grid, False, False, 0)
     area.pack_start(label(_(
-        "Dieses Plugin ist freie Software: Sie dürfen es benutzen, weitergeben und verändern. "
-        "Es kommt ohne jede Gewährleistung.")), False, False, 0)
+        "This plugin is free software: you may use, share and change it. It comes without any warranty.")), False, False, 0)
     return dialog
 
 
@@ -173,9 +187,9 @@ def zeige_info(parent, plugin_id):
         while True:
             answer = dialog.run()
             if answer == 1:
-                _zeige_text(dialog, _("Lizenz"), "COPYING")
+                _zeige_text(dialog, _("License"), "COPYING")
             elif answer == 2:
-                _zeige_text(dialog, dialog.get_title(), "LIESMICH.txt")
+                _zeige_text(dialog, dialog.get_title(), _anleitung())
             else:
                 break
     finally:
@@ -184,8 +198,8 @@ def zeige_info(parent, plugin_id):
 
 def info_knopf(parent, plugin_id):
     """Knopf „Info …“. parent: Fenster oder Funktion, die es liefert."""
-    button = Gtk.Button(label=_("Info …"))
-    button.set_tooltip_text(_("Version, Autoren und Lizenz dieses Plugins anzeigen"))
+    button = Gtk.Button(label=_("About …"))
+    button.set_tooltip_text(_("Show version, authors and license of this plugin"))
     button.set_valign(Gtk.Align.CENTER)
     button.connect("clicked", lambda _b: zeige_info(parent() if callable(parent) else parent, plugin_id))
     return button

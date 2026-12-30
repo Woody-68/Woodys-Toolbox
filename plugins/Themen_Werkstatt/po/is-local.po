@@ -1,0 +1,672 @@
+# Themen_Werkstatt for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Themen_Werkstatt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: is\n"
+
+#: themen_werkstatt.gpr.py
+msgid "Theme workshop (automatic)"
+msgstr "Þemasmiðja (sjálfvirkni)"
+
+#: themen_werkstatt.gpr.py
+msgid "Applies the theme's default font when switching themes and optionally switches light/dark following the operating system or the time of day."
+msgstr "Notar sjálfgefið letur þemans þegar skipt er um þema og skiptir ef vill milli ljóss og dökks eftir stýrikerfi eða tíma dags."
+
+#: themen_werkstatt.gpr.py themen_werkstatt.py
+msgid "Theme workshop"
+msgstr "Þemasmiðja"
+
+#: themen_werkstatt.gpr.py
+msgid "Choose themes with preview, build your own theme, light/dark automatic, adapt tag colours, icons matching the theme."
+msgstr "Veldu þemu með forskoðun, búðu til eigið þema, ljóst/dökkt sjálfkrafa, lagaðu liti merkja, tákn í samræmi við þemað."
+
+#: themen_werkstatt.py
+msgid "Modern GTK 3 theme for Gramps based on Adwaita"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sunset: menu bar and selection fade from orange through pink to violet"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sepia like an archive room by lamplight, golden accent"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Red, blue, yellow and bold black lines, no rounded corners – form follows function"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Technical drawing: white grid on blue, dashed lines; light: graph paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Ivory with burgundy red, classic book typeface, slightly larger"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Plain, small font, tight rows – many people at a glance"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Maximum contrast, yellow selection, large clear font – especially easy to read"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Copper and printing ink, double lines like the frame of an old engraving"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft violet and rosé, gentle rounded shapes"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Night blue with a turquoise accent, modern narrow font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Cool white and ice blue, clear sans-serif font, plenty of space"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Deep sea: turquoise over dark teal, wave gradients, very round shapes; light: lagoon"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Warm parchment with brown ink – like an old parish register"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Northern lights: green and violet shimmer across the night sky; light: morning sky"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bridge of a spaceship: rounded control panels in amber and lilac on night blue; light: day shift"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft shadows instead of lines: buttons stand out, fields are pressed in (neumorphism)"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Fantasy chronicle: parchment, forest green and gold, ornate double frames; dark: elven forest at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Japanese calm: white and cherry blossom pink, fine lines, plenty of room; dark: cherry blossom at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neutral graphite grey with an orange accent, sober and high in contrast"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Space saga: starry sky, golden yellow lettering and laser red; light: desert planet in sunlight"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neon of the 80s: pink and cyan glow on midnight violet; light: vaporwave pastel"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Green phosphor on black like an old mainframe; light: green-striped continuous paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Moss green and wood, friendly rounded font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bookmark"
+msgstr "Bókamerki"
+
+#: themen_werkstatt.py
+msgctxt "map or chart"
+msgid "Zoom"
+msgstr "Aðdráttur"
+
+#: themen_werkstatt.py
+msgid "List"
+msgstr "Listi"
+
+#: themen_werkstatt.py
+msgid "List, grouped"
+msgstr "Listi, flokkaður"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Merge"
+msgstr "Sameina"
+
+#: themen_werkstatt.py
+msgid "Not private"
+msgstr "Ekki einkamál"
+
+#: themen_werkstatt.py
+msgid "Font"
+msgstr "Leturgerð"
+
+#: themen_werkstatt.py
+msgctxt "zoom"
+msgid "Show all"
+msgstr "Sýna allt"
+
+#: themen_werkstatt.py
+msgid "Full width"
+msgstr "Full breidd"
+
+#: themen_werkstatt.py
+msgid "Map pin"
+msgstr "Kortapinni"
+
+#: themen_werkstatt.py
+msgid "Copy"
+msgstr "Afrita"
+
+#: themen_werkstatt.py
+msgid "Paste"
+msgstr "Líma"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Search"
+msgstr "Leita"
+
+#: themen_werkstatt.py
+msgid "Back"
+msgstr "Til baka"
+
+#: themen_werkstatt.py
+msgid "Up"
+msgstr "Upp"
+
+#: themen_werkstatt.py
+msgid "Down"
+msgstr "Niður"
+
+#: themen_werkstatt.py
+msgid "New"
+msgstr "Nýtt"
+
+#: themen_werkstatt.py
+msgid "Open"
+msgstr "Opna"
+
+#: themen_werkstatt.py
+msgid "Save"
+msgstr "Vista"
+
+#: themen_werkstatt.py
+msgid "Print"
+msgstr "Prenta"
+
+#: themen_werkstatt.py
+msgid "Information"
+msgstr "Upplýsingar"
+
+#: themen_werkstatt.py
+msgid "Question"
+msgstr "Spurning"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Key"
+msgstr "Lykill"
+
+#: themen_werkstatt.py
+msgid "light variant"
+msgstr "ljós útgáfa"
+
+#: themen_werkstatt.py
+msgid "dark variant"
+msgstr "dökk útgáfa"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours to theme"
+msgstr "Laga liti merkja að þema"
+
+#: themen_werkstatt.py
+msgid "Restore tag colours"
+msgstr "Endurheimta liti merkja"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Family Trees"
+msgstr "Ættartré"
+
+#: themen_werkstatt.py
+msgid "Edit"
+msgstr "Breyta"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "View"
+msgstr "Skoða"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Help"
+msgstr "Hjálp"
+
+#: themen_werkstatt.py
+msgid "People"
+msgstr "Einstaklingar"
+
+#: themen_werkstatt.py
+msgid "Relationships"
+msgstr "Tengsl"
+
+#: themen_werkstatt.py
+msgid "Families"
+msgstr "Fjölskyldur"
+
+#: themen_werkstatt.py
+msgid "Charts"
+msgstr "Gröf"
+
+#: themen_werkstatt.py
+msgid "Events"
+msgstr "Atburðir"
+
+#: themen_werkstatt.py
+msgid "Name"
+msgstr "Nafn"
+
+#: themen_werkstatt.py
+msgid "Birth date"
+msgstr "Fæðingardagur"
+
+#: themen_werkstatt.py
+msgid "Notes"
+msgstr "Athugasemdir"
+
+#: themen_werkstatt.py
+msgid "Baptism"
+msgstr "Skírn"
+
+#: themen_werkstatt.py
+msgid "Themes"
+msgstr "Þemu"
+
+#: themen_werkstatt.py
+msgid "Own theme"
+msgstr "Eigið þema"
+
+#: themen_werkstatt.py
+msgid "Icons"
+msgstr "Tákn"
+
+#: themen_werkstatt.py
+msgid "Own icons"
+msgstr "Eigin tákn"
+
+#: themen_werkstatt.py
+msgid "Automatic"
+msgstr "Sjálfvirkni"
+
+#: themen_werkstatt.py
+msgid "Tag colours"
+msgstr "Litir merkja"
+
+#: themen_werkstatt.py themen_werkstatt_info.py
+msgid "Close"
+msgstr "Loka"
+
+#: themen_werkstatt.py
+msgid "Dark variant"
+msgstr "Dökk útgáfa"
+
+#: themen_werkstatt.py
+msgid "Back to previous theme"
+msgstr "Aftur í fyrra þema"
+
+#: themen_werkstatt.py
+msgid "Clicking a card applies the theme immediately."
+msgstr "Smelltu á spjald til að virkja þemað strax."
+
+#: themen_werkstatt.py
+msgid "Right-click: Preferences › Theme and more"
+msgstr "Hægrismella: Stillingar › Þema og fleira"
+
+#: themen_werkstatt.py
+msgid "System font"
+msgstr "Kerfisletur"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme: %s"
+msgstr "Þema: %s"
+
+#: themen_werkstatt.py
+msgid "Open Preferences › Theme (theme is applied)"
+msgstr "Opna Stillingar › Þema (þemað er virkjað)"
+
+#: themen_werkstatt.py
+msgid "Apply theme"
+msgstr "Virkja þema"
+
+#: themen_werkstatt.py
+msgid "Use as starting point for your own theme"
+msgstr "Sem grunnur að eigin þema"
+
+#: themen_werkstatt.py
+msgid "Open theme folder"
+msgstr "Opna möppu þemans"
+
+#: themen_werkstatt.py
+msgid "The “Themes” addon is not installed – Preferences has no “Theme” tab."
+msgstr "Viðbótin „Themes“ er ekki uppsett – stillingarnar hafa engan flipa „Þema“."
+
+#: themen_werkstatt.py
+msgid "My theme"
+msgstr "Mitt þema"
+
+#: themen_werkstatt.py
+msgid "Starting theme"
+msgstr "Upphafsþema"
+
+#: themen_werkstatt.py
+msgid "Background"
+msgstr "Bakgrunnur"
+
+#: themen_werkstatt.py
+msgid "Lists and fields"
+msgstr "Listar og reitir"
+
+#: themen_werkstatt.py
+msgctxt "theme color"
+msgid "Text"
+msgstr "Letur"
+
+#: themen_werkstatt.py
+msgid "Accent / selection"
+msgstr "Áherslulitur / val"
+
+#: themen_werkstatt.py
+msgid "Menu bar"
+msgstr "Valmyndastika"
+
+#: themen_werkstatt.py
+msgid "Corner rounding"
+msgstr "Rúnun horna"
+
+#: themen_werkstatt.py
+msgid "Row spacing in lists"
+msgstr "Línubil í listum"
+
+#: themen_werkstatt.py
+msgctxt "own theme"
+msgid "Font"
+msgstr "Letur"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "In the style of %s"
+msgstr "Í stíl við %s"
+
+#: themen_werkstatt.py
+msgid "Original Gramps icons"
+msgstr "Upprunaleg tákn Gramps"
+
+#: themen_werkstatt.py
+msgid "Create and apply theme"
+msgstr "Búa til og virkja þema"
+
+#: themen_werkstatt.py
+msgid "The dark variant is calculated automatically from the colours."
+msgstr "Dökka útgáfan er reiknuð sjálfkrafa út frá litunum."
+
+#: themen_werkstatt.py
+msgid "Light"
+msgstr "Ljóst"
+
+#: themen_werkstatt.py
+msgid "Dark"
+msgstr "Dökkt"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme not created: %s"
+msgstr "Þemað var ekki búið til: %s"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme “%s” created in %s"
+msgstr "Þemað „%s“ búið til í %s"
+
+#: themen_werkstatt.py
+msgid "Each theme has its own set of icons, which changes along with the theme. Here you can also choose one set permanently; it then stays the same for every theme."
+msgstr "Hverju þema fylgir eigið táknasett sem skiptist með þemanu. Hér má einnig velja fast sett sem helst þá með öllum þemum."
+
+#: themen_werkstatt.py
+msgid "Maps that are already open show the new map pins only after restarting Gramps."
+msgstr "Kort sem þegar eru opin sýna nýja kortapinna fyrst eftir endurræsingu Gramps."
+
+#: themen_werkstatt.py
+msgid "Matching the theme"
+msgstr "Í samræmi við þemað"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Icons: %s"
+msgstr "Tákn: %s"
+
+#: themen_werkstatt.py
+msgid "Load your own pictures (PNG, SVG, JPG, ICO …), choose one or more icons on the left, click a picture on the right and assign it. Own icons apply to every theme. If a picture file is named like an icon (e.g. gramps-person.png), it is assigned right away when loading."
+msgstr "Hladdu eigin myndum (PNG, SVG, JPG, ICO …), veldu eitt eða fleiri tákn til vinstri, smelltu á mynd til hægri og úthlutaðu henni. Eigin tákn gilda með öllum þemum. Ef myndskrá heitir eins og tákn (t.d. gramps-person.png) er henni úthlutað strax við hleðslu."
+
+#: themen_werkstatt.py
+msgid "Now"
+msgstr "Núna"
+
+#: themen_werkstatt.py
+msgid "Icon"
+msgstr "Tákn"
+
+#: themen_werkstatt.py
+msgid "Own picture"
+msgstr "Eigin mynd"
+
+#: themen_werkstatt.py
+msgid "File name"
+msgstr "Skráarheiti"
+
+#: themen_werkstatt.py
+msgid "Load pictures …"
+msgstr "Hlaða myndum …"
+
+#: themen_werkstatt.py
+msgid "Remove picture"
+msgstr "Fjarlægja mynd"
+
+#: themen_werkstatt.py
+msgid "Assign picture to icons"
+msgstr "Úthluta táknunum mynd"
+
+#: themen_werkstatt.py
+msgid "Remove assignment"
+msgstr "Fjarlægja úthlutun"
+
+#: themen_werkstatt.py
+msgid "Cancel"
+msgstr "Hætta við"
+
+#: themen_werkstatt.py
+msgid "Images"
+msgstr "Myndir"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d pictures loaded, %d of them assigned right away."
+msgstr "%d myndir hlaðnar, þar af %d úthlutað strax."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Not readable: %s"
+msgstr "Ólæsilegt: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon on the left and a picture on the right."
+msgstr "Veldu tákn til vinstri og mynd til hægri."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture assigned: %s"
+msgstr "Mynd úthlutað: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon that has its own picture on the left."
+msgstr "Veldu tákn með eigin mynd til vinstri."
+
+#: themen_werkstatt.py
+msgid "Assignment removed."
+msgstr "Úthlutun fjarlægð."
+
+#: themen_werkstatt.py
+msgid "Please choose a picture on the right."
+msgstr "Veldu mynd til hægri."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture removed: %s"
+msgstr "Mynd fjarlægð: %s"
+
+#: themen_werkstatt.py
+msgid "Apply the theme's default font when switching themes"
+msgstr "Nota sjálfgefið letur þemans þegar skipt er um þema"
+
+#: themen_werkstatt.py
+msgid "Switch light/dark automatically"
+msgstr "Skipta sjálfkrafa milli ljóss og dökks"
+
+#: themen_werkstatt.py
+msgid "Off – I switch myself"
+msgstr "Af – ég skipti sjálf(ur)"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Like the operating system (%s)"
+msgstr "Eins og stýrikerfið (%s)"
+
+#: themen_werkstatt.py
+msgid "By time of day"
+msgstr "Eftir tíma dags"
+
+#: themen_werkstatt.py
+msgid "Light from"
+msgstr "Ljóst frá"
+
+#: themen_werkstatt.py
+msgid "o'clock, dark from"
+msgstr ", dökkt frá"
+
+#: themen_werkstatt.py
+msgid "o'clock"
+msgstr " "
+
+#: themen_werkstatt.py
+msgid "The operating system setting cannot be read."
+msgstr "Ekki er hægt að lesa stillingu stýrikerfisins."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “dark”."
+msgstr "Stýrikerfið er nú stillt á „dökkt“."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “light”."
+msgstr "Stýrikerfið er nú stillt á „ljóst“."
+
+#: themen_werkstatt.py
+msgid "The automatic mode checks every minute."
+msgstr "Sjálfvirknin athugar á hverri mínútu."
+
+#: themen_werkstatt.py
+msgid "Tags colour the text of rows in the lists. Dark tag colours are hard to read in a dark theme, light ones in a light theme. Here all tag colours can be adapted – the hue stays, only the brightness changes. The original colours are saved beforehand."
+msgstr "Merki lita textann í línum listanna. Dökkir litir sjást illa í dökku þema og ljósir í ljósu. Hér má laga alla liti merkja – blærinn helst, aðeins birtan breytist. Upprunalegu litirnir eru vistaðir fyrst."
+
+#: themen_werkstatt.py
+msgid "Tag"
+msgstr "Merki"
+
+#: themen_werkstatt.py
+msgid "Suggestion"
+msgstr "Tillaga"
+
+#: themen_werkstatt.py
+msgid "for light themes"
+msgstr "fyrir ljós þemu"
+
+#: themen_werkstatt.py
+msgid "for dark themes"
+msgstr "fyrir dökk þemu"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours"
+msgstr "Laga liti merkja"
+
+#: themen_werkstatt.py
+msgid "Restore original colours"
+msgstr "Endurheimta upprunalega liti"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours adapted."
+msgstr "%d merkjalitir lagaðir."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours restored."
+msgstr "%d merkjalitir endurheimtir."
+
+#: themen_werkstatt_info.py
+msgid "Version"
+msgstr "Útgáfa"
+
+#: themen_werkstatt_info.py
+msgid "Files dated"
+msgstr "Skrár frá"
+
+#: themen_werkstatt_info.py
+msgid "Authors"
+msgstr "Höfundar"
+
+#: themen_werkstatt_info.py
+msgid "License"
+msgstr "Leyfi"
+
+#: themen_werkstatt_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), útgáfa 2 eða nýrri"
+
+#: themen_werkstatt_info.py
+msgid "Folder"
+msgstr "Mappa"
+
+#: themen_werkstatt_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Skrána %s vantar."
+
+#: themen_werkstatt_info.py
+msgid "License text …"
+msgstr "Leyfistexti …"
+
+#: themen_werkstatt_info.py
+msgid "Manual …"
+msgstr "Leiðbeiningar …"
+
+#: themen_werkstatt_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Þessi viðbót er frjáls hugbúnaður: þú mátt nota hana, deila henni og breyta. Henni fylgir engin ábyrgð."
+
+#: themen_werkstatt_info.py
+msgid "About …"
+msgstr "Um viðbótina …"
+
+#: themen_werkstatt_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Sýna útgáfu, höfunda og leyfi þessarar viðbótar"

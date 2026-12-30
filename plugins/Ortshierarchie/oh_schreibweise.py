@@ -24,16 +24,23 @@ import re
 
 from gi.repository import Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import Note, NoteType, PlaceName
 
 import oh_gleiche as gleiche
 import oh_kern as kern
 
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
 RICHTIG, WEITERER, ZUSAMMEN, LASSEN = "richtig", "weiterer", "zusammen", "lassen"
 WAR = (  # (Knopf, Satz für die Notiz)
-    ("Mundart", "„%s“ ist ein Mundartname für „%s“."),
-    ("Schreibweise in der Quelle", "„%s“ ist die Schreibweise in der Quelle für „%s“."),
-    ("Schreibfehler", "„%s“ ist ein Schreibfehler, richtig ist „%s“."),
+    (_("Dialect"), _("“%s” is a dialect name for “%s”.")),
+    (_("Spelling in the source"), _("“%s” is the spelling in the source for “%s”.")),
+    (_("Spelling mistake"), _("“%s” is a spelling mistake, correct is “%s”.")),
 )
 
 
@@ -87,9 +94,9 @@ def gleichnamige(db, handle):
 
 def notiztext(alt, neu, war, quelle, adresse):
     """Was am Ort vermerkt wird; war: Nummer in WAR oder None"""
-    text = WAR[war][1] % (alt, neu) if war is not None else "Weiterer Name: „%s“." % neu
+    text = WAR[war][1] % (alt, neu) if war is not None else _("Additional name: “%s”.") % neu
     fund = ", ".join(t for t in (quelle, adresse) if t)
-    return text + ("\nFundstelle: %s" % fund if fund else "")
+    return text + (_("\nReference: %s") % fund if fund else "")
 
 
 def _notiere(db, place, text, trans):
@@ -134,11 +141,11 @@ def trage_ein(db, handle, neu, war, fund, adresse, rueckgaengig):
     text = notiztext(alt.get_value(), neu, war, fund.quelle, adresse)
 
     def tun():
-        with kern.DbTxn("Name des Ortes", db) as trans:
+        with kern.DbTxn(_("Name of the place"), db) as trans:
             _notiere(db, place, text, trans)
             db.commit_place(place, trans)
 
-    rueckgaengig.ausfuehren(db, "Name von %s" % kern.bezeichnung(place), tun)
+    rueckgaengig.ausfuehren(db, _("Name of %s") % kern.bezeichnung(place), tun)
     return True
 
 
@@ -155,11 +162,11 @@ def fuehre_zusammen(fen, handle, ziel, war, fund, adresse, merker, rueckgaengig)
         place = kern.ort(db, bleibt)
 
         def tun():
-            with kern.DbTxn("Notiz zum Ortsnamen", db) as trans:
+            with kern.DbTxn(_("Note on the place name"), db) as trans:
                 _notiere(db, place, notiztext(alt, neu, war, fund.quelle, adresse), trans)
                 db.commit_place(place, trans)
 
-        rueckgaengig.ausfuehren(db, "Notiz", tun)
+        rueckgaengig.ausfuehren(db, _("Note", "text"), tun)
         neue = rueckgaengig.schritte[vorher:]
         if len(neue) > 1:  # beides mit einem Klick zurücknehmen
             rueckgaengig.schritte[vorher:] = [(neue[0][0], [t for s in neue for t in s[1]])]
@@ -173,18 +180,18 @@ class Fenster:
         self.fen, self.db, self.handle = fen, fen.dbstate.db, handle
         self.andere = gleichnamige(self.db, handle)
         self.alt = kern.ort(self.db, handle).get_name().get_value()
-        self.dialog = Gtk.Dialog(title="Richtiger Name", transient_for=fen.window, modal=True)
-        self.dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-        self.ok = self.dialog.add_button("Übernehmen", Gtk.ResponseType.OK)
+        self.dialog = Gtk.Dialog(title=_("Correct name"), transient_for=fen.window, modal=True)
+        self.dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        self.ok = self.dialog.add_button(_("Apply", "button"), Gtk.ResponseType.OK)
         box = fen._seite()
         kopf = fen._text()
         kopf.set_markup(
-            "In Gramps steht <b>%s</b>%s"
+            _("Gramps has <b>%s</b>%s")
             % (
                 html.escape(self.alt),
-                ", im Fund (%s) heißt der Ort anders." % html.escape(fund.quelle)
+                _(", in the source found (%s) the place has a different name.") % html.escape(fund.quelle)
                 if fund.namen
-                else ". Wie heißt der Ort richtig?",
+                else _(". What is the correct name of the place?"),
             )
         )
         box.pack_start(kopf, False, False, 0)
@@ -196,11 +203,11 @@ class Fenster:
         self.feld.set_text(fund.namen[0][0] if fund.namen else "")
         self.adresse = Gtk.Entry()
         self.adresse.set_width_chars(50)
-        self.adresse.set_placeholder_text("https://… (Webseite, auf der du ihn gefunden hast)")
+        self.adresse.set_placeholder_text(_("https://… (website where you found it)"))
         self.adresse.set_text(fund.adresse)
         gitter = Gtk.Grid(column_spacing=8, row_spacing=6)
         for reihe, (text, teil) in enumerate(
-            (("Richtiger Name", self.wahl), ("Fundstelle", self.adresse))
+            ((_("Correct name"), self.wahl), (_("Reference", "source passage"), self.adresse))
         ):
             gitter.attach(Gtk.Label(label=text, xalign=0), 0, reihe, 1, 1)
             gitter.attach(teil, 1, reihe, 1, 1)
@@ -209,13 +216,13 @@ class Fenster:
 
         self._ohne = Gtk.RadioButton()  # unsichtbar: am Anfang ist nichts gewählt
         self.knoepfe = {}
-        self._zeile(box, RICHTIG, "Richtigen Namen übernehmen, alten behalten",
-                    "Der alte Name bleibt als weiterer Name am Ort stehen.")  # fmt: skip
-        self._zeile(box, ZUSAMMEN, "Mit dem vorhandenen Ort zusammenführen", "")
+        self._zeile(box, RICHTIG, _("Use the correct name, keep the old one"),
+                    _("The old name is kept as an additional name of the place."))  # fmt: skip
+        self._zeile(box, ZUSAMMEN, _("Merge with the existing place"), "")
         self.ziel = Gtk.ComboBoxText()
         self.ziel.set_margin_start(24)
         box.pack_start(self.ziel, False, False, 0)
-        self.war_text = fen._text("Was war der alte Name?")
+        self.war_text = fen._text(_("What was the old name?"))
         self.war_text.set_margin_start(24)
         box.pack_start(self.war_text, False, False, 0)
         self.war_zeile = Gtk.Box(spacing=12)
@@ -228,11 +235,11 @@ class Fenster:
             self.war_knoepfe.append(knopf)
             self.war_zeile.pack_start(knopf, False, False, 0)
         box.pack_start(self.war_zeile, False, False, 0)
-        self._zeile(box, WEITERER, "Nur als weiteren Namen dazunehmen",
-                    "„%s“ bleibt der Hauptname." % self.alt)  # fmt: skip
+        self._zeile(box, WEITERER, _("Only add it as an additional name"),
+                    _("“%s” remains the main name.") % self.alt)  # fmt: skip
         if fund.namen:
-            self._zeile(box, LASSEN, "Nichts ändern",
-                        "Zu diesem Namen wird nicht noch einmal gefragt.")  # fmt: skip
+            self._zeile(box, LASSEN, _("Change nothing"),
+                        _("You will not be asked about this name again."))  # fmt: skip
         self.folge = fen._text()
         self.folge.set_max_width_chars(70)
         box.pack_start(self.folge, False, False, 6)
@@ -289,30 +296,30 @@ class Fenster:
         geht, text = art == LASSEN, ""
         adresse = self.adresse.get_text().strip()
         if art == LASSEN:
-            text = "In Gramps ändert sich nichts."
+            text = _("Nothing changes in Gramps.")
         elif not neu or neu == self.alt:
-            text = "Bitte den richtigen Namen eintragen."
+            text = _("Please enter the correct name.")
         elif adresse and not re.match(r"https?://\S+$", adresse):
-            text = "Die Fundstelle muss mit http:// oder https:// beginnen."
+            text = _("The reference must begin with http:// or https://.")
         elif art == ZUSAMMEN and not self.ziel.get_active_id():
-            text = "Bitte auswählen, welcher Ort derselbe ist."
+            text = _("Please choose which place is the same one.")
         elif fragen and self.war is None:
-            text = "Bitte noch wählen, was der alte Name war."
+            text = _("Please also choose what the old name was.")
         elif art == RICHTIG:
             geht = True
-            text = "Dann heißt der Ort „%s“. „%s“ bleibt als weiterer Name erhalten." % (
+            text = _("The place is then called “%s”. “%s” is kept as an additional name.") % (
                 neu, self.alt,
             )  # fmt: skip
         elif art == ZUSAMMEN:
             geht = True
-            text = "Im nächsten Fenster siehst du beide Orte und bestätigst es."
+            text = _("In the next window you see both places and confirm it.")
         elif art == WEITERER:
             geht = True
-            text = "Der Ort heißt weiter „%s“, „%s“ kommt als weiterer Name dazu." % (
+            text = _("The place is still called “%s”, “%s” is added as an additional name.") % (
                 self.alt, neu,
             )  # fmt: skip
         if art == RICHTIG and geht and self.andere.get(kern.norm(neu)):
-            text += " Achtung, „%s“ gibt es schon, dann stehen zwei gleichnamige da." % neu
+            text += _(" Caution, “%s” already exists, then there are two with the same name.") % neu
         self.folge.set_text(text)
         self.ok.set_sensitive(geht)
 
@@ -341,9 +348,9 @@ def frage(fen, handle, fund, merker, rueckgaengig):
         )
     alt = place.get_name().get_value()
     if not trage_ein(db, handle, neu, war if art == RICHTIG else None, fund, adresse, rueckgaengig):
-        return "„%s“ steht schon am Ort." % neu
+        return _("“%s” is already recorded for the place.") % neu
     return (
-        "Der Ort heißt jetzt „%s“, „%s“ bleibt als weiterer Name erhalten." % (neu, alt)
+        _("The place is now called “%s”, “%s” is kept as an additional name.") % (neu, alt)
         if art == RICHTIG
-        else "„%s“ steht jetzt als weiterer Name am Ort." % neu
-    ) + " Zurück geht es mit „Rückgängig“ oben rechts."
+        else _("“%s” is now an additional name of the place.") % neu
+    ) + _(" You can go back with “Undo” at the top right.")

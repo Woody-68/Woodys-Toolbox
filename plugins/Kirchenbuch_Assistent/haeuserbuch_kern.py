@@ -37,11 +37,18 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.db import DbTxn
 from gramps.gen.lib import (Attribute, ChildRef, Citation, Date, Event, EventRef, EventRoleType, EventType, Family,
                             FamilyRelType, Media, MediaRef, Name, NameType, Note, NoteType, Person, Place, PlaceName,
                             PlaceRef, PlaceType, Source, SrcAttribute, Surname, Tag)
 from gramps.gen.utils.file import expand_path, media_path, media_path_full
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 KENNUNG = "Häuserbuch-Kennung"
 BUCH = "Zn 181"
@@ -92,7 +99,7 @@ def excel(pfad):
                 aus[blatt.get("name")] = zeilen
             return aus
     except (OSError, KeyError, zipfile.BadZipFile, ET.ParseError) as err:
-        raise Fehler("Die Datei lässt sich nicht lesen:\n%s\n(%s)" % (pfad, err)) from err
+        raise Fehler(_("The file cannot be read:\n%s\n(%s)") % (pfad, err)) from err
 
 
 def _wert(c, texte):
@@ -111,11 +118,11 @@ def _wert(c, texte):
 
 def blatt(buch, name, spalten):
     if name not in buch:
-        raise Fehler("In der Excel fehlt das Blatt „%s“." % name)
+        raise Fehler(_("The Excel file lacks the sheet “%s”.") % name)
     if buch[name]:
         fehlt = [s for s in spalten if s not in buch[name][0]]
         if fehlt:
-            raise Fehler("Im Blatt „%s“ fehlt die Spalte „%s“." % (name, "“, „".join(fehlt)))
+            raise Fehler(_("The sheet “%s” lacks the column “%s”.") % (name, "“, „".join(fehlt)))
     return buch[name]
 
 
@@ -132,9 +139,9 @@ def dmy(text):
             try:
                 datetime.date(d[2], d[1], d[0])
             except ValueError:
-                raise Fehler("Das Datum „%s“ gibt es nicht." % t) from None
+                raise Fehler(_("The date “%s” does not exist.") % t) from None
         return d
-    raise Fehler("Das Datum „%s“ verstehe ich nicht (erwartet: 31.12.1804 oder 1804)." % t)
+    raise Fehler(_("The date “%s” is not understood (expected: 31.12.1804 or 1804).") % t)
 
 
 def datum(von=None, bis=None, art=None):
@@ -243,19 +250,19 @@ class Hausbuch:
         self.haeuser = {}
         h = excel(haeuserpfad) if haeuserpfad else b
         if "Ortsnamen" not in h:
-            raise Fehler("In dieser Excel fehlen die Hausnamen (Blatt „Ortsnamen“). Das ist wohl ein älterer Stand, "
-                         "bei dem sie in einer eigenen Datei lagen. Bitte die neue Gesamttabelle wählen.")
+            raise Fehler(_("This Excel file lacks the house names (sheet “Ortsnamen”). It is probably an older "
+                           "version that kept them in a separate file. Please choose the new complete table."))
         for r in blatt(h, "Ortsnamen", ["Haus-Kennung", "Name in Gramps", "Von", "Bis"]):
             self.haeuser.setdefault(r["Haus-Kennung"], []).append((r["Name in Gramps"], dmy(r["Von"]), dmy(r["Bis"])))
         self.haeuser = {k: zeitraeume(v) for k, v in self.haeuser.items()}
-        self.ort = {r["Haus-Kennung"]: r["Ort"] for r in blatt(h, "Häuser" if haeuserpfad else "Alle Häuser", ["Haus-Kennung", "Ort"])}
+        self.ort = {r["Haus-Kennung"]: r["Ort"] for r in blatt(h, _("Houses") if haeuserpfad else "Alle Häuser", ["Haus-Kennung", "Ort"])}
         self.pruefe()
 
     @property
     def dorf(self):
         orte = Counter(r["Ort"] for r in self.folge)
         if len(orte) != 1:
-            raise Fehler("Bitte nur Häuser eines Dorfes in einem Durchgang einlesen. Gefunden: %s" % ", ".join(orte))
+            raise Fehler(_("Please read the houses of only one village at a time. Found: %s") % ", ".join(orte))
         return next(iter(orte))
 
     def _menschen(self, stamm):
@@ -268,7 +275,7 @@ class Hausbuch:
             m.verwandt, m.pruefen = r["Verwandtschaft"], r.get("Prüfen", "")
             for x in m.ids:
                 if x in self.haupt:
-                    raise Fehler("Die Kennung %s steht zweimal im Blatt „Stammdaten“." % x)
+                    raise Fehler(_("The identifier %s appears twice in the sheet “Stammdaten”.") % x)
                 self.haupt[x] = m
             self.menschen[m.kennung] = m
         for r in self.personen:
@@ -285,7 +292,7 @@ class Hausbuch:
         for r in self.folge:
             m = self.haupt.get(r["Übergang-Nr."])
             if m is None:
-                raise Fehler("Der Besitzer %s fehlt im Blatt „Stammdaten“." % r["Übergang-Nr."])
+                raise Fehler(_("The owner %s is missing in the sheet “Stammdaten”.") % r["Übergang-Nr."])
             m.gruppe = m.rolle = "Besitzer"
             self._schreibung(m, r.get("Vorname: Buchschreibung", ""), r["Familienname: Buchschreibung"])
             m.uebergaenge.insert(0, r["Übergang-Nr."])
@@ -356,7 +363,7 @@ def _jpg_groesse(pfad):
             h, b = struct.unpack(">HH", d[i + 5:i + 9])
             return b, h
         i += 2 + struct.unpack(">H", d[i + 2:i + 4])[0]
-    raise Fehler("Kein gültiges Bild: %s" % pfad)
+    raise Fehler(_("Not a valid image: %s") % pfad)
 
 
 def _pdf_seite(gs, pdf, nr, ziel, dpi, *mehr):
@@ -366,9 +373,9 @@ def _pdf_seite(gs, pdf, nr, ziel, dpi, *mehr):
         r = subprocess.run(befehl, stdin=subprocess.DEVNULL, capture_output=True, timeout=180,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.TimeoutExpired) as err:
-        raise Fehler("Die PDF-Seite %d lässt sich nicht lesen: %s" % (nr, err))
+        raise Fehler(_("PDF page %d cannot be read: %s") % (nr, err))
     if r.returncode:
-        raise Fehler("Die PDF lässt sich nicht lesen: %s" % (r.stderr or r.stdout).decode("utf-8", "replace").strip()[-300:])
+        raise Fehler(_("The PDF cannot be read: %s") % (r.stderr or r.stdout).decode("utf-8", "replace").strip()[-300:])
     return os.path.isfile(ziel) and os.path.getsize(ziel) > 0
 
 
@@ -394,10 +401,11 @@ def pdf_seitenbilder(pdf, ordner, seiten, melden=None):
     """Schreibt die gebrauchten Seiten als 009.jpg usw. in den Ordner und gibt ihn zurück.
     Die PDF wird nur gelesen. Schon vorhandene Bilder bleiben; veraltete (älter als die PDF) werden erneuert."""
     if not os.path.isfile(pdf):
-        raise Fehler("Die PDF wurde nicht gefunden: %s" % pdf)
+        raise Fehler(_("The PDF was not found: %s") % pdf)
     gs = ghostscript()
     if not gs:
-        raise Fehler("Zum Lesen der PDF fehlt Ghostscript. Bitte stattdessen einen Ordner mit Seitenbildern wählen.")
+        raise Fehler(_("Ghostscript is needed to read the PDF but is missing. Please choose a folder with page "
+                       "images instead."))
     try:
         os.makedirs(ordner, exist_ok=True)
         stand = os.path.getmtime(pdf)
@@ -417,7 +425,7 @@ def pdf_seitenbilder(pdf, ordner, seiten, melden=None):
             if _pdf_seite(gs, pdf, s, teil, dpi):
                 os.replace(teil, p)
     except OSError as err:
-        raise Fehler("Die Seitenbilder lassen sich nicht speichern: %s" % err)
+        raise Fehler(_("The page images cannot be saved: %s") % err)
     return ordner
 
 
@@ -503,8 +511,8 @@ class Abgleich:
                 for n in [person.get_primary_name()] + person.get_alternate_names())
         if not v:
             return None
-        punkte, grund = int(50 * v), ["gleicher Name" if v == 1 else "Vorname teilweise gleich"]
-        geb, _ = self.jahr(person, False)
+        punkte, grund = int(50 * v), [_("same name") if v == 1 else _("given name partly the same")]
+        geb = self.jahr(person, False)[0]
         tod, tod_vor = self.jahr(person, True)
         besitzer = m.gruppe != "Familie" or m.partner
         if m.jahr and geb:
@@ -512,17 +520,17 @@ class Abgleich:
             if alter < (14 if besitzer else 0) or alter > 95:
                 return None
             punkte += 20
-            grund.append("im Jahr %d etwa %d Jahre alt" % (m.jahr, alter))
+            grund.append(_("in %d about %d years old") % (m.jahr, alter))
         if tod and not tod_vor:
             if m.tot_vor and tod > m.tot_vor[2]:
                 return None
             if not m.tot_vor and m.jahr and tod < m.jahr - 1:
                 return None
-            grund.append("† %d passt" % tod)
+            grund.append(_("† %d fits") % tod)
             punkte += 10
         treffer = 0
         ihre = self.verwandte(person)
-        for art, wort in (("vater", "Vater"), ("mutter", "Mutter"), ("partner", "Ehepartner")):
+        for art, wort in (("vater", _("Father")), ("mutter", _("Mother")), ("partner", _("Spouse or partner"))):
             k = getattr(m, art)
             if not k or not ihre[art]:
                 continue
@@ -533,7 +541,7 @@ class Abgleich:
                 grund.append("%s %s" % (wort, name))
             elif art != "partner":
                 punkte -= 30
-                grund.append("%s heißt anders" % wort)
+                grund.append(_("%s has a different name") % wort)
         return punkte, treffer, ", ".join(grund)
 
     def angehoerige(self, m):
@@ -568,7 +576,7 @@ class Abgleich:
             b = self.bewerte(m, person)
             if b:
                 if h in nah and not b[1]:
-                    b = (b[0] + 25, 1, b[2] + ", gehört zur Familie")
+                    b = (b[0] + 25, 1, b[2] + _(", belongs to the family"))
                 n = person.get_primary_name()
                 geb, tod = self.jahr(person, False)[0], self.jahr(person, True)[0]
                 zeigt = "%s: %s %s (%s–%s)" % (person.get_gramps_id(), n.get_first_name(), n.get_surname(), geb or "?", tod or "?")
@@ -587,7 +595,7 @@ def vorschlagen(db, buch, bestand):
             n = p.get_primary_name()
             m.wahl, m.fest = frueher, True
             m.vorschlaege = [(999, frueher, "%s: %s %s" % (p.get_gramps_id(), n.get_first_name(), n.get_surname()),
-                              "schon früher eingelesen")]
+                              _("already read earlier"))]
             continue
     offen = [m for m in buch.menschen.values() if not m.fest]
     for _runde in range(6):        # jeder Fund kann weitere Angehörige finden
@@ -670,10 +678,10 @@ class Einleser:
 
     def lauf(self):
         if self.offen():
-            raise Fehler("Bei %d Personen fehlt noch die Entscheidung." % len(self.offen()))
+            raise Fehler(_("The decision is still missing for %d persons.") % len(self.offen()))
         self.bestand = Bestand(self.db)
         self.person_h, self.zitat_h, self.haus_h = {}, dict(self.bestand.zitate), {}
-        with DbTxn("Häuserbuch einlesen", self.db) as self.t:
+        with DbTxn(_("Import house book"), self.db) as self.t:
             self.pruef_tag = self._tag()
             self._quelle()
             self._orte()
@@ -741,7 +749,7 @@ class Einleser:
             n.set_type(art)
             n.set(text)
             obj.add_note(self.db.add_note(n, self.t))
-            self.zahl["Notizen"] += 1
+            self.zahl[_("Notes")] += 1
 
     # Quelle und Orte
     def _quelle(self):
@@ -756,7 +764,7 @@ class Einleser:
         a.set_value(BUCH)
         q.add_attribute(a)
         self.q = self.db.add_source(q, self.t)
-        self.zahl["Quelle"] += 1
+        self.zahl[_("Source")] += 1
 
     def _orte(self):
         if not self.dorf:
@@ -764,7 +772,7 @@ class Einleser:
             p.set_name(PlaceName(value=self.buch.dorf))
             p.set_type(PlaceType.VILLAGE)
             self.dorf = self.db.add_place(p, self.t)
-            self.zahl["Dorf"] += 1
+            self.zahl[_("Village")] += 1
         da = {}
         for _a, h in self.db.find_backlink_handles(self.dorf, ["Place"]):
             p = self.db.get_place_from_handle(h)
@@ -781,7 +789,7 @@ class Einleser:
             for n, von, bis in echte:
                 d = name_datum(von, bis)
                 if d is None:       # im selben Jahr zweimal gewechselt, ohne genauen Tag
-                    self.hinweise.append("%s: „%s“ hat keinen eigenen Zeitraum" % (haus, n))
+                    self.hinweise.append(_("%s: “%s” has no time span of its own") % (haus, n))
                     continue
                 name = PlaceName(value=n)
                 name.set_date_object(d)
@@ -801,7 +809,7 @@ class Einleser:
                     p.set_name(neu[0])
                     p.set_alternative_names(neu[1:])
                     self.db.commit_place(p, self.t)
-                    self.zahl["Häuser geändert"] += 1
+                    self.zahl[_("Houses changed")] += 1
                 self.haus_h[haus] = p.handle
                 continue
             p = Place()
@@ -813,7 +821,7 @@ class Einleser:
             ref.set_reference_handle(self.dorf)
             p.add_placeref(ref)
             self.haus_h[haus] = self.db.add_place(p, self.t)
-            self.zahl["Häuser"] += 1
+            self.zahl[_("Houses")] += 1
 
     # Quellenangaben
     def _zitat(self, r):
@@ -838,7 +846,7 @@ class Einleser:
             self.db.commit_citation(c, self.t)
         else:
             self.zitat_h[k] = self.db.add_citation(c, self.t)
-            self.zahl["Quellenangaben"] += 1
+            self.zahl[_("Source citations")] += 1
 
     def _medienname(self, pfad):
         """Unterhalb des Basis-Medienpfads relativ, damit der Ordner als Ganzes umziehen kann."""
@@ -856,7 +864,7 @@ class Einleser:
         for s in seiten:
             pfad = os.path.normpath(os.path.join(self.bilder, "%03d.jpg" % s))
             if not os.path.isfile(pfad):
-                self.hinweise.append("Seitenbild fehlt: %s" % pfad)
+                self.hinweise.append(_("Page image missing: %s") % pfad)
                 continue
             titel = "Grundbuch Zn 181, PDF-Seite %d" % s
             h = self.medien.get(os.path.normcase(pfad))
@@ -865,14 +873,14 @@ class Einleser:
                 m = self.db.get_media_from_handle(h)
                 m.set_path(self._medienname(pfad))
                 self.db.commit_media(m, self.t)
-                self.zahl["Seitenbilder: Ordner geändert"] += 1
+                self.zahl[_("Page images: folder changed")] += 1
             if not h:
                 m = Media()
                 m.set_path(self._medienname(pfad))
                 m.set_mime_type("image/jpeg")
                 m.set_description(titel)
                 h = self.medien[os.path.normcase(pfad)] = self.medien_seite[titel] = self.db.add_media(m, self.t)
-                self.zahl["Seitenbilder"] += 1
+                self.zahl[_("Page images")] += 1
             if h not in da:
                 ref = MediaRef()
                 ref.set_reference_handle(h)
@@ -937,11 +945,11 @@ class Einleser:
                 p.add_citation(z)
         if neu:
             h = self.db.add_person(p, self.t)
-            self.zahl["Personen neu"] += 1
+            self.zahl[_("New persons")] += 1
         else:
             h = p.handle
             self.db.commit_person(p, self.t)
-            self.zahl["Personen wiedererkannt" if m.fest else "Personen verbunden"] += 1
+            self.zahl[_("Persons recognized") if m.fest else _("Persons linked")] += 1
         m.wahl, m.fest = h, True
         for k in m.ids:
             self.person_h[k] = h
@@ -963,7 +971,7 @@ class Einleser:
                 p = self.db.get_person_from_handle(x)
                 p.add_family_handle(f.handle)
                 self.db.commit_person(p, self.t)
-        self.zahl["Familien"] += 1
+        self.zahl[_("Families")] += 1
         return f
 
     def _belege(self, f, m):
@@ -989,7 +997,7 @@ class Einleser:
             if m.wahl == "text" or not (m.vater or m.mutter):
                 continue
             if m.verwandt == "unsicher" and not self.unsicheres:
-                self.hinweise.append("%s %s: Eltern nur vermutet, nicht eingetragen" % (m.kennung, m.anzeige))
+                self.hinweise.append(_("%s %s: parents only assumed, not entered") % (m.kennung, m.anzeige))
                 continue
             v = self.person_h.get(m.vater) if m.vater else None
             w = self.person_h.get(m.mutter) if m.mutter else None
@@ -1007,7 +1015,8 @@ class Einleser:
             if schon:
                 continue
             if kind.get_parent_family_handle_list():
-                self.hinweise.append("%s %s hat im Stammbaum andere oder unvollständige Eltern. Nichts geändert, bitte ansehen."
+                self.hinweise.append(_("%s %s has different or incomplete parents in the family tree. Nothing "
+                                       "was changed, please look at it.")
                                      % (m.kennung, m.anzeige))
                 continue
             f = self._familie(v, w, m.kennung)
@@ -1018,7 +1027,7 @@ class Einleser:
             self.db.commit_family(f, self.t)
             kind.add_parent_family_handle(f.handle)
             self.db.commit_person(kind, self.t)
-            self.zahl["Kinder zugeordnet"] += 1
+            self.zahl[_("Children assigned")] += 1
 
     # Ereignisse
     def _event(self, k, art, d, ort, text, zitat, merkmale=(), notiz="", pruefen=False):
@@ -1039,10 +1048,10 @@ class Einleser:
             e.add_tag(self.pruef_tag)
         if h:
             self.db.commit_event(e, self.t)
-            self.zahl["Ereignisse aktualisiert"] += 1
+            self.zahl[_("Events updated")] += 1
         else:
             h = self.db.add_event(e, self.t)
-            self.zahl["Ereignisse"] += 1
+            self.zahl[_("Events")] += 1
         return h
 
     def _teil(self, k, event, rolle, merkmale=(), tod=False):
@@ -1163,7 +1172,7 @@ class Einleser:
                 begraben = any(int(self.db.get_event_from_handle(x.ref).get_type()) == EventType.BURIAL
                                and x.get_role() == EventRoleType.PRIMARY for x in p.get_event_ref_list())
                 if p.get_death_ref() or begraben:
-                    self.zahl["Tod schon bekannt"] += 1
+                    self.zahl[_("Death already known")] += 1
                     return
             e = self._event(k, EventType(EventType.DEATH), d, None, text, z, pruefen=bool(r.get("Prüfen")))
             self._teil(wer[0], e, EventRoleType(EventRoleType.PRIMARY), tod=True)

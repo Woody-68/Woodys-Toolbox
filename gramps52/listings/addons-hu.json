@@ -4,87 +4,87 @@
   "i": "eichenbaum_view",
   "t": 8,
   "d": "Klasszikus családfa öreg tölgyként: férfiág az ősatyától a választott leszármazottig, testvérek házastársakkal és leszármazottakkal az ágakon, szalag a családnévvel.",
-  "v": "0.3.4",
+  "v": "0.3.5",
   "g": "5.2",
   "s": 3,
   "z": "Diagramm_Eichenstammbaum.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Eseménytérkép",
   "i": "grampsmodern_eventmap",
   "t": 10,
   "d": "Térkép az aktív személy összes eseményével (igény szerint a családdal), életútként összekötve.",
-  "v": "0.30.0",
+  "v": "0.31.0",
   "g": "5.2",
   "s": 3,
   "z": "Gramplet_Ereigniskarte.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Modern view",
   "i": "grampsmodern_relview",
   "t": 8,
   "d": "Kapcsolati nézet három formában: kártyák (nagyszülők, szülők, család, gyermekek), háló és forgatható gömb minden kapcsolattal. Jobbra események, keresztszülők, források.",
-  "v": "0.30.0",
+  "v": "0.32.0",
   "g": "5.2",
   "s": 3,
   "z": "Beziehungsansicht_Modern.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Duplikált személyek keresése",
   "i": "kirchenbuchdoppelte",
   "t": 2,
   "d": "A megnyitott Gramps-adatbázisban duplikált személyeket keres, szembeállítja mindkét személy adatait, és a Gramps párbeszédablakán keresztül egyesíti őket",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "5.2",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Egyházi anyakönyvi asszisztens",
   "i": "kirchenbucherfassung",
   "t": 2,
   "d": "Egyházi anyakönyvi táblázatokat (CSV/Excel) rögzít a könyvoldallal képként: keresztelők, házasságok és halálesetek, személyek és családok összevetésével",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "5.2",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
-  "n": "Ortshierarchie",
+  "n": "Place Hierarchy",
   "i": "ortshierarchie",
   "t": 2,
-  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
-  "v": "1.34.0",
+  "d": "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, checks existing hierarchies and finds duplicate places. Existing data is not overwritten.",
+  "v": "1.36.0",
   "g": "5.2",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Témaműhely",
   "i": "themenwerkstatt_tool",
   "t": 2,
   "d": "Témák választása előnézettel, saját téma készítése, világos/sötét automatika, címkeszínek igazítása, a témához illő ikonok.",
-  "v": "1.7.1",
+  "v": "1.8.0",
   "g": "5.2",
   "s": 3,
   "z": "Themen_Werkstatt.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Keresztszülői kapcsolatok",
   "i": "werkzeug_patenverbindungen",
   "t": 2,
   "d": "Megkeresi az azonos keresztszülővel vagy tanúval rendelkező családokat, és kapcsolatot keres köztük felmenők, leszármazottak és házasságok útján – támpontokkal és családfával.",
-  "v": "1.2.2",
+  "v": "1.3.0",
   "g": "5.2",
   "s": 3,
   "z": "Werkzeug_Patenverbindungen.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  }
 ]

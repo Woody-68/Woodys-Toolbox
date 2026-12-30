@@ -34,19 +34,25 @@ import math
 from gi.repository import GLib, Gtk, Pango
 
 import eichenbaum_wurzel as wurzel
-from eichenbaum_sprache import _
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
 
 OHNE_WURZELN = ("linien", "bambus", "eiche_gemalt")      # diese Baumarten haben keine
 
 
 def _hilfe():
-    return _("Wurzel anklicken, dann ziehen: grüner Punkt = Ansatz verschieben, großer blauer Punkt = Länge, "
-             "kleine Punkte = biegen, Rauten = Breite. Der Stamm wird an den orangen Rauten dicker oder dünner.")
+    return _("Click a root, then drag: green dot = move its base, large blue dot = length, small dots = bend, "
+             "diamonds = width. Orange diamonds make the trunk thicker or thinner.")
 
 
 def _hilfe_neu():
-    return _("Neue Wurzel: am Stamm drücken, wo sie beginnen soll, und mit gedrückter Maustaste bis zur "
-             "Spitze ziehen. Auf einer Wurzel begonnen, wird es eine Verzweigung.")
+    return _("New root: press on the trunk where it should begin and drag to its tip with the mouse button held "
+             "down. Started on a root, it becomes a branch.")
 
 # So weit gehen die drei Stellen am Stamm mit, wenn man unten am Fuß zieht
 FUSS_MIT = (1.0, 0.6, 0.25)
@@ -75,17 +81,17 @@ class WurzelPult:
         box.set_border_width(6)
         reihe = Gtk.Box(spacing=4)
         titel = Gtk.Label()
-        titel.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("Stamm und Wurzeln bearbeiten")))
+        titel.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("Edit trunk and roots")))
         reihe.pack_start(titel, False, False, 6)
         self.nur_wahl = []
         for text, tip, fn, braucht in (
-                (_("Länger"), None, lambda: self.laenge(1.15), True),
-                (_("Kürzer"), None, lambda: self.laenge(1 / 1.15), True),
-                (_("Breiter"), None, lambda: self.breite(1.18), True),
-                (_("Schmaler"), None, lambda: self.breite(1 / 1.18), True),
-                (_("Verzweigung"), _("Fügt der gewählten Wurzel eine Verzweigung hinzu"),
+                (_("Longer"), None, lambda: self.laenge(1.15), True),
+                (_("Shorter"), None, lambda: self.laenge(1 / 1.15), True),
+                (_("Wider"), None, lambda: self.breite(1.18), True),
+                (_("Narrower"), None, lambda: self.breite(1 / 1.18), True),
+                (_("Branch"), _("Adds a branch to the selected root"),
                  lambda: self.verzweigen(), True),
-                (_("Entfernen"), _("Entfernt die gewählte Wurzel samt ihren Verzweigungen"),
+                (_("Remove"), _("Removes the selected root with its branches"),
                  lambda: self.entfernen(), True)):
             b = Gtk.Button(label=text)
             if tip:
@@ -94,19 +100,19 @@ class WurzelPult:
             reihe.pack_start(b, False, False, 0)
             if braucht:
                 self.nur_wahl.append(b)
-        self.knopf_setzen = Gtk.ToggleButton(label=_("Neue Wurzel"))
+        self.knopf_setzen = Gtk.ToggleButton(label=_("New root"))
         self.knopf_setzen.set_tooltip_text(_hilfe_neu())
         self.knopf_setzen.connect("toggled", lambda b: self._setzen_an(b.get_active()))
         reihe.pack_start(self.knopf_setzen, False, False, 0)
-        self.knopf_zurueck = Gtk.Button(label=_("Rückgängig"))
+        self.knopf_zurueck = Gtk.Button(label=_("Undo", "button"))
         self.knopf_zurueck.connect("clicked", lambda _b: self.zurueck())
         reihe.pack_start(self.knopf_zurueck, False, False, 0)
-        self.knopf_neu = Gtk.Button(label=_("Wie gewachsen"))
-        self.knopf_neu.set_tooltip_text(_("Verwirft alle eigenen Änderungen an Stamm und Wurzeln. "
-                                          "Mit „Rückgängig“ kommen sie wieder."))
+        self.knopf_neu = Gtk.Button(label=_("As grown"))
+        self.knopf_neu.set_tooltip_text(_("Discards all your own changes to trunk and roots. “Undo” brings them "
+                                          "back."))
         self.knopf_neu.connect("clicked", lambda _b: self.verwerfen())
         reihe.pack_start(self.knopf_neu, False, False, 0)
-        fertig = Gtk.Button(label=_("Fertig"))
+        fertig = Gtk.Button(label=_("Done"))
         fertig.get_style_context().add_class("suggested-action")
         fertig.connect("clicked", lambda _b: self.schliessen())
         reihe.pack_end(fertig, False, False, 0)
@@ -543,16 +549,16 @@ class WurzelPult:
             a, b = pts[max(0, j - 1)], pts[min(len(pts) - 1, j + 1)]
             kreuz = (b[0] - a[0]) * (py - pts[j][1]) - (b[1] - a[1]) * (px - pts[j][0])
             stelle = max(0.12, min(0.92, j / (len(pts) - 1.0)))
-            eintraege += [(_("Verzweigung an dieser Stelle"),
+            eintraege += [(_("Branch at this spot"),
                            lambda: self.verzweigen(stelle, 1 if kreuz >= 0 else -1)),
-                          (_("Breiter"), lambda: self.breite(1.18)),
-                          (_("Schmaler"), lambda: self.breite(1 / 1.18)),
-                          (_("Wurzel entfernen"), self.entfernen)]
+                          (_("Wider"), lambda: self.breite(1.18)),
+                          (_("Narrower"), lambda: self.breite(1 / 1.18)),
+                          (_("Remove root"), self.entfernen)]
         if self._auf_stamm(px, py):
-            eintraege.append((_("Neue Wurzel ab hier"), lambda: self.neue_ab(px, py)))
+            eintraege.append((_("New root from here"), lambda: self.neue_ab(px, py)))
         elif nr is None:
-            eintraege.append((_("Neue Wurzel bis hierher"), lambda: self.neue((px, py))))
-        eintraege.append((_("Fertig"), self.schliessen))
+            eintraege.append((_("New root up to here"), lambda: self.neue((px, py))))
+        eintraege.append((_("Done"), self.schliessen))
         for text, fn in eintraege:
             item = Gtk.MenuItem(label=text)
             item.connect("activate", lambda _i, f=fn: f())

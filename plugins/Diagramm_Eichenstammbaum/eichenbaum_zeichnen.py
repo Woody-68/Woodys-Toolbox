@@ -38,6 +38,17 @@ except ImportError:  # nur für Tests ohne cairo
     cairo = None
 
 try:
+    from gramps.gen.const import GRAMPS_LOCALE as glocale
+    try:
+        _trans = glocale.get_addon_translator(__file__)
+    except ValueError:  # Sprache ohne Übersetzung: Englisch
+        _trans = glocale.translation
+    _ = _trans.gettext
+except ImportError:  # Tests ohne Gramps
+    def _(text, _context=""):
+        return text
+
+try:
     import gi
     gi.require_version("Pango", "1.0")
     gi.require_version("PangoCairo", "1.0")
@@ -3041,7 +3052,7 @@ def _schild_zeilen(m, art, heirat, stil):
         daten.append((m.geburt, stil.schrift, "", 9.0))
     ort = (getattr(m, "geburtsort", "") or "").strip()
     if ort and getattr(stil, "geburtsort", True):
-        daten.append(((("in " if m.geburt else "* ") + ort), stil.schrift, "Italic", 8.3))
+        daten.append(((_("in %s", "place of birth") % ort if m.geburt else "* " + ort), stil.schrift, "Italic", 8.3))
     if m.tod:
         daten.append((m.tod, stil.schrift, "", 9.0))
     if heirat and art == "partner":

@@ -1,0 +1,105 @@
+# Gramplet_Ereigniskarte for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Gramplet_Ereigniskarte\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: da\n"
+
+#: ereigniskarte_info.py
+msgid "Version"
+msgstr "Version"
+
+#: ereigniskarte_info.py
+msgid "Files dated"
+msgstr "Filer fra"
+
+#: ereigniskarte_info.py
+msgid "Authors"
+msgstr "Forfattere"
+
+#: ereigniskarte_info.py
+msgid "License"
+msgstr "Licens"
+
+#: ereigniskarte_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), version 2 eller nyere"
+
+#: ereigniskarte_info.py
+msgid "Folder"
+msgstr "Mappe"
+
+#: ereigniskarte_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Filen %s mangler."
+
+#: ereigniskarte_info.py
+msgid "Close"
+msgstr "Luk"
+
+#: ereigniskarte_info.py
+msgid "License text …"
+msgstr "Licenstekst …"
+
+#: ereigniskarte_info.py
+msgid "Manual …"
+msgstr "Vejledning …"
+
+#: ereigniskarte_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Dette plugin er fri software: du må bruge, dele og ændre det. Det leveres uden nogen garanti."
+
+#: ereigniskarte_info.py
+msgid "About …"
+msgstr "Om …"
+
+#: ereigniskarte_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Vis version, forfattere og licens for dette plugin"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Event map"
+msgstr "Begivenhedskort"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Map with all events of the active person (optionally with family), connected as a life path."
+msgstr "Kort med alle begivenheder for den aktive person (eventuelt med familien), forbundet som en livsvej."
+
+#: gramplet_ereigniskarte.py
+msgid "The map library (osmgpsmap) is not installed.\nIt is part of the Gramps Geography view."
+msgstr "Kortbiblioteket (osmgpsmap) er ikke installeret.\nDet hører til Gramps' geografivisning."
+
+#: gramplet_ereigniskarte.py
+msgid "Include family"
+msgstr "Medtag familien"
+
+#: gramplet_ereigniskarte.py
+msgctxt "event map"
+msgid "Show all events"
+msgstr "Vis alle begivenheder"
+
+#: gramplet_ereigniskarte.py
+msgid "Zoom the map so that all events are visible"
+msgstr "Indstil kortet, så alle begivenheder er synlige"
+
+#: gramplet_ereigniskarte.py
+msgid "No active person."
+msgstr "Ingen aktiv person."
+
+#: gramplet_ereigniskarte.py
+msgid "(no coordinates)"
+msgstr "(uden koordinater)"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d events on the map"
+msgstr "%d begivenheder på kortet"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d without coordinates"
+msgstr "%d uden koordinater"

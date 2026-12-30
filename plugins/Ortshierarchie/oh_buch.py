@@ -39,10 +39,17 @@ import tempfile
 import threading
 import zipfile
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.const import USER_DATA
 
 import oh_claude as claude
 import oh_kern as kern
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 ORDNER = os.path.join(USER_DATA, "ortshierarchie_buecher")
 NAME, GEHOERT = "Name", "Zugehörigkeit"
@@ -159,7 +166,7 @@ class WindowsPdf:
         )  # fmt: skip
         skript = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oh_pdf.ps1")
         if os.name != "nt" or not os.path.exists(shell) or not os.path.exists(skript):
-            raise BuchFehler("Der PDF-Leser von Windows ist hier nicht vorhanden.")
+            raise BuchFehler(_("The Windows PDF reader is not available here."))
         self.prozess = subprocess.Popen(
             [shell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", skript],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -187,10 +194,10 @@ class WindowsPdf:
         except (OSError, queue.Empty):
             zeile = b""
         if not zeile:
-            raise BuchFehler("Der PDF-Leser von Windows antwortet nicht.")
+            raise BuchFehler(_("The Windows PDF reader is not responding."))
         felder = zeile.decode("utf-8", "replace").rstrip("\r\n").split("\t")
         if felder[0] != "OK":
-            raise BuchFehler("Die PDF lässt sich nicht lesen: " + " ".join(felder[1:]))
+            raise BuchFehler(_("The PDF cannot be read: ") + " ".join(felder[1:]))
         return felder[1:]
 
     def text(self, nummer):
@@ -226,17 +233,19 @@ def lies(pfad, melden=lambda text: None, abbruch=lambda: False, leser=WindowsPdf
             except UnicodeDecodeError:
                 text = roh.decode("cp1252", "replace")
             if "\0" in text:
-                raise BuchFehler("Das ist keine Textdatei. Möglich sind PDF, Word (docx) und Text (txt).")
+                raise BuchFehler(_(
+                    "This is not a text file. Possible are PDF, Word (docx) and text (txt)."
+                ))
             return Buch(titel, teile_text(text), pfad=pfad)
         with open(pfad, "rb") as datei:
             summe = hashlib.sha256(datei.read()).hexdigest()[:24]
     except (OSError, KeyError, zipfile.BadZipFile) as err:
-        raise BuchFehler("Die Datei lässt sich nicht lesen: %s" % err) from err
+        raise BuchFehler(_("The file cannot be read: %s") % err) from err
     merk = os.path.join(ORDNER, summe + ".text.json")
     gemerkt = _lade(merk)
     if gemerkt:
         return Buch(titel, gemerkt["seiten"], gemerkt["erkannt"], pfad, gemerkt["leer"])
-    melden("Lese den Text der PDF …")
+    melden(_("Reading the text of the PDF …"))
     try:
         seiten = _pdf_text(pfad)
     except (OSError, subprocess.SubprocessError):
@@ -246,7 +255,7 @@ def lies(pfad, melden=lambda text: None, abbruch=lambda: False, leser=WindowsPdf
     else:
         buch = _erkenne(titel, pfad, seiten, melden, abbruch, leser)
     if not any(buch.seiten):
-        raise BuchFehler("In dieser PDF ließ sich kein Text finden oder erkennen.")
+        raise BuchFehler(_("No text could be found or recognized in this PDF."))
     _sichere(merk, {"seiten": buch.seiten, "erkannt": sorted(buch.erkannt), "leer": buch.leer})
     return buch
 
@@ -258,8 +267,7 @@ def _erkenne(titel, pfad, seiten, melden, abbruch, leser):
     except BuchFehler as err:
         if seiten is None or not any(_buchstaben(s) >= SCAN for s in seiten):
             raise BuchFehler(
-                "%s\n\nDas Buch ist vermutlich eingescannt. Dann braucht es zuerst eine "
-                "Texterkennung." % err
+                _("%s\n\nThe book was probably scanned. It needs text recognition first.") % err
             ) from err
         return Buch(titel, seiten, pfad=pfad, leer=sum(_buchstaben(s) < SCAN for s in seiten))
     erkannt, leer = [], 0
@@ -270,7 +278,7 @@ def _erkenne(titel, pfad, seiten, melden, abbruch, leser):
         for zahl, n in enumerate(offen, 1):
             if abbruch():
                 raise claude.Abgebrochen()
-            melden("Erkenne Text auf eingescannten Seiten: %d von %d …" % (zahl, len(offen)))
+            melden(_("Recognizing text on scanned pages: %d of %d …") % (zahl, len(offen)))
             text = glaette(pdf.text(n + 1))
             if _buchstaben(text) >= SCAN:
                 seiten[n] = text
@@ -339,10 +347,10 @@ def aus_bereich(text, anzahl):
             continue
         fund = re.fullmatch(r"\s*(\d+)\s*(?:[-–]\s*(\d+)\s*)?", teil)
         if not fund:
-            raise BuchFehler("„%s“ verstehe ich nicht. Schreib die Seiten so: 3-5, 9" % teil.strip())
+            raise BuchFehler(_("I do not understand “%s”. Write the pages like this: 3-5, 9") % teil.strip())
         von, bis = int(fund[1]), int(fund[2] or fund[1])
         if not 1 <= von <= bis <= anzahl:
-            raise BuchFehler("Die Datei hat die Seiten 1 bis %d, nicht „%s“." % (anzahl, teil.strip()))
+            raise BuchFehler(_("The file has pages 1 to %d, not “%s”.") % (anzahl, teil.strip()))
         nummern.update(range(von, bis + 1))
     return sorted(nummern)
 
@@ -381,7 +389,7 @@ def stuecke(buch, nummern, grenze=STUECK):
 
 
 def frage(buch, nummern, ort, weitere=()):
-    auch = " (im Buch auch: %s)" % ", ".join(weitere) if weitere else ""
+    auch = _(" (also in the book: %s)") % ", ".join(weitere) if weitere else ""
     seiten = "\n".join("=== SEITE %d ===\n%s" % (n, buch.seiten[n - 1]) for n in nummern)
     return """Du wertest Seiten eines Buches für eine Ortsdatenbank zur Ahnenforschung aus. Gesucht sind nur Tatsachen \
 über den Ort „%s“%s, keine über Nachbarorte.
@@ -480,8 +488,8 @@ class Fund:
         if von and von == bis:
             return von
         if von and bis:
-            return "%s bis %s" % (von, bis)
-        return " ".join(t for t in (von and "ab " + von, bis and "bis " + bis) if t)
+            return _("%s to %s") % (von, bis)
+        return " ".join(t for t in (von and _("from ") + von, bis and _("until ") + bis) if t)
 
 
 def _zeile_lesen(roh):
@@ -526,7 +534,7 @@ def _pruefe(fund, buch, nummern):
         if andere:
             fund.seite = min(andere, key=lambda n: abs(n - fund.seite))
         elif fund.seite in nummern:
-            achtung.append("Die Textstelle steht so nicht auf dieser Seite.")
+            achtung.append(_("The quoted passage is not on this page in this form."))
         else:
             fund.seite = 0
             return
@@ -534,23 +542,23 @@ def _pruefe(fund, buch, nummern):
     for feld in ("von", "bis"):
         wert = getattr(fund, feld)
         if wert and not DATUM.fullmatch(wert):
-            achtung.append("„%s“ ist kein Datum." % wert)
+            achtung.append(_("“%s” is not a date.") % wert)
             setattr(fund, feld, "")
         elif wert and not re.search(r"(?<!\d)%d(?!\d)" % int(wert[:4]), text):
-            achtung.append("Das Jahr %d steht nicht auf dieser Seite." % int(wert[:4]))
+            achtung.append(_("The year %d is not on this page.") % int(wert[:4]))
     if fund.was in STICHJAHR and not fund.bis:
         fund.bis = fund.von
     if fund.von and fund.bis and fund.von[:4].zfill(4) > fund.bis[:4].zfill(4):
-        achtung.append("Das Ende liegt vor dem Anfang.")
+        achtung.append(_("The end is before the beginning."))
     if fund.was == NAME and not finde(fund.wert, text):
-        achtung.append("Diese Schreibweise steht nicht auf dieser Seite.")
+        achtung.append(_("This spelling is not on this page."))
     zahlen = re.findall(r"\d+", fund.wert.replace(".", "")) if fund.was in ("Einwohner", "Häuser") else ()
     if any(z not in re.sub(r"(?<=\d)[. ](?=\d{3})", "", text) for z in zahlen):
-        achtung.append("Diese Zahl steht nicht auf dieser Seite.")
+        achtung.append(_("This number is not on this page."))
     if fund.was != NAME and abgeschrieben(fund.wert, text):
-        achtung.append("Wörtlich aus dem Buch. Bitte mit eigenen Worten schreiben.")
+        achtung.append(_("Copied word for word from the book. Please write it in your own words."))
     if fund.seite in buch.erkannt:
-        achtung.append("Eingescannte Seite: Zahlen und Namen bitte im Original vergleichen.")
+        achtung.append(_("Scanned page: please compare numbers and names with the original."))
     fund.achtung = " ".join(dict.fromkeys(achtung))
 
 
@@ -604,9 +612,9 @@ class Arbeit:
     def seite(self, nummer):
         """Seitenangabe für die Quelle: die gedruckte Zahl, sonst die der Datei"""
         if self.buch.pfad and not self.buch.ist_pdf or not self.buch.pfad:
-            return "Abschnitt %d" % nummer
+            return _("Section %d") % nummer
         if self.versatz is None or nummer <= self.versatz:
-            return "Seite %d der Datei" % nummer
+            return _("Page %d of the file") % nummer
         return "S. %d" % (nummer - self.versatz)
 
     def angabe(self, fund):
@@ -625,20 +633,22 @@ class Arbeit:
 def pruefe_eingabe(fund, buch):
     """Letzte Prüfung vor dem Annehmen; liefert eine Meldung oder „“"""
     if not fund.wert:
-        return "Die Angabe ist leer."
+        return _("The entry is empty.")
     grenzen = []
     for feld in ("von", "bis"):
         wert = als_datum(getattr(fund, feld))
         if wert is None:
-            return "„%s“ ist kein Datum. Schreib es so: 28.10.1918, 10.1918 oder 1918." % getattr(fund, feld)
+            return _("“%s” is not a date. Write it like this: 28.10.1918, 10.1918 or 1918.") % getattr(fund, feld)
         setattr(fund, feld, wert)
         grenzen.append(wert)
     if all(grenzen) and grenzen[0] > grenzen[1] + "~":
-        return "Das Ende liegt vor dem Anfang."
+        return _("The end is before the beginning.")
     if fund.was != NAME and abgeschrieben(fund.wert, buch.seiten[fund.seite - 1]):
         return (
-            "Die Angabe steht wörtlich so im Buch. Die Datenbank ist öffentlich, darum bitte "
-            "kurz und mit eigenen Worten schreiben."
+            _(
+                "The entry is word for word the same as in the book. The database is public, "
+                "so please write it briefly and in your own words."
+            )
         )
     return ""
 
@@ -689,7 +699,7 @@ def _python():
             if probe.returncode == 0:
                 return befehl
     raise BuchFehler(
-        "Zum Eintragen braucht es Python auf diesem PC, wie bei „In Ariadne bearbeiten“."
+        _("Adding requires Python on this computer, just like “Edit in Ariadne”.")
     )
 
 
@@ -705,7 +715,7 @@ def kann_eintragen(ordner):
 def trage_ein(ordner, auftrag):
     """Angaben in die Ariadne Datenbank auf diesem PC schreiben; liefert ihre Antwort"""
     if not kann_eintragen(ordner):
-        raise BuchFehler("In diesem Ordner liegt eine ältere Ariadne Datenbank ohne „buch.py“.")
+        raise BuchFehler(_("This folder contains an older Ariadne Database without “buch.py”."))
     befehl = _python() + [os.path.join(ordner, "werkzeuge", "buch.py"), "--ordner", ordner]
     try:
         lauf = subprocess.run(
@@ -714,7 +724,7 @@ def trage_ein(ordner, auftrag):
         )  # fmt: skip
         antwort = json.loads(lauf.stdout)
     except (OSError, subprocess.SubprocessError, ValueError) as err:
-        raise BuchFehler("Das Eintragen ist gescheitert, es wurde nichts gespeichert: %s" % err) from err
+        raise BuchFehler(_("Adding failed, nothing was saved: %s") % err) from err
     if "fehler" in antwort:
         raise BuchFehler(antwort["fehler"])
     return antwort

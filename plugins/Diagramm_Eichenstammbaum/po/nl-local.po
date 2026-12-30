@@ -1,0 +1,1569 @@
+# Diagramm_Eichenstammbaum for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Diagramm_Eichenstammbaum\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nl\n"
+
+#: eichenbaum.gpr.py eichenbaum_ansicht.py
+msgid "Family tree"
+msgstr "Geschilderde stamboom"
+
+#: eichenbaum.gpr.py
+msgid "Classic family tree drawn as an old oak: male line from the progenitor to a chosen descendant, siblings with partners and descendants on the branches, banner with the surname."
+msgstr "Klassieke stamboom als oude eik: mannelijke lijn van stamvader tot gekozen nakomeling, broers en zussen met partners en nakomelingen op de takken, banier met de familienaam."
+
+#: eichenbaum_ansicht.py
+msgid "Progenitor:"
+msgstr "Stamvader:"
+
+#: eichenbaum_ansicht.py
+msgid "Oldest ancestor at the foot of the trunk. Click to choose another person."
+msgstr "Oudste voorouder onderaan de stam. Klik om een andere persoon te kiezen."
+
+#: eichenbaum_ansicht.py
+msgid "Top person:"
+msgstr "Eindpersoon:"
+
+#: eichenbaum_ansicht.py
+msgid "At the top of the trunk. Click to choose another descendant in the male line."
+msgstr "Bovenaan de stam. Klik om een andere nakomeling in mannelijke lijn te kiezen."
+
+#: eichenbaum_ansicht.py
+msgid "Use the active person as the top person (the progenitor is looked up)"
+msgstr "De actieve persoon als eindpersoon nemen (de stamvader wordt gezocht)"
+
+#: eichenbaum_ansicht.py
+msgid "Branches:"
+msgstr "Takken:"
+
+#: eichenbaum_ansicht.py
+msgid "Generations on the branches: 1 = siblings only, 2 = with their children, 3 = with grandchildren …"
+msgstr "Generaties op de takken: 1 = alleen broers en zussen, 2 = met hun kinderen, 3 = met kleinkinderen …"
+
+#: eichenbaum_ansicht.py
+msgid "Crown:"
+msgstr "Kroon:"
+
+#: eichenbaum_ansicht.py
+msgid "Generations of descendants of the top person in the crown"
+msgstr "Generaties nakomelingen van de eindpersoon in de kroon"
+
+#: eichenbaum_ansicht.py
+msgid "Tree style:"
+msgstr "Boomstijl:"
+
+#: eichenbaum_ansicht.py
+msgid "Oak, lifelike"
+msgstr "Eik, natuurgetrouw"
+
+#: eichenbaum_ansicht.py
+msgid "Painted oak"
+msgstr "Geschilderde eik"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese cherry"
+msgstr "Japanse kers"
+
+#: eichenbaum_ansicht.py
+msgid "Pine on the rock"
+msgstr "Den op de rots"
+
+#: eichenbaum_ansicht.py
+msgid "Bamboo"
+msgstr "Bamboe"
+
+#: eichenbaum_ansicht.py
+msgid "Black and white, outlines"
+msgstr "Zwart-wit, contouren"
+
+#: eichenbaum_ansicht.py
+msgid "Lines and text only"
+msgstr "Alleen lijnen en tekst"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese ink"
+msgstr "Japanse inkt"
+
+#: eichenbaum_ansicht.py
+msgid "Copperplate engraving"
+msgstr "Kopergravure"
+
+#: eichenbaum_ansicht.py
+msgid "Watercolour"
+msgstr "Aquarel"
+
+#: eichenbaum_ansicht.py
+msgid "Paper cut-out"
+msgstr "Papierknipsel"
+
+#: eichenbaum_ansicht.py
+msgid "Old photograph"
+msgstr "Oude foto"
+
+#: eichenbaum_ansicht.py
+msgid "How the tree is painted. Each tree style remembers its own settings from the Design tab."
+msgstr "Hoe de boom is geschilderd. Elke boomstijl onthoudt zijn eigen vormgevingsinstellingen."
+
+#: eichenbaum_ansicht.py
+msgid "Appearance"
+msgstr "Vormgeving"
+
+#: eichenbaum_ansicht.py
+msgid "Zoom out"
+msgstr "Uitzoomen"
+
+#: eichenbaum_ansicht.py
+msgid "Zoom in"
+msgstr "Inzoomen"
+
+#: eichenbaum_ansicht.py
+msgid "Fit"
+msgstr "Passend maken"
+
+#: eichenbaum_ansicht.py
+msgid "Save …"
+msgstr "Opslaan …"
+
+#: eichenbaum_ansicht.py
+msgid "Save as image (PNG), PDF or SVG – for printing as a poster"
+msgstr "Opslaan als afbeelding (PNG), PDF of SVG – om als poster te printen"
+
+#: eichenbaum_ansicht.py
+msgid "People in the tree"
+msgstr "Personen in de boom"
+
+#: eichenbaum_ansicht.py
+msgid "Show daughters"
+msgstr "Dochters tonen"
+
+#: eichenbaum_ansicht.py
+msgid "Unticked, the tree shows male descendants only"
+msgstr "Zonder vinkje toont de boom alleen de mannelijke nakomelingen"
+
+#: eichenbaum_ansicht.py
+msgid "Show daughters' children"
+msgstr "Kinderen van dochters tonen"
+
+#: eichenbaum_ansicht.py
+msgid "Also shows the daughters' children. The generations are then spaced twice as far apart"
+msgstr "Toont ook de kinderen van de dochters. De generaties krijgen dan dubbele afstand"
+
+#: eichenbaum_ansicht.py
+msgid "Show spouses"
+msgstr "Echtgenoten tonen"
+
+#: eichenbaum_ansicht.py
+msgid "Shows each person's spouse beside them"
+msgstr "Toont naast elke persoon ook de echtgenoot"
+
+#: eichenbaum_ansicht.py
+msgid "Spread siblings evenly to the left and right"
+msgstr "Broers en zussen gelijk links en rechts verdelen"
+
+#: eichenbaum_ansicht.py
+msgid "Unticked, older siblings are on the left, younger ones on the right"
+msgstr "Zonder vinkje staan oudere broers en zussen links, jongere rechts"
+
+#: eichenbaum_ansicht.py
+msgid "Crown, leaves and acorns"
+msgstr "Kroon, blad en eikels"
+
+#: eichenbaum_ansicht.py
+msgid "Tree top:"
+msgstr "Top van de boom:"
+
+#: eichenbaum_ansicht.py
+msgid "rounded"
+msgstr "rond gewelfd"
+
+#: eichenbaum_ansicht.py
+msgid "tall and slender"
+msgstr "hoog en slank"
+
+#: eichenbaum_ansicht.py
+msgid "wide and spreading"
+msgstr "breed uitwaaierend"
+
+#: eichenbaum_ansicht.py
+msgid "sparse, few shoots"
+msgstr "open, weinig scheuten"
+
+#: eichenbaum_ansicht.py
+msgid "Shape of the shoots at the top of the tree"
+msgstr "Vorm van de scheuten in de top van de boom"
+
+#: eichenbaum_ansicht.py
+msgid "Height of the top:"
+msgstr "Hoogte van de top:"
+
+#: eichenbaum_ansicht.py
+msgid "low"
+msgstr "laag"
+
+#: eichenbaum_ansicht.py
+msgid "high"
+msgstr "hoog"
+
+#: eichenbaum_ansicht.py
+msgid "How far the shoots at the top reach upwards"
+msgstr "Hoe ver de scheuten in de top omhoog reiken"
+
+#: eichenbaum_ansicht.py
+msgid "Foliage:"
+msgstr "Bladeren:"
+
+#: eichenbaum_ansicht.py
+msgid "no foliage"
+msgstr "geen bladeren"
+
+#: eichenbaum_ansicht.py
+msgid "sparse"
+msgstr "weinig"
+
+#: eichenbaum_ansicht.py
+msgid "medium"
+msgstr "middel"
+
+#: eichenbaum_ansicht.py
+msgid "dense"
+msgstr "dicht"
+
+#: eichenbaum_ansicht.py
+msgid "How densely the oak leaves grow"
+msgstr "Hoe dicht de eikenbladeren groeien"
+
+#: eichenbaum_ansicht.py
+msgid "Season:"
+msgstr "Seizoen:"
+
+#: eichenbaum_ansicht.py
+msgid "summer"
+msgstr "zomer"
+
+#: eichenbaum_ansicht.py
+msgid "autumn"
+msgstr "herfst"
+
+#: eichenbaum_ansicht.py
+msgid "Summer: green leaves, autumn: coloured leaves"
+msgstr "Zomer: groen blad, herfst: bont blad"
+
+#: eichenbaum_ansicht.py
+msgid "Leaf size:"
+msgstr "Grootte van de bladeren:"
+
+#: eichenbaum_ansicht.py
+msgid "small"
+msgstr "klein"
+
+#: eichenbaum_ansicht.py
+msgid "large"
+msgstr "groot"
+
+#: eichenbaum_ansicht.py
+msgid "How large the oak leaves are drawn"
+msgstr "Hoe groot de eikenbladeren worden getekend"
+
+#: eichenbaum_ansicht.py
+msgid "Acorns:"
+msgstr "Eikels:"
+
+#: eichenbaum_ansicht.py
+msgctxt "acorns"
+msgid "none"
+msgstr "geen"
+
+#: eichenbaum_ansicht.py
+msgid "very many"
+msgstr "heel veel"
+
+#: eichenbaum_ansicht.py
+msgid "How many acorns hang on the tree, singly and in clusters"
+msgstr "Hoeveel eikels aan de boom hangen, los en in groepjes"
+
+#: eichenbaum_ansicht.py
+msgid "Acorn size:"
+msgstr "Grootte van de eikels:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the acorns are drawn"
+msgstr "Hoe groot de eikels worden getekend"
+
+#: eichenbaum_ansicht.py
+msgid "Shields"
+msgstr "Schilden"
+
+#: eichenbaum_ansicht.py
+msgid "Shield shape:"
+msgstr "Vorm van de schilden:"
+
+#: eichenbaum_ansicht.py
+msgid "coat-of-arms shield"
+msgstr "wapenschild"
+
+#: eichenbaum_ansicht.py
+msgid "Knight's shield"
+msgstr "Ridderschild"
+
+#: eichenbaum_ansicht.py
+msgid "parchment (rolled)"
+msgstr "perkament (opgerold)"
+
+#: eichenbaum_ansicht.py
+msgid "Old scroll"
+msgstr "Oude perkamentrol"
+
+#: eichenbaum_ansicht.py
+msgid "card"
+msgstr "kaart"
+
+#: eichenbaum_ansicht.py
+msgid "Shape and colour of the name shields"
+msgstr "Vorm en kleur van de naamschilden"
+
+#: eichenbaum_ansicht.py
+msgid "Applies to the shield shape “Knight's shield”"
+msgstr "Geldt voor de schildvorm ‘Ridderschild’"
+
+#: eichenbaum_ansicht.py
+msgid "Shield colour:"
+msgstr "Kleur van het wapen:"
+
+#: eichenbaum_ansicht.py
+msgid "red"
+msgstr "rood"
+
+#: eichenbaum_ansicht.py
+msgid "wine red"
+msgstr "wijnrood"
+
+#: eichenbaum_ansicht.py
+msgid "dark blue"
+msgstr "donkerblauw"
+
+#: eichenbaum_ansicht.py
+msgid "fir green"
+msgstr "dennengroen"
+
+#: eichenbaum_ansicht.py
+msgid "black"
+msgstr "zwart"
+
+#: eichenbaum_ansicht.py
+msgid "purple"
+msgstr "purper"
+
+#: eichenbaum_ansicht.py
+msgid "rust red"
+msgstr "roestrood"
+
+#: eichenbaum_ansicht.py
+msgid "grey-blue"
+msgstr "grijsblauw"
+
+#: eichenbaum_ansicht.py
+msgid "silver grey"
+msgstr "zilvergrijs"
+
+#: eichenbaum_ansicht.py
+msgid "ochre"
+msgstr "oker"
+
+#: eichenbaum_ansicht.py
+msgid "Shield pattern:"
+msgstr "Patroon van het wapen:"
+
+#: eichenbaum_ansicht.py
+msgid "with crossbar"
+msgstr "met dwarsbalk"
+
+#: eichenbaum_ansicht.py
+msgid "coloured top"
+msgstr "gekleurd bovendeel"
+
+#: eichenbaum_ansicht.py
+msgid "no pattern"
+msgstr "zonder patroon"
+
+#: eichenbaum_ansicht.py
+msgid "diagonal bar"
+msgstr "schuinbalk"
+
+#: eichenbaum_ansicht.py
+msgid "chevron"
+msgstr "keper"
+
+#: eichenbaum_ansicht.py
+msgid "divided vertically"
+msgstr "verticaal gedeeld"
+
+#: eichenbaum_ansicht.py
+msgid "four fields"
+msgstr "vier velden"
+
+#: eichenbaum_ansicht.py
+msgid "with oak leaves"
+msgstr "met eikenloof"
+
+#: eichenbaum_ansicht.py
+msgid "Shield outline:"
+msgstr "Omtrek van het schild:"
+
+#: eichenbaum_ansicht.py
+msgid "classic"
+msgstr "klassiek"
+
+#: eichenbaum_ansicht.py
+msgid "pointed"
+msgstr "spits"
+
+#: eichenbaum_ansicht.py
+msgid "rounded base"
+msgstr "onderaan rond"
+
+#: eichenbaum_ansicht.py
+msgid "curved"
+msgstr "gezwenkt"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the shields:"
+msgstr "Grootte van de schilden:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the shields of the people are, including the text. The spacing in the tree grows with them."
+msgstr "Hoe groot de schilden van de personen zijn, inclusief tekst. De afstanden in de boom groeien mee."
+
+#: eichenbaum_ansicht.py
+msgid "Dates:"
+msgstr "Datums:"
+
+#: eichenbaum_ansicht.py
+msgid "year only"
+msgstr "alleen jaar"
+
+#: eichenbaum_ansicht.py
+msgid "full date"
+msgstr "volledige datum"
+
+#: eichenbaum_ansicht.py
+msgid "Only the year or the full date on the shields"
+msgstr "Alleen het jaar of de volledige datum op de schilden"
+
+#: eichenbaum_ansicht.py
+msgid "Given names:"
+msgstr "Voornamen:"
+
+#: eichenbaum_ansicht.py
+msgid "all given names"
+msgstr "alle voornamen"
+
+#: eichenbaum_ansicht.py
+msgid "call name"
+msgstr "roepnaam"
+
+#: eichenbaum_ansicht.py
+msgid "Show all given names or only the call name"
+msgstr "Alle voornamen of alleen de roepnaam tonen"
+
+#: eichenbaum_ansicht.py
+msgid "Show place of birth"
+msgstr "Geboorteplaats tonen"
+
+#: eichenbaum_ansicht.py
+msgid "Place of birth below the birth date on the shields"
+msgstr "Geboorteplaats onder de geboortedatum op de schilden"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the shields:"
+msgstr "Lettertype van de bordjes:"
+
+#: eichenbaum_ansicht.py
+msgid "Font for names and dates on the shields"
+msgstr "Lettertype voor namen en data op de schilden"
+
+#: eichenbaum_ansicht.py
+msgid "Trunk and growth"
+msgstr "Stam en groei"
+
+#: eichenbaum_ansicht.py
+msgid "Growth:"
+msgstr "Groei:"
+
+#: eichenbaum_ansicht.py
+msgid "almost neat"
+msgstr "bijna netjes"
+
+#: eichenbaum_ansicht.py
+msgid "very gnarled"
+msgstr "zeer knoestig"
+
+#: eichenbaum_ansicht.py
+msgid "How irregularly the trunk and branches grow"
+msgstr "Hoe onregelmatig stam en takken groeien"
+
+#: eichenbaum_ansicht.py
+msgid "First branches:"
+msgstr "Eerste takken:"
+
+#: eichenbaum_ansicht.py
+msgid "bottom"
+msgstr "onder"
+
+#: eichenbaum_ansicht.py
+msgid "top"
+msgstr "boven"
+
+#: eichenbaum_ansicht.py
+msgid "How high on the trunk the first branches begin"
+msgstr "Hoe hoog aan de stam de eerste takken beginnen"
+
+#: eichenbaum_ansicht.py
+msgid "Edit trunk and roots …"
+msgstr "Stam en wortels bewerken …"
+
+#: eichenbaum_ansicht.py
+msgid "Drag the trunk thicker or thinner with the mouse, up to the first branches. Also by right-clicking the trunk in the picture."
+msgstr "De stam tot aan de eerste takken met de muis dikker of dunner slepen. Ook met een rechtsklik op de stam in de afbeelding."
+
+#: eichenbaum_ansicht.py
+msgid "Tilt:"
+msgstr "Helling:"
+
+#: eichenbaum_ansicht.py
+msgid "left"
+msgstr "links"
+
+#: eichenbaum_ansicht.py
+msgid "right"
+msgstr "rechts"
+
+#: eichenbaum_ansicht.py
+msgid "Tilts the tree slightly to the left or right"
+msgstr "Kantelt de boom licht naar links of rechts"
+
+#: eichenbaum_ansicht.py
+msgctxt "what to tilt"
+msgid "Tilt:"
+msgstr "Kantelen:"
+
+#: eichenbaum_ansicht.py
+msgid "whole tree"
+msgstr "hele boom"
+
+#: eichenbaum_ansicht.py
+msgid "trunk only"
+msgstr "alleen de stam"
+
+#: eichenbaum_ansicht.py
+msgid "Tilt the whole tree or only the trunk up to the first row of branches"
+msgstr "Hele boom of alleen de stam tot de eerste rij takken kantelen"
+
+#: eichenbaum_ansicht.py
+msgid "Split trunk:"
+msgstr "Gespleten stam:"
+
+#: eichenbaum_ansicht.py
+msgid "no split"
+msgstr "geen spleet"
+
+#: eichenbaum_ansicht.py
+msgid "deeply split"
+msgstr "diep gespleten"
+
+#: eichenbaum_ansicht.py
+msgid "The lower trunk is split lengthwise"
+msgstr "De onderste stam is in de lengte opengescheurd"
+
+#: eichenbaum_ansicht.py
+msgid "Wedding ribbon size:"
+msgstr "Grootte van het trouwlint:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the ribbon with the wedding date on the trunk is"
+msgstr "Hoe groot het lint met de trouwdatum aan de stam is"
+
+#: eichenbaum_ansicht.py
+msgid "Roots and ground"
+msgstr "Wortels en bodem"
+
+#: eichenbaum_ansicht.py
+msgid "Roots:"
+msgstr "Wortels:"
+
+#: eichenbaum_ansicht.py
+msgid "strong and gnarled"
+msgstr "krachtig en knoestig"
+
+#: eichenbaum_ansicht.py
+msgid "short and stout"
+msgstr "kort en gedrongen"
+
+#: eichenbaum_ansicht.py
+msgid "wide spreading"
+msgstr "wijd uitwaaierend"
+
+#: eichenbaum_ansicht.py
+msgid "flat over the ground"
+msgstr "vlak over de grond"
+
+#: eichenbaum_ansicht.py
+msgid "many fine roots"
+msgstr "veel fijne wortels"
+
+#: eichenbaum_ansicht.py
+msgid "How the roots grow at the foot of the oak. Another shape replaces roots you have edited."
+msgstr "Hoe de wortels aan de voet van de eik groeien. Een andere vorm vervangt zelf bewerkte wortels."
+
+#: eichenbaum_ansicht.py
+msgid "Drag roots longer, widen, branch or remove them with the mouse. Also by right-clicking a root in the picture."
+msgstr "Wortels met de muis langer trekken, breder maken, vertakken of verwijderen. Ook met een rechtsklik op een wortel in het beeld."
+
+#: eichenbaum_ansicht.py
+msgid "Grass at the foot:"
+msgstr "Gras aan de voet:"
+
+#: eichenbaum_ansicht.py
+msgctxt "grass"
+msgid "none"
+msgstr "geen"
+
+#: eichenbaum_ansicht.py
+msgid "lush"
+msgstr "weelderig"
+
+#: eichenbaum_ansicht.py
+msgid "How much grass grows at the foot of the oak"
+msgstr "Hoeveel gras er aan de voet van de eik groeit"
+
+#: eichenbaum_ansicht.py
+msgid "Family banner"
+msgstr "Familiebanier"
+
+#: eichenbaum_ansicht.py
+msgid "Banner:"
+msgstr "Banier:"
+
+#: eichenbaum_ansicht.py
+msgid "Whether the family name banner is below or above the tree"
+msgstr "Of de banier met de familienaam onder of boven de boom staat"
+
+#: eichenbaum_ansicht.py
+msgid "Banner shape:"
+msgstr "Bannervorm:"
+
+#: eichenbaum_ansicht.py
+msgid "A ribbon, a Japanese shape or an ornamental shield"
+msgstr "Een lint, een Japanse vorm of een sierschild"
+
+#: eichenbaum_ansicht.py
+msgid "Banner size:"
+msgstr "Grootte van de banier:"
+
+#: eichenbaum_ansicht.py
+msgid "How large the title banner is, including its lettering. Can also be set by right-clicking the banner."
+msgstr "Hoe groot de banier met de titel is, inclusief de tekst. Ook in te stellen met een rechtsklik op de banier."
+
+#: eichenbaum_ansicht.py
+msgid "Banner curve:"
+msgstr "Buiging van de banier:"
+
+#: eichenbaum_ansicht.py
+msgid "down"
+msgstr "omlaag"
+
+#: eichenbaum_ansicht.py
+msgid "up"
+msgstr "omhoog"
+
+#: eichenbaum_ansicht.py
+msgid "Arches the middle of the banner upwards or lets it sag; the text follows the curve"
+msgstr "Welft het midden van de banier omhoog of laat het doorhangen; de tekst volgt de buiging"
+
+#: eichenbaum_ansicht.py
+msgid "Family tree of the … family"
+msgstr "Stamboom van de familie …"
+
+#: eichenbaum_ansicht.py
+msgid "Banner text:"
+msgstr "Tekst op de banier:"
+
+#: eichenbaum_ansicht.py
+msgid "Your own banner text. Leave empty for “Family tree of …”"
+msgstr "Eigen tekst in de banier. Leeg laten voor ‘Stamboom van de familie …’"
+
+#: eichenbaum_ansicht.py
+msgid "Period in the banner"
+msgstr "Periode op de banier"
+
+#: eichenbaum_ansicht.py
+msgid "Shows the years from the oldest to the newest entry below the text"
+msgstr "Toont onder de tekst de jaren van het oudste tot het jongste gegeven"
+
+#: eichenbaum_ansicht.py
+msgid "Title font:"
+msgstr "Lettertype van de titel:"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the banner text"
+msgstr "Lettertype van de tekst in de banier"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the period:"
+msgstr "Lettertype van de periode:"
+
+#: eichenbaum_ansicht.py
+msgid "Font of the years in the banner"
+msgstr "Lettertype van de jaartallen in de banier"
+
+#: eichenbaum_ansicht.py
+msgid "Photos"
+msgstr "Foto's"
+
+#: eichenbaum_ansicht.py
+msgid "Picture frame:"
+msgstr "Fotolijst:"
+
+#: eichenbaum_ansicht.py
+msgid "Gold, ornate"
+msgstr "Goud, versierd"
+
+#: eichenbaum_ansicht.py
+msgid "Oak wood"
+msgstr "Eikenhout"
+
+#: eichenbaum_ansicht.py
+msgid "Silver"
+msgstr "Zilver"
+
+#: eichenbaum_ansicht.py
+msgid "Plain, dark"
+msgstr "Eenvoudig, donker"
+
+#: eichenbaum_ansicht.py
+msgid "Oval, gold"
+msgstr "Ovaal, goud"
+
+#: eichenbaum_ansicht.py
+msgid "No frame"
+msgstr "Geen lijst"
+
+#: eichenbaum_ansicht.py
+msgid "Frame around the photos beside the tree"
+msgstr "Lijst rond de foto's naast de boom"
+
+#: eichenbaum_ansicht.py
+msgid "Blend:"
+msgstr "Overvloeien:"
+
+#: eichenbaum_ansicht.py
+msgid "sharp"
+msgstr "scherp"
+
+#: eichenbaum_ansicht.py
+msgid "soft"
+msgstr "zacht"
+
+#: eichenbaum_ansicht.py
+msgid "How softly the photo fades into the background at its edges"
+msgstr "Hoe zacht de foto aan de randen overgaat in de achtergrond"
+
+#: eichenbaum_ansicht.py
+msgid "Position on the sheet"
+msgstr "Plaats op het blad"
+
+#: eichenbaum_ansicht.py
+msgid "Tree sideways:"
+msgstr "Boom zijwaarts:"
+
+#: eichenbaum_ansicht.py
+msgid "Moves the family tree left or right on the sheet. Also works with the mouse: grab the trunk and drag."
+msgstr "Verschuift de stamboom op het blad naar links of rechts. Kan ook met de muis: pak de stam vast en sleep."
+
+#: eichenbaum_ansicht.py
+msgid "Tree up or down:"
+msgstr "Boom in hoogte:"
+
+#: eichenbaum_ansicht.py
+msgid "Moves the family tree down or up on the sheet"
+msgstr "Verschuift de stamboom op het blad omlaag of omhoog"
+
+#: eichenbaum_ansicht.py
+msgid "Free margin:"
+msgstr "Vrije rand:"
+
+#: eichenbaum_ansicht.py
+msgid "narrow"
+msgstr "smal"
+
+#: eichenbaum_ansicht.py
+msgid "wide"
+msgstr "breed"
+
+#: eichenbaum_ansicht.py
+msgid "Additional space all around the family tree"
+msgstr "Extra ruimte rondom de stamboom"
+
+#: eichenbaum_ansicht.py
+msgid "Background and border"
+msgstr "Achtergrond en rand"
+
+#: eichenbaum_ansicht.py
+msgid "Background:"
+msgstr "Achtergrond:"
+
+#: eichenbaum_ansicht.py
+msgid "Area behind the tree. With “no background” it stays empty; saved as a picture (PNG) it is transparent."
+msgstr "Vlak achter de boom. Bij ‘geen achtergrond’ blijft het leeg; opgeslagen als afbeelding (PNG) is het transparant."
+
+#: eichenbaum_ansicht.py
+msgid "Background picture …"
+msgstr "Achtergrondafbeelding …"
+
+#: eichenbaum_ansicht.py
+msgid "Choose your own picture or photo as background, lighten it and move it. Also by right-clicking an empty spot in the picture."
+msgstr "Eigen afbeelding of foto als achtergrond kiezen, lichter maken en verschuiven. Ook met een rechtsklik op een lege plek in het beeld."
+
+#: eichenbaum_ansicht.py
+msgid "Adjust background picture with the mouse …"
+msgstr "Achtergrondafbeelding met de muis aanpassen …"
+
+#: eichenbaum_ansicht.py
+msgid "Grab the background picture at its corners to make it larger or smaller, or move it. Also by right-clicking an empty spot in the picture."
+msgstr "De achtergrondafbeelding bij de hoeken pakken en groter of kleiner slepen of verplaatsen. Ook met een rechtsklik op een vrije plek in de afbeelding."
+
+#: eichenbaum_ansicht.py
+msgid "Picture size:"
+msgstr "Beeldgrootte:"
+
+#: eichenbaum_ansicht.py
+msgid "fills the sheet"
+msgstr "vult het blad"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the background picture, independent of the tree. If it is smaller than the sheet, its edges fade out softly. Works with photos and your own pictures."
+msgstr "Grootte van de achtergrondafbeelding, los van de boom. Is ze kleiner dan het blad, dan vervagen de randen zacht. Werkt bij foto's en eigen afbeeldingen."
+
+#: eichenbaum_ansicht.py
+msgid "Match colours to background:"
+msgstr "Kleuren aan achtergrond aanpassen:"
+
+#: eichenbaum_ansicht.py
+msgid "not at all"
+msgstr "helemaal niet"
+
+#: eichenbaum_ansicht.py
+msgid "strongly"
+msgstr "sterk"
+
+#: eichenbaum_ansicht.py
+msgid "Leaves and wood move towards the hue and brightness of the background picture. Shields and lettering stay as they are. Only works with a background picture and not for tree styles made of just one or two tones."
+msgstr "Blad en hout benaderen de kleurtoon en helderheid van de achtergrondafbeelding. Schilden en tekst blijven zoals ze zijn. Werkt alleen met een achtergrondafbeelding en niet bij boomstijlen met maar één of twee tinten."
+
+#: eichenbaum_ansicht.py
+msgid "Frame"
+msgstr "Kader"
+
+#: eichenbaum_ansicht.py
+msgid "Decorative border around the whole picture"
+msgstr "Sierrand rond de hele afbeelding"
+
+#: eichenbaum_ansicht.py
+msgid "Images"
+msgstr "Afbeeldingen"
+
+#: eichenbaum_ansicht.py
+msgid "File not found"
+msgstr "Bestand niet gevonden"
+
+#: eichenbaum_ansicht.py
+msgid "Settings …"
+msgstr "Instellingen …"
+
+#: eichenbaum_ansicht.py
+msgid "Title, frame and blending for this photo only"
+msgstr "Titel, lijst en overvloeiing alleen voor deze foto"
+
+#: eichenbaum_ansicht.py eichenbaum_wurzelpult.py
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Photo %d"
+msgstr "Foto %d"
+
+#: eichenbaum_ansicht.py
+msgid "Add photo …"
+msgstr "Foto toevoegen …"
+
+#: eichenbaum_ansicht.py
+msgid "Also works by right-clicking an empty spot in the picture. Each photo can be moved in the picture with the mouse."
+msgstr "Kan ook met een rechtsklik op een lege plek in het beeld. Elke foto kan in het beeld met de muis worden verplaatst."
+
+#: eichenbaum_ansicht.py
+msgid "Choose photos"
+msgstr "Foto's kiezen"
+
+#: eichenbaum_ansicht.py
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: eichenbaum_ansicht.py
+msgid "Open"
+msgstr "Openen"
+
+#: eichenbaum_ansicht.py
+msgid "This photo is already in the picture."
+msgstr "Deze foto staat al in het beeld."
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Picture: %s"
+msgstr "Afbeelding: %s"
+
+#: eichenbaum_ansicht.py
+msgid "Authors of the photos used. More about them in the guide (“About …” button)."
+msgstr "Makers van de gebruikte foto's. Meer hierover staat in de handleiding (knop „Info …”)."
+
+#: eichenbaum_ansicht.py
+msgid "Choose progenitor"
+msgstr "Stamvader kiezen"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "No sons of %s are known."
+msgstr "Van %s zijn geen zonen bekend."
+
+#: eichenbaum_ansicht.py
+msgid "Name or year"
+msgstr "Naam of jaar"
+
+#: eichenbaum_ansicht.py
+msgid "only the last of each line"
+msgstr "alleen de laatsten van elke lijn"
+
+#: eichenbaum_ansicht.py
+msgid "Show only men with no known sons"
+msgstr "Alleen mannen tonen van wie geen zonen bekend zijn"
+
+#: eichenbaum_ansicht.py
+msgid "Name"
+msgstr "Naam"
+
+#: eichenbaum_ansicht.py
+msgid "Birth"
+msgstr "Geboorte"
+
+#: eichenbaum_ansicht.py
+msgid "Death"
+msgstr "Overlijden"
+
+#: eichenbaum_ansicht.py
+msgid "Father"
+msgstr "Vader"
+
+#: eichenbaum_ansicht.py
+msgid "Generation"
+msgstr "Generatie"
+
+#: eichenbaum_ansicht.py
+msgid "An error occurred while drawing (details in the console)."
+msgstr "Er trad een fout op bij het tekenen (details in de console)."
+
+#: eichenbaum_ansicht.py
+msgid "No family tree loaded."
+msgstr "Geen stamboom geopend."
+
+#: eichenbaum_ansicht.py
+msgid "Please choose a person."
+msgstr "Kies een persoon."
+
+#: eichenbaum_ansicht.py
+msgid "The top person does not descend from the progenitor in the male line. Please change the progenitor or the top person."
+msgstr "De eindpersoon stamt niet in mannelijke lijn van de stamvader af. Wijzig de stamvader of de eindpersoon."
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Family tree of the %s family"
+msgstr "Stamboom van de familie %s"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "%d people, %d generations on the trunk"
+msgstr "%d personen, %d generaties aan de stam"
+
+#: eichenbaum_ansicht.py
+msgid "too many people, not all shown"
+msgstr "te veel personen, niet allemaal getoond"
+
+#: eichenbaum_ansicht.py
+msgid "Settings for this picture …"
+msgstr "Instellingen van deze afbeelding …"
+
+#: eichenbaum_ansicht.py
+msgid "Back to original position"
+msgstr "Terug naar de oorspronkelijke plek"
+
+#: eichenbaum_ansicht.py
+msgid "Remove photo"
+msgstr "Foto verwijderen"
+
+#: eichenbaum_ansicht.py
+msgid "Settings for this picture"
+msgstr "Instellingen van deze afbeelding"
+
+#: eichenbaum_ansicht.py
+msgctxt "button"
+msgid "Apply"
+msgstr "Toepassen"
+
+#: eichenbaum_ansicht.py
+msgid "same as all photos"
+msgstr "zoals bij alle foto's"
+
+#: eichenbaum_ansicht.py
+msgid "own blending"
+msgstr "eigen overvloeiing"
+
+#: eichenbaum_ansicht.py
+msgid "Title below the photo:"
+msgstr "Titel onder de foto:"
+
+#: eichenbaum_ansicht.py
+msgid "Oval"
+msgstr "Ovaal"
+
+#: eichenbaum_ansicht.py
+msgid "Teardrop"
+msgstr "Druppel"
+
+#: eichenbaum_ansicht.py
+msgid "Round"
+msgstr "Rond"
+
+#: eichenbaum_ansicht.py
+msgid "Pennant shield"
+msgstr "Wimpelschild"
+
+#: eichenbaum_ansicht.py
+msgid "Rectangular with point"
+msgstr "Rechthoekig met punt"
+
+#: eichenbaum_ansicht.py
+msgid "Lozenge"
+msgstr "Ruit"
+
+#: eichenbaum_ansicht.py
+msgid "Strapwork"
+msgstr "Rolwerk"
+
+#: eichenbaum_ansicht.py
+msgid "Frame with lily"
+msgstr "Lijst met lelie"
+
+#: eichenbaum_ansicht.py
+msgid "Renaissance with scroll"
+msgstr "Renaissance met rol"
+
+#: eichenbaum_ansicht.py
+msgid "Strapwork with clasps"
+msgstr "Rolwerk met gespen"
+
+#: eichenbaum_ansicht.py
+msgid "Shield with acanthus leaves"
+msgstr "Schild met acanthusbladeren"
+
+#: eichenbaum_ansicht.py
+msgid "Ornate lozenge with mask"
+msgstr "Sierruit met masker"
+
+#: eichenbaum_ansicht.py
+msgid "Tournament shield"
+msgstr "Toernooischild"
+
+#: eichenbaum_ansicht.py
+msgid "Hanging ends"
+msgstr "Hangende uiteinden"
+
+#: eichenbaum_ansicht.py
+msgid "Swallowtail"
+msgstr "Zwaluwstaart"
+
+#: eichenbaum_ansicht.py
+msgid "High arch"
+msgstr "Hoge boog"
+
+#: eichenbaum_ansicht.py
+msgid "Rolled-up ends"
+msgstr "Opgerolde uiteinden"
+
+#: eichenbaum_ansicht.py
+msgid "Fluttering ends"
+msgstr "Wapperende uiteinden"
+
+#: eichenbaum_ansicht.py
+msgid "Wavy with scrolled ends"
+msgstr "Golvend met krullen"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese handscroll"
+msgstr "Japanse handrol"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese hanging scroll"
+msgstr "Japanse hangrol"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese curtain (noren)"
+msgstr "Japans gordijn (noren)"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese fan"
+msgstr "Japanse waaier"
+
+#: eichenbaum_ansicht.py
+msgid "Japanese wooden plaque (ema)"
+msgstr "Japans houten bord (ema)"
+
+#: eichenbaum_ansicht.py
+msgid "Banner settings"
+msgstr "Instellingen van de banier"
+
+#: eichenbaum_ansicht.py
+msgid "normal"
+msgstr "normaal"
+
+#: eichenbaum_ansicht.py
+msgid "The banner can be moved in the picture with the mouse. This puts it back in its usual place."
+msgstr "De banner kan in de afbeelding met de muis worden verplaatst. Hiermee komt hij weer op zijn gewone plaats."
+
+#: eichenbaum_ansicht.py
+msgid "Title size:"
+msgstr "Grootte van de titel:"
+
+#: eichenbaum_ansicht.py
+msgid "Size of the period:"
+msgstr "Grootte van de periode:"
+
+#: eichenbaum_ansicht.py
+msgid "parchment"
+msgstr "perkament"
+
+#: eichenbaum_ansicht.py
+msgid "matching the tree style"
+msgstr "passend bij de boomstijl"
+
+#: eichenbaum_ansicht.py
+msgid "white"
+msgstr "wit"
+
+#: eichenbaum_ansicht.py
+msgid "no background"
+msgstr "geen achtergrond"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: autumn forest"
+msgstr "Afbeelding: herfstbos"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: lake in morning mist"
+msgstr "Afbeelding: meer in de ochtendmist"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: valley with castle ruins"
+msgstr "Afbeelding: dal met kasteelruïne"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: bamboo forest"
+msgstr "Afbeelding: bamboebos"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: alpine lake"
+msgstr "Afbeelding: alpenmeer"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: old village"
+msgstr "Afbeelding: oud dorp"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: beech forest in spring"
+msgstr "Afbeelding: beukenbos in de lente"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: winter landscape"
+msgstr "Afbeelding: winterlandschap"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: Baltic Sea coast"
+msgstr "Afbeelding: Oostzeekust"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: castle on the Rhine"
+msgstr "Afbeelding: burcht aan de Rijn"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: starry night"
+msgstr "Afbeelding: sterrennacht"
+
+#: eichenbaum_ansicht.py
+msgid "Picture: autumn valley"
+msgstr "Afbeelding: herfstdal"
+
+#: eichenbaum_ansicht.py
+msgid "own picture"
+msgstr "eigen afbeelding"
+
+#: eichenbaum_ansicht.py
+msgid "Set background"
+msgstr "Achtergrond instellen"
+
+#: eichenbaum_ansicht.py
+msgid "Choose picture …"
+msgstr "Afbeelding kiezen …"
+
+#: eichenbaum_ansicht.py
+msgid "no picture chosen yet"
+msgstr "nog geen afbeelding gekozen"
+
+#: eichenbaum_ansicht.py
+msgid "Picture changed by you"
+msgstr "Door u gewijzigde afbeelding"
+
+#: eichenbaum_ansicht.py
+msgid "This picture cannot be read. Please choose another one."
+msgstr "Deze afbeelding kan niet worden gelezen. Kies een andere."
+
+#: eichenbaum_ansicht.py
+msgid "Choose a picture for the background"
+msgstr "Afbeelding voor de achtergrond kiezen"
+
+#: eichenbaum_ansicht.py
+msgid "Open picture folder"
+msgstr "Afbeeldingenmap openen"
+
+#: eichenbaum_ansicht.py
+msgid "Opens the folder with all background pictures. There you can edit any picture or replace it with another one of the same name. A deleted picture reverts to the original."
+msgstr "Opent de map met alle achtergrondafbeeldingen. Daar kunt u elke afbeelding bewerken of vervangen door een andere met dezelfde naam. Een verwijderde afbeelding wordt weer het origineel."
+
+#: eichenbaum_ansicht.py
+msgid "The picture folder cannot be created."
+msgstr "De afbeeldingenmap kan niet worden aangemaakt."
+
+#: eichenbaum_ansicht.py
+msgid "Lighten:"
+msgstr "Lichter maken:"
+
+#: eichenbaum_ansicht.py
+msgid "Picture sideways:"
+msgstr "Beeld zijwaarts:"
+
+#: eichenbaum_ansicht.py
+msgid "Picture height position:"
+msgstr "Beeld in de hoogte:"
+
+#: eichenbaum_ansicht.py
+msgid "Change background picture …"
+msgstr "Achtergrondafbeelding wisselen …"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move photo · Right-click: settings for this picture"
+msgstr "Slepen: foto verplaatsen · Rechtsklik: instellingen van deze afbeelding"
+
+#: eichenbaum_ansicht.py
+msgid "Click: edit person · Right-click: more options"
+msgstr "Klik: persoon bewerken · Rechtsklik: meer mogelijkheden"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move the banner · Right-click: size and appearance of the banner"
+msgstr "Slepen: banner verplaatsen · Rechtsklik: grootte en uiterlijk van de banner"
+
+#: eichenbaum_ansicht.py
+msgid "Drag: move the tree · Right-click: add a photo or change the background"
+msgstr "Slepen: stamboom verplaatsen · Rechtsklik: foto toevoegen of achtergrond wisselen"
+
+#: eichenbaum_ansicht.py
+msgid "Right-click: add a photo or change the background"
+msgstr "Rechtsklik: foto toevoegen of achtergrond wisselen"
+
+#: eichenbaum_ansicht.py
+msgid "Edit person …"
+msgstr "Persoon bewerken …"
+
+#: eichenbaum_ansicht.py
+msgid "Use as progenitor"
+msgstr "Als stamvader nemen"
+
+#: eichenbaum_ansicht.py
+msgid "Use as top person"
+msgstr "Als eindpersoon nemen"
+
+#: eichenbaum_ansicht.py
+msgid "Make active person"
+msgstr "Actieve persoon maken"
+
+#: eichenbaum_ansicht.py
+msgid "Save family tree"
+msgstr "Stamboom opslaan"
+
+#: eichenbaum_ansicht.py
+msgid "Save"
+msgstr "Opslaan"
+
+#: eichenbaum_ansicht.py
+msgid "PDF (for printing, any size)"
+msgstr "PDF (om te printen, elk formaat)"
+
+#: eichenbaum_ansicht.py
+msgid "PNG image"
+msgstr "PNG-afbeelding"
+
+#: eichenbaum_ansicht.py
+msgid "SVG (for further editing)"
+msgstr "SVG (om verder te bewerken)"
+
+#: eichenbaum_ansicht.py
+msgid "Large (300 dpi, for large prints)"
+msgstr "Groot (300 dpi, voor grote afdrukken)"
+
+#: eichenbaum_ansicht.py
+msgid "Medium (200 dpi)"
+msgstr "Middel (200 dpi)"
+
+#: eichenbaum_ansicht.py
+msgid "Small (100 dpi, for screen and e-mail)"
+msgstr "Klein (100 dpi, voor scherm en e-mail)"
+
+#: eichenbaum_ansicht.py
+msgid "Size:"
+msgstr "Grootte:"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Saving %s …"
+msgstr "%s wordt opgeslagen …"
+
+#: eichenbaum_ansicht.py
+msgid "Calculating remaining time …"
+msgstr "Resterende tijd wordt berekend …"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "%d seconds"
+msgstr "%d seconden"
+
+#: eichenbaum_ansicht.py
+msgid "%(m)d min %(s)02d s"
+msgstr "%(m)d min %(s)02d s"
+
+#: eichenbaum_ansicht.py
+msgid "Part %(i)d of %(n)d"
+msgstr "Deel %(i)d van %(n)d"
+
+#: eichenbaum_ansicht.py
+msgid "Cancelling …"
+msgstr "Wordt afgebroken …"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "About %s remaining"
+msgstr "Nog ongeveer %s"
+
+#: eichenbaum_ansicht.py
+msgid "Saving cancelled"
+msgstr "Opslaan afgebroken"
+
+#: eichenbaum_ansicht.py
+msgid "Saving failed"
+msgstr "Opslaan mislukt"
+
+#: eichenbaum_ansicht.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Opgeslagen: %s"
+
+#: eichenbaum_bildpult.py
+msgid "Adjust background picture"
+msgstr "Achtergrondafbeelding aanpassen"
+
+#: eichenbaum_bildpult.py
+msgid "Larger"
+msgstr "Groter"
+
+#: eichenbaum_bildpult.py
+msgid "Smaller"
+msgstr "Kleiner"
+
+#: eichenbaum_bildpult.py
+msgid "Fill the sheet"
+msgstr "Blad vullen"
+
+#: eichenbaum_bildpult.py eichenbaum_wurzelpult.py
+msgctxt "button"
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: eichenbaum_bildpult.py eichenbaum_wurzelpult.py
+msgid "Done"
+msgstr "Klaar"
+
+#: eichenbaum_bildpult.py
+msgid "Drag a blue corner dot: picture larger or smaller. Drag inside the picture: move it. The family tree stays as it is."
+msgstr "Sleep aan een blauwe hoekpunt: afbeelding groter of kleiner. Sleep in de afbeelding: verplaatsen. De stamboom blijft zoals hij is."
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "c. %s"
+msgstr "omstreeks %s"
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "before %s"
+msgstr "voor %s"
+
+#: eichenbaum_daten.py
+#, python-format
+msgid "after %s"
+msgstr "na %s"
+
+#: eichenbaum_foto.py
+msgid "Stable Diffusion XL (AI)"
+msgstr "Stable Diffusion XL (AI)"
+
+#: eichenbaum_foto.py
+msgid "Background pictures of the family tree\n\nEach picture belongs to the tree style given in its (German) file name.\n\n- Edit: open the picture in a painting program, change it and save it\n  under the same name.\n- Replace: put your own picture here under the same name.\n  The file extension may be .jpg or .png.\n- Back to the original: delete the picture. The next time you click\n  \"Open picture folder\" the original is here again.\n\nThe family tree shows the changed picture as soon as you move the mouse\nover the tree in Gramps again. For this, \"parchment\", \"matching the tree\nstyle\" or the photo in question must be selected in the background window.\n\n\"Black and white\" and \"Lines and text only\" have a plain white background,\nso there is no picture for them.\n"
+msgstr ""
+
+#: eichenbaum_foto.py
+msgid "Please read.txt"
+msgstr ""
+
+#: eichenbaum_info.py
+msgid "Version"
+msgstr "Versie"
+
+#: eichenbaum_info.py
+msgid "Files dated"
+msgstr "Bestanden van"
+
+#: eichenbaum_info.py
+msgid "Authors"
+msgstr "Auteurs"
+
+#: eichenbaum_info.py
+msgid "License"
+msgstr "Licentie"
+
+#: eichenbaum_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versie 2 of later"
+
+#: eichenbaum_info.py
+msgid "Folder"
+msgstr "Map"
+
+#: eichenbaum_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Het bestand %s ontbreekt."
+
+#: eichenbaum_info.py
+msgid "Close"
+msgstr "Sluiten"
+
+#: eichenbaum_info.py
+msgid "License text …"
+msgstr "Licentietekst …"
+
+#: eichenbaum_info.py
+msgid "Manual …"
+msgstr "Handleiding …"
+
+#: eichenbaum_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Deze plug-in is vrije software: u mag hem gebruiken, delen en wijzigen. Er wordt geen enkele garantie gegeven."
+
+#: eichenbaum_info.py
+msgid "About …"
+msgstr "Info …"
+
+#: eichenbaum_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Versie, auteurs en licentie van deze plug-in tonen"
+
+#: eichenbaum_wurzelpult.py
+msgid "Click a root, then drag: green dot = move its base, large blue dot = length, small dots = bend, diamonds = width. Orange diamonds make the trunk thicker or thinner."
+msgstr "Klik op een wortel en sleep: groene punt = aanzet verplaatsen, grote blauwe punt = lengte, kleine punten = buigen, ruiten = breedte. De oranje ruiten maken de stam dikker of dunner."
+
+#: eichenbaum_wurzelpult.py
+msgid "New root: press on the trunk where it should begin and drag to its tip with the mouse button held down. Started on a root, it becomes a branch."
+msgstr "Nieuwe wortel: druk op de stam waar hij moet beginnen en sleep met ingedrukte muisknop tot de punt. Begonnen op een wortel wordt het een vertakking."
+
+#: eichenbaum_wurzelpult.py
+msgid "Edit trunk and roots"
+msgstr "Stam en wortels bewerken"
+
+#: eichenbaum_wurzelpult.py
+msgid "Longer"
+msgstr "Langer"
+
+#: eichenbaum_wurzelpult.py
+msgid "Shorter"
+msgstr "Korter"
+
+#: eichenbaum_wurzelpult.py
+msgid "Wider"
+msgstr "Breder"
+
+#: eichenbaum_wurzelpult.py
+msgid "Narrower"
+msgstr "Smaller"
+
+#: eichenbaum_wurzelpult.py
+msgid "Branch"
+msgstr "Vertakking"
+
+#: eichenbaum_wurzelpult.py
+msgid "Adds a branch to the selected root"
+msgstr "Voegt een vertakking toe aan de gekozen wortel"
+
+#: eichenbaum_wurzelpult.py
+msgid "Removes the selected root with its branches"
+msgstr "Verwijdert de gekozen wortel met haar vertakkingen"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root"
+msgstr "Nieuwe wortel"
+
+#: eichenbaum_wurzelpult.py
+msgid "As grown"
+msgstr "Zoals gegroeid"
+
+#: eichenbaum_wurzelpult.py
+msgid "Discards all your own changes to trunk and roots. “Undo” brings them back."
+msgstr "Verwerpt alle eigen wijzigingen aan stam en wortels. Met ‘Ongedaan maken’ komen ze terug."
+
+#: eichenbaum_wurzelpult.py
+msgid "Branch at this spot"
+msgstr "Vertakking op deze plek"
+
+#: eichenbaum_wurzelpult.py
+msgid "Remove root"
+msgstr "Wortel verwijderen"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root from here"
+msgstr "Nieuwe wortel vanaf hier"
+
+#: eichenbaum_wurzelpult.py
+msgid "New root up to here"
+msgstr "Nieuwe wortel tot hier"
+
+#: eichenbaum_zeichnen.py
+#, python-format
+msgctxt "place of birth"
+msgid "in %s"
+msgstr "te %s"

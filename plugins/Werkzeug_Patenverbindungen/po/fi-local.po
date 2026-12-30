@@ -1,0 +1,434 @@
+# Werkzeug_Patenverbindungen for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Werkzeug_Patenverbindungen\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fi\n"
+
+#: patenverbindungen_info.py
+msgid "Version"
+msgstr "Versio"
+
+#: patenverbindungen_info.py
+msgid "Files dated"
+msgstr "Tiedostojen päiväys"
+
+#: patenverbindungen_info.py
+msgid "Authors"
+msgstr "Tekijät"
+
+#: patenverbindungen_info.py
+msgid "License"
+msgstr "Lisenssi"
+
+#: patenverbindungen_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versio 2 tai uudempi"
+
+#: patenverbindungen_info.py
+msgid "Folder"
+msgstr "Kansio"
+
+#: patenverbindungen_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Tiedosto %s puuttuu."
+
+#: patenverbindungen_info.py werkzeug_patenverbindungen.py
+msgid "Close"
+msgstr "Sulje"
+
+#: patenverbindungen_info.py
+msgid "License text …"
+msgstr "Lisenssiteksti …"
+
+#: patenverbindungen_info.py
+msgid "Manual …"
+msgstr "Ohje …"
+
+#: patenverbindungen_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tämä liitännäinen on vapaa ohjelma: saat käyttää, jakaa ja muuttaa sitä. Sillä ei ole mitään takuuta."
+
+#: patenverbindungen_info.py
+msgid "About …"
+msgstr "Tietoja …"
+
+#: patenverbindungen_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Näytä tämän liitännäisen versio, tekijät ja lisenssi"
+
+#: werkzeug_patenverbindungen.gpr.py werkzeug_patenverbindungen.py
+msgid "Godparent connections"
+msgstr "Kummiyhteydet"
+
+#: werkzeug_patenverbindungen.gpr.py
+msgid "Finds families sharing a godparent or witness and searches connections between them via ancestors, descendants and marriages – with hints and a tree."
+msgstr "Etsii perheet, joilla on sama kummi tai todistaja, ja hakee yhteyksiä esivanhempien, jälkeläisten ja avioliittojen kautta – vihjeineen ja sukupuineen."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching godparents"
+msgstr "Etsitään kummeja"
+
+#: werkzeug_patenverbindungen.py
+msgid "child of"
+msgstr "lapsi:"
+
+#: werkzeug_patenverbindungen.py
+msgid "parent of"
+msgstr "vanhempi:"
+
+#: werkzeug_patenverbindungen.py
+msgid "married to"
+msgstr "naimisissa:"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Blood relatives: %s (steps: %d)"
+msgstr "Verisukulaiset: %s (askelia: %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "related"
+msgstr "sukua"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Related by marriage (steps: %d)"
+msgstr "Lankoutuneet (askelia: %d, myös avioliittojen kautta)"
+
+#: werkzeug_patenverbindungen.py
+msgid "no connection found"
+msgstr "yhteyttä ei löytynyt"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent is connected to family %s: %s"
+msgstr "Kummi on yhteydessä perheeseen %s: %s"
+
+#: werkzeug_patenverbindungen.py
+msgid "Mother"
+msgstr "Äiti"
+
+#: werkzeug_patenverbindungen.py
+msgid "Father"
+msgstr "Isä"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent %s has the name %s like %s %s in family %s – perhaps siblings or uncle/aunt."
+msgstr "Kummi %s on nimeltään %s kuten %s %s perheessä %s – ehkä sisarukset tai setä/täti."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps siblings."
+msgstr "Sama nimi %s: %s – ehkä sisarukset."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps related."
+msgstr "Sama nimi %s: %s – ehkä sukua."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Similar sounding names %s / %s: %s – spelling variants?"
+msgstr "Samankaltaiset nimet %s / %s: %s – kirjoitusasuja?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Common places: %s – neighbors or relatives in the place?"
+msgstr "Yhteiset paikat: %s – naapureita tai sukulaisia paikkakunnalla?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) about the same age as %s – siblings or cousins possible."
+msgstr "Kummi (*%d) suunnilleen saman ikäinen kuin %s – sisarukset tai serkut mahdollisia."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) a generation older than %s – uncle/aunt or grandparent possible."
+msgstr "Kummi (*%d) sukupolven vanhempi kuin %s – setä/täti tai isovanhempi mahdollinen."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family A) was %s at family B."
+msgstr "%s (perhe A) oli itse %s perheessä B."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family B) was %s at family A."
+msgstr "%s (perhe B) oli itse %s perheessä A."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was also godparent/witness for both families."
+msgstr "Myös %s oli kummina/todistajana molemmissa perheissä."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid " (look for a baptism around %d)"
+msgstr " (etsi kastetta noin vuodelta %d)"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Parents of %s (family %s) are not recorded%s."
+msgstr "Henkilön %s (perhe %s) vanhempia ei ole kirjattu%s."
+
+#: werkzeug_patenverbindungen.py
+msgid "Hints"
+msgstr "Vihjeet"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: note"
+msgstr "Kummiyhteydet: muistiinpano"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: tag"
+msgstr "Kummiyhteydet: tunniste"
+
+#: werkzeug_patenverbindungen.py
+msgid "Collecting godparenthoods"
+msgstr "Kerätään kummiuksia"
+
+#: werkzeug_patenverbindungen.py
+msgid "no family of their own"
+msgstr "ei omaa perhettä"
+
+#: werkzeug_patenverbindungen.py
+msgid "no year"
+msgstr "ei vuotta"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "No person selected"
+msgstr "Henkilöä ei ole valittu"
+
+#: werkzeug_patenverbindungen.py
+msgid "Active person"
+msgstr "Aktiivinen henkilö"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose person …"
+msgstr "Valitse henkilö …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Role"
+msgstr "Rooli"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparents and witnesses"
+msgstr "Kummit ja todistajat"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparents only"
+msgstr "vain kummit"
+
+#: werkzeug_patenverbindungen.py
+msgid "witnesses only"
+msgstr "vain todistajat"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search depth"
+msgstr "Hakusyvyys"
+
+#: werkzeug_patenverbindungen.py
+msgid "Maximum number of steps (parents, children, marriages) in a connection"
+msgstr "Yhteyden enimmäispituus askelina (vanhemmat, lapset, avioliitot)"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search all godparents"
+msgstr "Etsi kaikki kummit"
+
+#: werkzeug_patenverbindungen.py
+msgid "Lists everyone who was godparent or witness for at least two families"
+msgstr "Luettelee kaikki, jotka olivat kummeina tai todistajina vähintään kahdessa perheessä"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent / witness"
+msgstr "Kummi / todistaja"
+
+#: werkzeug_patenverbindungen.py
+msgid "Families"
+msgstr "Perheet"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family A"
+msgstr "Perhe A"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family B"
+msgstr "Perhe B"
+
+#: werkzeug_patenverbindungen.py
+msgid "Connection"
+msgstr "Yhteys"
+
+#: werkzeug_patenverbindungen.py
+msgid "Note on the godparent"
+msgstr "Muistiinpano kummille"
+
+#: werkzeug_patenverbindungen.py
+msgid "Saves the connection and hints for this pair as a research note on the godparent"
+msgstr "Tallentaa parin yhteyden ja vihjeet kummin muistiinpanoksi (tutkimus)"
+
+#: werkzeug_patenverbindungen.py
+msgid "Tag families"
+msgstr "Merkitse perheet"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Adds the tag “%s” to both families and the godparent"
+msgstr "Lisää tunnisteen ”%s” molemmille perheille ja kummille"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent link"
+msgstr "Kummiyhteys"
+
+#: werkzeug_patenverbindungen.py
+msgid "One godparent or witness"
+msgstr "Yksi kummi tai todistaja"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent network of a place"
+msgstr "Paikkakunnan kummiverkosto"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save as image …"
+msgstr "Tallenna kuvana …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose godparent or witness"
+msgstr "Valitse kummi tai todistaja"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d people were godparent or witness for at least two families."
+msgstr "%d henkilöä oli kummina tai todistajana vähintään kahdessa perheessä."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was godparent/witness for only %d family(ies) – at least two are needed to compare."
+msgstr "%s oli kummina/todistajana vain %d perheessä – vertailuun tarvitaan vähintään kaksi."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching connections"
+msgstr "Etsitään yhteyksiä"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Families: %d, pairs: %d, connected: %d."
+msgstr "Perheitä: %d, pareja: %d, joista yhteydessä: %d."
+
+#: werkzeug_patenverbindungen.py
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save"
+msgstr "Tallenna"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Tallennettu: %s"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note added to %s."
+msgstr "Muistiinpano lisätty: %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note updated for %s."
+msgstr "Muistiinpano päivitetty: %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Tag “%s” added to %d objects."
+msgstr "Tunniste ”%s” lisätty %d kohteeseen."
+
+#: werkzeug_patenverbindungen.py
+msgid "Place"
+msgstr "Paikka"
+
+#: werkzeug_patenverbindungen.py
+msgid "Enclosed places (hamlets, farms, church …) are included"
+msgstr "Alemmat paikat (kylät, tilat, kirkko …) lasketaan mukaan"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "from"
+msgstr "alkaen"
+
+#: werkzeug_patenverbindungen.py
+msgid "to"
+msgstr "asti"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual only"
+msgstr "vain molemminpuoliset"
+
+#: werkzeug_patenverbindungen.py
+msgid "Only families that provided godparents or witnesses for each other"
+msgstr "Vain perheet, jotka olivat toistensa kummeina tai todistajina"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "Reload"
+msgstr "Lataa uudelleen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Reads all godparenthoods and witnesses again from the database"
+msgstr "Lukee kaikki kummiudet ja todistajat uudelleen tietokannasta"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparent from this family"
+msgstr "kummi tästä perheestä"
+
+#: werkzeug_patenverbindungen.py
+msgid "Wedding witness"
+msgstr "Vihkitodistaja"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual"
+msgstr "molemminpuolinen"
+
+#: werkzeug_patenverbindungen.py
+msgid "person without own family"
+msgstr "henkilö ilman omaa perhettä"
+
+#: werkzeug_patenverbindungen.py
+msgid "Click: highlight family · double-click: edit"
+msgstr "Napsautus: korosta perhe · kaksoisnapsautus: muokkaa"
+
+#: werkzeug_patenverbindungen.py
+msgid "Year"
+msgstr "Vuosi"
+
+#: werkzeug_patenverbindungen.py
+msgid "from family"
+msgstr "perheestä"
+
+#: werkzeug_patenverbindungen.py
+msgid "for family"
+msgstr "perheelle"
+
+#: werkzeug_patenverbindungen.py
+msgid "Double-click opens the event"
+msgstr "Kaksoisnapsautus avaa tapahtuman"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "all places (%d)"
+msgstr "kaikki paikat (%d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "No godparents or witnesses between different families found."
+msgstr "Eri perheiden välillä ei löytynyt kummeja eikä todistajia."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d families, %d connections, %d of them mutual."
+msgstr "%d perhettä, %d yhteyttä, joista %d molemminpuolisia."

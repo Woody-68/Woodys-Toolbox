@@ -26,6 +26,7 @@ import types
 
 from gi.repository import Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceType
 
 import oh_frueh as frueh
@@ -33,6 +34,12 @@ import oh_kern as kern
 import oh_luecke as luecke
 import oh_namen as namen
 from oh_diagramm import Blase
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 ARTEN = (
     PlaceType.COUNTRY, PlaceType.STATE, PlaceType.PROVINCE, PlaceType.REGION,
@@ -69,15 +76,15 @@ def hinweise(db, spitzen, merker):
     for handle in spitzen:
         place = kern.ort(db, handle)
         if (
-            int(place.get_type()) != PlaceType.COUNTRY  # sonst meldet es schon die Prüfung
+            kern.grund(place.get_type()) != PlaceType.COUNTRY  # sonst meldet es schon die Prüfung
             or handle in merker.oberste
             or namen.reichsform(place.get_name().get_value())  # stand immer ganz oben
         ):
             continue
         ergebnis[handle] = (
-            "Zeitweise kein Oberort: anklicken"
+            _("At times no enclosing place: click")
             if place.get_placeref_list()
-            else "Kein Oberort: anklicken"
+            else _("No enclosing place: click")
         )
     return ergebnis
 
@@ -97,12 +104,12 @@ def menue(plan, handle, rechteck):
         % (
             html.escape(place.get_name().get_value()),
             html.escape(
-                "Ohne Oberort: %s. %s"
+                _("Without enclosing place: %s. %s")
                 % (
                     luecke.zeiten(teile),
-                    "Du hast ihn als obersten Ort bestätigt."
+                    _("You have confirmed it as the topmost place.")
                     if oberster
-                    else "Bei vielen Ländern ist das richtig.",
+                    else _("For many countries this is correct."),
                 )
             ),
         )
@@ -120,45 +127,46 @@ def menue(plan, handle, rechteck):
 
     if teile[0][0] < kern.gov_tag(str(frueh.LETZTES), True):
         eintrag(
-            "Vorschläge aus der Geschichtskarte …",
+            _("Suggestions from the historical map …"),
             lambda: fen._fruehe_zeit(handle),
-            "Zu welchem Reich gehörte das Gebiet? Vom Jahr 1 bis %d, ohne Internet"
+            _("Which realm did the territory belong to? From the year 1 to %d, without internet")
             % frueh.LETZTES,
         )
     eintrag(
-        "Vorschläge aus dem GOV …",
+        _("Suggestions from GOV …"),
         lambda: fen._schliesse_luecke(_luecken(handle, teile), plan),
-        "Sucht im Internet beim GOV nach Oberorten mit Jahreszahlen",
+        _("Searches GOV on the internet for enclosing places with years"),
     )
     eintrag(
-        "Oberort selbst wählen …",
+        _("Choose enclosing place yourself …"),
         lambda: waehle(plan, handle),
-        "Einen vorhandenen Ort aus Gramps nehmen und die Jahre eintragen",
+        _("Take an existing place from Gramps and enter the years"),
     )
     if oberster:
         eintrag(
-            "Doch wieder auf den Oberort hinweisen",
+            _("Remind me about the enclosing place again"),
             lambda: _bestaetige(plan, handle, False),
-            "Der Hinweis erscheint wieder im Kasten",
+            _("The hint appears in the box again"),
         )
     else:
         eintrag(
-            "Das ist der oberste Ort",
+            _("This is the topmost place"),
             lambda: _bestaetige(plan, handle, True),
-            "Hier fehlt nichts. Der Hinweis im Kasten verschwindet, Gramps bleibt unverändert",
+            _("Nothing is missing here. The hint in the box disappears, Gramps stays unchanged"),
         )
     eintrag(
-        "Art des Ortes ändern …",
+        _("Change type of the place …"),
         lambda: aendere_art(plan, handle),
-        "Zum Beispiel, wenn ein Herzogtum als „%s“ eingetragen ist"
+        _("For example if a duchy is entered as “%s”")
         % PlaceType(PlaceType.COUNTRY),
     )
     eintrag(
-        "Richtigen Namen eintragen …",
+        _("Enter correct name …"),
         lambda: fen.richtiger_name(handle, plan),
-        "Wenn der Name Mundart oder ein Schreibfehler ist. Der alte Name bleibt erhalten",
+        _("If the name is dialect or a spelling mistake. The old name is kept"),
     )
-    eintrag("Ort bearbeiten …", lambda: fen._bearbeite(handle), "Öffnet den Ort in Gramps")
+    eintrag(_("Edit place …"), lambda: fen._bearbeite(handle), _("Opens the place in Gramps"))
+    box.pack_start(plan.such_zeile(handle, lambda: blase.schliesse()), False, False, 4)
     blase = Blase(plan.jetzt, handle, rechteck, box)
     return blase
 
@@ -170,16 +178,27 @@ def _luecken(handle, teile):
     return ergebnis
 
 
+def fehlt(fen, handle):
+    """Steht an diesem Ort ein Hinweis, dass der Oberort fehlt?"""
+    place = kern.ort(fen.dbstate.db, handle)
+    return any(l.ort == handle and l.art == "oberort" for l in fen.luecken) or (
+        place is not None
+        and handle not in fen.merker.oberste
+        and kern.grund(place.get_type()) != PlaceType.COUNTRY
+        and not place.get_placeref_list()
+    )
+
+
 def _bestaetige(plan, handle, ja):
     fen = plan.fenster
     (fen.merker.oberste.add if ja else fen.merker.oberste.discard)(handle)
     fen.merker.sichern()
     fen.auffrischen()
     plan.meldung.set_text(
-        "Gemerkt: „%s“ ist der oberste Ort. Ein Klick auf den Kasten ändert das wieder."
+        _("Remembered: “%s” is the topmost place. A click on the box changes this again.")
         % kern.ort(plan.db, handle).get_name().get_value()
         if ja
-        else "Der Hinweis steht wieder im Kasten."
+        else _("The hint is back in the box.")
     )
 
 
@@ -209,19 +228,21 @@ def pruefe(db, handle, oben, von, bis):
     try:
         von, bis = lies_jahr(von), lies_jahr(bis)
     except ValueError:
-        return False, "Bitte nur eine Jahreszahl eintragen, zum Beispiel 1198."
+        return False, _("Please enter only a year, for example 1198.")
     if von is not None and bis is not None and von > bis:
-        return False, "Das Ende liegt vor dem Anfang."
+        return False, _("The end is before the beginning.")
     teil = _teil(von, bis)
     if teil == luecke.IMMER:
         if refs:
-            return False, "Es gibt schon andere Oberorte. Bitte mindestens ein Jahr eintragen."
-        return True, "„%s“ gehört dann zu allen Zeiten zu „%s“." % (name, ziel)
-    text = "So steht es dann in Gramps: %s → %s, %s." % (name, ziel, luecke.zeit(teil))
+            return False, _(
+                "There are already other enclosing places. Please enter at least one year."
+            )
+        return True, _("“%s” then belongs at all times to “%s”.") % (name, ziel)
+    text = _("This is how it will be in Gramps: %s → %s, %s.") % (name, ziel, luecke.zeit(teil))
     for ref in refs:
         if luecke._stoert(kern.wirksam(ref.get_date_object()), teil):
             anderer = kern.ort(db, ref.ref)
-            text += " Deine Angabe „%s, %s“ wird in dieser Zeit ausgespart." % (
+            text += _(" Your entry “%s, %s” is left out in this period.") % (
                 anderer.get_name().get_value() if anderer else "?",
                 kern.kurz_datum(ref.get_date_object()),
             )
@@ -250,16 +271,16 @@ def trage_ein(fen, handle, oben, von, bis):
     db = fen.dbstate.db
     place = kern.ort(db, handle)
     planer = kern.Planer(
-        db, types.SimpleNamespace(herkunft="eigener Angabe"),
-        {oben: kern.Treffer(oben, kern.SICHER, "von dir gewählt")},
+        db, types.SimpleNamespace(herkunft=_("your own entry")),
+        {oben: kern.Treffer(oben, kern.SICHER, _("chosen by you"))},
     )  # fmt: skip
     aktion = kern.Aktion(
-        handle, kern.bezeichnung(place), "Oberort ergänzen", "", "", True,
+        handle, kern.bezeichnung(place), _("Add enclosing place"), "", "", True,
         luecke._mache_vorrang(oben, _teil(lies_jahr(von), lies_jahr(bis))),
     )  # fmt: skip
     return bool(
         ortshierarchie.RUECKGAENGIG.ausfuehren(
-            db, "Oberort für %s" % kern.bezeichnung(place), lambda: planer.ausfuehren([aktion])
+            db, _("Enclosing place for %s") % kern.bezeichnung(place), lambda: planer.ausfuehren([aktion])
         )[0]
     )
 
@@ -272,13 +293,13 @@ def waehle(plan, handle):
         return
     name = kern.ort(db, handle).get_name().get_value()
     if oben.handle == handle or handle in kern.vorfahren(db, oben.handle):
-        fen._fehler("Geht nicht", "Dieser Ort liegt selbst in „%s“." % name)
+        fen._fehler(_("Not possible"), _("This place itself lies in “%s”.") % name)
         return
     jahre = frage_jahre(fen, handle, oben.handle)
     if jahre and trage_ein(fen, handle, oben.handle, *jahre):
         fen.auffrischen()
         plan.meldung.set_text(
-            "„%s“ gehört jetzt zu „%s“. Zurück geht es mit „Rückgängig“ oben rechts."
+            _("“%s” now belongs to “%s”. You can go back with “Undo” at the top right.")
             % (name, oben.get_name().get_value())
         )
 
@@ -296,16 +317,16 @@ def frage_jahre(fen, handle, oben):
 
 def baue_jahre(fen, handle, oben):
     db = fen.dbstate.db
-    dialog = Gtk.Dialog(title="Von wann bis wann?", transient_for=fen.window, modal=True)
-    dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-    ok = dialog.add_button("Eintragen", Gtk.ResponseType.OK)
+    dialog = Gtk.Dialog(title=_("From when to when?"), transient_for=fen.window, modal=True)
+    dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+    ok = dialog.add_button(_("Add", "to a database"), Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
     box = fen._seite()
     kopf = fen._text()
     kopf.set_markup(
         "<b>%s</b>"
         % html.escape(
-            "„%s“ gehörte zu „%s“"
+            _("“%s” belonged to “%s”")
             % tuple(kern.ort(db, h).get_name().get_value() for h in (handle, oben))
         )
     )
@@ -319,13 +340,15 @@ def baue_jahre(fen, handle, oben):
         felder.append(feld)
     von, bis = felder
     box.pack_start(
-        fen._zeile(fen._text("vom Jahr"), von, fen._text("bis zum Jahr"), bis), False, False, 0
+        fen._zeile(fen._text(_("from the year")), von, fen._text(_("to the year")), bis), False, False, 0
     )
     klein = fen._text()
     klein.set_max_width_chars(60)
     klein.set_markup(
-        "<small>Ein leeres Feld heißt: Anfang oder Ende offen. Vorgeschlagene Jahre stammen "
-        "aus deinen Einträgen und aus Wikidata, bitte prüfen.</small>"
+        _(
+            "<small>An empty field means: beginning or end open. Suggested years come from "
+            "your entries and from Wikidata, please check.</small>"
+        )
     )
     box.pack_start(klein, False, False, 0)
     folge = fen._text()
@@ -348,21 +371,25 @@ def baue_jahre(fen, handle, oben):
 # ---------------------------------------------------------------- Art des Ortes
 def baue_art(fen, handle):
     place = kern.ort(fen.dbstate.db, handle)
-    dialog = Gtk.Dialog(title="Art des Ortes", transient_for=fen.window, modal=True)
-    dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-    dialog.add_button("Ändern", Gtk.ResponseType.OK)
+    dialog = Gtk.Dialog(title=_("Type of the place"), transient_for=fen.window, modal=True)
+    dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+    dialog.add_button(_("Change"), Gtk.ResponseType.OK)
     box = fen._seite()
     wahl = Gtk.ComboBoxText()
+    if int(place.get_type()) not in ARTEN:  # eigene Art wie „Herzogtum“
+        wahl.append(str(int(place.get_type())), str(place.get_type()))
     for art in ARTEN:
         wahl.append(str(int(art)), str(PlaceType(art)))
     wahl.set_active_id(str(int(place.get_type())))
     box.pack_start(
-        fen._zeile(fen._text("„%s“ ist ein(e)" % place.get_name().get_value()), wahl),
+        fen._zeile(fen._text(_("“%s” is a(n)") % place.get_name().get_value()), wahl),
         False, False, 0,
     )  # fmt: skip
     text = fen._text(
-        "Bei „%s“ darf die Hierarchie enden. Bei allen anderen Arten meldet das Plugin, "
-        "wenn ein Oberort fehlt. Weitere Arten gibt es unter „Ort bearbeiten …“."
+        _(
+            "For “%s” the hierarchy may end. For all other types the plugin reports when an "
+            "enclosing place is missing. More types are available under “Edit place …”."
+        )
         % PlaceType(PlaceType.COUNTRY)
     )
     text.set_max_width_chars(60)
@@ -380,7 +407,7 @@ def aendere_art(plan, handle):
     if antwort == Gtk.ResponseType.OK and art and setze_art(fen, handle, int(art)):
         fen.auffrischen()
         plan.meldung.set_text(
-            "Art geändert: %s ist jetzt „%s“. Zurück geht es mit „Rückgängig“ oben rechts."
+            _("Type changed: %s is now “%s”. You can go back with “Undo” at the top right.")
             % (kern.bezeichnung(kern.ort(plan.db, handle)), PlaceType(int(art)))
         )
 
@@ -394,9 +421,9 @@ def setze_art(fen, handle, art):
         return False
 
     def tun():
-        with kern.DbTxn("Art des Ortes ändern", db) as trans:
+        with kern.DbTxn(_("Change type of the place"), db) as trans:
             place.set_type(PlaceType(art))
             db.commit_place(place, trans)
 
-    ortshierarchie.RUECKGAENGIG.ausfuehren(db, "Art von %s" % kern.bezeichnung(place), tun)
+    ortshierarchie.RUECKGAENGIG.ausfuehren(db, _("Type of %s") % kern.bezeichnung(place), tun)
     return True

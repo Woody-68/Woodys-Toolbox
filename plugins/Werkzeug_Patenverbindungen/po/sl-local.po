@@ -1,0 +1,434 @@
+# Werkzeug_Patenverbindungen for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Werkzeug_Patenverbindungen\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: sl\n"
+
+#: patenverbindungen_info.py
+msgid "Version"
+msgstr "Različica"
+
+#: patenverbindungen_info.py
+msgid "Files dated"
+msgstr "Datoteke z dne"
+
+#: patenverbindungen_info.py
+msgid "Authors"
+msgstr "Avtorji"
+
+#: patenverbindungen_info.py
+msgid "License"
+msgstr "Licenca"
+
+#: patenverbindungen_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), različica 2 ali novejša"
+
+#: patenverbindungen_info.py
+msgid "Folder"
+msgstr "Mapa"
+
+#: patenverbindungen_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Datoteka %s manjka."
+
+#: patenverbindungen_info.py werkzeug_patenverbindungen.py
+msgid "Close"
+msgstr "Zapri"
+
+#: patenverbindungen_info.py
+msgid "License text …"
+msgstr "Besedilo licence …"
+
+#: patenverbindungen_info.py
+msgid "Manual …"
+msgstr "Navodila …"
+
+#: patenverbindungen_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Ta vtičnik je prosto programje: lahko ga uporabljate, delite in spreminjate. Na voljo je brez kakršnega koli jamstva."
+
+#: patenverbindungen_info.py
+msgid "About …"
+msgstr "O vtičniku …"
+
+#: patenverbindungen_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Pokaži različico, avtorje in licenco tega vtičnika"
+
+#: werkzeug_patenverbindungen.gpr.py werkzeug_patenverbindungen.py
+msgid "Godparent connections"
+msgstr "Botrske povezave"
+
+#: werkzeug_patenverbindungen.gpr.py
+msgid "Finds families sharing a godparent or witness and searches connections between them via ancestors, descendants and marriages – with hints and a tree."
+msgstr "Najde družine z istim botrom ali pričo in išče povezave med njimi prek prednikov, potomcev in zakonov – z namigi in rodovnikom."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching godparents"
+msgstr "Iskanje botrov"
+
+#: werkzeug_patenverbindungen.py
+msgid "child of"
+msgstr "otrok od"
+
+#: werkzeug_patenverbindungen.py
+msgid "parent of"
+msgstr "starš od"
+
+#: werkzeug_patenverbindungen.py
+msgid "married to"
+msgstr "poročen/a z"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Blood relatives: %s (steps: %d)"
+msgstr "Krvno sorodstvo: %s (koraki: %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "related"
+msgstr "v sorodu"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Related by marriage (steps: %d)"
+msgstr "Svaštvo (koraki: %d, tudi prek zakonov)"
+
+#: werkzeug_patenverbindungen.py
+msgid "no connection found"
+msgstr "povezave ni bilo mogoče najti"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent is connected to family %s: %s"
+msgstr "Boter je povezan z družino %s: %s"
+
+#: werkzeug_patenverbindungen.py
+msgid "Mother"
+msgstr "Mati"
+
+#: werkzeug_patenverbindungen.py
+msgid "Father"
+msgstr "Oče"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent %s has the name %s like %s %s in family %s – perhaps siblings or uncle/aunt."
+msgstr "Boter %s nosi ime %s kot %s %s v družini %s – morda brat/sestra ali stric/teta."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps siblings."
+msgstr "Enako ime %s: %s – morda brat in sestra."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps related."
+msgstr "Enako ime %s: %s – morda v sorodu."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Similar sounding names %s / %s: %s – spelling variants?"
+msgstr "Podobno zveneča imena %s / %s: %s – različice zapisa?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Common places: %s – neighbors or relatives in the place?"
+msgstr "Skupni kraji: %s – sosedje ali sorodniki v kraju?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) about the same age as %s – siblings or cousins possible."
+msgstr "Boter (*%d) približno enako star kot %s – možni bratje/sestre ali bratranci."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) a generation older than %s – uncle/aunt or grandparent possible."
+msgstr "Boter (*%d) generacijo starejši od %s – možen stric/teta ali stari starš."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family A) was %s at family B."
+msgstr "%s (družina A) je bil sam %s pri družini B."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family B) was %s at family A."
+msgstr "%s (družina B) je bil sam %s pri družini A."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was also godparent/witness for both families."
+msgstr "Tudi %s je bil boter/priča pri obeh družinah."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid " (look for a baptism around %d)"
+msgstr " (iščite krst okoli leta %d)"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Parents of %s (family %s) are not recorded%s."
+msgstr "Starši osebe %s (družina %s) niso vneseni%s."
+
+#: werkzeug_patenverbindungen.py
+msgid "Hints"
+msgstr "Namigi"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: note"
+msgstr "Botrske povezave: opomba"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: tag"
+msgstr "Botrske povezave: oznaka"
+
+#: werkzeug_patenverbindungen.py
+msgid "Collecting godparenthoods"
+msgstr "Zbiranje botrstev"
+
+#: werkzeug_patenverbindungen.py
+msgid "no family of their own"
+msgstr "brez lastne družine"
+
+#: werkzeug_patenverbindungen.py
+msgid "no year"
+msgstr "brez letnice"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "No person selected"
+msgstr "Nobena oseba ni izbrana"
+
+#: werkzeug_patenverbindungen.py
+msgid "Active person"
+msgstr "Aktivna oseba"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose person …"
+msgstr "Izberi osebo …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Role"
+msgstr "Vloga"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparents and witnesses"
+msgstr "Botri in priče"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparents only"
+msgstr "samo botri"
+
+#: werkzeug_patenverbindungen.py
+msgid "witnesses only"
+msgstr "samo priče"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search depth"
+msgstr "Globina iskanja"
+
+#: werkzeug_patenverbindungen.py
+msgid "Maximum number of steps (parents, children, marriages) in a connection"
+msgstr "Največje število korakov (starši, otroci, zakoni) v povezavi"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search all godparents"
+msgstr "Preišči vse botre"
+
+#: werkzeug_patenverbindungen.py
+msgid "Lists everyone who was godparent or witness for at least two families"
+msgstr "Navede vse, ki so bili botri ali priče pri vsaj dveh družinah"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent / witness"
+msgstr "Boter / priča"
+
+#: werkzeug_patenverbindungen.py
+msgid "Families"
+msgstr "Družine"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family A"
+msgstr "Družina A"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family B"
+msgstr "Družina B"
+
+#: werkzeug_patenverbindungen.py
+msgid "Connection"
+msgstr "Povezava"
+
+#: werkzeug_patenverbindungen.py
+msgid "Note on the godparent"
+msgstr "Opomba pri botru"
+
+#: werkzeug_patenverbindungen.py
+msgid "Saves the connection and hints for this pair as a research note on the godparent"
+msgstr "Shrani povezavo in namige tega para kot opombo (raziskava) pri botru"
+
+#: werkzeug_patenverbindungen.py
+msgid "Tag families"
+msgstr "Označi družini"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Adds the tag “%s” to both families and the godparent"
+msgstr "Doda oznako »%s« obema družinama in botru"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent link"
+msgstr "Botrska povezava"
+
+#: werkzeug_patenverbindungen.py
+msgid "One godparent or witness"
+msgstr "En boter ali priča"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent network of a place"
+msgstr "Botrska mreža kraja"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save as image …"
+msgstr "Shrani kot sliko …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose godparent or witness"
+msgstr "Izberite botra ali pričo"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d people were godparent or witness for at least two families."
+msgstr "%d oseb je bilo botrov ali prič pri vsaj dveh družinah."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was godparent/witness for only %d family(ies) – at least two are needed to compare."
+msgstr "%s je bil boter/priča le pri %d družini(ah) – za primerjavo sta potrebni vsaj dve."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching connections"
+msgstr "Iskanje povezav"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Families: %d, pairs: %d, connected: %d."
+msgstr "Družine: %d, pari: %d, od tega s povezavo: %d."
+
+#: werkzeug_patenverbindungen.py
+msgid "Cancel"
+msgstr "Prekliči"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save"
+msgstr "Shrani"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Shranjeno: %s"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note added to %s."
+msgstr "Opomba dodana pri %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note updated for %s."
+msgstr "Opomba posodobljena pri %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Tag “%s” added to %d objects."
+msgstr "Oznaka »%s« dodana %d predmetom."
+
+#: werkzeug_patenverbindungen.py
+msgid "Place"
+msgstr "Kraj"
+
+#: werkzeug_patenverbindungen.py
+msgid "Enclosed places (hamlets, farms, church …) are included"
+msgstr "Podrejeni kraji (zaselki, kmetije, cerkev …) se štejejo zraven"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "from"
+msgstr "od"
+
+#: werkzeug_patenverbindungen.py
+msgid "to"
+msgstr "do"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual only"
+msgstr "samo vzajemne"
+
+#: werkzeug_patenverbindungen.py
+msgid "Only families that provided godparents or witnesses for each other"
+msgstr "Samo družine, ki so si medsebojno dale botre ali priče"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "Reload"
+msgstr "Znova preberi"
+
+#: werkzeug_patenverbindungen.py
+msgid "Reads all godparenthoods and witnesses again from the database"
+msgstr "Znova prebere vsa botrstva in pričevanja iz zbirke podatkov"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparent from this family"
+msgstr "boter iz te družine"
+
+#: werkzeug_patenverbindungen.py
+msgid "Wedding witness"
+msgstr "Poročna priča"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual"
+msgstr "vzajemno"
+
+#: werkzeug_patenverbindungen.py
+msgid "person without own family"
+msgstr "oseba brez lastne družine"
+
+#: werkzeug_patenverbindungen.py
+msgid "Click: highlight family · double-click: edit"
+msgstr "Klik: poudari družino · dvoklik: uredi"
+
+#: werkzeug_patenverbindungen.py
+msgid "Year"
+msgstr "Leto"
+
+#: werkzeug_patenverbindungen.py
+msgid "from family"
+msgstr "iz družine"
+
+#: werkzeug_patenverbindungen.py
+msgid "for family"
+msgstr "pri družini"
+
+#: werkzeug_patenverbindungen.py
+msgid "Double-click opens the event"
+msgstr "Dvoklik odpre dogodek"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "all places (%d)"
+msgstr "vsi kraji (%d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "No godparents or witnesses between different families found."
+msgstr "Med različnimi družinami ni bilo najdenih botrov ali prič."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d families, %d connections, %d of them mutual."
+msgstr "%d družin, %d povezav, od tega %d vzajemnih."

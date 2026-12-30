@@ -1,0 +1,672 @@
+# Themen_Werkstatt for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Themen_Werkstatt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: sl\n"
+
+#: themen_werkstatt.gpr.py
+msgid "Theme workshop (automatic)"
+msgstr "Delavnica tem (samodejno)"
+
+#: themen_werkstatt.gpr.py
+msgid "Applies the theme's default font when switching themes and optionally switches light/dark following the operating system or the time of day."
+msgstr "Ob menjavi teme uporabi privzeto pisavo teme in po želji preklaplja svetlo/temno glede na operacijski sistem ali uro."
+
+#: themen_werkstatt.gpr.py themen_werkstatt.py
+msgid "Theme workshop"
+msgstr "Delavnica tem"
+
+#: themen_werkstatt.gpr.py
+msgid "Choose themes with preview, build your own theme, light/dark automatic, adapt tag colours, icons matching the theme."
+msgstr "Izbira tem s predogledom, lastna tema, samodejno svetlo/temno, prilagoditev barv oznak, ikone, skladne s temo."
+
+#: themen_werkstatt.py
+msgid "Modern GTK 3 theme for Gramps based on Adwaita"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sunset: menu bar and selection fade from orange through pink to violet"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Sepia like an archive room by lamplight, golden accent"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Red, blue, yellow and bold black lines, no rounded corners – form follows function"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Technical drawing: white grid on blue, dashed lines; light: graph paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Ivory with burgundy red, classic book typeface, slightly larger"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Plain, small font, tight rows – many people at a glance"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Maximum contrast, yellow selection, large clear font – especially easy to read"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Copper and printing ink, double lines like the frame of an old engraving"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft violet and rosé, gentle rounded shapes"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Night blue with a turquoise accent, modern narrow font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Cool white and ice blue, clear sans-serif font, plenty of space"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Deep sea: turquoise over dark teal, wave gradients, very round shapes; light: lagoon"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Warm parchment with brown ink – like an old parish register"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Northern lights: green and violet shimmer across the night sky; light: morning sky"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bridge of a spaceship: rounded control panels in amber and lilac on night blue; light: day shift"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Soft shadows instead of lines: buttons stand out, fields are pressed in (neumorphism)"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Fantasy chronicle: parchment, forest green and gold, ornate double frames; dark: elven forest at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Japanese calm: white and cherry blossom pink, fine lines, plenty of room; dark: cherry blossom at night"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neutral graphite grey with an orange accent, sober and high in contrast"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Space saga: starry sky, golden yellow lettering and laser red; light: desert planet in sunlight"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Neon of the 80s: pink and cyan glow on midnight violet; light: vaporwave pastel"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Green phosphor on black like an old mainframe; light: green-striped continuous paper"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Moss green and wood, friendly rounded font"
+msgstr ""
+
+#: themen_werkstatt.py
+msgid "Bookmark"
+msgstr "Zaznamek"
+
+#: themen_werkstatt.py
+msgctxt "map or chart"
+msgid "Zoom"
+msgstr "Povečava"
+
+#: themen_werkstatt.py
+msgid "List"
+msgstr "Seznam"
+
+#: themen_werkstatt.py
+msgid "List, grouped"
+msgstr "Združen seznam"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Merge"
+msgstr "Združi"
+
+#: themen_werkstatt.py
+msgid "Not private"
+msgstr "Ni zasebno"
+
+#: themen_werkstatt.py
+msgid "Font"
+msgstr "Pisava"
+
+#: themen_werkstatt.py
+msgctxt "zoom"
+msgid "Show all"
+msgstr "Pokaži vse"
+
+#: themen_werkstatt.py
+msgid "Full width"
+msgstr "Celotna širina"
+
+#: themen_werkstatt.py
+msgid "Map pin"
+msgstr "Bucika"
+
+#: themen_werkstatt.py
+msgid "Copy"
+msgstr "Kopiraj"
+
+#: themen_werkstatt.py
+msgid "Paste"
+msgstr "Prilepi"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Search"
+msgstr "Išči"
+
+#: themen_werkstatt.py
+msgid "Back"
+msgstr "Nazaj"
+
+#: themen_werkstatt.py
+msgid "Up"
+msgstr "Gor"
+
+#: themen_werkstatt.py
+msgid "Down"
+msgstr "Dol"
+
+#: themen_werkstatt.py
+msgid "New"
+msgstr "Novo"
+
+#: themen_werkstatt.py
+msgid "Open"
+msgstr "Odpri"
+
+#: themen_werkstatt.py
+msgid "Save"
+msgstr "Shrani"
+
+#: themen_werkstatt.py
+msgid "Print"
+msgstr "Natisni"
+
+#: themen_werkstatt.py
+msgid "Information"
+msgstr "Obvestilo"
+
+#: themen_werkstatt.py
+msgid "Question"
+msgstr "Vprašanje"
+
+#: themen_werkstatt.py
+msgctxt "icon"
+msgid "Key"
+msgstr "Ključ"
+
+#: themen_werkstatt.py
+msgid "light variant"
+msgstr "svetla različica"
+
+#: themen_werkstatt.py
+msgid "dark variant"
+msgstr "temna različica"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours to theme"
+msgstr "Prilagodi barve oznak temi"
+
+#: themen_werkstatt.py
+msgid "Restore tag colours"
+msgstr "Obnovi barve oznak"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Family Trees"
+msgstr "Rodovniki"
+
+#: themen_werkstatt.py
+msgid "Edit"
+msgstr "Uredi"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "View"
+msgstr "Pogled"
+
+#: themen_werkstatt.py
+msgctxt "menu"
+msgid "Help"
+msgstr "Pomoč"
+
+#: themen_werkstatt.py
+msgid "People"
+msgstr "Osebe"
+
+#: themen_werkstatt.py
+msgid "Relationships"
+msgstr "Sorodstva"
+
+#: themen_werkstatt.py
+msgid "Families"
+msgstr "Družine"
+
+#: themen_werkstatt.py
+msgid "Charts"
+msgstr "Grafikoni"
+
+#: themen_werkstatt.py
+msgid "Events"
+msgstr "Dogodki"
+
+#: themen_werkstatt.py
+msgid "Name"
+msgstr "Ime"
+
+#: themen_werkstatt.py
+msgid "Birth date"
+msgstr "Datum rojstva"
+
+#: themen_werkstatt.py
+msgid "Notes"
+msgstr "Opombe"
+
+#: themen_werkstatt.py
+msgid "Baptism"
+msgstr "Krst"
+
+#: themen_werkstatt.py
+msgid "Themes"
+msgstr "Teme"
+
+#: themen_werkstatt.py
+msgid "Own theme"
+msgstr "Lastna tema"
+
+#: themen_werkstatt.py
+msgid "Icons"
+msgstr "Ikone"
+
+#: themen_werkstatt.py
+msgid "Own icons"
+msgstr "Lastne ikone"
+
+#: themen_werkstatt.py
+msgid "Automatic"
+msgstr "Samodejno"
+
+#: themen_werkstatt.py
+msgid "Tag colours"
+msgstr "Barve oznak"
+
+#: themen_werkstatt.py themen_werkstatt_info.py
+msgid "Close"
+msgstr "Zapri"
+
+#: themen_werkstatt.py
+msgid "Dark variant"
+msgstr "Temna različica"
+
+#: themen_werkstatt.py
+msgid "Back to previous theme"
+msgstr "Nazaj na prejšnjo temo"
+
+#: themen_werkstatt.py
+msgid "Clicking a card applies the theme immediately."
+msgstr "Klik na kartico takoj uporabi temo."
+
+#: themen_werkstatt.py
+msgid "Right-click: Preferences › Theme and more"
+msgstr "Desni klik: Nastavitve › Tema in več"
+
+#: themen_werkstatt.py
+msgid "System font"
+msgstr "Sistemska pisava"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme: %s"
+msgstr "Tema: %s"
+
+#: themen_werkstatt.py
+msgid "Open Preferences › Theme (theme is applied)"
+msgstr "Odpri Nastavitve › Tema (tema se uporabi)"
+
+#: themen_werkstatt.py
+msgid "Apply theme"
+msgstr "Uporabi temo"
+
+#: themen_werkstatt.py
+msgid "Use as starting point for your own theme"
+msgstr "Kot izhodišče za lastno temo"
+
+#: themen_werkstatt.py
+msgid "Open theme folder"
+msgstr "Odpri mapo teme"
+
+#: themen_werkstatt.py
+msgid "The “Themes” addon is not installed – Preferences has no “Theme” tab."
+msgstr "Dodatek »Themes« ni nameščen – Nastavitve nimajo zavihka »Tema«."
+
+#: themen_werkstatt.py
+msgid "My theme"
+msgstr "Moja tema"
+
+#: themen_werkstatt.py
+msgid "Starting theme"
+msgstr "Izhodiščna tema"
+
+#: themen_werkstatt.py
+msgid "Background"
+msgstr "Ozadje"
+
+#: themen_werkstatt.py
+msgid "Lists and fields"
+msgstr "Seznami in polja"
+
+#: themen_werkstatt.py
+msgctxt "theme color"
+msgid "Text"
+msgstr "Pisava"
+
+#: themen_werkstatt.py
+msgid "Accent / selection"
+msgstr "Poudarek / izbira"
+
+#: themen_werkstatt.py
+msgid "Menu bar"
+msgstr "Menijska vrstica"
+
+#: themen_werkstatt.py
+msgid "Corner rounding"
+msgstr "Zaobljenost kotov"
+
+#: themen_werkstatt.py
+msgid "Row spacing in lists"
+msgstr "Razmik vrstic v seznamih"
+
+#: themen_werkstatt.py
+msgctxt "own theme"
+msgid "Font"
+msgstr "Pisava"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "In the style of %s"
+msgstr "V slogu %s"
+
+#: themen_werkstatt.py
+msgid "Original Gramps icons"
+msgstr "Izvirne ikone Gramps"
+
+#: themen_werkstatt.py
+msgid "Create and apply theme"
+msgstr "Ustvari in uporabi temo"
+
+#: themen_werkstatt.py
+msgid "The dark variant is calculated automatically from the colours."
+msgstr "Temna različica se samodejno izračuna iz barv."
+
+#: themen_werkstatt.py
+msgid "Light"
+msgstr "Svetlo"
+
+#: themen_werkstatt.py
+msgid "Dark"
+msgstr "Temno"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme not created: %s"
+msgstr "Tema ni bila ustvarjena: %s"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Theme “%s” created in %s"
+msgstr "Tema »%s« ustvarjena v %s"
+
+#: themen_werkstatt.py
+msgid "Each theme has its own set of icons, which changes along with the theme. Here you can also choose one set permanently; it then stays the same for every theme."
+msgstr "Vsaka tema ima svoj nabor ikon, ki se zamenja skupaj s temo. Tu lahko izberete tudi stalen nabor, ki ostane pri vsaki temi."
+
+#: themen_werkstatt.py
+msgid "Maps that are already open show the new map pins only after restarting Gramps."
+msgstr "Že odprti zemljevidi pokažejo nove bucike šele po ponovnem zagonu programa Gramps."
+
+#: themen_werkstatt.py
+msgid "Matching the theme"
+msgstr "Skladno s temo"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Icons: %s"
+msgstr "Ikone: %s"
+
+#: themen_werkstatt.py
+msgid "Load your own pictures (PNG, SVG, JPG, ICO …), choose one or more icons on the left, click a picture on the right and assign it. Own icons apply to every theme. If a picture file is named like an icon (e.g. gramps-person.png), it is assigned right away when loading."
+msgstr "Naložite lastne slike (PNG, SVG, JPG, ICO …), na levi izberite eno ali več ikon, na desni kliknite sliko in jo dodelite. Lastne ikone veljajo pri vsaki temi. Če se slikovna datoteka imenuje enako kot ikona (npr. gramps-person.png), se dodeli takoj ob nalaganju."
+
+#: themen_werkstatt.py
+msgid "Now"
+msgstr "Zdaj"
+
+#: themen_werkstatt.py
+msgid "Icon"
+msgstr "Ikona"
+
+#: themen_werkstatt.py
+msgid "Own picture"
+msgstr "Lastna slika"
+
+#: themen_werkstatt.py
+msgid "File name"
+msgstr "Ime datoteke"
+
+#: themen_werkstatt.py
+msgid "Load pictures …"
+msgstr "Naloži slike …"
+
+#: themen_werkstatt.py
+msgid "Remove picture"
+msgstr "Odstrani sliko"
+
+#: themen_werkstatt.py
+msgid "Assign picture to icons"
+msgstr "Dodeli sliko ikonam"
+
+#: themen_werkstatt.py
+msgid "Remove assignment"
+msgstr "Odstrani dodelitev"
+
+#: themen_werkstatt.py
+msgid "Cancel"
+msgstr "Prekliči"
+
+#: themen_werkstatt.py
+msgid "Images"
+msgstr "Slike"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d pictures loaded, %d of them assigned right away."
+msgstr "Naloženih slik: %d, od tega takoj dodeljenih: %d."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Not readable: %s"
+msgstr "Ni berljivo: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon on the left and a picture on the right."
+msgstr "Izberite ikono na levi in sliko na desni."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture assigned: %s"
+msgstr "Slika dodeljena: %s"
+
+#: themen_werkstatt.py
+msgid "Please choose an icon that has its own picture on the left."
+msgstr "Na levi izberite ikono z lastno sliko."
+
+#: themen_werkstatt.py
+msgid "Assignment removed."
+msgstr "Dodelitev odstranjena."
+
+#: themen_werkstatt.py
+msgid "Please choose a picture on the right."
+msgstr "Izberite sliko na desni."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Picture removed: %s"
+msgstr "Slika odstranjena: %s"
+
+#: themen_werkstatt.py
+msgid "Apply the theme's default font when switching themes"
+msgstr "Ob menjavi teme uporabi privzeto pisavo teme"
+
+#: themen_werkstatt.py
+msgid "Switch light/dark automatically"
+msgstr "Samodejno preklapljaj svetlo/temno"
+
+#: themen_werkstatt.py
+msgid "Off – I switch myself"
+msgstr "Izklopljeno – preklapljam sam"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "Like the operating system (%s)"
+msgstr "Kot operacijski sistem (%s)"
+
+#: themen_werkstatt.py
+msgid "By time of day"
+msgstr "Po uri"
+
+#: themen_werkstatt.py
+msgid "Light from"
+msgstr "Svetlo od"
+
+#: themen_werkstatt.py
+msgid "o'clock, dark from"
+msgstr "h, temno od"
+
+#: themen_werkstatt.py
+msgid "o'clock"
+msgstr "h"
+
+#: themen_werkstatt.py
+msgid "The operating system setting cannot be read."
+msgstr "Nastavitve operacijskega sistema ni mogoče prebrati."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “dark”."
+msgstr "Operacijski sistem je trenutno nastavljen na »temno«."
+
+#: themen_werkstatt.py
+msgid "The operating system is currently set to “light”."
+msgstr "Operacijski sistem je trenutno nastavljen na »svetlo«."
+
+#: themen_werkstatt.py
+msgid "The automatic mode checks every minute."
+msgstr "Samodejni način preverja vsako minuto."
+
+#: themen_werkstatt.py
+msgid "Tags colour the text of rows in the lists. Dark tag colours are hard to read in a dark theme, light ones in a light theme. Here all tag colours can be adapted – the hue stays, only the brightness changes. The original colours are saved beforehand."
+msgstr "Oznake obarvajo besedilo vrstic v seznamih. Temne barve oznak so v temni temi slabo berljive, svetle v svetli. Tukaj lahko vse barve oznak prilagodite – odtenek ostane, spremeni se le svetlost. Izvirne barve se prej shranijo."
+
+#: themen_werkstatt.py
+msgid "Tag"
+msgstr "Oznaka"
+
+#: themen_werkstatt.py
+msgid "Suggestion"
+msgstr "Predlog"
+
+#: themen_werkstatt.py
+msgid "for light themes"
+msgstr "za svetle teme"
+
+#: themen_werkstatt.py
+msgid "for dark themes"
+msgstr "za temne teme"
+
+#: themen_werkstatt.py
+msgid "Adapt tag colours"
+msgstr "Prilagodi barve oznak"
+
+#: themen_werkstatt.py
+msgid "Restore original colours"
+msgstr "Obnovi izvirne barve"
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours adapted."
+msgstr "Prilagojenih barv oznak: %d."
+
+#: themen_werkstatt.py
+#, python-format
+msgid "%d tag colours restored."
+msgstr "Obnovljenih barv oznak: %d."
+
+#: themen_werkstatt_info.py
+msgid "Version"
+msgstr "Različica"
+
+#: themen_werkstatt_info.py
+msgid "Files dated"
+msgstr "Datoteke z dne"
+
+#: themen_werkstatt_info.py
+msgid "Authors"
+msgstr "Avtorji"
+
+#: themen_werkstatt_info.py
+msgid "License"
+msgstr "Licenca"
+
+#: themen_werkstatt_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), različica 2 ali novejša"
+
+#: themen_werkstatt_info.py
+msgid "Folder"
+msgstr "Mapa"
+
+#: themen_werkstatt_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Datoteka %s manjka."
+
+#: themen_werkstatt_info.py
+msgid "License text …"
+msgstr "Besedilo licence …"
+
+#: themen_werkstatt_info.py
+msgid "Manual …"
+msgstr "Navodila …"
+
+#: themen_werkstatt_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Ta vtičnik je prosto programje: lahko ga uporabljate, delite in spreminjate. Na voljo je brez kakršnega koli jamstva."
+
+#: themen_werkstatt_info.py
+msgid "About …"
+msgstr "O vtičniku …"
+
+#: themen_werkstatt_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Pokaži različico, avtorje in licenco tega vtičnika"

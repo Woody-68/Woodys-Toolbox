@@ -28,9 +28,14 @@
 #
 
 try:
-    from eichenbaum_sprache import _
-except ImportError:  # Tests ohne Sprachdatei
-    def _(text):
+    from gramps.gen.const import GRAMPS_LOCALE as glocale
+    try:
+        _trans = glocale.get_addon_translator(__file__)
+    except ValueError:  # Sprache ohne Übersetzung: Englisch
+        _trans = glocale.translation
+    _ = _trans.gettext
+except ImportError:  # Tests ohne Gramps
+    def _(text, _context=""):
         return text
 
 MAENNLICH, WEIBLICH, UNBEKANNT = "m", "w", "u"
@@ -306,11 +311,11 @@ class GrampsQuelle:
             try:
                 from gramps.gen.lib import Date
                 if d.get_modifier() in (Date.MOD_ABOUT,):
-                    text = _("um %s") % text
+                    text = _("c. %s") % text
                 elif d.get_modifier() == Date.MOD_BEFORE:
-                    text = _("vor %s") % text
+                    text = _("before %s") % text
                 elif d.get_modifier() == Date.MOD_AFTER:
-                    text = _("nach %s") % text
+                    text = _("after %s") % text
             except Exception:
                 pass
             return text

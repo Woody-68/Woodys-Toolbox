@@ -23,15 +23,34 @@ import difflib
 import re
 import unicodedata
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import Date, PlaceName
 
 import oh_kern as kern
 import oh_schreibweise as schreibweise
 import oh_wiki as wiki
 
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
+ANZEIGE = {
+    "de": _("German", "lowercase"), "cs": _("Czech", "lowercase"), "pl": _("Polish", "lowercase"),
+    "sk": _("Slovak", "lowercase"), "hu": _("Hungarian", "lowercase"),
+    "sl": _("Slovenian", "lowercase"), "hr": _("Croatian", "lowercase"),
+    "ro": _("Romanian", "lowercase"), "fr": _("French", "lowercase"),
+    "lb": _("Luxembourgish", "lowercase"), "nl": _("Dutch", "lowercase"),
+    "it": _("Italian", "lowercase"), "en": _("English", "lowercase"), "da": _("Danish", "lowercase"),
+    "sv": _("Swedish", "lowercase"), "lt": _("Lithuanian", "lowercase"),
+    "lv": _("Latvian", "lowercase"), "et": _("Estonian", "lowercase"),
+    "ru": _("Russian", "lowercase"), "uk": _("Ukrainian", "lowercase"),
+    "la": _("Latin", "lowercase"), "nds": _("Low German", "lowercase"),
+}  # fmt: skip
 GENAU, AB, BIS, UM, VOR, ZWISCHEN = "genau", "ab", "bis", "um", "vor", "zwischen"
 WORTE = {"seit": AB, "ab": AB, "bis": BIS, "um": UM, "ca.": UM, "etwa": UM, "gegen": UM, "vor": VOR}
-MUNDART = "Mundart"
+MUNDART = _("Dialect")
 SPRACHEN = {
     "deutsch": "de", "tschechisch": "cs", "polnisch": "pl", "slowakisch": "sk",
     "ungarisch": "hu", "slowenisch": "sl", "kroatisch": "hr", "rumänisch": "ro",
@@ -42,6 +61,10 @@ SPRACHEN = {
     "niederdeutsch": "nds",
 }  # fmt: skip
 NAME = {iso: wort for wort, iso in reversed(list(SPRACHEN.items()))}
+WORT = {
+    AB: _("from", "before a year"), BIS: _("until", "before a year"),
+    UM: _("around", "before a year"), VOR: _("before", "before a year"),
+}  # fmt: skip
 ZITAT = re.compile(r"[„“”\"»«‚‘]\s*([^„“”\"»«‚‘’\n]{2,60}?)\s*[“”\"«»‘’]")
 ZEIT = re.compile(
     r"(?:\b(ab|seit|bis|um|etwa|gegen|vor|ca\.)\s+(?:dem\s+|etwa\s+)?(?:Jahre?\s+)?)?"
@@ -83,7 +106,7 @@ def zeit_text(zeit):
     art, eins, zwei = zeit
     if art == ZWISCHEN:
         return "%d–%d" % (eins, zwei)
-    return str(eins) if art == GENAU else "%s %d" % (art, eins)
+    return str(eins) if art == GENAU else "%s %d" % (WORT[art], eins)
 
 
 def lies_zeit(text):
@@ -91,6 +114,9 @@ def lies_zeit(text):
     text = text.strip()
     if not text:
         return None
+    for art, wort in WORT.items():  # so, wie zeit_text es anzeigt
+        if text.lower().startswith(wort.lower() + " "):
+            text = art + text[len(wort):]
     treffer = ZEIT.fullmatch(text)
     if not treffer:
         raise ValueError(text)
@@ -253,7 +279,7 @@ def lies(artikel, namen):
     if artikel.seite is not None:
         titel = re.sub(r"\s*\(.*\)$", "", artikel.titel).split("/")[-1].strip()
         if titel and titel not in bekannt:
-            ergebnis.append(Schreibweise(titel, None, "", "Titel des Artikels", artikel))
+            ergebnis.append(Schreibweise(titel, None, "", _("Title of the article"), artikel))
             bekannt.append(titel)
     if not bekannt:
         return []
@@ -363,7 +389,7 @@ def trage_ein(db, handle, funde, rueckgaengig):
             name.set_date_object(wann)
             place.add_alternative_name(name)
         zusatz = [t for t in (zeit_text(fund.zeit), sprachname(fund)) if t]
-        quelle = [fund.artikel.herkunft, "„%s“" % fund.artikel.titel, fund.artikel.link()]
+        quelle = [fund.artikel.herkunft, _("“%s”") % fund.artikel.titel, fund.artikel.link()]
         zeilen.append(
             "%s%s: %s"
             % (fund.name, " (%s)" % ", ".join(zusatz) if zusatz else "", ", ".join(filter(None, quelle)))
@@ -371,14 +397,16 @@ def trage_ein(db, handle, funde, rueckgaengig):
     if zeilen:
 
         def tun_():
-            with kern.DbTxn("Weitere Namen des Ortes", db) as trans:
-                text = "Andere Schreibweisen und ihre Fundstellen:\n" + "\n".join(zeilen)
+            with kern.DbTxn(_("Additional names of the place"), db) as trans:
+                text = _("Other spellings and their references:\n") + "\n".join(zeilen)
                 schreibweise._notiere(db, place, text, trans)
                 db.commit_place(place, trans)
 
-        rueckgaengig.ausfuehren(db, "Weitere Namen von %s" % kern.bezeichnung(place), tun_)
+        rueckgaengig.ausfuehren(db, _("Additional names of %s") % kern.bezeichnung(place), tun_)
     return len(zeilen)
 
 
 def sprachname(fund):
-    return fund.sprache if fund.sprache == MUNDART else NAME.get(fund.sprache, "")
+    if fund.sprache == MUNDART:
+        return MUNDART
+    return ANZEIGE.get(fund.sprache, NAME.get(fund.sprache, ""))

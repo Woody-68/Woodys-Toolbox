@@ -4,87 +4,87 @@
   "i": "eichenbaum_view",
   "t": 8,
   "d": "Hefðbundið ættartré sem gamalt eikartré: karllegg frá ættföður til valins afkomanda, systkini með mökum og afkomendum á greinunum, borði með ættarnafninu.",
-  "v": "0.3.4",
+  "v": "0.3.5",
   "g": "6.1",
   "s": 3,
   "z": "Diagramm_Eichenstammbaum.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Atburðakort",
   "i": "grampsmodern_eventmap",
   "t": 10,
   "d": "Kort með öllum atburðum virka einstaklingsins (ef vill með fjölskyldu), tengdum sem lífsleið.",
-  "v": "0.30.0",
+  "v": "0.31.0",
   "g": "6.1",
   "s": 3,
   "z": "Gramplet_Ereigniskarte.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Modern view",
   "i": "grampsmodern_relview",
   "t": 8,
   "d": "Tengslasýn í þremur myndum: spjöld (afi og amma, foreldrar, fjölskylda, börn), net og snúanleg kúla með öllum tengslum. Til hægri atburðir, guðforeldrar, heimildir.",
-  "v": "0.30.0",
+  "v": "0.32.0",
   "g": "6.1",
   "s": 3,
   "z": "Beziehungsansicht_Modern.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Leita að tvöföldum einstaklingum",
   "i": "kirchenbuchdoppelte",
   "t": 2,
   "d": "Leitar í opna Gramps-gagnagrunninum að tvöföldum einstaklingum, ber staðreyndir beggja einstaklinga saman og sameinar þá í gegnum Gramps-gluggann",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "6.1",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Kirkjubókaraðstoð",
   "i": "kirchenbucherfassung",
   "t": 2,
   "d": "Skráir kirkjubókartöflur (CSV/Excel) með bókarsíðuna sem mynd: skírnir, hjónavígslur og andlát, með samanburði einstaklinga og fjölskyldna",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "6.1",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
-  "n": "Ortshierarchie",
+  "n": "Place Hierarchy",
   "i": "ortshierarchie",
   "t": 2,
-  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
-  "v": "1.34.0",
+  "d": "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, checks existing hierarchies and finds duplicate places. Existing data is not overwritten.",
+  "v": "1.36.0",
   "g": "6.1",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Þemasmiðja",
   "i": "themenwerkstatt_tool",
   "t": 2,
   "d": "Veldu þemu með forskoðun, búðu til eigið þema, ljóst/dökkt sjálfkrafa, lagaðu liti merkja, tákn í samræmi við þemað.",
-  "v": "1.7.1",
+  "v": "1.8.0",
   "g": "6.1",
   "s": 3,
   "z": "Themen_Werkstatt.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Tengsl um guðforeldra",
   "i": "werkzeug_patenverbindungen",
   "t": 2,
   "d": "Finnur fjölskyldur með sama guðforeldri eða vott og leitar tengsla um forfeður, afkomendur og hjónabönd – með vísbendingum og ættartré.",
-  "v": "1.2.2",
+  "v": "1.3.0",
   "g": "6.1",
   "s": 3,
   "z": "Werkzeug_Patenverbindungen.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  }
 ]

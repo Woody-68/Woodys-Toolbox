@@ -33,6 +33,7 @@ import math
 import cairo
 from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gui.dialog import ErrorDialog
 
 import oh_frueh as frueh
@@ -40,6 +41,12 @@ import oh_kern as kern
 import oh_landkarte as rechnen
 from oh_diagramm import _rund
 from oh_jahr import Jahresfenster
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 BLAU, ROT, ORANGE = (0.10, 0.36, 0.72), (0.76, 0.13, 0.13), (0.80, 0.42, 0.02)
 GEBIET, REICH = 0, 1
@@ -179,14 +186,14 @@ class Bild:
             return False
         station = self.finde(x, y)
         if station:
-            text = "%s\n%s\nQuelle: %s" % (
+            text = _("%s\n%s\nSource: %s") % (
                 station.name, station.art,
-                "eigener Ort in Gramps" if station.woher == "Gramps" else "Ariadne " + station.kennung,
+                _("own place in Gramps") if station.woher == "Gramps" else "Ariadne " + station.kennung,
             )  # fmt: skip
             if station.lage_woher != station.woher:
-                text += "\nLage aus " + station.lage_woher
+                text += _("\nLocation from ") + station.lage_woher
             if station.handle:
-                text += "\nDoppelklick: in Gramps bearbeiten"
+                text += _("\nDouble-click: edit in Gramps")
         else:
             stelle = self.ansicht.erde(x, y)
             if stelle is None:
@@ -196,14 +203,16 @@ class Bild:
                 return False
             woher, namen = fund
             if namen:
-                text = "%d laut %s:\n%s" % (self.jahr, woher, namen[0])
+                text = _("%d according to %s:\n%s") % (self.jahr, woher, namen[0])
                 if len(namen) > 1:
-                    text += "\ngehört zu: " + ", ".join(namen[1:])
+                    text += _("\nbelongs to: ") + ", ".join(namen[1:])
             else:
                 text = {
-                    rechnen.EIGENE: "Dieses Gebiet gehört %d nicht zu den Oberorten.",
-                    rechnen.ARIADNE: "Dieses Gebiet kennt Ariadne für %d nicht.",
-                    rechnen.BEIDES: "Dieses Gebiet ist für %d weder in Ariadne noch Oberort.",
+                    rechnen.EIGENE: _("This territory is not one of the enclosing places in %d."),
+                    rechnen.ARIADNE: _("Ariadne does not know this territory for %d."),
+                    rechnen.BEIDES: _(
+                        "For %d this territory is neither in Ariadne nor an enclosing place."
+                    ),
                 }[self.daten.wahl] % self.jahr
         fenster.set_text(text)
         return True
@@ -529,15 +538,15 @@ class Kartenreiter:
         self.jahr.connect("value-changed", lambda _f: self._neu())
         Jahresfenster(self.jahr, self.zeige_jahr)
         self.zurueck = fen._knopf(
-            "◀ Wechsel", lambda _k: self._springe(-1),
-            "Zum vorigen Jahr, in dem sich die Zugehörigkeit ändert",
+            _("◀ Change"), lambda _k: self._springe(-1),
+            _("To the previous year in which the affiliation changes"),
         )  # fmt: skip
         self.vor = fen._knopf(
-            "Wechsel ▶", lambda _k: self._springe(1),
-            "Zum nächsten Jahr, in dem sich die Zugehörigkeit ändert",
+            _("Change ▶"), lambda _k: self._springe(1),
+            _("To the next year in which the affiliation changes"),
         )  # fmt: skip
-        self.als_karte = Gtk.RadioButton(label="Landkarte")
-        self.als_globus = Gtk.RadioButton.new_with_label_from_widget(self.als_karte, "Globus")
+        self.als_karte = Gtk.RadioButton(label=_("Map"))
+        self.als_globus = Gtk.RadioButton.new_with_label_from_widget(self.als_karte, _("Globe"))
         umschalter = Gtk.Box()
         umschalter.get_style_context().add_class("linked")
         for knopf in (self.als_karte, self.als_globus):
@@ -549,9 +558,9 @@ class Kartenreiter:
         quellwahl.get_style_context().add_class("linked")
         quellwahl.set_valign(Gtk.Align.START)
         for wahl, text, hinweis in (
-            (rechnen.EIGENE, "Meine Orte", "Nur, was in deinem Gramps steht"),
-            (rechnen.ARIADNE, "Ariadne", "Nur, was in der Ariadne Datenbank steht"),
-            (rechnen.BEIDES, "Beides", "Deine Orte; was dort fehlt, ergänzt Ariadne"),
+            (rechnen.EIGENE, _("My places"), _("Only what is in your Gramps")),
+            (rechnen.ARIADNE, "Ariadne", _("Only what is in the Ariadne Database")),
+            (rechnen.BEIDES, _("Both", "choice"), _("Your places; Ariadne adds what is missing there")),
         ):
             knopf = Gtk.RadioButton.new_with_label_from_widget(erster, text)
             erster = erster or knopf
@@ -564,7 +573,7 @@ class Kartenreiter:
             knopf.connect("toggled", self._quelle_gewaehlt, wahl)
 
         seite = self.seite = fen._seite()
-        zeile = fen._zeile(umschalter, Gtk.Label(label="Jahr"), self.jahr)
+        zeile = fen._zeile(umschalter, Gtk.Label(label=_("Year")), self.jahr)
         zeile.pack_start(self.schieber, True, True, 6)
         zeile.pack_start(self.zurueck, False, False, 0)
         zeile.pack_start(self.vor, False, False, 0)
@@ -585,9 +594,11 @@ class Kartenreiter:
         nennung.set_hexpand(True)
         unten.pack_start(nennung, True, True, 0)
         for text, tun, hinweis in (
-            ("−", lambda _k: self.bild.zoome(1 / 1.4), "Verkleinern, geht auch mit dem Mausrad"),
-            ("+", lambda _k: self.bild.zoome(1.4), "Vergrößern, geht auch mit dem Mausrad"),
-            ("Zum Ort", lambda _k: self.bild.zum_ort(), "Den Ort und seine Oberorte wieder ins Bild holen"),
+            ("−", lambda _k: self.bild.zoome(1 / 1.4), _("Zoom out, also works with the mouse wheel")),
+            ("+", lambda _k: self.bild.zoome(1.4), _("Zoom in, also works with the mouse wheel")),
+            (_("To the place"), lambda _k: self.bild.zum_ort(), _(
+                "Bring the place and its enclosing places back into view"
+            )),
         ):  # fmt: skip
             unten.pack_start(fen._knopf(text, tun, hinweis), False, False, 0)
         seite.pack_start(unten, False, False, 0)
@@ -599,7 +610,7 @@ class Kartenreiter:
             try:
                 self.karte = frueh.karte()
             except (OSError, ValueError, KeyError, EOFError) as err:
-                ErrorDialog("Geschichtskarte nicht lesbar", str(err), parent=self.fen.window)
+                ErrorDialog(_("Historical map cannot be read"), str(err), parent=self.fen.window)
                 return False
             self.bild = Bild(self.karte, self.fen._bearbeite)
             self.platz.pack_start(self.bild.widget, True, True, 0)
@@ -650,7 +661,7 @@ class Kartenreiter:
         if ziele:
             self.jahr.set_value(min(ziele) if richtung > 0 else max(ziele))
         else:
-            self.ohne.set_text("Kein weiterer Wechsel in dieser Richtung.")
+            self.ohne.set_text(_("No further change in this direction."))
 
     def _daten_neu(self):
         """Wurde Ariadne seit dem letzten Zeichnen geändert oder neu geladen?"""
@@ -671,10 +682,10 @@ class Kartenreiter:
             return alt
         self._stand = rechnen.Stand(quelle, self.karte, wahl)
         self._wechsel = None
-        text = "Grenzlinien, zum Zeichnen abgerundet: " + frueh.NENNUNG
+        text = _("Border lines, rounded for drawing: ") + frueh.NENNUNG
         if wahl != rechnen.EIGENE:
             tag = ".".join(reversed(quelle.datum.split("-")))
-            text = "Stand der Ariadne Datenbank: %s, %d Orte (CC BY-SA 4.0). %s" % (
+            text = _("Ariadne Database as of: %s, %d places (CC BY-SA 4.0). %s") % (
                 tag, len(quelle.orte), text
             )  # fmt: skip
         self.nennung.set_markup("<small>%s</small>" % html.escape(text))
@@ -692,9 +703,11 @@ class Kartenreiter:
                 text.set_text("")
             self.bild.setze(
                 jahr, [], None,
-                "Dafür muss oben ein Ort gewählt sein." if daten else
-                "Die Ariadne Datenbank liegt noch nicht auf dem PC. Einmal im Reiter „Aus Ariadne "
-                "aufbauen“ auf „In Ariadne suchen“ klicken, dann wird sie geladen.",
+                _("A place must be chosen above for this.") if daten else
+                _(
+                    "The Ariadne Database is not on this computer yet. Click “Search "
+                    "Ariadne” once on the “Build from Ariadne” tab, then it is loaded."
+                ),
             )  # fmt: skip
             return
         db = self.fen.dbstate.db
@@ -702,9 +715,9 @@ class Kartenreiter:
         self.bild.setze(jahr, stationen, daten, db=db)
         self.weg.set_markup("<b>%s</b> %s" % (
             html.escape(
-                "%s %d:" % ("Laut Ariadne" if daten.wahl == rechnen.ARIADNE else "Im Jahr", jahr)
+                "%s %d:" % (_("According to Ariadne") if daten.wahl == rechnen.ARIADNE else _("In the year"), jahr)
             ),
-            html.escape(" → ".join(s.name for s in stationen) or "nichts bekannt"),
+            html.escape(" → ".join(s.name for s in stationen) or _("nothing known")),
         ))  # fmt: skip
         self.ohne.set_text(" ".join(self._hinweise(place, jahr, stationen, anfang, sicher)))
 
@@ -712,38 +725,43 @@ class Kartenreiter:
         name, wahl = kern.suchname(place), self._stand.wahl
         if anfang is None:
             return [
-                "Ariadne kennt für %d weder „%s“ noch einen Ort, der in Gramps darüber steht."
+                _("For %d Ariadne knows neither “%s” nor any place above it in Gramps.")
                 % (jahr, name)
             ]
         texte = []
         if wahl != self.fen.werte["karte_quelle"]:
             texte.append(
-                "Die Ariadne Datenbank liegt noch nicht auf dem PC, darum nur deine eigenen Orte."
+                _(
+                    "The Ariadne Database is not on this computer yet, so only your own "
+                    "places are shown."
+                )
             )
         if anfang.handle != place.handle:
             texte.append(
-                "„%s“ steht für %d nicht in Ariadne. Gezeigt wird darum ab „%s“, das in Gramps "
-                "darüber steht." % (name, jahr, kern.suchname(anfang))
+                _(
+                    "“%s” is not in Ariadne for %d. That is why the display starts at “%s”, "
+                    "which is above it in Gramps."
+                ) % (name, jahr, kern.suchname(anfang))
             )
         if wahl == rechnen.BEIDES:
             for text, liste in (
-                ("Aus Ariadne ergänzt", [s.name for s in stationen if s.woher == "Ariadne"]),
-                ("Lage aus Ariadne", [
+                (_("Added from Ariadne"), [s.name for s in stationen if s.woher == "Ariadne"]),
+                (_("Location from Ariadne"), [
                     s.name for s in stationen if s.lage and s.lage_woher == "Ariadne" != s.woher
                 ]),
             ):  # fmt: skip
                 if liste:
                     texte.append("%s: %s." % (text, ", ".join(liste)))
         if not sicher:
-            texte.append("In Ariadne nur am Namen erkannt, bitte prüfen.")
+            texte.append(_("Recognized in Ariadne only by name, please check."))
         if self.bild.gebiete[0] is None:
-            texte.append("Für diese Gebiete gibt es im Jahr %d keine Grenzlinien." % jahr)
+            texte.append(_("There are no border lines for these territories in the year %d.") % jahr)
         daneben = self._stand.daneben(stationen, jahr, self.bild.benannt)
         if daneben:
             texte.append(
-                "Die Grenzlinien zeigen %s in „%s“, das in dieser Kette nicht vorkommt." % daneben
+                _("The border lines show %s in “%s”, which does not occur in this chain.") % daneben
             )
         ohne = [s.name for s in stationen if not s.lage]
         if ohne:
-            texte.append("Ohne bekannte Lage, darum kein Punkt: " + ", ".join(ohne) + ".")
+            texte.append(_("Without a known location, so no dot: ") + ", ".join(ohne) + ".")
         return texte

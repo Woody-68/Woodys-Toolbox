@@ -1,0 +1,105 @@
+# Gramplet_Ereigniskarte for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Gramplet_Ereigniskarte\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+
+#: ereigniskarte_info.py
+msgid "Version"
+msgstr "Versión"
+
+#: ereigniskarte_info.py
+msgid "Files dated"
+msgstr "Archivos del"
+
+#: ereigniskarte_info.py
+msgid "Authors"
+msgstr "Autores"
+
+#: ereigniskarte_info.py
+msgid "License"
+msgstr "Licencia"
+
+#: ereigniskarte_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "Licencia Pública General de GNU (GPL), versión 2 o posterior"
+
+#: ereigniskarte_info.py
+msgid "Folder"
+msgstr "Carpeta"
+
+#: ereigniskarte_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Falta el archivo %s."
+
+#: ereigniskarte_info.py
+msgid "Close"
+msgstr "Cerrar"
+
+#: ereigniskarte_info.py
+msgid "License text …"
+msgstr "Texto de la licencia …"
+
+#: ereigniskarte_info.py
+msgid "Manual …"
+msgstr "Instrucciones …"
+
+#: ereigniskarte_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Este complemento es software libre: puede usarlo, compartirlo y modificarlo. Se ofrece sin ninguna garantía."
+
+#: ereigniskarte_info.py
+msgid "About …"
+msgstr "Acerca de …"
+
+#: ereigniskarte_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Mostrar versión, autores y licencia de este complemento"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Event map"
+msgstr "Mapa de eventos"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Map with all events of the active person (optionally with family), connected as a life path."
+msgstr "Mapa con todos los eventos de la persona activa (opcionalmente con la familia), unidos como trayectoria vital."
+
+#: gramplet_ereigniskarte.py
+msgid "The map library (osmgpsmap) is not installed.\nIt is part of the Gramps Geography view."
+msgstr "La biblioteca de mapas (osmgpsmap) no está instalada.\nForma parte de la vista Geografía de Gramps."
+
+#: gramplet_ereigniskarte.py
+msgid "Include family"
+msgstr "Incluir familia"
+
+#: gramplet_ereigniskarte.py
+msgctxt "event map"
+msgid "Show all events"
+msgstr "Mostrar todos los eventos"
+
+#: gramplet_ereigniskarte.py
+msgid "Zoom the map so that all events are visible"
+msgstr "Ajustar el mapa para que se vean todos los eventos"
+
+#: gramplet_ereigniskarte.py
+msgid "No active person."
+msgstr "Ninguna persona activa."
+
+#: gramplet_ereigniskarte.py
+msgid "(no coordinates)"
+msgstr "(sin coordenadas)"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d events on the map"
+msgstr "%d eventos en el mapa"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d without coordinates"
+msgstr "%d sin coordenadas"

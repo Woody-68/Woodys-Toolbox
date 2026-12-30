@@ -30,10 +30,17 @@ import os
 
 from gi.repository import Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.const import USER_DATA
 
 import oh_kern as kern
 import oh_umbenannt as umbenannt
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 DATEI = os.path.join(USER_DATA, "ortshierarchie_gleiche.json")
 VERSCHMELZEN, GETRENNT, NEU = 1, 2, 3
@@ -43,14 +50,15 @@ class Merker:
     """Entscheidungen des Nutzers"""
 
     def __init__(self):
-        self.oberste = set()  # Handles: hier fehlt kein Oberort
+        self.oberste = kern.OBERSTE  # Handles: hier fehlt kein Oberort
+        self.oberste.clear()
         self.namen = set()  # {(Handle, Name)}: Hauptname soll trotz dieses Fundes bleiben
         self.verschieden = set()  # {(Handle, Handle)}, jeweils geordnet
         try:
             with open(DATEI, encoding="utf-8") as datei:
                 werte = json.load(datei)
             self.verschieden = {tuple(sorted(p)) for p in werte["verschieden"]}
-            self.oberste = set(werte.get("oberste", ()))
+            self.oberste.update(werte.get("oberste", ()))
             self.namen = {tuple(p) for p in werte.get("namen", ())}
             kern.GEWAEHLT.update({k: list(v) for k, v in werte["gewaehlt"].items()})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
@@ -103,7 +111,7 @@ def urteil(db, eins, zwei):
     """(Text, sicher derselbe Ort, Verschmelzen möglich)"""
     p1, p2 = kern.ort(db, eins), kern.ort(db, zwei)
     if zwei in kern.vorfahren(db, eins) or eins in kern.vorfahren(db, zwei):
-        return "Geht nicht: Einer der beiden Orte liegt im anderen.", False, False
+        return _("Not possible: one of the two places lies in the other."), False, False
     infos = {eins: p1, zwei: p2}
     eltern = {
         h: {r.ref for r in p.get_placeref_list() if kern.ort(db, r.ref)}
@@ -115,20 +123,20 @@ def urteil(db, eins, zwei):
     if fund:
         guete, grund = fund
         anfang = {
-            kern.SICHER: "Sehr wahrscheinlich derselbe Ort",
-            kern.WAHRSCHEINLICH: "Wahrscheinlich derselbe Ort",
-        }.get(guete, "Unklar, bitte prüfen")
+            kern.SICHER: _("Very probably the same place"),
+            kern.WAHRSCHEINLICH: _("Probably the same place"),
+        }.get(guete, _("Unclear, please check"))
         return "%s: %s." % (anfang, grund), guete == kern.SICHER, True
     weite = kern.abstand_km(p1.lat, p1.long, p2.lat, p2.long)
     if None not in kennungen.values():
-        grund = "verschiedene GOV-Kennungen"
+        grund = _("different GOV IDs")
     elif not kern.vertraeglich(p1.get_type(), p2.get_type()):
-        grund = "andere Art von Ort"
+        grund = _("different type of place")
     elif weite is not None and weite > 25:
-        grund = "%d km entfernt" % round(weite)
+        grund = _("%d km apart") % round(weite)
     else:
-        grund = "außer dem Namen stimmt nichts überein"
-    return "Wahrscheinlich ein anderer Ort: %s." % grund, False, True
+        grund = _("nothing matches except the name")
+    return _("Probably a different place: %s.") % grund, False, True
 
 
 def gruppen(db, handles, merker):
@@ -165,20 +173,20 @@ def beschreibung(db, handle):
         for r in place.get_placeref_list()
         if kern.ort(db, r.ref)
     ]
-    text = "Gehört zu: " + (", ".join(oben[:4]) if oben else "kein Oberort eingetragen")
+    text = _("Belongs to: ") + (", ".join(oben[:4]) if oben else _("no enclosing place entered"))
     if len(oben) > 4:
-        text += " und %d weitere" % (len(oben) - 4)
+        text += _(" and %d more") % (len(oben) - 4)
     zahl, unten = 0, 0
     for klasse, _handle in db.find_backlink_handles(handle):
         if klasse == "Place":
             unten += 1
         else:
             zahl += 1
-    text += "\n%d × verwendet, %d %s" % (
-        zahl, unten, "Unterort" if unten == 1 else "Unterorte",
+    text += _("\nused %d ×, %d %s") % (
+        zahl, unten, _("enclosed place") if unten == 1 else _("enclosed places"),
     )  # fmt: skip
     if place.lat and place.long:
-        text += ", Lage %s / %s" % (place.lat, place.long)
+        text += _(", location %s / %s") % (place.lat, place.long)
     if kern.gov_kennung(place):
         text += ", GOV " + kern.gov_kennung(place)
     return text
@@ -203,22 +211,22 @@ class Fenster:
         if ziel:
             self.handles.sort(key=lambda h: h != ziel)
         self.dialog = Gtk.Dialog(
-            title="Orte zusammenführen" if ziel else "Gleichnamige Orte: %s" % name,
+            title=_("Merge places") if ziel else _("Places with the same name: %s") % name,
             transient_for=fen.window, modal=True,
         )  # fmt: skip
         self.dialog.set_default_size(820, 480)
-        self.dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
+        self.dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         if neu:
-            self.dialog.add_button("Keiner davon, neu anlegen", NEU)
+            self.dialog.add_button(_("None of these, create new"), NEU)
         if not ziel:
             self.dialog.add_button(
-                "Nicht verschmelzen, gewählten Ort nehmen" if zuordnen else "Nicht verschmelzen",
+                _("Do not merge, use chosen place") if zuordnen else _("Do not merge"),
                 GETRENNT,
             ).set_tooltip_text(
-                "Alle Orte bleiben, wie sie sind."
-                + ("" if zuordnen else " Der Hinweis erscheint für sie nicht mehr.")
+                _("All places stay as they are.")
+                + ("" if zuordnen else _(" The hint no longer appears for them."))
             )
-        self.ok = self.dialog.add_button("Verschmelzen", VERSCHMELZEN)
+        self.ok = self.dialog.add_button(_("Merge", "button"), VERSCHMELZEN)
         box = fen._seite()
         kopf = fen._text()
         kopf.set_max_width_chars(90)
@@ -226,15 +234,17 @@ class Fenster:
             "<b>%s</b>\n%s"
             % (
                 html.escape(
-                    "Diese beiden Orte zusammenführen?"
+                    _("Merge these two places?")
                     if ziel
-                    else "In Gramps gibt es „%s“ %d Mal. Ist das derselbe Ort?"
+                    else _("Gramps has “%s” %d times. Is this the same place?")
                     % (name, len(handles))
                 ),
-                "Wähle vorn den Ort, der %sbleiben soll. Hake an, was darin aufgehen soll: "
-                "Ereignisse, Namen, Notizen und Zuordnungen gehen auf ihn über. Zurück geht "
-                "es mit „Rückgängig“, solange Gramps offen ist."
-                % ("gemeint ist und " if zuordnen else ""),
+                _(
+                    "In the first column choose the place that %sshould remain. Check what "
+                    "should be merged into it: events, names, notes and assignments move "
+                    "over to it. You can go back with “Undo” as long as Gramps is open."
+                )
+                % (_("is meant and ") if zuordnen else ""),
             )
         )
         box.pack_start(kopf, False, False, 4)
@@ -244,7 +254,7 @@ class Fenster:
             place = kern.ort(self.db, handle)
             text = fen._text()
             text.set_markup(
-                "<b>%s</b>, %s\n<small>%s</small>"
+                _("<b>%s</b>, %s\n<small>%s</small>")
                 % (
                     html.escape(kern.bezeichnung(place)),
                     html.escape(str(place.get_type())),
@@ -296,19 +306,21 @@ class Fenster:
         for handle in self.handles:
             haken = self.haken[handle]
             if handle == bleibt:
-                text, sicher, moeglich = "Dieser Ort bleibt.", False, False
+                text, sicher, moeglich = _("This place is kept."), False, False
             else:
                 text, sicher, moeglich = urteil(self.db, bleibt, handle)
                 if self.ziel and not moeglich and kern.trennbar(self.db, bleibt, handle):
                     moeglich = True
                     text = (
-                        "Einer der beiden liegt im anderen. Diese Zuordnung entfällt dabei. "
-                        "Bitte nur anhaken, wenn es wirklich derselbe Ort ist."
+                        _(
+                            "One of the two lies in the other. This assignment is dropped in "
+                            "the process. Please check it only if it is really the same place."
+                        )
                     )
                 elif self.ziel and moeglich:
                     sicher = True  # das Ziehen war schon die Auswahl
                 if moeglich:
-                    text = "Verschmelzen. " + text
+                    text = _("Merge. ") + text
             self.texte[handle].set_markup("<small>%s</small>" % html.escape(text))
             haken.set_active(sicher)
             haken.set_sensitive(moeglich)
@@ -317,7 +329,7 @@ class Fenster:
     def _zaehle(self, *_args):
         anzahl = len(self.weg)
         self.ok.set_label(
-            "Angehakte verschmelzen (%d)" % anzahl if anzahl else "Angehakte verschmelzen"
+            _("Merge checked ones (%d)") % anzahl if anzahl else _("Merge checked ones")
         )
         self.ok.set_sensitive(anzahl > 0)
 
@@ -349,13 +361,13 @@ def _verschmelze(fen, bleibt, weg, rueckgaengig, loesen=False):
         paar.loesen = loesen
     anzahl = rueckgaengig.ausfuehren(
         db,
-        "Orte verschmolzen: %s" % kern.bezeichnung(kern.ort(db, bleibt)),
+        _("Places merged: %s") % kern.bezeichnung(kern.ort(db, bleibt)),
         lambda: kern.zusammenfuehren(fen.dbstate, paare),
     )
     if kern.ort(db, fen.place) is None:  # der gewählte Ort ist im anderen aufgegangen
         fen._setze_ort(kern.ort(db, bleibt))
-    return "%d %s mit %s verschmolzen. Zurück geht es mit „Rückgängig“ oben rechts." % (
-        anzahl, "Ort" if anzahl == 1 else "Orte", kern.bezeichnung(kern.ort(db, bleibt)),
+    return _("%d %s merged into %s. You can go back with “Undo” at the top right.") % (
+        anzahl, _("place", "one") if anzahl == 1 else _("places"), kern.bezeichnung(kern.ort(db, bleibt)),
     )  # fmt: skip
 
 
@@ -377,9 +389,9 @@ def klaere(fen, handles, name, merker, rueckgaengig, schluessel=None, neu=False)
     if antwort == GETRENNT:
         if schluessel is None:
             merker.trenne(handles)
-            return GETRENNT, bleibt, "Die Orte bleiben getrennt."
+            return GETRENNT, bleibt, _("The places stay separate.")
         merker.waehle(schluessel, bleibt)
-        return GETRENNT, bleibt, "Verwendet wird %s, die Orte bleiben getrennt." % (
+        return GETRENNT, bleibt, _("%s is used, the places stay separate.") % (
             kern.bezeichnung(kern.ort(db, bleibt))
         )
     if antwort != VERSCHMELZEN or not weg:

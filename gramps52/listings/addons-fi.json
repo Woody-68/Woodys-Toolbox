@@ -4,87 +4,87 @@
   "i": "eichenbaum_view",
   "t": 8,
   "d": "Perinteinen sukupuu vanhana tammena: miehinen linja kantaisästä valittuun jälkeläiseen, sisarukset puolisoineen ja jälkeläisineen oksilla, nauha sukunimellä.",
-  "v": "0.3.4",
+  "v": "0.3.5",
   "g": "5.2",
   "s": 3,
   "z": "Diagramm_Eichenstammbaum.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Tapahtumakartta",
   "i": "grampsmodern_eventmap",
   "t": 10,
   "d": "Kartta, jossa aktiivisen henkilön kaikki tapahtumat (halutessa perheen kanssa) yhdistettynä elämänpoluksi.",
-  "v": "0.30.0",
+  "v": "0.31.0",
   "g": "5.2",
   "s": 3,
   "z": "Gramplet_Ereigniskarte.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Modern view",
   "i": "grampsmodern_relview",
   "t": 8,
   "d": "Suhdenäkymä kolmessa muodossa: kortit (isovanhemmat, vanhemmat, perhe, lapset), verkosto ja pyöritettävä pallo kaikkine yhteyksineen. Oikealla tapahtumat, kummit, lähteet.",
-  "v": "0.30.0",
+  "v": "0.32.0",
   "g": "5.2",
   "s": 3,
   "z": "Beziehungsansicht_Modern.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Etsi kaksoishenkilöt",
   "i": "kirchenbuchdoppelte",
   "t": 2,
   "d": "Etsii avatusta Gramps-tietokannasta kaksoishenkilöitä, asettaa molempien henkilöiden tiedot rinnakkain ja yhdistää ne Grampsin valintaikkunan kautta",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "5.2",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Kirkonkirja-avustaja",
   "i": "kirchenbucherfassung",
   "t": 2,
   "d": "Tallentaa kirkonkirjataulukot (CSV/Excel) kirjan sivu kuvana: kasteet, avioliitot ja kuolemat, henkilö- ja perhevertailulla",
-  "v": "0.46.1",
+  "v": "0.47.0",
   "g": "5.2",
   "s": 3,
   "z": "Kirchenbuch_Assistent.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
-  "n": "Ortshierarchie",
+  "n": "Place Hierarchy",
   "i": "ortshierarchie",
   "t": 2,
-  "d": "Place hierarchy: finds out which places a village belonged to and when (GOV, Wikipedia, Ariadne) and finds duplicate places. German interface only.",
-  "v": "1.34.0",
+  "d": "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, checks existing hierarchies and finds duplicate places. Existing data is not overwritten.",
+  "v": "1.36.0",
   "g": "5.2",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Teemapaja",
   "i": "themenwerkstatt_tool",
   "t": 2,
   "d": "Valitse teemoja esikatselulla, luo oma teema, vaalea/tumma automaattisesti, sovita tunnisteiden värit, teemaan sopivat kuvakkeet.",
-  "v": "1.7.1",
+  "v": "1.8.0",
   "g": "5.2",
   "s": 3,
   "z": "Themen_Werkstatt.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  },
  {
   "n": "Kummiyhteydet",
   "i": "werkzeug_patenverbindungen",
   "t": 2,
   "d": "Etsii perheet, joilla on sama kummi tai todistaja, ja hakee yhteyksiä esivanhempien, jälkeläisten ja avioliittojen kautta – vihjeineen ja sukupuineen.",
-  "v": "1.2.2",
+  "v": "1.3.0",
   "g": "5.2",
   "s": 3,
   "z": "Werkzeug_Patenverbindungen.addon.tgz",
-  "h": "https://github.com/Woody-68/Woodys-Toolbox"
+  "h": "https://gramps.discourse.group/t/10442"
  }
 ]

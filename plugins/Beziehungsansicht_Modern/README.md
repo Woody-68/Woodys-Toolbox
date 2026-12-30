@@ -1,0 +1,57 @@
+# Modern view
+
+A relationship view for Gramps 5.2, 6.0 and 6.1. It shows a person and the family around them in three ways: as cards, as a network and as a sphere you can turn.
+
+## Where to find it
+
+* **Relationships** in the navigator, then the menu View → **Modern view**
+* **Charts** in the navigator, then the menu View → **Sphere** (network and sphere only)
+
+## The three displays
+
+Switch between them at the top right.
+
+**Cards** show grandparents, parents, brothers and sisters, partners and children, with photos.
+
+**Network** shows ancestors and descendants, up to 10 generations each, with all other connections: godparents, witnesses, priests and associations. The boxes arrange themselves so that they do not overlap. The network shows at most 300 ancestors and descendants. If there are more, a note below the picture tells you how many are missing.
+
+**Sphere** puts all connections on a ball. The active person is in front. Drag with the mouse to turn the ball. When you let go, the person in front becomes the new main person.
+
+**Events and sources:** life events, godparents, witnesses, sources and other details of the active person are in the gramplet "Events and sources" in the sidebar on the right. If the sidebar does not show this gramplet, network and sphere draw the same details in a column of their own.
+
+## How to use it
+
+* Click a person: this person moves to the center
+* Double-click: edit the person, event, family or citation
+* Right-click: menu, for example with a link to the tool "Godparent connections"
+* Mouse wheel: larger or smaller
+* Dashed cards: add parents, a partner or a child
+* **Links**: choose whether siblings, godparents, witnesses and others are shown
+
+**Full screen:** network and sphere open on the whole screen. Press Esc to go back to Gramps. The check box **Show full screen when opening** turns this off.
+
+**Slow computer?** Tick **Simple** in the sphere, or choose fewer **Levels**.
+
+**Network from a reference list:** right-click a person or family in a "References" list and choose **Open network diagram**. It opens in its own window.
+
+If an event has a picture, such as a page of a parish register, a small button next to the event opens it.
+
+## Good to know
+
+On first use, the view sets up two gramplets: "Events and sources" in the sidebar and "Event map" in the bottom bar, if that add-on is installed. If the map was in the sidebar, it moves to the bottom. Your other gramplets stay where they are. If you remove one of the two later, it stays away. To get it back, click the small arrow at the right end of the bar and choose "Add a gramplet".
+
+The view itself only shows data. Your family tree changes only when you add or edit something yourself.
+
+## Languages
+
+English and German, plus French, Dutch, Polish, Czech, Italian, Spanish, Swedish, Danish, Norwegian, Finnish, Icelandic, Portuguese, Hungarian and Slovenian. The add-on follows the language of Gramps. The translations were made with the help of Claude (AI) and have not been checked by native speakers. Corrections are welcome: the texts are in the folder `po`.
+
+## Help and questions
+
+Please ask in the Gramps forum: <https://gramps.discourse.group/t/10442>
+
+## License
+
+GNU General Public License, version 2 or later. See the file `COPYING`. There is no warranty.
+
+Authors: Stefan Fleischmann, with the help of Claude (Anthropic)

@@ -26,6 +26,7 @@ import html
 
 from gi.repository import Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.db import DbTxn
 
 import oh_frueh as frueh
@@ -33,7 +34,13 @@ import oh_kern as kern
 import oh_namen as namen
 from oh_zeiten import ZEITEN
 
-GEHT = kern.WAHRSCHEINLICH, "vielleicht nur umbenannt"
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
+GEHT = kern.WAHRSCHEINLICH, _("perhaps only renamed")
 JA, NEIN = 1, 2
 WIKI = "https://de.wikipedia.org/wiki/"
 
@@ -49,8 +56,8 @@ class Wechsel:
 
     def text(self):
         if self.jahr is None:
-            return "„%s“ und „%s“, Jahr unbekannt" % (self.frueher, self.spaeter)
-        return "„%s“ bis %d, „%s“ ab %d" % (
+            return _("“%s” and “%s”, year unknown") % (self.frueher, self.spaeter)
+        return _("“%s” until %d, “%s” from %d") % (
             self.frueher, self.jahr - 1, self.spaeter, self.jahr,
         )  # fmt: skip
 
@@ -76,9 +83,9 @@ def _zeitlich(eins, zwei, r1, r2):
             eins, zwei, b1, b2 = zwei, eins, b2, b1
         if b1[1] is None or b1[1] > b2[0] + 1:
             return None  # beide bestanden nebeneinander, zum Beispiel in Hessen
-        text = "Jahr laut Wikidata."
+        text = _("Year according to Wikidata.")
         if b2[0] - b1[1] > 1:
-            text += " „%s“ gab es danach nur bis %d." % (eins, b1[1])
+            text += _(" After that “%s” existed only until %d.") % (eins, b1[1])
         return Wechsel(eins, zwei, b2[0], text, "https://www.wikidata.org/wiki/%s#P571" % b2[2])
     zeiten = frueh.karte().lebenszeit()
     z1, z2 = zeiten.get(kern.norm(eins)), zeiten.get(kern.norm(zwei))
@@ -87,22 +94,24 @@ def _zeitlich(eins, zwei, r1, r2):
             eins, zwei, z1, z2 = zwei, eins, z2, z1
         if z1[1] >= z2[0]:
             return None  # beide bestanden nebeneinander, zum Beispiel in Hessen
-        text = "Jahr laut Geschichtskarte (Cliopatria), dort oft nur ungefähr."
+        text = _("Year according to the historical map (Cliopatria), often only approximate there.")
         if z2[0] - z1[1] > 1:
-            text += " „%s“ steht darin nur bis %d." % (eins, z1[1])
+            text += _(" There “%s” is given only until %d.") % (eins, z1[1])
         return Wechsel(eins, zwei, z2[0], text, WIKI + zwei.replace(" ", "_"))
     if namen.STUFEN.index(r1[0]) > namen.STUFEN.index(r2[0]):
         eins, zwei = zwei, eins
     return Wechsel(
         eins, zwei, None,
-        "Dafür habe ich kein Jahr gefunden. Bitte nachsehen und eintragen. Auch die "
-        "Reihenfolge ist nur vermutet.",
+        _(
+            "I found no year for this. Please look it up and enter it. The order is also "
+            "only assumed."
+        ),
         WIKI + zwei.replace(" ", "_"),
     )  # fmt: skip
 
 
 def _gross(place):
-    return kern.RANG.get(int(place.get_type()), 1) <= 5
+    return kern.RANG.get(kern.grund(place.get_type()), 1) <= 5
 
 
 def _werte(place):
@@ -151,7 +160,7 @@ def ausfuehren(dbstate, bleibt, geht, wechsel):
         paar = kern.Paar(bleibt, geht, kern.SICHER, "")
         paar.wechsel = wechsel
         return kern.zusammenfuehren(dbstate, [paar])
-    with DbTxn("Umbenannten Ort mit zwei Namen versehen", db) as trans:
+    with DbTxn(_("Give renamed place two names"), db) as trans:
         place = kern.ort(db, bleibt)
         kern.setze_namensfolge(place, wechsel.frueher, wechsel.spaeter, wechsel.jahr)
         db.commit_place(place, trans)
@@ -163,14 +172,14 @@ class Fenster:
         self.wechsel = wechsel
         db = fen.dbstate.db
         self.dialog = Gtk.Dialog(
-            title="Derselbe Ort, nur umbenannt?", transient_for=fen.window, modal=True
+            title=_("The same place, just renamed?"), transient_for=fen.window, modal=True
         )
         self.dialog.set_default_size(680, -1)
-        self.dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-        self.dialog.add_button("Nein, zwei verschiedene Orte", NEIN).set_tooltip_text(
-            "Die Frage kommt für diese beiden nicht mehr"
+        self.dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        self.dialog.add_button(_("No, two different places"), NEIN).set_tooltip_text(
+            _("The question no longer appears for these two")
         )
-        self.ok = self.dialog.add_button("Ja, ein Ort mit zwei Namen", JA)
+        self.ok = self.dialog.add_button(_("Yes, one place with two names"), JA)
         box = fen._seite()
 
         def absatz(text):
@@ -184,21 +193,25 @@ class Fenster:
             "<b>%s</b>\n%s"
             % (
                 html.escape(
-                    "Sind „%s“ und „%s“ dasselbe Gebiet?" % (wechsel.frueher, wechsel.spaeter)
+                    _("Are “%s” and “%s” the same territory?") % (wechsel.frueher, wechsel.spaeter)
                 ),
-                "Oft bekam ein Land nur einen neuen Rang und damit einen neuen Namen. Dann "
-                "ist es in Gramps ein Ort, und jeder Name gilt in seiner Zeit.",
+                _(
+                    "A country often just received a new rank and with it a new name. Then "
+                    "it is one place in Gramps, and each name applies in its own time."
+                ),
             )
         )
         ort = html.escape(kern.bezeichnung(kern.ort(db, bleibt)))
         if geht:
             weg = html.escape(kern.bezeichnung(kern.ort(db, geht)))
             absatz(
-                "Beide stehen schon in Gramps: <b>%s</b> bleibt, <b>%s</b> geht darin auf, "
-                "mit Ereignissen, Notizen und Zuordnungen." % (ort, weg)
+                _(
+                    "Both are already in Gramps: <b>%s</b> is kept, <b>%s</b> is merged into "
+                    "it, with events, notes and assignments."
+                ) % (ort, weg)
             )
         else:
-            absatz("Die Namen kommen an den Ort <b>%s</b>. Es entsteht kein neuer Ort." % ort)
+            absatz(_("The names are added to the place <b>%s</b>. No new place is created.") % ort)
         self.zuerst = Gtk.ComboBoxText()
         for name in (wechsel.frueher, wechsel.spaeter):
             self.zuerst.append(name, name)
@@ -207,8 +220,8 @@ class Fenster:
         self.jahr.set_value(wechsel.jahr or 1)
         box.pack_start(
             fen._zeile(
-                fen._text("Zuerst hieß er"), self.zuerst,
-                fen._text("und der neue Name gilt ab dem Jahr"), self.jahr,
+                fen._text(_("First it was called")), self.zuerst,
+                fen._text(_("and the new name applies from the year")), self.jahr,
             ),
             False, False, 0,
         )  # fmt: skip
@@ -220,7 +233,7 @@ class Fenster:
             fundstelle = fen._text()
             fundstelle.set_max_width_chars(60)
             lesen = fen._knopf(
-                "Nachlesen",
+                _("Read up"),
                 lambda _k: fen._lies_nach(
                     fundstelle, wechsel.adresse, [wechsel.frueher, wechsel.spaeter], wechsel.jahr
                 ),
@@ -232,8 +245,10 @@ class Fenster:
             box.pack_start(fundstelle, False, False, 0)
         self.vorschau = absatz("")
         absatz(
-            "<small>Zeiträume, die du selbst an diesen Namen eingetragen hast, bleiben. Zurück "
-            "geht es mit „Rückgängig“, solange Gramps offen ist.</small>"
+            _(
+                "<small>Periods you have entered yourself for these names are kept. You can "
+                "go back with “Undo” as long as Gramps is open.</small>"
+            )
         )
         self.zuerst.connect("changed", self._stand)
         self.jahr.connect("value-changed", self._stand)
@@ -247,7 +262,7 @@ class Fenster:
         jahr = self.jahr.get_value_as_int()
         self.wechsel.jahr = jahr if jahr > 1 else None
         self.ok.set_sensitive(self.wechsel.jahr is not None)
-        self.vorschau.set_markup("<b>Ergebnis:</b> " + html.escape(self.wechsel.text()))
+        self.vorschau.set_markup(_("<b>Result:</b> ") + html.escape(self.wechsel.text()))
 
 
 def frage(fen, bleibt, geht, wechsel, merker, rueckgaengig, titel=None):
@@ -261,15 +276,15 @@ def frage(fen, bleibt, geht, wechsel, merker, rueckgaengig, titel=None):
     if antwort == NEIN:
         for anderer in filter(None, (geht, titel and kern.norm(titel))):
             merker.trenne([bleibt, anderer])
-        return "Die Orte bleiben getrennt."
+        return _("The places stay separate.")
     if antwort != JA or wechsel.jahr is None:
         return None
     rueckgaengig.ausfuehren(
-        fen.dbstate.db, "Ein Ort mit zwei Namen: " + wechsel.text(),
+        fen.dbstate.db, _("One place with two names: ") + wechsel.text(),
         lambda: ausfuehren(fen.dbstate, bleibt, geht, wechsel),
     )  # fmt: skip
     if kern.ort(fen.dbstate.db, fen.place) is None:
         fen._setze_ort(kern.ort(fen.dbstate.db, bleibt))
-    return "Ein Ort mit zwei Namen: %s. Zurück geht es mit „Rückgängig“ oben rechts." % (
+    return _("One place with two names: %s. You can go back with “Undo” at the top right.") % (
         wechsel.text()
     )

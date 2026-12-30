@@ -29,21 +29,44 @@ import threading
 
 from gi.repository import Gdk, GLib, Gtk, Pango
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
 import oh_buch as buch
 import oh_claude as claude
 import oh_kern as kern
 
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
 NEU = "neu"
-ORTSARTEN = ("Dorf", "Gemeinde", "Stadt", "Markt", "Weiler", "Ortsteil", "Wüstung", "Gut", "Einöde")
-FARBEN = {buch.OFFEN: "", buch.JA: "✔ angenommen", buch.NEIN: "✘ abgelehnt", buch.FERTIG: "● eingetragen"}
-SPRACHEN = (("de", "deutsch"), ("cs", "tschechisch"), ("la", "lateinisch"), ("pl", "polnisch"),
-            ("sk", "slowakisch"), ("hu", "ungarisch"), ("sl", "slowenisch"), ("fr", "französisch"))  # fmt: skip
+# Links steht, was in die Ariadne Datenbank kommt, rechts die Anzeige
+ORTSARTEN = {
+    "Dorf": _("village", "kind of place"), "Gemeinde": _("municipality", "kind of place"),
+    "Stadt": _("town", "kind of place"), "Markt": _("market town", "kind of place"),
+    "Weiler": _("hamlet", "kind of place"), "Ortsteil": _("part of a town", "kind of place"),
+    "Wüstung": _("deserted village", "kind of place"), "Gut": _("estate", "kind of place"),
+    "Einöde": _("isolated farm", "kind of place"),
+}  # fmt: skip
+ANGABEN = {
+    "Name": _("Name", "book"), "Zugehörigkeit": _("Affiliation", "book"),
+    "Ersterwähnung": _("First mention", "book"), "Grundherrschaft": _("Manorial lord", "book"),
+    "Pfarrei": _("Parish", "book"), "Kirche": _("Church", "book"), "Schule": _("School", "book"),
+    "Einwohner": _("Inhabitants", "book"), "Häuser": _("Houses", "book"), "Brand": _("Fire", "book"),
+    "Krieg": _("War", "book"), "Seuche": _("Epidemic", "book"),
+    "Naturereignis": _("Natural event", "book"), "Sonstiges": _("Other", "book"),
+}  # fmt: skip
+FARBEN = {buch.OFFEN: "", buch.JA: _("✔ accepted"), buch.NEIN: _("✘ rejected"), buch.FERTIG: _("● added")}
+SPRACHEN = (("de", _("German", "lowercase")), ("cs", _("Czech", "lowercase")), ("la", _("Latin", "lowercase")), ("pl", _("Polish", "lowercase")),
+            ("sk", _("Slovak", "lowercase")), ("hu", _("Hungarian", "lowercase")), ("sl", _("Slovenian", "lowercase")), ("fr", _("French", "lowercase")))  # fmt: skip
 
 
 def cent(dollar):
     """Betrag in US-Cent, unter zehn Cent mit einer Stelle hinter dem Komma"""
     wert = dollar * 100
-    return ("%.1f" % wert if wert < 10 else "%.0f" % wert).replace(".", ",")
+    return ("%.1f" % wert if wert < 10 else "%.0f" % wert).replace(".", "," if kern.GENAU[0] else ".")
 
 
 def _text(text="", grau=False):
@@ -65,7 +88,7 @@ class Buchfenster:
 
     # ------------------------------------------------------------ Aufbau
     def _baue(self):
-        self.window = Gtk.Window(title="Buch oder Text auswerten")
+        self.window = Gtk.Window(title=_("Evaluate book or text"))
         self.window.set_transient_for(self.fen.window)
         self.window.set_destroy_with_parent(True)
         self.window.set_default_size(1240, 840)
@@ -76,26 +99,28 @@ class Buchfenster:
         self.window.add(self.inhalt)
 
         self.oben = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.datei_knopf = self._knopf("1. Buch wählen …", self._waehle, "PDF, Word (docx) oder Text (txt)")
+        self.datei_knopf = self._knopf(_("1. Choose book …"), self._waehle, _("PDF, Word (docx) or text (txt)"))
         self.text_knopf = self._knopf(
-            "Kopierten Text nehmen", self._zwischenablage,
-            "Nimmt den Text, den du vorher zum Beispiel auf einer Webseite mit Strg+C kopiert hast",
+            _("Use copied text"), self._zwischenablage,
+            _("Takes the text you copied before with Ctrl+C, for example on a website"),
         )  # fmt: skip
-        self.buch_text = _text("Noch kein Buch gewählt.")
+        self.buch_text = _text(_("No book chosen yet."))
         self.oben.pack_start(self._zeile(self.datei_knopf, self.text_knopf, self.buch_text), False, False, 0)
         self.oben.pack_start(self._angaben(), False, False, 0)
         self.inhalt.pack_start(self.oben, False, False, 0)
         self.inhalt.pack_start(self._mitte(), True, True, 0)
 
         self.status = _text(
-            "Zuerst das Buch wählen. Das Plugin sucht dann selbst die Seiten, die etwas über den "
-            "Ort sagen. Bis dahin verlässt nichts deinen PC."
+            _(
+                "Choose the book first. The plugin then finds the pages that say something "
+                "about the place. Until then nothing leaves your computer."
+            )
         )
-        self.stopp = self._knopf("Abbrechen", lambda _k: self.abbruch.set())
+        self.stopp = self._knopf(_("Cancel"), lambda _k: self.abbruch.set())
         self.stopp.set_no_show_all(True)
         self.eintragen = self._knopf(
-            "3. Angenommene in Ariadne eintragen", self._trage_ein,
-            "Schreibt nur auf diesen PC. Hochgeladen wird nichts.",
+            _("3. Add accepted ones to Ariadne"), self._trage_ein,
+            _("Writes only to this computer. Nothing is uploaded."),
         )  # fmt: skip
         unten = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         unten.pack_start(self.status, True, True, 0)
@@ -128,35 +153,47 @@ class Buchfenster:
         self.ort = Gtk.Entry(text=kern.suchname(place) if place is not None else "")
         self.auch = Gtk.Entry(
             text=", ".join(n for n in namen if n != self.ort.get_text()),
-            placeholder_text="mit Komma getrennt, zum Beispiel Kalndorf, Chvalovice",
+            placeholder_text=_("separated by commas, for example Kalndorf, Chvalovice"),
         )
-        self.auch.set_tooltip_text("So findet das Plugin auch Seiten mit alten oder fremden Namen des Ortes")
-        self.quelle = Gtk.Entry(placeholder_text="zum Beispiel J. Muster: Geschichte von Musterdorf (1931)")
-        self.quelle.set_tooltip_text("Steht später öffentlich bei jeder Angabe, dahinter die Seite")
+        self.auch.set_tooltip_text(_(
+            "This way the plugin also finds pages with old or foreign names of the place"
+        ))
+        self.quelle = Gtk.Entry(placeholder_text=_(
+            "for example J. Sample: History of Sampletown (1931)"
+        ))
+        self.quelle.set_tooltip_text(_(
+            "Will be shown publicly with every detail, followed by the page"
+        ))
         self.seite_eins = Gtk.SpinButton.new_with_range(0, 200, 1)
         self.seite_eins.set_tooltip_text(
-            "Damit die Seitenzahl aus dem Buch in der Quelle steht. 0 heißt: unbekannt, dann zählt die Seite der Datei."
+            _(
+                "So that the page number of the book appears in the source. 0 means unknown, "
+                "then the page of the file counts."
+            )
         )
         self.in_ariadne = Gtk.ComboBoxText()
         self.art = Gtk.ComboBoxText.new_with_entry()
-        for art in ORTSARTEN:
+        for art in ORTSARTEN.values():
             self.art.append_text(art)
         self.art.set_active(0)
-        self.seiten = Gtk.Entry(placeholder_text="zum Beispiel 3-5, 9")
+        self.seiten = Gtk.Entry(placeholder_text=_("for example 3-5, 9"))
         self.lesen = self._knopf(
-            "2. Von Claude lesen lassen", self._lies_seiten,
-            "Schickt nur die genannten Seiten an Anthropic (Claude) und kostet Geld von deinem Guthaben dort",
+            _("2. Let Claude read"), self._lies_seiten,
+            _(
+                "Sends only the listed pages to Anthropic (Claude) and costs money from your "
+                "credit there"
+            ),
         )  # fmt: skip
         self.kosten = _text(grau=True)
-        alle = self._knopf("Alle Seiten", lambda _k: self._setze_seiten(True))
-        passend = self._knopf("Nur passende", lambda _k: self._setze_seiten(False))
+        alle = self._knopf(_("All pages"), lambda _k: self._setze_seiten(True))
+        passend = self._knopf(_("Only matching ones"), lambda _k: self._setze_seiten(False))
         for feld in (self.ort, self.auch, self.quelle, self.seiten):
             feld.set_hexpand(True)
         reihen = (
-            ("Ort im Buch:", self.ort, "Andere Namen des Ortes:", self.auch),
-            ("Buchtitel als Quelle:", self.quelle, "Seite 1 des Buches ist in der Datei Seite:", self.seite_eins),
-            ("Ort in Ariadne:", self.in_ariadne, "Wenn neu, was ist er?", self.art),
-            ("Diese Seiten:", self.seiten, None, self._zeile(passend, alle, self.lesen)),
+            (_("Place in the book:"), self.ort, _("Other names of the place:"), self.auch),
+            (_("Book title as source:"), self.quelle, _("Page 1 of the book is this page in the file:"), self.seite_eins),
+            (_("Place in Ariadne:"), self.in_ariadne, _("If new, what is it?"), self.art),
+            (_("These pages:"), self.seiten, None, self._zeile(passend, alle, self.lesen)),
         )
         for y, (links, eins, rechts, zwei) in enumerate(reihen):
             gitter.attach(_text(links), 0, y, 1, 1)
@@ -181,7 +218,7 @@ class Buchfenster:
         self.modell = Gtk.ListStore(str, str, str, str, str, int)
         self.liste = Gtk.TreeView(model=self.modell)
         for nummer, (titel, breite) in enumerate(
-            (("Stand", 105), ("Seite", 60), ("Was", 105), ("Angabe", 200), ("Zeit", 110))
+            ((_("Status", "state"), 105), (_("Page"), 60), (_("What"), 105), (_("Detail", "item of information"), 200), (_("Period"), 110))
         ):
             zelle = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END)
             spalte = Gtk.TreeViewColumn(titel, zelle, text=nummer)
@@ -200,7 +237,7 @@ class Buchfenster:
 
         self.seite_titel = _text()
         self.original = self._knopf(
-            "Seite im Original ansehen", self._zeige_original, "Zeigt die Seite der PDF als Bild"
+            _("View original page"), self._zeige_original, _("Shows the page of the PDF as an image")
         )
         self.seite = Gtk.TextView(editable=False, cursor_visible=False)
         self.seite.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
@@ -231,8 +268,8 @@ class Buchfenster:
         self.felder = Gtk.Grid(row_spacing=6, column_spacing=8)
         self.was = Gtk.ComboBoxText()
         for art in buch.ARTEN:
-            self.was.append(art, art)
-        self.wert, self.zusatz = Gtk.Entry(), Gtk.Entry(placeholder_text="zum Beispiel: um 1345")
+            self.was.append(art, ANGABEN.get(art, art))
+        self.wert, self.zusatz = Gtk.Entry(), Gtk.Entry(placeholder_text=_("for example: around 1345"))
         self.wert.set_hexpand(True)
         self.von, self.bis = Gtk.Entry(width_chars=11), Gtk.Entry(width_chars=11)
         self.sprache = Gtk.ComboBoxText()
@@ -240,17 +277,17 @@ class Buchfenster:
         for kennung, name in SPRACHEN:
             self._sprache_dazu(kennung, name)
         self.ziel = Gtk.ComboBoxText()
-        self.ziel_text = _text("Welches Gebiet?")
-        self.sprache_text = _text("Sprache des Namens")
+        self.ziel_text = _text(_("Which territory?"))
+        self.sprache_text = _text(_("Language of the name"))
         self.achtung = _text()
-        self.ja = self._knopf("Annehmen", lambda _k: self._entscheide(buch.JA))
+        self.ja = self._knopf(_("Accept"), lambda _k: self._entscheide(buch.JA))
         self.ja.get_style_context().add_class("suggested-action")
-        self.nein = self._knopf("Ablehnen", lambda _k: self._entscheide(buch.NEIN))
-        self.offen = self._knopf("Wieder offen", lambda _k: self._entscheide(buch.OFFEN))
+        self.nein = self._knopf(_("Reject"), lambda _k: self._entscheide(buch.NEIN))
+        self.offen = self._knopf(_("Open again"), lambda _k: self._entscheide(buch.OFFEN))
         zeit = self._zeile(self.von, _text("bis"), self.bis)
         for y, (name, feld) in enumerate((
-            (_text("Was"), self.was), (_text("Angabe"), self.wert), (self.ziel_text, self.ziel),
-            (self.sprache_text, self.sprache), (_text("Von"), zeit), (_text("Bemerkung"), self.zusatz),
+            (_text(_("What")), self.was), (_text(_("Detail", "item of information")), self.wert), (self.ziel_text, self.ziel),
+            (self.sprache_text, self.sprache), (_text(_("From")), zeit), (_text(_("Remark")), self.zusatz),
         )):  # fmt: skip
             self.felder.attach(name, 0, y, 1, 1)
             self.felder.attach(feld, 1, y, 1, 1)
@@ -284,13 +321,13 @@ class Buchfenster:
                 return False
             self.laeuft = False
             if isinstance(ergebnis, claude.Abgebrochen):
-                self.status.set_text("Abgebrochen. Was schon gelesen war, bleibt gemerkt.")
+                self.status.set_text(_("Canceled. What had already been read is remembered."))
             elif isinstance(ergebnis, (buch.BuchFehler, claude.ClaudeFehler)):
                 self.status.set_text("")
-                self.fen._fehler("Das hat nicht geklappt", str(ergebnis))
+                self.fen._fehler(_("That did not work"), str(ergebnis))
             elif isinstance(ergebnis, Exception):
                 self.status.set_text("")
-                self.fen._fehler("Unerwarteter Fehler", "%s: %s" % (type(ergebnis).__name__, ergebnis))
+                self.fen._fehler(_("Unexpected error"), "%s: %s" % (type(ergebnis).__name__, ergebnis))
             else:
                 fertig(ergebnis)
             self._knoepfe()
@@ -314,7 +351,7 @@ class Buchfenster:
         self.art.set_sensitive(self.in_ariadne.get_active_id() == NEU)
         zahl = sum(f.stand == buch.JA for f in self.arbeit.funde) if da else 0
         self.eintragen.set_sensitive(bool(zahl) and not self.laeuft)
-        self.eintragen.set_label("3. Angenommene in Ariadne eintragen" + (" (%d)" % zahl if zahl else ""))
+        self.eintragen.set_label(_("3. Add accepted ones to Ariadne") + (" (%d)" % zahl if zahl else ""))
         # der nächste Schritt ist farbig
         gelesen = da and bool(self.arbeit.funde)
         for knopf, dran in (
@@ -330,10 +367,10 @@ class Buchfenster:
     # ------------------------------------------------------------ Buch
     def _waehle(self, _knopf):
         dialog = Gtk.FileChooserDialog(
-            title="Buch wählen", transient_for=self.window, action=Gtk.FileChooserAction.OPEN
+            title=_("Choose book"), transient_for=self.window, action=Gtk.FileChooserAction.OPEN
         )
-        dialog.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "Öffnen", Gtk.ResponseType.OK)
-        for name, muster in (("Bücher und Texte", ("*.pdf", "*.PDF", "*.docx", "*.txt")), ("Alle Dateien", ("*",))):
+        dialog.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Open"), Gtk.ResponseType.OK)
+        for name, muster in ((_("Books and texts"), ("*.pdf", "*.PDF", "*.docx", "*.txt")), (_("All files"), ("*",))):
             auswahl = Gtk.FileFilter()
             auswahl.set_name(name)
             for m in muster:
@@ -345,15 +382,17 @@ class Buchfenster:
             self.oeffne(pfad)
 
     def oeffne(self, pfad):
-        self.status.set_text("Öffne das Buch …")
+        self.status.set_text(_("Opening the book …"))
         self._im_hintergrund(lambda melden: buch.lies(pfad, melden, self.abbruch.is_set), self._geoeffnet)
 
     def _zwischenablage(self, _knopf):
         text = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() or ""
         if len(text.strip()) < 40:
             self.status.set_text(
-                "Es ist kein längerer Text kopiert. Markiere ihn zuerst dort, wo er steht, drücke Strg+C "
-                "und klicke dann noch einmal hier."
+                _(
+                    "No longer text has been copied. First select it where it is, press "
+                    "Ctrl+C and then click here again."
+                )
             )
             return
         self._geoeffnet(buch.Buch("", buch.teile_text(text)))
@@ -372,12 +411,12 @@ class Buchfenster:
         self.seite_eins.set_value(0 if arbeit.versatz is None else arbeit.versatz + 1)
         self.seite_eins.set_sensitive(neues.ist_pdf)
         self._still = False
-        wort = "Seiten" if neues.ist_pdf else "Abschnitte"
-        text = "%s: %d %s" % (os.path.basename(neues.pfad) or "Kopierter Text", len(neues.seiten), wort)
+        wort = _("pages") if neues.ist_pdf else _("sections")
+        text = "%s: %d %s" % (os.path.basename(neues.pfad) or _("Copied text"), len(neues.seiten), wort)
         if neues.erkannt:
-            text += ", davon %d eingescannt und von Windows gelesen" % len(neues.erkannt)
+            text += _(", %d of them scanned and read by Windows") % len(neues.erkannt)
         if neues.leer:
-            text += ", %d ohne Text" % neues.leer
+            text += _(", %d without text") % neues.leer
         self.buch_text.set_text(text)
         self._fuelle_ariadne()
         self._fuelle_liste()
@@ -419,19 +458,25 @@ class Buchfenster:
         if self.arbeit.funde:
             frei = sum(f.stand == buch.OFFEN for f in self.arbeit.funde)
             self.status.set_text(
-                "Hier hast du schon gearbeitet: %d Angaben, davon %d noch offen. Gelesene Seiten "
-                "kosten nicht noch einmal." % (len(self.arbeit.funde), frei)
+                _(
+                    "You have already worked here: %d details, %d of them still open. Pages "
+                    "already read do not cost again."
+                ) % (len(self.arbeit.funde), frei)
             )
         elif offen:
             self.status.set_text(
-                "%d von %d Seiten scheinen etwas über den Ort zu sagen. Du kannst die Seiten "
-                "ändern. Erst mit „Von Claude lesen lassen“ gehen sie ins Internet."
+                _(
+                    "%d of %d pages seem to say something about the place. You can change "
+                    "the pages. They only go to the internet when you click “Let Claude read”."
+                )
                 % (len(offen), len(neues.seiten))
             )
         else:
             self.status.set_text(
-                "Keine weitere Seite nennt den Ort zusammen mit einem Jahr oder passenden Wörtern. "
-                "Trag oben andere Namen des Ortes ein oder nimm „Alle Seiten“."
+                _(
+                    "No further page mentions the place together with a year or matching "
+                    "words. Enter other names of the place above or use “All pages”."
+                )
             )
 
     def _nummern(self):
@@ -454,12 +499,12 @@ class Buchfenster:
             return
         modell = self.fen.werte["claude_modell"]
         wenig, viel = buch.schaetze(self.arbeit.buch, nummern, modell)
-        text = "%d Seiten an Claude, geschätzt %s bis %s US-Cent (%s)." % (
+        text = _("%d pages to Claude, estimated %s to %s US cents (%s).") % (
             len(nummern), cent(wenig), cent(viel), claude.MODELLE[modell][0].split(" (")[0],
         )  # fmt: skip
         nochmal = [n for n in nummern if n in self.arbeit.gelesen]
         if nochmal:
-            text += " Schon gelesen: Seite %s." % buch.als_bereich(nochmal)
+            text += _(" Already read: page %s.") % buch.als_bereich(nochmal)
         self.kosten.set_text(text)
 
     # ------------------------------------------------------------ Claude
@@ -472,14 +517,16 @@ class Buchfenster:
             return
         namen = self._namen()
         if not self.ort.get_text().strip():
-            self.status.set_text("Bitte zuerst eintragen, wie der Ort im Buch heißt.")
+            self.status.set_text(_("Please first enter what the place is called in the book."))
             return
         schluessel = claude.schluessel_laden()
         if not schluessel:
             self.fen._einstellungen(None, 1)
             schluessel = claude.schluessel_laden()
             if not schluessel:
-                self.status.set_text("Dafür fehlt noch der API-Schlüssel (Einstellungen, Reiter „Claude“).")
+                self.status.set_text(_(
+                    "The API key is still missing for this (Settings, “Claude” tab)."
+                ))
                 return
         arbeit, modell = self.arbeit, self.fen.werte["claude_modell"]
         vorher, kosten_vorher = len(arbeit.funde), arbeit.kosten
@@ -488,7 +535,10 @@ class Buchfenster:
             schlecht, teile = 0, buch.stuecke(arbeit.buch, nummern)
             for zahl, teil in enumerate(teile, 1):
                 melden(
-                    "Claude liest Seite %s (Teil %d von %d). Das dauert je Teil ein bis zwei Minuten."
+                    _(
+                        "Claude is reading page %s (part %d of %d). This takes one to two "
+                        "minutes per part."
+                    )
                     % (buch.als_bereich(teil), zahl, len(teile))
                 )
                 antwort, kosten = claude.frage(
@@ -497,19 +547,19 @@ class Buchfenster:
                 funde, falsch = buch.lies_antwort(antwort, arbeit.buch, teil)
                 if not funde and "KEINE ANGABEN" not in antwort.upper():
                     arbeit.kosten += kosten
-                    raise buch.BuchFehler("Die Antwort von Claude hatte nicht den erwarteten Aufbau.")
+                    raise buch.BuchFehler(_("Claude's answer did not have the expected structure."))
                 schlecht += falsch
                 arbeit.dazu(funde, teil, kosten)  # gleich merken, falls ein späterer Teil scheitert
             return schlecht
 
         def fertig(schlecht):
             self._setze_seiten(False)
-            text = "%d Angaben gefunden, gekostet hat es etwa %s US-Cent." % (
+            text = _("%d details found, it cost about %s US cents.") % (
                 len(arbeit.funde) - vorher, cent(arbeit.kosten - kosten_vorher),
             )  # fmt: skip
             if schlecht:
-                text += " %d unbrauchbare Zeilen sind weggelassen." % schlecht
-            self.status.set_text(text + " Jetzt Zeile für Zeile entscheiden.")
+                text += _(" %d unusable lines were left out.") % schlecht
+            self.status.set_text(text + _(" Now decide line by line."))
 
         def danach(ergebnis):
             self._fuelle_liste()
@@ -523,8 +573,8 @@ class Buchfenster:
         self._still = True
         self.modell.clear()
         for nummer, f in enumerate(self.arbeit.funde):
-            stand = FARBEN[f.stand] or ("⚠ bitte prüfen" if f.achtung else "offen")
-            self.modell.append([stand, self.arbeit.seite(f.seite), f.was, f.wert, f.zeit, nummer])
+            stand = FARBEN[f.stand] or (_("⚠ please check") if f.achtung else _("open"))
+            self.modell.append([stand, self.arbeit.seite(f.seite), ANGABEN.get(f.was, f.was), f.wert, f.zeit, nummer])
         self._still = False
         funde = self.arbeit.funde
         ziel = waehle if waehle is not None else self.fund
@@ -600,7 +650,7 @@ class Buchfenster:
         if alt and alt in quelle.orte and alt not in kennungen:
             kennungen.insert(0, alt)
         self.ziel.remove_all()
-        self.ziel.append("", "Nur als Text festhalten (kein Gebiet aus Ariadne)")
+        self.ziel.append("", _("Keep as text only (no territory from Ariadne)"))
         for kennung in kennungen:
             self.ziel.append(kennung, " · ".join(t for t in quelle.zeile(kennung) if t))
         entschieden = self.fund.stand != buch.OFFEN and self.fund.wert == wert
@@ -635,22 +685,22 @@ class Buchfenster:
         self._fuelle_liste(fund if stand == buch.OFFEN else weiter)
         frei = sum(f.stand == buch.OFFEN for f in funde)
         self.status.set_text(
-            "Noch %d offen." % frei if frei
-            else "Alles entschieden. Jetzt „Angenommene in Ariadne eintragen“."
+            _("%d still open.") % frei if frei
+            else _("Everything is decided. Now “Add accepted ones to Ariadne”.")
         )  # fmt: skip
 
     def _zeige_original(self, _knopf):
         pfad, nummer = self.arbeit.buch.pfad, self.fund.seite
-        self.status.set_text("Hole die Seite …")
+        self.status.set_text(_("Fetching the page …"))
 
         def fertig(datei):
             bild = Gtk.Image.new_from_file(datei)
             os.remove(datei)
             if bild.get_pixbuf() is None:
-                self.status.set_text("Die Seite lässt sich nicht zeigen.")
+                self.status.set_text(_("The page cannot be shown."))
                 return
             self.status.set_text("")
-            fenster = Gtk.Window(title="Seite %d der Datei" % nummer, transient_for=self.window)
+            fenster = Gtk.Window(title=_("Page %d of the file") % nummer, transient_for=self.window)
             fenster.set_destroy_with_parent(True)
             fenster.set_default_size(min(1000, bild.get_pixbuf().get_width() + 30), 860)
             rahmen = Gtk.ScrolledWindow()
@@ -673,7 +723,7 @@ class Buchfenster:
         self.in_ariadne.remove_all()
         for kennung in kennungen:
             self.in_ariadne.append(kennung, " · ".join(t for t in quelle.zeile(kennung) if t))
-        self.in_ariadne.append(NEU, "Neu anlegen")
+        self.in_ariadne.append(NEU, _("Create new"))
         if arbeit.kennung in quelle.orte:
             self.in_ariadne.set_active_id(arbeit.kennung)
         elif not kennungen:
@@ -693,19 +743,27 @@ class Buchfenster:
         arbeit, wahl = self.arbeit, self.in_ariadne.get_active_id()
         funde = [f for f in arbeit.funde if f.stand == buch.JA]
         if not arbeit.quelle:
-            self.status.set_text("Bitte oben den Buchtitel eintragen. Er steht später als Quelle bei jeder Angabe.")
+            self.status.set_text(_(
+                "Please enter the book title above. It will be shown as the source of every "
+                "detail."
+            ))
             return
         if not wahl:
             self.status.set_text(
-                "Ariadne kennt schon Orte mit diesem Namen. Bitte oben bei „Ort in Ariadne“ wählen, "
-                "ob es einer davon ist oder ein neuer."
+                _(
+                    "Ariadne already knows places with this name. Please choose above under "
+                    "“Place in Ariadne” whether it is one of them or a new one."
+                )
             )
             return
         auftrag = {"angaben": [arbeit.angabe(f) for f in funde]}
         if wahl == NEU:
             art = self.art.get_child().get_text().strip()
+            art = next((a for a, text in ORTSARTEN.items() if text == art), art)
             if not art:
-                self.status.set_text("Bitte oben angeben, was der Ort ist, zum Beispiel Dorf.")
+                self.status.set_text(_(
+                    "Please state above what the place is, for example a village."
+                ))
                 return
             auftrag["neu"] = {
                 "name": self.ort.get_text().strip(), "art": art, "sprache": "de",
@@ -713,7 +771,7 @@ class Buchfenster:
             }  # fmt: skip
         else:
             auftrag["id"] = wahl
-        self.status.set_text("Trage ein …")
+        self.status.set_text(_("Adding …"))
 
         def fertig(antwort):
             arbeit.kennung = antwort["id"]
@@ -723,14 +781,16 @@ class Buchfenster:
             self.fen.ariadne.bereite_vor()
             self._fuelle_ariadne()
             self._fuelle_liste()
-            text = "Eingetragen bei „%s“ in Ariadne: %d neu" % (antwort["name"], antwort["neu"])
-            for feld, wort in (("bestaetigt", "%d vorhandene bestätigt"), ("schon_da", "%d waren schon da"),
-                               ("abgelehnt", "%d weggelassen, weil du sie in Ariadne als falsch gekennzeichnet hast")):  # fmt: skip
+            text = _("Added to “%s” in Ariadne: %d new") % (antwort["name"], antwort["neu"])
+            for feld, wort in (("bestaetigt", _("%d existing ones confirmed")), ("schon_da", _("%d were already there")),
+                               ("abgelehnt", _(
+                                   "%d left out because you marked them as wrong in Ariadne"
+                               ))):  # fmt: skip
                 if antwort.get(feld):
                     text += ", " + wort % antwort[feld]
-            text += ". Hochgeladen ist noch nichts."
+            text += _(". Nothing has been uploaded yet.")
             for warnung in antwort.get("warnungen") or ():
-                text += " Bitte prüfen: " + warnung
+                text += _(" Please check: ") + warnung
             self.status.set_text(text)
 
         self._im_hintergrund(lambda _melden: buch.trage_ein(self.ordner, auftrag), fertig)

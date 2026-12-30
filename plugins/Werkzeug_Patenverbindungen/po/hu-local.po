@@ -1,0 +1,434 @@
+# Werkzeug_Patenverbindungen for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Werkzeug_Patenverbindungen\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: hu\n"
+
+#: patenverbindungen_info.py
+msgid "Version"
+msgstr "Verzió"
+
+#: patenverbindungen_info.py
+msgid "Files dated"
+msgstr "Fájlok dátuma"
+
+#: patenverbindungen_info.py
+msgid "Authors"
+msgstr "Szerzők"
+
+#: patenverbindungen_info.py
+msgid "License"
+msgstr "Licenc"
+
+#: patenverbindungen_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), 2-es vagy újabb verzió"
+
+#: patenverbindungen_info.py
+msgid "Folder"
+msgstr "Mappa"
+
+#: patenverbindungen_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "A(z) %s fájl hiányzik."
+
+#: patenverbindungen_info.py werkzeug_patenverbindungen.py
+msgid "Close"
+msgstr "Bezárás"
+
+#: patenverbindungen_info.py
+msgid "License text …"
+msgstr "Licenc szövege …"
+
+#: patenverbindungen_info.py
+msgid "Manual …"
+msgstr "Útmutató …"
+
+#: patenverbindungen_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Ez a bővítmény szabad szoftver: használhatja, megoszthatja és módosíthatja. Semmilyen garancia nem jár hozzá."
+
+#: patenverbindungen_info.py
+msgid "About …"
+msgstr "Névjegy …"
+
+#: patenverbindungen_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "A bővítmény verziójának, szerzőinek és licencének megjelenítése"
+
+#: werkzeug_patenverbindungen.gpr.py werkzeug_patenverbindungen.py
+msgid "Godparent connections"
+msgstr "Keresztszülői kapcsolatok"
+
+#: werkzeug_patenverbindungen.gpr.py
+msgid "Finds families sharing a godparent or witness and searches connections between them via ancestors, descendants and marriages – with hints and a tree."
+msgstr "Megkeresi az azonos keresztszülővel vagy tanúval rendelkező családokat, és kapcsolatot keres köztük felmenők, leszármazottak és házasságok útján – támpontokkal és családfával."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching godparents"
+msgstr "Keresztszülők keresése"
+
+#: werkzeug_patenverbindungen.py
+msgid "child of"
+msgstr "gyermeke:"
+
+#: werkzeug_patenverbindungen.py
+msgid "parent of"
+msgstr "szülője:"
+
+#: werkzeug_patenverbindungen.py
+msgid "married to"
+msgstr "házastársa:"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Blood relatives: %s (steps: %d)"
+msgstr "Vérrokonok: %s (lépések: %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "related"
+msgstr "rokonok"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Related by marriage (steps: %d)"
+msgstr "Sógorság (lépések: %d, házasságokon át is)"
+
+#: werkzeug_patenverbindungen.py
+msgid "no connection found"
+msgstr "nem található kapcsolat"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent is connected to family %s: %s"
+msgstr "A keresztszülő kapcsolódik a(z) %s családhoz: %s"
+
+#: werkzeug_patenverbindungen.py
+msgid "Mother"
+msgstr "Anya"
+
+#: werkzeug_patenverbindungen.py
+msgid "Father"
+msgstr "Apa"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent %s has the name %s like %s %s in family %s – perhaps siblings or uncle/aunt."
+msgstr "A keresztszülő (%s) neve %s, akárcsak %s %s nevéé a(z) %s családban – talán testvérek vagy nagybácsi/nagynéni."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps siblings."
+msgstr "Azonos név (%s): %s – talán testvérek."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps related."
+msgstr "Azonos név (%s): %s – talán rokonok."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Similar sounding names %s / %s: %s – spelling variants?"
+msgstr "Hasonló hangzású nevek %s / %s: %s – írásváltozatok?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Common places: %s – neighbors or relatives in the place?"
+msgstr "Közös helyek: %s – szomszédok vagy helybeli rokonok?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) about the same age as %s – siblings or cousins possible."
+msgstr "Keresztszülő (*%d) nagyjából egyidős ezzel: %s – testvérek vagy unokatestvérek lehetnek."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) a generation older than %s – uncle/aunt or grandparent possible."
+msgstr "Keresztszülő (*%d) egy nemzedékkel idősebb, mint %s – nagybácsi/nagynéni vagy nagyszülő lehet."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family A) was %s at family B."
+msgstr "%s (A család) maga is %s volt a B családnál."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family B) was %s at family A."
+msgstr "%s (B család) maga is %s volt az A családnál."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was also godparent/witness for both families."
+msgstr "%s is keresztszülő/tanú volt mindkét családnál."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid " (look for a baptism around %d)"
+msgstr " (keresztelőt %d körül keresni)"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Parents of %s (family %s) are not recorded%s."
+msgstr "%s szülei (%s család) nincsenek rögzítve%s."
+
+#: werkzeug_patenverbindungen.py
+msgid "Hints"
+msgstr "Támpontok"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: note"
+msgstr "Keresztszülői kapcsolatok: jegyzet"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: tag"
+msgstr "Keresztszülői kapcsolatok: címke"
+
+#: werkzeug_patenverbindungen.py
+msgid "Collecting godparenthoods"
+msgstr "Keresztszülőségek gyűjtése"
+
+#: werkzeug_patenverbindungen.py
+msgid "no family of their own"
+msgstr "saját család nélkül"
+
+#: werkzeug_patenverbindungen.py
+msgid "no year"
+msgstr "évszám nélkül"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "No person selected"
+msgstr "Nincs kiválasztott személy"
+
+#: werkzeug_patenverbindungen.py
+msgid "Active person"
+msgstr "Aktív személy"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose person …"
+msgstr "Személy kiválasztása …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Role"
+msgstr "Szerep"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparents and witnesses"
+msgstr "Keresztszülők és tanúk"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparents only"
+msgstr "csak keresztszülők"
+
+#: werkzeug_patenverbindungen.py
+msgid "witnesses only"
+msgstr "csak tanúk"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search depth"
+msgstr "Keresési mélység"
+
+#: werkzeug_patenverbindungen.py
+msgid "Maximum number of steps (parents, children, marriages) in a connection"
+msgstr "Legfeljebb hány lépés (szülők, gyermekek, házasságok) lehet egy kapcsolat"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search all godparents"
+msgstr "Összes keresztszülő átkutatása"
+
+#: werkzeug_patenverbindungen.py
+msgid "Lists everyone who was godparent or witness for at least two families"
+msgstr "Felsorolja azokat, akik legalább két családnál voltak keresztszülők vagy tanúk"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent / witness"
+msgstr "Keresztszülő / tanú"
+
+#: werkzeug_patenverbindungen.py
+msgid "Families"
+msgstr "Családok"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family A"
+msgstr "A család"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family B"
+msgstr "B család"
+
+#: werkzeug_patenverbindungen.py
+msgid "Connection"
+msgstr "Kapcsolat"
+
+#: werkzeug_patenverbindungen.py
+msgid "Note on the godparent"
+msgstr "Jegyzet a keresztszülőhöz"
+
+#: werkzeug_patenverbindungen.py
+msgid "Saves the connection and hints for this pair as a research note on the godparent"
+msgstr "Elmenti e pár kapcsolatát és támpontjait jegyzetként (kutatás) a keresztszülőnél"
+
+#: werkzeug_patenverbindungen.py
+msgid "Tag families"
+msgstr "Családok megcímkézése"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Adds the tag “%s” to both families and the godparent"
+msgstr "A(z) „%s” címkét ráteszi mindkét családra és a keresztszülőre"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent link"
+msgstr "Keresztszülői kapcsolat"
+
+#: werkzeug_patenverbindungen.py
+msgid "One godparent or witness"
+msgstr "Egy keresztszülő vagy tanú"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent network of a place"
+msgstr "Egy hely keresztszülői hálója"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save as image …"
+msgstr "Mentés képként …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose godparent or witness"
+msgstr "Keresztszülő vagy tanú kiválasztása"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d people were godparent or witness for at least two families."
+msgstr "%d személy volt legalább két családnál keresztszülő vagy tanú."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was godparent/witness for only %d family(ies) – at least two are needed to compare."
+msgstr "%s csak %d családnál volt keresztszülő/tanú – az összehasonlításhoz legalább kettő kell."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching connections"
+msgstr "Kapcsolatok keresése"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Families: %d, pairs: %d, connected: %d."
+msgstr "Családok: %d, párok: %d, ebből kapcsolattal: %d."
+
+#: werkzeug_patenverbindungen.py
+msgid "Cancel"
+msgstr "Mégse"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save"
+msgstr "Mentés"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Mentve: %s"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note added to %s."
+msgstr "Jegyzet létrehozva: %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note updated for %s."
+msgstr "Jegyzet frissítve: %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Tag “%s” added to %d objects."
+msgstr "A(z) „%s” címke %d objektumra került."
+
+#: werkzeug_patenverbindungen.py
+msgid "Place"
+msgstr "Hely"
+
+#: werkzeug_patenverbindungen.py
+msgid "Enclosed places (hamlets, farms, church …) are included"
+msgstr "Az alárendelt helyek (tanyák, majorok, templom …) is beleszámítanak"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "from"
+msgstr "ettől"
+
+#: werkzeug_patenverbindungen.py
+msgid "to"
+msgstr "eddig"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual only"
+msgstr "csak kölcsönös"
+
+#: werkzeug_patenverbindungen.py
+msgid "Only families that provided godparents or witnesses for each other"
+msgstr "Csak azok a családok, amelyek kölcsönösen keresztszülőt vagy tanút adtak egymásnak"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "Reload"
+msgstr "Újraolvasás"
+
+#: werkzeug_patenverbindungen.py
+msgid "Reads all godparenthoods and witnesses again from the database"
+msgstr "Újra beolvassa az adatbázisból az összes keresztszülőséget és tanúságot"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparent from this family"
+msgstr "keresztszülő ebből a családból"
+
+#: werkzeug_patenverbindungen.py
+msgid "Wedding witness"
+msgstr "Esküvői tanú"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual"
+msgstr "kölcsönös"
+
+#: werkzeug_patenverbindungen.py
+msgid "person without own family"
+msgstr "saját család nélküli személy"
+
+#: werkzeug_patenverbindungen.py
+msgid "Click: highlight family · double-click: edit"
+msgstr "Kattintás: család kiemelése · dupla kattintás: szerkesztés"
+
+#: werkzeug_patenverbindungen.py
+msgid "Year"
+msgstr "Év"
+
+#: werkzeug_patenverbindungen.py
+msgid "from family"
+msgstr "családból"
+
+#: werkzeug_patenverbindungen.py
+msgid "for family"
+msgstr "családnál"
+
+#: werkzeug_patenverbindungen.py
+msgid "Double-click opens the event"
+msgstr "Dupla kattintás megnyitja az eseményt"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "all places (%d)"
+msgstr "minden hely (%d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "No godparents or witnesses between different families found."
+msgstr "Különböző családok között nem található keresztszülő vagy tanú."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d families, %d connections, %d of them mutual."
+msgstr "%d család, %d kapcsolat, ebből %d kölcsönös."

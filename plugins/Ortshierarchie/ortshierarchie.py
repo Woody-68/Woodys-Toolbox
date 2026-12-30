@@ -28,6 +28,7 @@ import urllib.parse
 
 from gi.repository import Gdk, GLib, Gtk, Pango
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.const import USER_DATA
 from gramps.gen.errors import WindowActiveError
 from gramps.gui.dialog import ErrorDialog, OkDialog, QuestionDialog2
@@ -40,6 +41,7 @@ from gramps.gui.utils import ProgressMeter, process_pending_events
 
 import oh_ansicht as ansicht
 import oh_ariadne as ariadne
+import oh_ariadnegeben as ariadnegeben
 import oh_bestand as bestand
 import oh_buchfenster as buchfenster
 import oh_claude as claude
@@ -55,10 +57,12 @@ import oh_namen as namen
 import oh_namenfenster as namenfenster
 import oh_richtig as richtig
 import oh_namensfund as namensfund
+import oh_ortsuche as ortsuche
 import oh_schreibweise as schreibweise
 import oh_spitze as spitze
 import oh_stelle as stelle
 import oh_suche as netzsuche
+import oh_textfenster as textfenster
 import oh_umbenannt as umbenannt
 import oh_verbindungen as verbindungen
 import oh_webseiten as webseiten
@@ -66,27 +70,46 @@ import oh_wiki as wiki
 from oh_diagramm import Anker, Blase, Diagramm, aufteilen, ins_bild
 from oh_jahr import Jahresfenster
 
-TITEL = "Ortshierarchie"
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
+TITEL = _("Place Hierarchy")
 
 
 # Überlebt das Schließen des Fensters, solange Gramps läuft
 RUECKGAENGIG = kern.Rueckgaengig()
-SELBST = "von dir gewählt"
+SELBST = _("chosen by you")
 START_ORT = []  # vom Rechtsklick-Menü übergebener Ort
 OFFEN = []  # das offene Fenster (höchstens eines)
 ANTWORT_EREIGNISSE, ANTWORT_WIKIPEDIA, ANTWORT_SELBST, ANTWORT_FRUEH = 1, 2, 3, 4
-ANTWORT_KLAEREN = 6
-REITER_ARIADNE = 2
-REITER_ZEIT = 3  # Reiter „Zeit vor 1806“
-REITER_KARTE = 6  # Reiter „Landkarte und Globus“
-NAMEN_REITER = "Andere Schreibweisen"
-NAMEN_LEER = (
-    "Hier stehen andere Schreibweisen des Ortes, sobald Artikel oder ein eingefügter Text "
-    "ausgewertet sind."
+ANTWORT_KLAEREN, ANTWORT_OBERSTER = 6, 7
+OBERSTER = _("No enclosing place belongs here")
+OBERSTER_HINWEIS = (
+    _("This is the topmost place. The hint disappears, nothing changes in your family tree")
 )
-NAME_KNOPF = "Richtigen Namen eintragen …"
+# Wo sich ein Ort suchen lässt: (Reiter, Beschriftung, Hinweis)
+SUCHEN = (
+    (0, "GOV", _("Searches for this place in GOV and shows what can be applied")),
+    (2, "Ariadne", _("Searches for this place in the Ariadne Database")),
+    (1, _("Wikipedia and websites"), _("Searches for this place in Wikipedia and on the websites")),
+)
+REITER_ARIADNE = 2
+REITER_TEXT = 3
+REITER_ZEIT = 4  # Reiter „Zeit vor 1806“
+REITER_KARTE = 7  # Reiter „Landkarte und Globus“
+NAMEN_REITER = _("Other spellings")
+NAMEN_LEER = (
+    _(
+        "Other spellings of the place appear here as soon as articles or a pasted text have "
+        "been evaluated."
+    )
+)
+NAME_KNOPF = _("Enter correct name …")
 NAME_HINWEIS = (
-    "Wenn der Name Mundart oder ein Schreibfehler ist. Der alte Name bleibt am Ort erhalten"
+    _("If the name is dialect or a spelling mistake. The old name of the place is kept")
 )
 SCHRITTE = 60  # Verwendungen je Leerlauf-Durchgang
 
@@ -101,11 +124,11 @@ def zeige_offenes(handle):
 
 
 LEGENDE = (
-    ("vorhanden", "schon in Gramps"),
-    ("neu", "kommt dazu"),
-    ("aendern", "Zeitraum ändern"),
-    ("offen", "bitte prüfen"),
-    ("weg", "nur in Gramps"),
+    ("vorhanden", _("already in Gramps")),
+    ("neu", _("will be added")),
+    ("aendern", _("Change period")),
+    ("offen", _("please check")),
+    ("weg", _("only in Gramps")),
 )
 
 
@@ -145,17 +168,19 @@ class Plan:
         self.jahr.set_value(jahr)
         self.jahr.connect("value-changed", self._vorschau)
         self.jahresfenster = Jahresfenster(self.jahr, self._zeige_jahr)
-        frage = Gtk.Label(label="Wozu gehörte der Ort im Jahr")
+        frage = Gtk.Label(label=_("What did the place belong to in the year"))
         frage.set_tooltip_text(
-            "Nur zum Anschauen, ändert nichts. Zum Beispiel das Geburtsjahr eines "
-            "Vorfahren. Auf die Jahreszahl zeigen und nach oben oder unten fahren, "
-            "ein Klick übernimmt das Jahr. Eintippen geht auch."
+            _(
+                "For viewing only, changes nothing. For example the birth year of an "
+                "ancestor. Point at the year and move up or down, a click takes the year. "
+                "You can also type it."
+            )
         )
         box.pack_start(
             fen._zeile(
                 frage,
                 self.jahr,
-                Gtk.Label(label="?   (in beiden Diagrammen dick gezeichnet)"),
+                Gtk.Label(label=_("?   (drawn bold in both diagrams)")),
             ),
             False, False, 0,
         )  # fmt: skip
@@ -168,13 +193,13 @@ class Plan:
         teiler.connect("button-press-event", self._trennlinie)
         teiler.connect("size-allocate", lambda *_a: GLib.idle_add(self._teile_auf))
         for titel, bild, packe in (
-            ("So steht es jetzt in Gramps", self.jetzt, teiler.pack1),
-            ("Das kann übernommen werden (Angehaktes)", self.bild, teiler.pack2),
+            (_("This is how it is now in Gramps"), self.jetzt, teiler.pack1),
+            (_("This can be applied (checked items)"), self.bild, teiler.pack2),
         ):
             teil = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             kopf = fen._text(titel)
             kopf.set_markup(
-                "<b>%s</b>   <small>Gleiche Orte? Mit der Maus aufeinanderziehen.</small>" % titel
+                _("<b>%s</b>   <small>Same places? Drag one onto the other with the mouse.</small>") % titel
                 if bild is self.jetzt
                 else "<b>%s</b>" % titel
             )
@@ -193,14 +218,14 @@ class Plan:
         box.pack_start(teiler, True, True, 0)
 
         self.anwenden = fen._betont(
-            fen._knopf("Angehaktes übernehmen", self._uebernehmen)
+            fen._knopf(_("Apply checked ones"), self._uebernehmen)
         )
         self.anwenden.set_sensitive(False)
         zeile = fen._zeile(self.anwenden)
         for text, hinweis, tun in (
-            ("Alles zeigen", "Diagramme an das Fenster anpassen", None),
-            ("+", "Größer (auch Strg und Mausrad)", 1.2),
-            ("−", "Kleiner (auch Strg und Mausrad)", 1 / 1.2),
+            (_("Show all", "button"), _("Fit diagrams to the window"), None),
+            ("+", _("Larger (also Ctrl and mouse wheel)"), 1.2),
+            ("−", _("Smaller (also Ctrl and mouse wheel)"), 1 / 1.2),
         ):
             zeile.pack_end(
                 fen._knopf(text, lambda _k, f=tun: self._zoomen(f), hinweis),
@@ -268,11 +293,11 @@ class Plan:
                 self.treffer[schluessel] = alt[schluessel]
             elif treffer.handle in belegt:
                 self.treffer[schluessel] = kern.Treffer(
-                    None, kern.NEU, "nicht vorhanden"
+                    None, kern.NEU, _("not present")
                 )
         self._fuellen(behalten)
         if not self.aktionen:
-            self.meldung.set_text("Alles davon steht schon so in Gramps.")
+            self.meldung.set_text(_("All of this is already in Gramps in this form."))
 
     def _fuellen(self, behalten=False):
         """Vorschläge neu berechnen; 'behalten' lässt gesetzte Haken stehen."""
@@ -295,12 +320,12 @@ class Plan:
         for schluessel, treffer in self.treffer.items():
             if treffer.handle and kern.ort(self.db, treffer.handle) is None:
                 self.treffer[schluessel] = kern.Treffer(
-                    None, kern.NEU, "nicht vorhanden"
+                    None, kern.NEU, _("not present")
                 )
             elif any(kern.ort(self.db, h) is None for h in treffer.kandidaten):
                 # inzwischen verschmolzen oder gelöscht: neu suchen
                 self.treffer[schluessel] = kern.Treffer(
-                    None, kern.NEU, "nicht vorhanden"
+                    None, kern.NEU, _("not present")
                 )
         self._fehlende_suchen()
         self._fuellen(True)
@@ -323,7 +348,7 @@ class Plan:
     def _zeichnen(self):
         db, wurzel = self.db, self.fenster.place
         if kern.ort(db, wurzel) is None:
-            self.jetzt.setze({}, [], None, "Oben einen Ort wählen.")
+            self.jetzt.setze({}, [], None, _("Choose a place above."))
         else:
             fen = self.fenster
             knoten, kanten = ansicht.bestand(
@@ -332,7 +357,7 @@ class Plan:
             )  # fmt: skip
             self.jetzt.setze(knoten, kanten, wurzel)
         if self.hierarchie is None:
-            self.bild.setze({}, [], None, "Noch nichts geladen.")
+            self.bild.setze({}, [], None, _("Nothing loaded yet."))
             self.legende.set_text("")
         else:
             knoten, kanten = ansicht.vorschlaege(
@@ -351,7 +376,7 @@ class Plan:
                 )
             )
         anzahl = sum(a.an for a in self.aktionen)
-        self.anwenden.set_label("Angehaktes übernehmen (%d)" % anzahl)
+        self.anwenden.set_label(_("Apply checked ones (%d)") % anzahl)
         self.anwenden.set_sensitive(anzahl > 0)
         self._vorschau()
 
@@ -372,7 +397,7 @@ class Plan:
             verbindungen.zeige(fen.dbstate, fen.uistate, handle, fen.track)
         else:
             self.meldung.set_text(
-                "Dieser Ort steht noch nicht in Gramps und hat dort keine Verbindungen."
+                _("This place is not in Gramps yet and has no connections there.")
             )
 
     def _befund_menue(self, schluessel, rechteck):
@@ -407,7 +432,7 @@ class Plan:
                 wahl.append((kasten, fund))
                 zeile = kasten
             if fund.adresse:
-                lesen = fen._knopf("Nachlesen", lambda _k, a=fund.adresse: display_url(a))
+                lesen = fen._knopf(_("Read up"), lambda _k, a=fund.adresse: display_url(a))
                 lesen.set_valign(Gtk.Align.CENTER)
                 zeile = fen._zeile(zeile, lesen)
             box.pack_start(zeile, False, False, 0)
@@ -417,8 +442,7 @@ class Plan:
             blase.schliesse()
             if auswahl:
                 self.meldung.set_text(
-                    "%d Korrekturen ausgeführt. Zurück geht es mit „Rückgängig“ "
-                    "oben rechts." % fen.behebe(auswahl)
+                    _("%d corrections made. You can go back with “Undo” at the top right.") % fen.behebe(auswahl)
                 )
 
         def vorschlaege(_knopf):
@@ -453,29 +477,29 @@ class Plan:
         knoepfe = fen._zeile()
         if wahl:
             knoepfe.pack_start(
-                fen._knopf("Angehaktes beheben", beheben), False, False, 0
+                fen._knopf(_("Fix checked ones"), beheben), False, False, 0
             )
         if doppelt:
             knoepfe.pack_start(
                 fen._knopf(
-                    "Verschmelzen oder nicht …", klaeren,
-                    "Zeigt die gleichnamigen Orte nebeneinander zur Entscheidung",
+                    _("Merge or not …"), klaeren,
+                    _("Shows the places with the same name side by side for a decision"),
                 ),
                 False, False, 0,
             )  # fmt: skip
         if namenswechsel:
             knoepfe.pack_start(
                 fen._knopf(
-                    "Nur umbenannt? …", umbenennen,
-                    "Aus beiden einen Ort mit zwei Namen machen, jeder in seiner Zeit",
+                    _("Just renamed? …"), umbenennen,
+                    _("Turn both into one place with two names, each in its own time"),
                 ),
                 False, False, 0,
             )  # fmt: skip
         if any(not f.tun and not f.gleiche and not f.wechsel for f in funde):
             knoepfe.pack_start(
                 fen._knopf(
-                    "Vorschläge suchen …", vorschlaege,
-                    "Sucht im GOV, wie sich das richtigstellen lässt",
+                    _("Look for suggestions …"), vorschlaege,
+                    _("Searches GOV for how this can be corrected"),
                 ),
                 False, False, 0,
             )  # fmt: skip
@@ -487,21 +511,34 @@ class Plan:
 
             knoepfe.pack_start(
                 fen._knopf(
-                    "Oberort eintragen …", oberort,
-                    "Vorschläge suchen, selbst wählen oder als obersten Ort bestätigen",
+                    _("Enter enclosing place …"), oberort,
+                    _("Look for suggestions, choose yourself or confirm as topmost place"),
                 ),
                 False, False, 0,
             )  # fmt: skip
+        if spitze.fehlt(fen, schluessel):
+
+            def oberster(_knopf):
+                blase.schliesse()
+                spitze._bestaetige(self, schluessel, True)
+
+            knoepfe.pack_start(
+                fen._knopf(OBERSTER, oberster, OBERSTER_HINWEIS), False, False, 0
+            )
+
         def name(_knopf):
             blase.schliesse()
             fen.richtiger_name(schluessel, self)
 
         knoepfe.pack_start(fen._knopf(NAME_KNOPF, name, NAME_HINWEIS), False, False, 0)
-        knoepfe.pack_start(fen._knopf("Ort bearbeiten …", bearbeiten), False, False, 0)
+        knoepfe.pack_start(fen._knopf(_("Edit place …"), bearbeiten), False, False, 0)
         knoepfe.pack_end(
-            fen._knopf("Schließen", lambda _k: blase.schliesse()), False, False, 0
+            fen._knopf(_("Close"), lambda _k: blase.schliesse()), False, False, 0
         )
         box.pack_start(knoepfe, False, False, 0)
+        box.pack_start(
+            self.such_zeile(schluessel, lambda: blase.schliesse()), False, False, 0
+        )
         blase = Blase(self.jetzt, schluessel, rechteck, box)
         return blase
 
@@ -527,13 +564,40 @@ class Plan:
                 fen._knopf(
                     NAME_KNOPF, danach(lambda: fen.richtiger_name(handle, self)), NAME_HINWEIS
                 ),
-                fen._knopf("Ort bearbeiten …", danach(lambda: fen._bearbeite(handle))),
-                fen._knopf("Schließen", lambda _k: blase.schliesse()),
+                fen._knopf(_("Edit place …"), danach(lambda: fen._bearbeite(handle))),
+                fen._knopf(_("Close"), lambda _k: blase.schliesse()),
             ),
             False, False, 0,
         )  # fmt: skip
+        if spitze.fehlt(fen, handle):
+            box.pack_start(
+                fen._zeile(
+                    fen._knopf(
+                        OBERSTER, danach(lambda: spitze._bestaetige(self, handle, True)),
+                        OBERSTER_HINWEIS,
+                    )
+                ),
+                False, False, 0,
+            )  # fmt: skip
+        box.pack_start(self.such_zeile(handle, lambda: blase.schliesse()), False, False, 0)
         blase = Blase(self.jetzt, handle, rechteck, box)
         return blase
+
+    def such_zeile(self, handle, schliesse):
+        """„Diesen Ort suchen in:“ mit einem Knopf je Quelle"""
+        fen = self.fenster
+
+        def suche(reiter):
+            def geklickt(_knopf):
+                schliesse()
+                fen.suche_ort(handle, reiter)
+
+            return geklickt
+
+        return fen._zeile(
+            fen._text(_("Search for this place in:")),
+            *(fen._knopf(text, suche(nr), hinweis) for nr, text, hinweis in SUCHEN),
+        )
 
     def _ort_menue(self, schluessel, rechteck):
         """Kleines Fenster am Kasten: Zuordnung, Bearbeiten und Angaben zum Ort."""
@@ -553,9 +617,9 @@ class Plan:
                 fen._text(
                     "%s\n%s, %s"
                     % (
-                        "In Gramps: " + kern.bezeichnung(place)
+                        _("In Gramps: ") + kern.bezeichnung(place)
                         if place
-                        else "Noch keinem Ort in Gramps zugeordnet",
+                        else _("Not yet assigned to a place in Gramps"),
                         treffer.guete,
                         treffer.grund,
                     )
@@ -574,7 +638,7 @@ class Plan:
         if treffer and schluessel != self.hierarchie.wurzel:
             knoepfe.pack_start(
                 fen._knopf(
-                    "Zuordnung ändern …",
+                    _("Change assignment …"),
                     danach(lambda: self._zuordnung_aendern(schluessel)),
                 ),
                 False, False, 0,
@@ -582,15 +646,31 @@ class Plan:
         if kern.ort(self.db, self._handle(schluessel)):
             knoepfe.pack_start(
                 fen._knopf(
-                    "Ort bearbeiten …",
+                    _("Edit place …"),
                     danach(lambda: fen._bearbeite(self._handle(schluessel))),
                 ),
                 False, False, 0,
             )  # fmt: skip
         knoepfe.pack_end(
-            fen._knopf("Schließen", lambda _k: blase.schliesse()), False, False, 0
+            fen._knopf(_("Close"), lambda _k: blase.schliesse()), False, False, 0
         )
         box.pack_start(knoepfe, False, False, 0)
+        if kern.ort(self.db, self._handle(schluessel)):
+            box.pack_start(
+                self.such_zeile(self._handle(schluessel), lambda: blase.schliesse()),
+                False, False, 0,
+            )  # fmt: skip
+        else:
+            box.pack_start(
+                fen._zeile(
+                    fen._knopf(
+                        _("Search and create this place individually …"),
+                        danach(lambda: fen.neuer_ort(name)),
+                        _("The place is not in Gramps yet. Searches for it in GOV and Ariadne"),
+                    )
+                ),
+                False, False, 0,
+            )  # fmt: skip
         extra = (
             ansicht.angaben(schluessel, self.treffer, self.aktionen) if treffer else []
         )
@@ -607,7 +687,7 @@ class Plan:
             rahmen.set_propagate_natural_height(True)
             rahmen.set_max_content_height(240)
             rahmen.add(liste)
-            box.pack_start(fen._text("Zusätzlich übernehmen:"), False, False, 0)
+            box.pack_start(fen._text(_("Also apply:")), False, False, 0)
             box.pack_start(rahmen, True, True, 0)
         blase = Blase(self.bild, schluessel, rechteck, box)
         return blase
@@ -642,12 +722,12 @@ class Plan:
         """Kasten auf einen anderen gezogen: beide Orte zusammenführen"""
         fen = self.fenster
         if weg == bleibt:
-            self.meldung.set_text("Beide Kästen stehen schon für denselben Ort in Gramps.")
+            self.meldung.set_text(_("Both boxes already stand for the same place in Gramps."))
             return
         meldung = gleiche.gezogen(fen, weg, bleibt, fen.merker, RUECKGAENGIG)
         if meldung:
             fen.auffrischen()
-        self.meldung.set_text(meldung or "Nicht zusammengeführt, es wurde nichts geändert.")
+        self.meldung.set_text(meldung or _("Not merged, nothing was changed."))
 
     def _gezogen_unten(self, quelle, ziel):
         """Im unteren Diagramm kann einer der beiden Orte in Gramps noch fehlen"""
@@ -659,15 +739,17 @@ class Plan:
         place = kern.ort(self.db, handle)
         if place is None:
             text = (
-                "Beide Orte stehen noch nicht in Gramps, es gibt also nichts zusammenzuführen. "
-                "Hake nur den richtigen an."
+                _(
+                    "Neither place is in Gramps yet, so there is nothing to merge. Just "
+                    "check the right one."
+                )
             )
         elif any(t.handle == handle for t in self.treffer.values()):
-            text = "%s ist schon einem anderen Kasten zugeordnet." % kern.bezeichnung(place)
+            text = _("%s is already assigned to another box.") % kern.bezeichnung(place)
         else:
             self.treffer[neu] = kern.Treffer(handle, kern.SICHER, SELBST)
             self._fuellen(True)
-            text = "„%s“ wird nicht neu angelegt, verwendet wird %s aus Gramps." % (
+            text = _("“%s” is not created, %s from Gramps is used.") % (
                 self.hierarchie.objekte[neu].hauptname()[0], kern.bezeichnung(place),
             )  # fmt: skip
         self.meldung.set_text(text)
@@ -677,9 +759,9 @@ class Plan:
             return
         frage = QuestionDialog2(
             self.hierarchie.objekte[schluessel].hauptname()[0],
-            "Welcher Ort in Gramps gehört dazu?",
-            "Vorhandenen Ort wählen",
-            "Neu anlegen",
+            _("Which place in Gramps is this?"),
+            _("Choose existing place"),
+            _("Create new"),
             parent=self.fenster.window,
         )
         if frage.run():
@@ -688,8 +770,8 @@ class Plan:
                 return
             if any(t.handle == place.handle for t in self.treffer.values()):
                 self.fenster._fehler(
-                    "Schon vergeben",
-                    "Dieser Ort ist bereits einem anderen Eintrag zugeordnet.",
+                    _("Already taken"),
+                    _("This place is already assigned to another entry."),
                 )
                 return
             neu = kern.Treffer(place.handle, kern.SICHER, SELBST)
@@ -707,8 +789,8 @@ class Plan:
         tag = kern.datetime.date(jahr, 7, 1).toordinal()
         zeilen = []
         for woher, bild in (
-            ("In Gramps", self.jetzt),
-            ("Laut " + self.hierarchie.herkunft if self.hierarchie else "", self.bild),
+            (_("In Gramps"), self.jetzt),
+            (_("According to ") + self.hierarchie.herkunft if self.hierarchie else "", self.bild),
         ):
             namen = bild.hervorheben(tag)
             if rollen:
@@ -720,7 +802,7 @@ class Plan:
                         woher,
                         html.escape("  →  ".join(namen))
                         if len(namen) > 1
-                        else "für %d ist kein Oberort eingetragen" % jahr,
+                        else _("no enclosing place is entered for %d") % jahr,
                     )
                 )
         self.antwort.set_markup("\n".join(zeilen))
@@ -730,21 +812,21 @@ class Plan:
             return
         auswahl = [a for a in self.aktionen if a.an]
         if not auswahl:
-            self.fenster._fehler("Nichts ausgewählt", "Bitte Vorschläge anhaken.")
+            self.fenster._fehler(_("Nothing selected"), _("Please check suggestions."))
             return
         if any(
             t.handle and not kern.ort(self.db, t.handle) for t in self.treffer.values()
         ):
             self.leeren()
             self.fenster._fehler(
-                "Orte haben sich geändert",
-                "Ein zugeordneter Ort wurde inzwischen gelöscht. Bitte neu laden.",
+                _("Places have changed"),
+                _("An assigned place has been deleted in the meantime. Please load again."),
             )
             return
         planer = self.planer
         geaendert, neu = RUECKGAENGIG.ausfuehren(
             self.db,
-            "Übernahme aus %s für %s"
+            _("Applied from %s for %s")
             % (
                 self.hierarchie.herkunft,
                 kern.bezeichnung(kern.ort(self.db, self.fenster.place)),
@@ -752,12 +834,14 @@ class Plan:
             lambda: planer.ausfuehren(auswahl),
         )
         for schluessel, handle in planer.neu_angelegt.items():
-            self.treffer[schluessel] = kern.Treffer(handle, kern.SICHER, "neu angelegt")
+            self.treffer[schluessel] = kern.Treffer(handle, kern.SICHER, _("newly created"))
         self._fuellen()
         self.fenster.auffrischen()
         self.meldung.set_text(
-            "%d Änderungen übernommen, %d Orte neu angelegt. "
-            "Zurück geht es mit „Rückgängig“ oben rechts." % (geaendert, neu)
+            _(
+                "%d changes applied, %d places created. You can go back with “Undo” at the "
+                "top right."
+            ) % (geaendert, neu)
         )
 
 
@@ -812,26 +896,31 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.gov_plan = Plan(self, self.werte["jahr_gov"])
         self.wiki_plan = Plan(self, self.werte["jahr_wiki"])
         self.ariadne_plan = Plan(self, self.werte["jahr_ariadne"])
+        self.text_plan = Plan(self, self.werte["jahr_gov"])
 
         buch = Gtk.Notebook()
-        buch.append_page(self._seite_gov(), Gtk.Label(label="Aus GOV aufbauen"))
-        buch.append_page(self._seite_wiki(), Gtk.Label(label="Aus Wikipedia und Webseiten"))
-        buch.append_page(self._seite_ariadne(), Gtk.Label(label="Aus Ariadne aufbauen"))
-        buch.append_page(self._seite_zeit(), Gtk.Label(label="Zeit vor 1806"))
-        buch.append_page(self._seite_pruefen(), Gtk.Label(label="Hierarchie prüfen"))
-        buch.append_page(self._seite_doppelte(), Gtk.Label(label="Doppelte Orte"))
+        buch.append_page(self._seite_gov(), Gtk.Label(label=_("Build from GOV")))
+        buch.append_page(self._seite_wiki(), Gtk.Label(label=_("From Wikipedia and websites")))
+        buch.append_page(self._seite_ariadne(), Gtk.Label(label=_("Build from Ariadne")))
+        self.textreiter = textfenster.Textreiter(self, self.text_plan)
+        buch.append_page(self.textreiter.seite, Gtk.Label(label=_("From text file")))
+        buch.append_page(self._seite_zeit(), Gtk.Label(label=_("Before 1806")))
+        buch.append_page(self._seite_pruefen(), Gtk.Label(label=_("Check hierarchy")))
+        buch.append_page(self._seite_doppelte(), Gtk.Label(label=_("Duplicate places")))
         self.landkarte = kartenfenster.Kartenreiter(self, self.werte["jahr_gov"])
-        buch.append_page(self.landkarte.seite, Gtk.Label(label="Landkarte und Globus"))
+        buch.append_page(self.landkarte.seite, Gtk.Label(label=_("Map and globe")))
         self.inhalt = buch
         self._davor = 0  # Reiter, von dem aus „Zeit vor 1806“ gewählt wurde
         buch.connect("switch-page", self._reiter_gewechselt)
         kopf = self._seite()
-        self.ort_label = self._text("Kein Ort gewählt")
-        self.folgen = Gtk.CheckButton(label="Auswahl in Gramps folgen")
+        self.ort_label = self._text(_("No place chosen"))
+        self.folgen = Gtk.CheckButton(label=_("Follow selection in Gramps"))
         self.folgen.set_active(self.werte["folgen"])
         self.folgen.set_tooltip_text(
-            "Klickst du in Gramps einen anderen Ort an, wechselt dieses Fenster mit. "
-            "Solange hier noch etwas zum Übernehmen angehakt ist, wartet es."
+            _(
+                "If you click another place in Gramps, this window follows. As long as "
+                "something is still checked here to be applied, it waits."
+            )
         )
         self.folgen.connect("toggled", self._folgen_geaendert)
         self.wechsel = self._knopf(
@@ -839,20 +928,39 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         )
         self.wechsel.set_no_show_all(True)
         zeile = self._zeile(
-            self._knopf("Ort wählen …", self._ort_gewaehlt),
+            self._knopf(_("Choose place …"), self._ort_gewaehlt),
             self.ort_label,
             self.folgen,
             self.wechsel,
         )
-        zeile.pack_end(
+        zeile.pack_start(
             self._knopf(
-                "Einstellungen …",
-                self._einstellungen,
-                "Startwerte sowie Version, Autoren und Lizenz (Reiter Info)",
+                _("Search new place …"),
+                lambda _k: self.neuer_ort(),
+                _("Search GOV or Ariadne for a place that is not in Gramps yet and create it"),
             ),
             False, False, 0,
         )  # fmt: skip
-        self.zurueck = self._knopf("Rückgängig", self._rueckgaengig)
+        zeile.reorder_child(zeile.get_children()[-1], 1)
+        self.herkunft = None  # Ort, von dem aus ein anderer Kasten gesucht wurde
+        self.heim = self._knopf("", self._heim, _("Back to the place you were at before"))
+        self.heim.set_no_show_all(True)
+        zeile.pack_start(self.heim, False, False, 0)
+        zeile.pack_end(
+            self._knopf(
+                _("Close"), lambda _k: self.close(), _("Closes the Place Hierarchy window")
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        zeile.pack_end(
+            self._knopf(
+                _("Settings …"),
+                self._einstellungen,
+                _("Start values as well as version, authors and license (Info tab)"),
+            ),
+            False, False, 0,
+        )  # fmt: skip
+        self.zurueck = self._knopf(_("Undo", "button"), self._rueckgaengig)
         zeile.pack_end(self.zurueck, False, False, 0)
         kopf.pack_start(zeile, False, False, 0)
         kopf.pack_start(buch, True, True, 0)
@@ -905,6 +1013,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _db_gewechselt(self, *_args):
         self.close()
 
+    @property
+    def plaene(self):
+        return self.gov_plan, self.wiki_plan, self.ariadne_plan, self.text_plan
+
     def merke_kartenquelle(self, wahl):
         self.werte["karte_quelle"] = wahl
         try:
@@ -930,7 +1042,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def unfertig(self):
         """Gibt es hier Vorschläge, die beim Wechseln verloren gingen?"""
         return (
-            any(a.an for p in (self.gov_plan, self.wiki_plan, self.ariadne_plan) for a in p.aktionen)
+            any(a.an for p in self.plaene for a in p.aktionen)
             or bool(self.abschnitte) and self.wiki_plan.hierarchie is None
         )
 
@@ -950,9 +1062,59 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self.wechsle(place.handle)
             anders = False
         if anders:
-            self.wechsel.set_label("Wechseln zu: " + kern.bezeichnung(place))
+            self.wechsel.set_label(_("Switch to: ") + kern.bezeichnung(place))
         self.wechsel.set_visible(anders)
         return False
+
+    def neuer_ort(self, name=""):
+        """Ort suchen, der noch nicht in Gramps steht, anlegen und hier zeigen"""
+        if RUECKGAENGIG.laeuft or not self.inhalt.get_sensitive() or not self._verlassen():
+            return
+        handle, wikipedia = ortsuche.frage(
+            self.dbstate, self.uistate, self.track, self.window, name, self.quelle, self.ariadne
+        )
+        if handle:
+            self.auffrischen()
+            self.wechsle(handle)
+            if wikipedia:
+                self.suche_ort(handle, 1)
+
+    def _verlassen(self):
+        """Angehaktes ginge beim Wechseln verloren: vorher fragen"""
+        return not self.unfertig() or bool(
+            QuestionDialog2(
+                _("Show another place?"),
+                _(
+                    "Something for this place is still waiting to be applied. If you switch, "
+                    "this selection is lost. Nothing changes in Gramps."
+                ),
+                _("Switch"), _("Stay here"), parent=self.window,
+            ).run()
+        )  # fmt: skip
+
+    def suche_ort(self, handle, reiter):
+        """Einen Ort aus dem Flussdiagramm in einer Quelle suchen"""
+        if RUECKGAENGIG.laeuft or not self.inhalt.get_sensitive():
+            return
+        if handle != self.place:
+            if not self._verlassen():
+                return
+            herkunft = self.herkunft or self.place
+            self.wechsle(handle)
+            self.herkunft = herkunft if herkunft != self.place else None
+            self._zeige_heim()
+        self.inhalt.set_current_page(reiter)
+        {0: self._laden, 1: self._netz_suchen, 2: self._ariadne_suchen}[reiter](None)
+
+    def _zeige_heim(self):
+        place = kern.ort(self.dbstate.db, self.herkunft)
+        if place:
+            self.heim.set_label(_("← Back to ") + kern.bezeichnung(place))
+        self.heim.set_visible(place is not None)
+
+    def _heim(self, _knopf):
+        if self._verlassen():
+            self.wechsle(self.herkunft)
 
     def wechsle(self, handle):
         """Fenster auf einen anderen Ort umstellen."""
@@ -967,7 +1129,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.verwendung = None
         db = self.dbstate.db
         if kern.ort(db, self.place) is None:
-            for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
+            for plan in self.plaene:
                 plan.befund.set_text("")
             return
         self.verwendung = kern.Verwendung(db, self.place)
@@ -985,12 +1147,12 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 place = kern.ort(db, handle)
                 fund = kern.Befund(
                     kern.WARNUNG, place,
-                    "%d gleichnamige Orte im Diagramm: %s."
+                    _("%d places with the same name in the diagram: %s.")
                     % (
                         len(gruppe),
                         ", ".join(kern.bezeichnung(kern.ort(db, h)) for h in gruppe),
                     ),
-                    "Verschmelzen, wenn es derselbe Ort ist",
+                    _("Merge if it is the same place"),
                 )  # fmt: skip
                 fund.gleiche = gruppe
                 self.ortsbefunde.setdefault(handle, []).append(fund)
@@ -998,8 +1160,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             for handle in (bleibt, geht):
                 fund = kern.Befund(
                     kern.HINWEIS, kern.ort(db, handle),
-                    "Vielleicht derselbe Ort, nur umbenannt: %s." % wechsel.text(),
-                    "Zu einem Ort mit zwei Namen machen",
+                    _("Perhaps the same place, just renamed: %s.") % wechsel.text(),
+                    _("Turn into one place with two names"),
                 )  # fmt: skip
                 fund.wechsel = bleibt, geht, wechsel
                 self.ortsbefunde.setdefault(handle, []).append(fund)
@@ -1010,8 +1172,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             text = vorlaeufig.text(self.luecken)
         else:
             self.luecken = self.verwendung.luecken()
-            text = "Verwendung wird gesucht …"
-        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
+            text = _("Looking up where it is used …")
+        for plan in self.plaene:
             plan.befund.set_text(text)
         GLib.idle_add(
             self._suche_verwendung, self._lauf, self.verwendung, self.verwendung.sammeln()
@@ -1030,7 +1192,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self._bekannt = verwendung
         self.luecken = verwendung.luecken()
         text = verwendung.text(self.luecken)
-        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
+        for plan in self.plaene:
             plan.befund.set_text(text)
             plan._zeichnen()
         return False
@@ -1052,7 +1214,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                     wer.append(kern.wer_text(db, klasse2, handle2))
                 name = "; ".join(wer) or name
             else:
-                art, name = "Verordnung", kern.wer_text(db, klasse, handle)
+                art, name = _("Ordinance", "event of a family"), kern.wer_text(db, klasse, handle)
             eintraege.append((klasse, handle))
             zeilen.append(
                 [kern.zeit_text(datum), art, name, kern.bezeichnung(kern.ort(db, ort))]
@@ -1060,11 +1222,11 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if not zeilen:
             return
         nummer = self._auswahl(
-            "%d Ereignisse in der Lücke bei %s"
+            _("%d events in the gap at %s")
             % (len(zeilen), kern.bezeichnung(kern.ort(db, luecke.ort))),
-            [("Datum", 160), ("Art", 120), ("Wer", 320), ("Ort", 200)],
+            [(_("Date"), 160), (_("Type"), 120), (_("Who"), 320), (_("Place"), 200)],
             zeilen,
-            "Ereignis öffnen",
+            _("Open event"),
         )
         if nummer is None:
             return
@@ -1087,7 +1249,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             dialog.response(antwort)
 
         knopf = self._knopf(
-            "Klären …", geklickt, "Die gleichnamigen Orte verschmelzen oder den gemeinten wählen"
+            _("Clarify …"), geklickt, _(
+                "Merge the places with the same name or choose the one that is meant"
+            )
         )
         knopf.set_valign(Gtk.Align.START)
         reihe.pack_start(knopf, False, False, 0)
@@ -1126,7 +1290,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """GOV befragen; liefert (Suche oder None, Meldung)."""
 
         def melden(text):
-            plan.meldung.set_text("Suche Vorschläge im GOV: %s …" % text)
+            plan.meldung.set_text(_("Looking for suggestions in GOV: %s …") % text)
             process_pending_events()
 
         db = self.dbstate.db
@@ -1141,7 +1305,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 else kern.gov_kennung(place) or self._gov_frage(place)
             )
             if not kennung:
-                return None, "Der Ort ist im GOV nicht zugeordnet."
+                return None, _("The place is not assigned in GOV.")
             hierarchie = lueckensuche.LueckenHierarchie(
                 self.quelle,
                 kennung,
@@ -1156,7 +1320,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 self.gov_feld.set_text(kennung)
             return suche, ""
         except kern.GovFehler as err:
-            return None, "Das GOV ist gerade nicht erreichbar: %s" % err
+            return None, _("GOV cannot be reached right now: %s") % err
         finally:
             self.inhalt.set_sensitive(True)
             plan.meldung.set_text("")
@@ -1188,8 +1352,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             if oben:
                 hindernis = suche.eigener(oben.handle)
                 if hindernis:
-                    self._fehler("Geht nicht", hindernis)
-        if antwort == ANTWORT_EREIGNISSE:
+                    self._fehler(_("Not possible"), hindernis)
+        if antwort == ANTWORT_OBERSTER:
+            spitze._bestaetige(plan, luecken[0].ort, True)
+        elif antwort == ANTWORT_EREIGNISSE:
             self._zeige_verwendungen(luecken[0], ereignisse)
         elif antwort == ANTWORT_WIKIPEDIA:
             self.inhalt.set_current_page(1)
@@ -1199,16 +1365,15 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         elif antwort == Gtk.ResponseType.OK and suche:
             geaendert, neu = RUECKGAENGIG.ausfuehren(
                 db,
-                "Lücke geschlossen bei %s" % kern.bezeichnung(kern.ort(db, suche.ort)),
+                _("Gap closed at %s") % kern.bezeichnung(kern.ort(db, suche.ort)),
                 suche.ausfuehren,
             )
             self.auffrischen()
             plan.meldung.set_text(
-                "%d %s übernommen, %d %s neu angelegt. Zurück geht es mit "
-                "„Rückgängig“ oben rechts."
+                _("%d %s applied, %d %s created. You can go back with “Undo” at the top right.")
                 % (
-                    geaendert, "Eintrag" if geaendert == 1 else "Einträge",
-                    neu, "Ort" if neu == 1 else "Orte",
+                    geaendert, _("entry") if geaendert == 1 else _("entries"),
+                    neu, _("place", "one") if neu == 1 else _("places"),
                 )
             )
 
@@ -1222,7 +1387,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             if place:
                 self.ort_label.set_text(kern.bezeichnung(place))
             self.auffrischen()
-            for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
+            for plan in self.plaene:
                 plan.meldung.set_text(meldung)
             self.pruef_status.set_text(meldung)
 
@@ -1261,11 +1426,11 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if RUECKGAENGIG.laeuft or not self.inhalt.get_sensitive():
             return
         if self.place is None or kern.ort(self.dbstate.db, self.place) is None:
-            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
             return
         reiter = self.inhalt.get_current_page()
         reiter = self._davor if reiter == REITER_ZEIT else reiter
-        plan = {1: self.wiki_plan, REITER_ARIADNE: self.ariadne_plan}.get(
+        plan = {1: self.wiki_plan, REITER_ARIADNE: self.ariadne_plan, REITER_TEXT: self.text_plan}.get(
             reiter, self.gov_plan
         )
         return fruehfenster.zeige(self, plan, RUECKGAENGIG, oberster)
@@ -1275,7 +1440,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """GOV zum Ort befragen; ohne GOV bleiben die gerechneten Möglichkeiten."""
 
         def melden(text):
-            plan.meldung.set_text("Suche Vorschläge im GOV: %s …" % text)
+            plan.meldung.set_text(_("Looking for suggestions in GOV: %s …") % text)
             process_pending_events()
 
         db = self.dbstate.db
@@ -1299,10 +1464,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                     self.kurz_haken.get_active(), melden,
                 )  # fmt: skip
             else:
-                fehler = "Der Ort ist im GOV nicht zugeordnet."
+                fehler = _("The place is not assigned in GOV.")
             leben = self._leben_der_oberorte(place, melden)
         except kern.GovFehler as err:
-            fehler = "Das GOV ist gerade nicht erreichbar: %s" % err
+            fehler = _("GOV cannot be reached right now: %s") % err
         finally:
             self.inhalt.set_sensitive(True)
             plan.meldung.set_text("")
@@ -1369,33 +1534,35 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         elif antwort == Gtk.ResponseType.OK:
             gewaehlt = len(suche.gewaehlt())
             geaendert, neu = RUECKGAENGIG.ausfuehren(
-                db, "Richtigstellung bei %s" % suche.ort, suche.ausfuehren
+                db, _("Correction for %s") % suche.ort, suche.ausfuehren
             )
             self.auffrischen()
-            text = "%d von %d Richtigstellungen übernommen" % (geaendert, gewaehlt)
+            text = _("%d of %d corrections applied") % (geaendert, gewaehlt)
             if neu:
-                text += ", %d %s neu angelegt" % (neu, "Ort" if neu == 1 else "Orte")
-            text += ". Zurück geht es mit „Rückgängig“ oben rechts."
+                text += _(", %d %s created") % (neu, _("place", "one") if neu == 1 else _("places"))
+            text += _(". You can go back with “Undo” at the top right.")
             if geaendert < gewaehlt:
-                text += " Der Rest passte danach nicht mehr, bitte noch einmal suchen."
+                text += _(" The rest no longer matched after that, please search again.")
             plan.meldung.set_text(text)
 
     def _richtig_dialog(self, suche, fehler):
         """Fenster mit den Möglichkeiten je Überschneidung und den Angaben des GOV."""
         dialog = Gtk.Dialog(
-            title="Richtigstellung bei %s" % suche.ort,
+            title=_("Correction for %s") % suche.ort,
             transient_for=self.window, modal=True,
         )  # fmt: skip
         dialog.set_default_size(820, 560)
-        knopf = dialog.add_button("In Wikipedia und Webseiten suchen", ANTWORT_WIKIPEDIA)
+        knopf = dialog.add_button(_("Search Wikipedia and websites"), ANTWORT_WIKIPEDIA)
         if suche.handle != self.place:
             knopf.set_tooltip_text(
-                "Das Fenster wechselt dafür zu „%s“. Noch nicht übernommene Vorschläge "
-                "zum jetzigen Ort gehen dabei verloren." % suche.name
+                _(
+                    "The window switches to “%s” for this. Suggestions for the current place "
+                    "that have not been applied yet are lost."
+                ) % suche.name
             )
-        dialog.add_button("Ort bearbeiten …", ANTWORT_SELBST)
-        dialog.add_button("Schließen", Gtk.ResponseType.CANCEL)
-        ok = dialog.add_button("Ausgewähltes übernehmen", Gtk.ResponseType.OK)
+        dialog.add_button(_("Edit place …"), ANTWORT_SELBST)
+        dialog.add_button(_("Close"), Gtk.ResponseType.CANCEL)
+        ok = dialog.add_button(_("Apply selected"), Gtk.ResponseType.OK)
         box = self._seite()
 
         def ueberschrift(text):
@@ -1406,7 +1573,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
         def zaehle():
             anzahl = len(suche.gewaehlt())
-            ok.set_label("Ausgewähltes übernehmen (%d)" % anzahl)
+            ok.set_label(_("Apply selected (%d)") % anzahl)
             ok.set_sensitive(anzahl > 0)
 
         def umschalten(knopf, eintrag):
@@ -1430,9 +1597,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 name = suche.hier.objekte[kennung].hauptname()[0]
                 quellen.pack_start(
                     self._knopf(
-                        "Fundstelle: " + (name if len(name) < 26 else name[:24] + "…"),
+                        _("Reference: ") + (name if len(name) < 26 else name[:24] + "…"),
                         lambda _k, a=kern.gov_link(kennung).get_path(): display_url(a),
-                        "Öffnet „%s“ im GOV" % name,
+                        _("Opens “%s” in GOV") % name,
                     ),
                     False, False, 0,
                 )  # fmt: skip
@@ -1446,15 +1613,15 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             ueberschrift(frage.text)
             if not frage.moeglichkeiten:
                 box.pack_start(
-                    self._text("Dafür gibt es keinen Vorschlag."), False, False, 2
+                    self._text(_("There is no suggestion for this.")), False, False, 2
                 )
                 continue
-            lassen = Gtk.RadioButton(label="So lassen")
+            lassen = Gtk.RadioButton(label=_("Leave as is"))
             box.pack_start(lassen, False, False, 2)
             for eintrag in frage.moeglichkeiten:
                 zeile(Gtk.RadioButton.new_from_widget(lassen), eintrag)
         if suche.zusaetze:
-            ueberschrift("Weitere Angaben aus dem GOV zu „%s“" % suche.name)
+            ueberschrift(_("Further information from GOV about “%s”") % suche.name)
             for eintrag in suche.zusaetze:
                 zeile(Gtk.CheckButton(), eintrag)
         if fehler:
@@ -1462,8 +1629,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if not suche.fragen and not suche.zusaetze:
             box.pack_start(
                 self._text(
-                    "Dazu gibt es keinen Vorschlag. Vielleicht hilft die Suche in "
-                    "Wikipedia und auf Webseiten."
+                    _(
+                        "There is no suggestion for this. Perhaps searching Wikipedia and "
+                        "websites helps."
+                    )
                 ),
                 False, False, 4,
             )  # fmt: skip
@@ -1471,7 +1640,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             weg = self._text()
             weg.set_max_width_chars(90)
             weg.set_markup(
-                "<b>Das steht im GOV</b>\n<small>%s</small>"
+                _("<b>This is what GOV says</b>\n<small>%s</small>")
                 % html.escape("\n".join("• " + s for s in suche.schritte))
             )
             box.pack_start(weg, False, False, 8)
@@ -1487,39 +1656,43 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Fenster mit den Vorschlägen, ihrer Begründung und dem Suchweg."""
         place = kern.ort(self.dbstate.db, luecken[0].ort)
         dialog = Gtk.Dialog(
-            title="Lücke bei %s" % kern.bezeichnung(place),
+            title=_("Gap at %s") % kern.bezeichnung(place),
             transient_for=self.window, modal=True,
         )  # fmt: skip
         dialog.set_default_size(780, 520)
         if ereignisse:
             dialog.add_button(
-                "Betroffene Ereignisse (%d) …" % ereignisse, ANTWORT_EREIGNISSE
+                _("Affected events (%d) …") % ereignisse, ANTWORT_EREIGNISSE
             )
-        dialog.add_button("In Wikipedia und Webseiten suchen", ANTWORT_WIKIPEDIA)
+        dialog.add_button(_("Search Wikipedia and websites"), ANTWORT_WIKIPEDIA)
         if luecken[0].art == "oberort" and any(
             x.von is None or x.von < fruehfenster.GRENZE for x in luecken
         ):
-            dialog.add_button("Zeit vor 1806 …", ANTWORT_FRUEH)
+            dialog.add_button(_("Before 1806 …"), ANTWORT_FRUEH)
         if suche and suche.art == "oberort" and suche.rest:
-            dialog.add_button("Oberort selbst wählen …", ANTWORT_SELBST).set_tooltip_text(
-                "Für die Zeit ohne Vorschlag (%s) einen vorhandenen Ort aus Gramps "
-                "über „%s“ setzen"
+            dialog.add_button(_("Choose enclosing place yourself …"), ANTWORT_SELBST).set_tooltip_text(
+                _(
+                    "For the period without a suggestion (%s) set an existing place from "
+                    "Gramps above “%s”"
+                )
                 % (
                     lueckensuche.zeiten(suche.rest),
                     kern.ort(self.dbstate.db, suche.unten).get_name().get_value(),
                 )
             )
-        dialog.add_button("Schließen", Gtk.ResponseType.CANCEL)
-        ok = dialog.add_button("Angehaktes übernehmen", Gtk.ResponseType.OK)
+        if luecken[0].art == "oberort" and luecken[0].ort not in self.merker.oberste:
+            dialog.add_button(OBERSTER, ANTWORT_OBERSTER).set_tooltip_text(OBERSTER_HINWEIS)
+        dialog.add_button(_("Close"), Gtk.ResponseType.CANCEL)
+        ok = dialog.add_button(_("Apply checked ones"), Gtk.ResponseType.OK)
         box = self._seite()
         kopf = self._text()
         kopf.set_markup(
             "<b>%s</b>"
             % html.escape(
-                "Welchen Namen hatte „%s“ in dieser Zeit: %s?"
+                _("What name did “%s” have in this period: %s?")
                 % (place.get_name().get_value(), ", ".join(x.zeit() or "immer" for x in luecken))
                 if luecken[0].art == "name"
-                else "Wozu gehörte „%s“ in dieser Zeit: %s?"
+                else _("What did “%s” belong to in this period: %s?")
                 % (place.get_name().get_value(), ", ".join(x.zeit() or "immer" for x in luecken))
             )
         )
@@ -1528,7 +1701,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
         def zaehle(*_args):
             anzahl = sum(v.aktion.an for v in vorschlaege)
-            ok.set_label("Angehaktes übernehmen (%d)" % anzahl)
+            ok.set_label(_("Apply checked ones (%d)") % anzahl)
             ok.set_sensitive(anzahl > 0)
 
         def umschalten(kasten, vorschlag):
@@ -1552,9 +1725,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             if vorschlag.quelle:
                 adresse = kern.gov_link(vorschlag.quelle).get_path()
                 knopf = self._knopf(
-                    "Fundstelle",
+                    _("Reference", "source passage"),
                     lambda _k, a=adresse: display_url(a),
-                    "Öffnet die Seite im GOV, von der die Angabe stammt",
+                    _("Opens the page in GOV that the information comes from"),
                 )
                 knopf.set_valign(Gtk.Align.START)
                 zeile.pack_start(knopf, False, False, 0)
@@ -1565,12 +1738,16 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             box.pack_start(
                 self._text(
                     fehler
-                    or "Das GOV hat für diese Zeit keinen Vorschlag. Vielleicht hilft "
-                    "die Suche in Wikipedia und auf Webseiten. Weißt du es selbst, dann unten „Oberort "
-                    "selbst wählen …“."
+                    or _(
+                        "GOV has no suggestion for this period. Perhaps searching Wikipedia "
+                        "and websites helps. If you know it yourself, use “Choose enclosing "
+                        "place yourself …” below."
+                    )
                     if luecken[0].art == "oberort"
-                    else "Das GOV hat für diese Zeit keinen Namen. Du kannst den Ort im "
-                    "Diagramm doppelt anklicken und den Namen selbst ergänzen."
+                    else _(
+                        "GOV has no name for this period. You can double-click the place in "
+                        "the diagram and add the name yourself."
+                    )
                 ),
                 False, False, 4,
             )  # fmt: skip
@@ -1578,7 +1755,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             weg = self._text()
             weg.set_max_width_chars(90)
             weg.set_markup(
-                "<b>So wurde gesucht</b>\n<small>%s</small>"
+                _("<b>This is how the search was done</b>\n<small>%s</small>")
                 % html.escape("\n".join("• " + s for s in suche.schritte))
             )
             box.pack_start(weg, False, False, 8)
@@ -1621,7 +1798,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Korrekturen aus der Prüfung ausführen (rückgängig machbar)."""
         db = self.dbstate.db
         anzahl = RUECKGAENGIG.ausfuehren(
-            db, "%d Korrekturen" % len(auswahl), lambda: kern.verbessern(db, auswahl)
+            db, _("%d corrections") % len(auswahl), lambda: kern.verbessern(db, auswahl)
         )
         self.auffrischen()
         return anzahl
@@ -1644,9 +1821,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Diagramme und Rückgängig-Knopf auf den Stand der Datenbank bringen."""
         if self.place and kern.ort(self.dbstate.db, self.place) is None:
             self.place = None
-            self.ort_label.set_text("Kein Ort gewählt")
+            self.ort_label.set_text(_("No place chosen"))
         self._untersuche()
-        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
+        for plan in self.plaene:
             plan.auffrischen()
         self._namen_zeigen()
         self.landkarte.auffrischen(self.inhalt.get_current_page() == REITER_KARTE)
@@ -1654,9 +1831,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         text, fremd = RUECKGAENGIG.stand(self.dbstate.db)
         self.zurueck.set_sensitive(text is not None)
         self.zurueck.set_tooltip_text(
-            "Nimmt zurück: " + text
+            _("Undoes: ") + text
             if text
-            else "Hier lässt sich zurücknehmen, was dieses Fenster geändert hat"
+            else _("Here you can undo what this window has changed")
         )
 
     def _rueckgaengig(self, _knopf):
@@ -1667,24 +1844,25 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             return
         if fremd:
             self._fehler(
-                "Danach wurde noch etwas geändert",
-                "Nach „%s“ gab es in Gramps noch eine andere Änderung: „%s“. Damit "
-                "sie nicht verloren geht, nimm sie bitte zuerst selbst über "
-                "Bearbeiten > Rückgängig zurück." % (text, fremd),
+                _("Something else was changed after that"),
+                _(
+                    "After “%s” there was another change in Gramps: “%s”. So that it is not "
+                    "lost, please undo it yourself first via Edit > Undo."
+                ) % (text, fremd),
             )
             return
         if RUECKGAENGIG.zuruecknehmen(db) is None:
-            self._fehler("Rückgängig nicht möglich", "Gramps hat es abgelehnt.")
+            self._fehler(_("Undo not possible"), _("Gramps refused it."))
         # Listen mit überholtem Inhalt leeren
         self.befunde, self.paare = [], []
         self.befund_modell.clear()
         self.paar_modell.clear()
         self.auffrischen()
-        meldung = "Zurückgenommen: %s." % text
-        for plan in (self.gov_plan, self.wiki_plan, self.ariadne_plan):
+        meldung = _("Undone: %s.") % text
+        for plan in self.plaene:
             plan.meldung.set_text(meldung)
-        self.pruef_status.set_text(meldung + " Bitte neu prüfen.")
-        self.doppel_status.set_text(meldung + " Bitte neu suchen.")
+        self.pruef_status.set_text(meldung + _(" Please check again."))
+        self.doppel_status.set_text(meldung + _(" Please search again."))
 
     # ------------------------------------------------------------ Bausteine
     @staticmethod
@@ -1699,7 +1877,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Artikel im Browser an der Stelle öffnen, die zu Ort und Jahren passt."""
         fenster = meldung.get_toplevel()
         meldung.show()
-        meldung.set_text("Suche die Stelle im Artikel …")
+        meldung.set_text(_("Looking for the passage in the article …"))
         fenster.set_sensitive(False)
         process_pending_events()
         try:
@@ -1717,7 +1895,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
     def _mehr(self, eintraege):
         """Knopf „Mehr“ für selten Gebrauchtes; eintraege: [(Text, Funktion, Hinweis)]"""
-        knopf = Gtk.Button(label="Mehr ▾")
+        knopf = Gtk.Button(label=_("More ▾"))
         anker = Anker(knopf)
 
         def oeffne(_knopf):
@@ -1841,7 +2019,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 self.window, self.werte, reiter
             ).frage()
         except OSError as err:
-            self._fehler("Schlüssel nicht gespeichert", str(err))
+            self._fehler(_("Key not saved"), str(err))
             return
         if werte is None:
             return
@@ -1860,7 +2038,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         try:
             einstellungen.speichern(werte)
         except OSError as err:
-            self._fehler("Einstellungen nicht gespeichert", str(err))
+            self._fehler(_("Settings not saved"), str(err))
         if werte.get("sprachen_aus") != vorher:
             self.auffrischen()  # Vorschläge mit den neuen Sprachen
 
@@ -1869,14 +2047,16 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         seite = self._seite()
         self.gov_feld = Gtk.Entry()
         self.gov_feld.set_width_chars(34)
-        self.gov_feld.set_placeholder_text("Name, GOV-Kennung oder Link")
+        self.gov_feld.set_placeholder_text(_("Name, GOV ID or link"))
         self.gov_feld.connect("activate", self._laden)
         self.gov_knopf = self._knopf(
-            "Im GOV suchen",
+            _("Search GOV"),
             self._laden,
-            "Sucht den Ort im GOV und vergleicht ihn mit Gramps. Steht im Feld schon eine "
-            "Kennung, wird sie gleich geladen.\nRechtsklick: politische oder kirchliche "
-            "Verwaltung wählen",
+            _(
+                "Searches for the place in GOV and compares it with Gramps. If the field "
+                "already contains an ID, it is loaded right away.\n"
+                "Right-click: choose political or church administration"
+            ),
         )
         self.gov_knopf.connect("button-press-event", self._gov_rechtsklick)
         self.gov_knopf.connect("popup-menu", lambda _k: self._waehle_verwaltung())
@@ -1890,20 +2070,22 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 self._mehr(
                     (
                         (
-                            "Noch einmal nach dem Namen suchen …",
+                            _("Search for the name again …"),
                             self._gov_neu,
-                            "Falls die Kennung im Feld zu einem anderen Ort gehört",
+                            _("If the ID in the field belongs to a different place"),
                         ),
                         (
-                            "GOV-Seite im Browser öffnen",
+                            _("Open GOV page in browser"),
                             self._browser,
-                            "Zeigt den Ort auf der GOV-Seite",
+                            _("Shows the place on the GOV page"),
                         ),
                         (
-                            "GOV-Dateien einlesen …",
+                            _("Import GOV files …"),
                             self._dateien,
-                            "Falls der GOV-Server die direkte Abfrage ablehnt: "
-                            "im Browser gespeicherte Dateien verwenden",
+                            _(
+                                "If the GOV server rejects the direct query: use files saved "
+                                "in the browser"
+                            ),
                         ),
                     )
                 ),
@@ -1912,14 +2094,16 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             False, False, 0,
         )  # fmt: skip
         self.kurz_haken = Gtk.CheckButton(
-            label="Gleichnamige Gemeinde zwischen Dorf und Kreis überspringen"
+            label=_("Skip a municipality of the same name between village and district")
         )
         self.kurz_haken.set_active(self.werte["gemeinde_ueberspringen"])
-        self.alle_haken = Gtk.CheckButton(label="Alle GOV-Verbindungen zeigen")
+        self.alle_haken = Gtk.CheckButton(label=_("Show all GOV connections"))
         self.alle_haken.set_tooltip_text(
-            "Sonst zeigt das untere Diagramm für jede Zeit nur einen Oberort. Zusätzliche "
-            "Verbindungen sind nie vorab angehakt. Mitgliedschaften wie Vereinte "
-            "Nationen oder EU bleiben weg."
+            _(
+                "Otherwise the lower diagram shows only one enclosing place for each period. "
+                "Additional connections are never checked in advance. Memberships such as "
+                "the United Nations or the EU are left out."
+            )
         )
         self.alle_haken.connect("toggled", self._alle_umschalten)
         seite.pack_start(
@@ -1934,8 +2118,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _setze_verwaltung(self, art):
         self.verwaltung = art
         self.art_text.set_markup(
-            "<small>%s Verwaltung (ändern: Rechtsklick auf „Im GOV suchen“)</small>"
-            % ("Kirchliche" if art == kern.KIRCHLICH else "Politische")
+            _("<small>%s administration (change: right-click “Search GOV”)</small>")
+            % (_("Church", "administration") if art == kern.KIRCHLICH else _("Political"))
         )
 
     def _gov_rechtsklick(self, _knopf, ereignis):
@@ -1949,8 +2133,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         box.set_border_width(10)
         erster = None
         for art, text in (
-            (kern.POLITISCH, "Politische Verwaltung"),
-            (kern.KIRCHLICH, "Kirchliche Verwaltung"),
+            (kern.POLITISCH, _("Political administration")),
+            (kern.KIRCHLICH, _("Church administration")),
         ):
             punkt = Gtk.RadioButton.new_with_label_from_widget(erster, text)
             erster = erster or punkt
@@ -1991,9 +2175,11 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         gewaehlt = place
         place = kern.siedlung(self.dbstate.db, place)
         self.place = place.handle
+        self.herkunft = None
+        self._zeige_heim()
         text = kern.bezeichnung(place)
         if place.handle != gewaehlt.handle:
-            text += "  (umschließender Ort von %s)" % kern.bezeichnung(gewaehlt)
+            text += _("  (enclosing place of %s)") % kern.bezeichnung(gewaehlt)
         self.ort_label.set_text(text)
         self.gov_feld.set_text(kern.gov_kennung(place) or "")
         self.titel_feld.set_text(kern.suchname(place))
@@ -2006,6 +2192,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.gov_plan.leeren()
         self.wiki_plan.leeren()
         self.ariadne_plan.leeren()
+        self.textreiter.leeren()
         self.landkarte.auffrischen(self.inhalt.get_current_page() == REITER_KARTE)
         self.ariadne_wahl = None
         self.ariadne_status.set_text("")
@@ -2029,12 +2216,12 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
     def _dateien(self, _knopf):
         dialog = Gtk.FileChooserDialog(
-            title="Gespeicherte GOV-Dateien wählen",
+            title=_("Choose saved GOV files"),
             transient_for=self.window,
             action=Gtk.FileChooserAction.OPEN,
         )
         dialog.add_buttons(
-            "Abbrechen", Gtk.ResponseType.CANCEL, "Einlesen", Gtk.ResponseType.OK
+            _("Cancel"), Gtk.ResponseType.CANCEL, _("Import", "button"), Gtk.ResponseType.OK
         )
         dialog.set_select_multiple(True)
         antwort = dialog.run()
@@ -2047,13 +2234,13 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             except (kern.GovFehler, OSError) as err:
                 schlecht.append("%s: %s" % (os.path.basename(datei), err))
         if schlecht:
-            self._fehler("Nicht alle Dateien waren lesbar", "\n\n".join(schlecht))
+            self._fehler(_("Not all files could be read"), "\n\n".join(schlecht))
         if gut:
-            self.status.set_text("Eingelesen: " + ", ".join(gut))
+            self.status.set_text(_("Imported: ") + ", ".join(gut))
 
     def _laden(self, _widget):
         if self.place is None or kern.ort(self.dbstate.db, self.place) is None:
-            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
             return
         kennung = kern.eingabe_kennung(self.gov_feld.get_text())
         if not kern.KENNUNG.match(kennung) and not re.search(r"\d", kennung):
@@ -2113,9 +2300,13 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         except kern.GovFehler as err:
             self.status.set_text("")
             self._fehler(
-                "GOV-Daten nicht verfügbar",
-                "%s\n\nDu kannst diese Seite im Browser öffnen, als Datei "
-                "speichern und mit „GOV-Dateien einlesen“ übernehmen." % err,
+                _("GOV data not available"),
+                _(
+                    "%s\n"
+                    "\n"
+                    "You can open this page in the browser, save it as a file and import it "
+                    "with “Import GOV files”."
+                ) % err,
             )
             return None
         finally:
@@ -2125,22 +2316,21 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         kennung = hierarchie.wurzel
         obj = hierarchie.objekte[kennung]
         place = kern.ort(self.dbstate.db, self.place)
-        meldung = "Geladen: %s, %d Orte in der Hierarchie." % (
+        meldung = _("Loaded: %s, %d places in the hierarchy.") % (
             obj.hauptname()[0],
             len(hierarchie.leisten),
         )
         if not kern.ortsnamen(place) & {kern.norm(n[0]) for n in obj.namen}:
-            meldung += " Achtung: Der Name passt nicht zu deinem gewählten Ort."
+            meldung += _(" Caution: The name does not match your chosen place.")
         if not hierarchie.leisten[kennung]:
-            meldung += " Das GOV nennt für diese Hierarchie keinen Oberort."
+            meldung += _(" GOV gives no enclosing place for this hierarchy.")
         if hierarchie.fehlend:
-            meldung += " Nicht ladbar: %s." % ", ".join(hierarchie.fehlend)
+            meldung += _(" Could not be loaded: %s.") % ", ".join(hierarchie.fehlend)
         versteckt = 0 if self.alle_haken.get_active() else hierarchie.versteckt()
         if versteckt:
             meldung += (
-                " Das GOV nennt noch %d weitere %s: „Alle GOV-Verbindungen zeigen“ "
-                "anhaken."
-                % (versteckt, "Verbindung" if versteckt == 1 else "Verbindungen")
+                _(" GOV gives %d more %s: check “Show all GOV connections”.")
+                % (versteckt, _("connection", "one") if versteckt == 1 else _("connections", "several"))
             )
         self.status.set_text(meldung)
 
@@ -2151,30 +2341,32 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if not name or re.search(r"\d", name):
             name = kern.suchname(place) if place else ""
         if not name:
-            self._fehler("Kein Name", "Bitte einen Ort wählen oder einen Namen eingeben.")
+            self._fehler(_("No name"), _("Please choose a place or enter a name."))
             return None
-        self.status.set_text("Suche „%s“ im GOV …" % name)
+        self.status.set_text(_("Searching for “%s” in GOV …") % name)
         self.inhalt.set_sensitive(False)
         process_pending_events()
         try:
             zeilen = self._gov_treffer(name, place)
         except kern.GovFehler as err:
             self.status.set_text("")
-            self._fehler("GOV-Suche nicht möglich", str(err))
+            self._fehler(_("GOV search not possible"), str(err))
             return None
         finally:
             self.inhalt.set_sensitive(True)
         if not zeilen:
             self.status.set_text(
-                "Im GOV gibt es nichts Passendes zu „%s“. Andere Schreibweise "
-                "versuchen, ohne Zusätze." % name
+                _(
+                    "There is nothing matching “%s” in GOV. Try a different spelling, "
+                    "without additions."
+                ) % name
             )
             return None
         kennung = self._gov_auswahl(name, zeilen)
         if kennung:
             self.gov_feld.set_text(kennung)
             self.status.set_text(
-                "Gewählt: %s." % kennung
+                _("Chosen: %s.") % kennung
             )
         else:
             self.status.set_text("")
@@ -2239,18 +2431,18 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
     def _gov_auswahl(self, name, zeilen):
         nummer = self._auswahl(
-            "GOV: Treffer für %s" % name,
-            [("Name", 190), ("Typ", 130), ("Gehört zu", 190), ("PLZ", 60),
-             ("Entfernung", 80), ("Kennung", 130)],
+            _("GOV: results for %s") % name,
+            [(_("Name"), 190), (_("Type", "GOV"), 130), (_("Belongs to"), 190), (_("Postal code", "column"), 60),
+             (_("Distance"), 80), (_("ID", "identifier"), 130)],
             zeilen,
         )  # fmt: skip
         return None if nummer is None else zeilen[nummer][5]
 
-    def _auswahl(self, titel, spalten, zeilen, knopf="Auswählen"):
+    def _auswahl(self, titel, spalten, zeilen, knopf=_("Select")):
         """Fenster mit Tabelle; liefert die Nummer der gewählten Zeile."""
         dialog = Gtk.Dialog(title=titel, transient_for=self.window, modal=True)
         dialog.set_default_size(820, 420)
-        dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         dialog.add_button(knopf, Gtk.ResponseType.OK)
         rahmen, modell = self._tabelle(
             spalten, aktiviert=lambda _i: dialog.response(Gtk.ResponseType.OK)
@@ -2270,7 +2462,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         return nummer
 
     def _melde_laden(self, text):
-        self.status.set_text("Lade %s …" % text)
+        self.status.set_text(_("Loading %s …") % text)
         process_pending_events()
 
     # ------------------------------------------------------------ Ariadne
@@ -2280,19 +2472,24 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.ariadne_wahl = None  # (Kennung, liegt der Ort nur darin?)
         self.ariadne_feld = Gtk.Entry()
         self.ariadne_feld.set_width_chars(34)
-        self.ariadne_feld.set_placeholder_text("Name des Ortes oder eines Gebietes")
+        self.ariadne_feld.set_placeholder_text(_("Name of the place or of a territory"))
         self.ariadne_feld.connect("activate", self._ariadne_suchen)
         self.ariadne_bearbeiten = self._knopf(
-            "In Ariadne bearbeiten …",
+            _("Edit in Ariadne …"),
             self._ariadne_bearbeiten,
-            "Öffnet die Bearbeitungsseite der Datenbank im Browser",
+            _("Opens the editing page of the database in the browser"),
         )
         self.ariadne_bearbeiten.set_no_show_all(True)
-        self.ariadne_kontinente = Gtk.CheckButton(label="Kontinente mitnehmen")
-        self.ariadne_kontinente.set_tooltip_text("Dann steht über den Staaten zum Beispiel Europa")
-        self.ariadne_alle = Gtk.CheckButton(label="Alle Verbindungen zeigen")
+        self.ariadne_kontinente = Gtk.CheckButton(label=_("Include continents"))
+        self.ariadne_kontinente.set_tooltip_text(_(
+            "Then Europe, for example, is shown above the states"
+        ))
+        self.ariadne_alle = Gtk.CheckButton(label=_("Show all connections"))
         self.ariadne_alle.set_tooltip_text(
-            "Sonst zeigt das untere Diagramm für jede Zeit nur den kleinsten Oberort."
+            _(
+                "Otherwise the lower diagram shows only the smallest enclosing place for "
+                "each period."
+            )
         )
         for haken in (self.ariadne_kontinente, self.ariadne_alle):
             haken.connect("toggled", self._ariadne_umschalten)
@@ -2301,33 +2498,46 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 self.ariadne_feld,
                 self._betont(
                     self._knopf(
-                        "In Ariadne suchen",
+                        _("Search Ariadne"),
                         self._ariadne_suchen,
-                        "Sucht in der Ariadne Datenbank: Staaten, Länder, Kreise und Bezirke. "
-                        "Dörfer stehen noch nicht darin, sie lassen sich aber einem Bezirk "
-                        "zuordnen.",
+                        _(
+                            "Searches the Ariadne Database: states, countries, districts and "
+                            "counties. Villages are not in it yet, but they can be assigned "
+                            "to a county."
+                        ),
                     )
                 ),
                 self._mehr(
                     (
                         (
-                            "Jetzt nach neuen Daten sehen",
+                            _("Look for new data now"),
                             self._ariadne_neu,
-                            "Sonst sieht das Plugin einmal am Tag nach",
+                            _("Otherwise the plugin looks once a day"),
                         ),
                         (
-                            "Ariadne Datenbank im Browser öffnen",
+                            _("Open Ariadne Database in browser"),
                             lambda _k: display_url(ariadne.SEITE),
-                            "Zeigt die öffentliche Seite mit Quellen und Lizenz",
+                            _("Shows the public page with sources and license"),
                         ),
                     )
                 ),
                 self.ariadne_bearbeiten,
                 self._knopf(
-                    "Buch oder Text auswerten …",
+                    _("Evaluate book or text …"),
                     self._ariadne_buch,
-                    "Liest die Geschichte eines Ortes aus einer PDF oder einem Text. Was du einzeln "
-                    "annimmst, kommt in die Ariadne Datenbank auf diesem PC.",
+                    _(
+                        "Reads the history of a place from a PDF or a text. What you accept "
+                        "one by one goes into the Ariadne Database on this computer."
+                    ),
+                ),
+                self._knopf(
+                    _("Add from Gramps to Ariadne …"),
+                    self._ariadne_geben,
+                    _(
+                        "Shows the chosen place with its enclosing places. What you check "
+                        "goes into the Ariadne Database on this computer. Your family tree "
+                        "stays unchanged."
+                    ),
                 ),
             ),
             False, False, 0,
@@ -2345,7 +2555,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.ariadne_bearbeiten.set_visible(bool(self.ariadne.eigener))
 
     def _ariadne_melden(self, text):
-        self.ariadne_status.set_text("Lade %s …" % text)
+        self.ariadne_status.set_text(_("Loading %s …") % text)
         process_pending_events()
 
     def _ariadne_bereit(self, sofort=False):
@@ -2355,7 +2565,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             return self.ariadne.bereite_vor(self._ariadne_melden, sofort)
         except kern.GovFehler as err:
             self.ariadne_status.set_text("")
-            self._fehler("Ariadne Datenbank nicht verfügbar", str(err))
+            self._fehler(_("Ariadne Database not available"), str(err))
             return None
         finally:
             self.inhalt.set_sensitive(True)
@@ -2365,7 +2575,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if hinweis is not None:
             self.ariadne_status.set_text(
                 hinweis
-                or "Die Ariadne Datenbank ist auf dem neuesten Stand: %d Orte."
+                or _("The Ariadne Database is up to date: %d places.")
                 % len(self.ariadne.orte)
             )
 
@@ -2374,28 +2584,30 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         try:
             self.ariadne.bearbeite(wahl and wahl[0])
         except OSError as err:
-            self._fehler("Bearbeitungsseite nicht gestartet", str(err))
+            self._fehler(_("Editing page not started"), str(err))
 
     def _ariadne_ordner_fragen(self):
         """Ordner der Datenbank zum Bearbeiten; „“ bei Abbruch"""
         frage = QuestionDialog2(
-            "Wo liegt die Ariadne Datenbank?",
-            "Zum Eintragen braucht das Plugin den Ordner „Ariadne-Datenbank“ auf diesem PC. Bitte "
-            "zeig ihn mir einmal, danach merkt es ihn sich.",
-            "Ordner wählen …", "Abbrechen", parent=self.window,
+            _("Where is the Ariadne Database?"),
+            _(
+                "To add entries the plugin needs the folder “Ariadne-Datenbank” on this "
+                "computer. Please show it to me once, after that the plugin remembers it."
+            ),
+            _("Choose folder …"), _("Cancel"), parent=self.window,
         )  # fmt: skip
         if not frage.run():
             return ""
         dialog = Gtk.FileChooserDialog(
-            title="Ordner „Ariadne-Datenbank“ wählen",
+            title=_("Choose the folder “Ariadne-Datenbank”"),
             transient_for=self.window,
             action=Gtk.FileChooserAction.SELECT_FOLDER,
         )
-        dialog.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "Wählen", Gtk.ResponseType.OK)
+        dialog.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Choose"), Gtk.ResponseType.OK)
         ordner = dialog.get_filename() if dialog.run() == Gtk.ResponseType.OK else ""
         dialog.destroy()
         if ordner and not ariadne.ist_eigener_ordner(ordner):
-            self._fehler("Hier liegt sie nicht", "In „%s“ ist keine Ariadne Datenbank." % ordner)
+            self._fehler(_("It is not located here"), _("There is no Ariadne Database in “%s”.") % ordner)
             return ""
         return ordner or ""
 
@@ -2404,21 +2616,36 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if self.buchfenster is not None and not self.buchfenster.zu:
             self.buchfenster.window.present()
             return
+        if self._ariadne_eigener():
+            self.buchfenster = buchfenster.oeffne(self, self.ariadne.eigener)
+
+    def _ariadne_eigener(self):
+        """Ist die Datenbank zum Bearbeiten da und gelesen? Fragt sonst nach dem Ordner"""
         if not self.ariadne.eigener:
             ordner = self._ariadne_ordner_fragen()
             if not ordner:
-                return
+                return False
             self.werte["ariadne_ordner"] = ordner
             einstellungen.speichern(self.werte)
             self.ariadne.einstellen(self.werte)
             self._ariadne_knoepfe()
-        if self._ariadne_bereit() is not None:
-            self.buchfenster = buchfenster.oeffne(self, self.ariadne.eigener)
+        return self._ariadne_bereit() is not None
+
+    def _ariadne_geben(self, _knopf):
+        """Teile der eigenen Hierarchie in die Ariadne Datenbank eintragen"""
+        if kern.ort(self.dbstate.db, self.place) is None:
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
+        elif self._ariadne_eigener():
+            meldung = ariadnegeben.zeige(self)
+            if meldung:
+                self._ariadne_bereit(True)
+                self.landkarte.auffrischen(False)
+                self.ariadne_status.set_text(meldung)
 
     def _ariadne_suchen(self, _widget):
         place = kern.ort(self.dbstate.db, self.place)
         if place is None:
-            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
             return
         hinweis = self._ariadne_bereit()
         if hinweis is None:
@@ -2441,7 +2668,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             kennungen.append(kennung)
             zeilen.append(quelle.zeile(kennung) + [""])
         for kennung, oben in quelle.oberorte(self.dbstate.db, place.handle):
-            text = "schon Oberort: " + kern.bezeichnung(oben)
+            text = _("already an enclosing place: ") + kern.bezeichnung(oben)
             if kennung in kennungen:
                 zeilen[kennungen.index(kennung)][4] = text
             else:
@@ -2449,9 +2676,11 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 zeilen.append(quelle.zeile(kennung) + [text])
         if not zeilen:
             self.ariadne_status.set_text(
-                "In der Ariadne Datenbank gibt es nichts zu „%s“. Dörfer stehen noch nicht "
-                "darin. Gib den Namen eines Bezirks, Kreises oder Landes ein, in dem dein "
-                "Ort liegt." % name
+                _(
+                    "There is nothing about “%s” in the Ariadne Database. Villages are not "
+                    "in it yet. Enter the name of a county, district or country in which "
+                    "your place lies."
+                ) % name
             )
             return None
         nummer, darin = self._ariadne_auswahl(place, zeilen)
@@ -2464,23 +2693,25 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Fenster mit den Treffern: (Nummer oder None, liegt der Ort nur darin?)"""
         ist, darin = 1, 2
         dialog = Gtk.Dialog(
-            title="Ariadne: Was passt zu %s?" % kern.bezeichnung(place),
+            title=_("Ariadne: What matches %s?") % kern.bezeichnung(place),
             transient_for=self.window, modal=True,
         )  # fmt: skip
         dialog.set_default_size(980, 460)
-        dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Mein Ort liegt darin", darin)
-        dialog.add_button("Das ist mein Ort", ist)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("My place lies in it"), darin)
+        dialog.add_button(_("This is my place"), ist)
         dialog.get_content_area().pack_start(
             self._text(
-                "Zeile anklicken, dann unten wählen: Ist das genau dein Ort? Oder ein Gebiet, "
-                "zu dem er gehört? Eingetragen wird dabei noch nichts."
+                _(
+                    "Click a row, then choose below: Is this exactly your place? Or a "
+                    "territory it belongs to? Nothing is entered at this point."
+                )
             ),
             False, False, 8,
         )  # fmt: skip
         rahmen, modell = self._tabelle(
-            [("Name", 220), ("Art", 130), ("Bestand", 90), ("Gehört zu", 260),
-             ("In Gramps", 200)],
+            [(_("Name"), 220), (_("Type"), 130), (_("Existence"), 90), (_("Belongs to"), 260),
+             (_("In Gramps"), 200)],
         )  # fmt: skip
         for zeile in zeilen:
             modell.append(zeile)
@@ -2506,7 +2737,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 kern.suchname(place) or "?" if darin else None,
             )  # fmt: skip
         except kern.GovFehler as err:
-            self._fehler("Ort nicht gefunden", "%s: %s" % (kennung, err))
+            self._fehler(_("Place not found"), "%s: %s" % (kennung, err))
             return None
 
     def _ariadne_zeigen(self, hinweis="", behalten=False):
@@ -2517,25 +2748,27 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         obj = self.ariadne.objekt(kennung)
         place = kern.ort(self.dbstate.db, self.place)
         meldung = "%s: %s (%s)." % (
-            "Liegt in" if darin else "Gefunden", obj.hauptname()[0], obj.art
+            _("Lies in") if darin else _("Found"), obj.hauptname()[0], obj.art
         )  # fmt: skip
         if darin:
-            meldung += " Seit wann dein Ort dazugehört, sagt Ariadne nicht."
+            meldung += _(" Ariadne does not say since when your place has belonged to it.")
         else:
             typ = hierarchie.einordnung.gramps_typ(obj)
             if not kern.vertraeglich(place.get_type(), typ):
                 meldung += (
-                    " Achtung: In Gramps ist dein Ort „%s“. Vielleicht passt „Mein Ort "
-                    "liegt darin“ besser." % place.get_type()
+                    _(
+                        " Caution: In Gramps your place is “%s”. Perhaps “My place lies in "
+                        "it” fits better."
+                    ) % place.get_type()
                 )
         if len(hierarchie.leisten) == 1:
-            meldung += " Ariadne nennt keinen Oberort."
+            meldung += _(" Ariadne gives no enclosing place.")
         if hierarchie.fehlend:
-            meldung += " %d Oberorte fehlen in der Kopie auf dem PC." % len(hierarchie.fehlend)
+            meldung += _(" %d enclosing places are missing from the copy on this computer.") % len(hierarchie.fehlend)
         versteckt = 0 if self.ariadne_alle.get_active() else hierarchie.versteckt()
         if versteckt:
-            meldung += " Weitere Verbindungen: %d, zu sehen mit „Alle Verbindungen zeigen“." % versteckt
-        meldung += " Die Angaben sind meist ungeprüft, darum ist nichts vorab angehakt."
+            meldung += _(" Further connections: %d, visible with “Show all connections”.") % versteckt
+        meldung += _(" Most of the information is unverified, so nothing is checked in advance.")
         self.ariadne_status.set_text((meldung + " " + hinweis).strip())
         self.ariadne_plan.zeige(hierarchie, behalten)
 
@@ -2550,46 +2783,53 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         seite = self._seite()
         self.titel_feld = Gtk.Entry()
         self.titel_feld.set_width_chars(28)
-        self.titel_feld.set_placeholder_text("Name des Ortes")
+        self.titel_feld.set_placeholder_text(_("Name of the place"))
         self.titel_feld.connect("activate", self._netz_suchen)
         seite.pack_start(
             self._zeile(
                 self.titel_feld,
                 self._knopf(
-                    "Suchen",
+                    _("Search", "button"),
                     self._netz_suchen,
-                    "Sucht den Ort in der Wikipedia und im GenWiki (wiki.genealogy.net), "
-                    "zusammen mit einem Oberort. Findet die Wikipedia nichts, kommt Wikisource "
-                    "dazu. Welche Seiten durchsucht werden, steht in den Einstellungen.",
+                    _(
+                        "Searches for the place in Wikipedia and GenWiki "
+                        "(wiki.genealogy.net), together with an enclosing place. If "
+                        "Wikipedia finds nothing, Wikisource is added. The settings show "
+                        "which sites are searched."
+                    ),
                 ),
                 self._knopf(
-                    "Auch andere Webseiten durchsuchen",
+                    _("Search other websites as well"),
                     lambda _k: self._netz_suchen(None, True),
-                    "Sucht auf allen angehakten Webseiten allein nach dem Ortsnamen, ohne "
-                    "Oberort, und öffnet dazu Google im Browser. Übertragen wird nur der "
-                    "Ortsname.",
+                    _(
+                        "Searches all checked websites for the place name alone, without an "
+                        "enclosing place, and also opens Google in the browser. Only the "
+                        "place name is transmitted."
+                    ),
                 ),
                 self._knopf(
-                    "Übersicht mit KI übernehmen",
+                    _("Use AI overview"),
                     self._ki_uebernehmen,
-                    "Vorher „Auch andere Webseiten durchsuchen“ drücken und die "
-                    "Google-Seite mit Strg+A und Strg+C kopieren. Das Plugin sucht sich "
-                    "die Übersicht mit KI heraus und zeigt die Zeiträume darin. Angehakt "
-                    "wird davon nichts.",
+                    _(
+                        "First press “Search other websites as well” and copy the Google "
+                        "page with Ctrl+A and Ctrl+C. The plugin picks out the AI overview "
+                        "and shows the periods in it. None of them is checked."
+                    ),
                 ),
                 self._mehr(
                     (
                         (
-                            "Mit Oberort im Browser suchen",
+                            _("Search with enclosing place in browser"),
                             self._browser_suchen,
-                            "Google-Suche nach dem Ort mit einem Oberort. Übertragen "
-                            "werden nur Ortsnamen",
+                            _(
+                                "Google search for the place with an enclosing place. Only "
+                                "place names are transmitted"
+                            ),
                         ),
                         (
-                            "Text einer Webseite einfügen …",
+                            _("Paste text from a website …"),
                             self._text_einfuegen,
-                            "Vorher auf der Webseite den Text markieren und mit Strg+C "
-                            "kopieren",
+                            _("First select the text on the website and copy it with Ctrl+C"),
                         ),
                     )
                 ),
@@ -2605,23 +2845,23 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         seite.pack_start(wahl, False, False, 0)
         funde = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         rahmen, self.fund_modell = self._tabelle(
-            [("Handelt", 150), ("Webseite", 90), ("Artikel", 230), ("Worum es geht", 620)],
+            [(_("About", "article"), 150), (_("Website"), 90), (_("Article"), 230), (_("Topic"), 620)],
             haken=self._umschalter(lambda: self.funde),
             aktiviert=lambda i: display_url(
                 self.funde[i].seite.adresse(self.funde[i].titel)
             ),
         )
         funde.pack_start(
-            self._text("Doppelklick öffnet einen Artikel im Browser."), False, False, 0
+            self._text(_("A double-click opens an article in the browser.")), False, False, 0
         )
         funde.pack_start(rahmen, True, True, 0)
         funde.pack_start(
             self._zeile(
                 self._betont(
                     self._knopf(
-                        "Weiter: Angehakte Artikel auswerten",
+                        _("Next: evaluate checked articles"),
                         self._auswerten,
-                        "Sucht in den Artikeln, wann der Ort wozu gehörte",
+                        _("Searches the articles for when the place belonged to what"),
                     )
                 )
             ),
@@ -2630,39 +2870,48 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         oben = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         oben.pack_start(
             self._zeile(
-                self._text("Claude den Text lesen lassen:"),
+                self._text(_("Let Claude read the text:")),
                 self._knopf(
-                    "1. Artikeltext für Claude kopieren",
+                    _("1. Copy article text for Claude"),
                     self._claude_fragen,
-                    "Kopiert Artikeltext und Auftrag und öffnet claude.ai. Dort mit "
-                    "Strg+V einfügen. Es geht nur der Wikipedia-Text hinaus, nichts "
-                    "aus deinem Stammbaum außer dem Ortsnamen.",
+                    _(
+                        "Copies the article text and the task and opens claude.ai. Paste it "
+                        "there with Ctrl+V. Only the Wikipedia text goes out, nothing from "
+                        "your family tree except the place name."
+                    ),
                 ),
                 self._knopf(
-                    "2. Antwort von Claude einfügen",
+                    _("2. Paste answer from Claude"),
                     self._claude_antwort,
-                    "Vorher auf claude.ai die Antwort kopieren. Meist nicht nötig: Beim "
-                    "Zurückkehren wird eine kopierte Antwort von selbst übernommen.",
+                    _(
+                        "First copy the answer on claude.ai. Usually not necessary: when you "
+                        "come back, a copied answer is applied automatically."
+                    ),
                 ),
-                self._text("oder"),
+                self._text(_("or")),
                 self._knopf(
-                    "Direkt auswerten (kostet Geld)",
+                    _("Evaluate directly (costs money)"),
                     self._claude_direkt,
-                    "Ohne Kopieren, mit eigenem API-Schlüssel: Schickt Artikeltext und Ortsnamen an Claude und trägt die Antwort "
-                    "ein. Schlüssel und Modell stehen in den Einstellungen.",
+                    _(
+                        "Without copying, with your own API key: sends the article text and "
+                        "place name to Claude and enters the answer. Key and model are in "
+                        "the settings."
+                    ),
                 ),
             ),
             False, False, 0,
         )  # fmt: skip
         oben.pack_start(
             self._text(
-                "Gefundene Zeiträume. Jahre und Hierarchie lassen sich anklicken "
-                "und ändern, die Hierarchie steht vom großen zum kleinen Gebiet:"
+                _(
+                    "Periods found. Years and hierarchy can be clicked and changed, the "
+                    "hierarchy runs from the large to the small territory:"
+                )
             ),
             False, False, 0,
         )  # fmt: skip
         rahmen, self.abschnitt_modell = self._tabelle(
-            [("Von", 60), ("Bis", 60), ("Hierarchie", 400), ("Fundstelle", 420)],
+            [(_("From"), 60), (_("To"), 60), ("Hierarchie", 400), (_("Reference", "source passage"), 420)],
             haken=self._umschalter(lambda: self.abschnitte),
             geaendert=self._abschnitt_geaendert,
             aenderbar=(0, 1, 2),
@@ -2671,27 +2920,29 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.grenze = Gtk.SpinButton.new_with_range(800, 2100, 1)
         self.grenze.set_value(1806)
         self.grenze.set_tooltip_text(
-            "Steht bei „Bis“ kein Jahr, endet der Zeitraum hier. Fertige Listen werden "
-            "ganz auf diese Zeit begrenzt, damit sie spätere Einträge nicht überlagern."
+            _(
+                "If there is no year under “To”, the period ends here. Finished lists are "
+                "limited entirely to this time so that they do not overlay later entries."
+            )
         )
         oben.pack_start(
             self._zeile(
                 self._knopf(
-                    "Zeile hinzufügen",
+                    _("Add row"),
                     self._abschnitt_neu,
-                    "Für Zeiträume, die du aus anderen Quellen kennst",
+                    _("For periods you know from other sources"),
                 ),
-                Gtk.Label(label="Ohne Endjahr gültig bis"),
+                Gtk.Label(label=_("Without end year valid until")),
                 self.grenze,
                 self._betont(
-                    self._knopf("Weiter: als Flussdiagramm zeigen", self._wiki_planen)
+                    self._knopf(_("Next: show as flowchart"), self._wiki_planen)
                 ),
             ),
             False, False, 0,
         )  # fmt: skip
-        self.schritte.add_titled(funde, "funde", "1. Gefundene Artikel")
-        self.schritte.add_titled(oben, "zeiten", "2. Gefundene Zeiträume")
-        self.schritte.add_titled(self.wiki_plan.widget, "bild", "3. Flussdiagramm")
+        self.schritte.add_titled(funde, "funde", _("1. Articles found"))
+        self.schritte.add_titled(oben, "zeiten", _("2. Periods found"))
+        self.schritte.add_titled(self.wiki_plan.widget, "bild", _("3. Flowchart"))
         self.schritte.add_titled(self._seite_namen(), "namen", NAMEN_REITER)
         seite.pack_start(self.schritte, True, True, 0)
         return seite
@@ -2702,8 +2953,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.namen_text = self._text(NAMEN_LEER)
         self.namen_seite.pack_start(self.namen_text, False, False, 0)
         rahmen, self.namen_modell = self._tabelle(
-            [("Schreibweise", 180), ("Jahr", 90), ("Sprache", 100), ("Fundstelle", 560),
-             ("Webseite", 160)],
+            [(_("Spelling"), 180), (_("Year"), 90), (_("Language"), 100), (_("Reference", "source passage"), 560),
+             (_("Website"), 160)],
             haken=self._umschalter(lambda: self.namensfunde),
             geaendert=self._name_geaendert,
             aenderbar=(0, 1),
@@ -2711,13 +2962,13 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.namen_seite.pack_start(rahmen, True, True, 0)
         self.namen_seite.pack_start(
             self._zeile(
-                self._knopf("Alle anhaken", lambda _k: self._namen_haken(True)),
-                self._knopf("Keine anhaken", lambda _k: self._namen_haken(False)),
+                self._knopf(_("Check all"), lambda _k: self._namen_haken(True)),
+                self._knopf(_("Uncheck all"), lambda _k: self._namen_haken(False)),
                 self._betont(
                     self._knopf(
-                        "Angehakte als weitere Namen eintragen",
+                        _("Add checked ones as additional names"),
                         self._namen_eintragen,
-                        "Der Hauptname bleibt. Die Fundstellen kommen als Notiz an den Ort.",
+                        _("The main name is kept. The references are added to the place as a note."),
                     )
                 ),
             ),
@@ -2744,12 +2995,14 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         )
         if anzahl:
             text = (
-                "So wird der Ort in den Texten auch geschrieben. Bitte die Fundstelle lesen und "
-                "Richtiges anhaken. Schreibweise und Jahr lassen sich anklicken und ändern, "
-                "zum Beispiel 1349, ab 1342 oder um 1120."
+                _(
+                    "This is how the place is also written in the texts. Please read the "
+                    "reference and check what is correct. Spelling and year can be clicked "
+                    "and changed, for example 1349, from 1342 or around 1120."
+                )
             )
         elif self.alle_namen:
-            text = "Alle gefundenen Schreibweisen stehen schon am Ort."
+            text = _("All spellings found are already recorded for the place.")
         else:
             text = NAMEN_LEER
         self.namen_text.set_text(text)
@@ -2773,15 +3026,15 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         place = kern.ort(self.dbstate.db, self.place)
         auswahl = [f for f in self.namensfunde if f.an]
         if place is None or not auswahl:
-            self._fehler("Nichts angehakt", "Bitte mindestens eine Schreibweise anhaken.")
+            self._fehler(_("Nothing checked"), _("Please check at least one spelling."))
             return
         if RUECKGAENGIG.laeuft or not self.inhalt.get_sensitive():
             return
         anzahl = namensfund.trage_ein(self.dbstate.db, place.handle, auswahl, RUECKGAENGIG)
         self.auffrischen()
         self.wiki_status.set_text(
-            "%s eingetragen. „Rückgängig“ nimmt es zurück."
-            % ("1 weiterer Name" if anzahl == 1 else "%d weitere Namen" % anzahl)
+            _("%s entered. “Undo” takes it back.")
+            % (_("1 additional name") if anzahl == 1 else _("%d additional names") % anzahl)
         )
 
     def _suchnamen(self, place):
@@ -2799,20 +3052,20 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """
         place = kern.ort(self.dbstate.db, self.place)
         if place is None:
-            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
             return
         if not self.titel_feld.get_text().strip() and not place.get_name().get_value():
-            self._fehler("Kein Name", "Bitte einen Ortsnamen eingeben.")
+            self._fehler(_("No name"), _("Please enter a place name."))
             return
 
         def melden(text):
-            self.wiki_status.set_text("Suche bei %s …" % text)
+            self.wiki_status.set_text(_("Searching at %s …") % text)
             process_pending_events()
 
         if not weitere and not self.seiten_zuerst + self.seiten_weitere:
             self._fehler(
-                "Keine Webseite angehakt",
-                "Bitte in den Einstellungen, Reiter „Webseiten“, mindestens eine anhaken.",
+                _("No website checked"),
+                _("Please check at least one in the settings, “Websites” tab."),
             )
             return
         namen, oben = self._suchnamen(place)
@@ -2841,28 +3094,33 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 [fund.an, True, fund.art, fund.seite.name, fund.titel, fund.auszug[:300]]
             )
         self.schritte.set_visible_child_name("funde")
-        gesucht = "„%s“" % namen[0]
+        gesucht = _("“%s”") % namen[0]
         if oben and not weitere:
-            gesucht += " mit „%s“" % oben[0]
+            gesucht += _(" with “%s”") % oben[0]
         if not self.funde:
             meldung = (
-                "Zu %s gibt es nichts. Andere Schreibweise versuchen oder unter „Mehr“ "
-                "im Browser suchen." % gesucht
+                _(
+                    "There is nothing about %s. Try a different spelling or search in the "
+                    "browser under “More”."
+                ) % gesucht
             )
         else:
-            meldung = "%d Artikel zu %s gefunden. " % (len(self.funde), gesucht)
+            meldung = _("%d articles about %s found. ") % (len(self.funde), gesucht)
             anzahl = sum(f.an for f in self.funde)
             meldung += (
-                "Passende sind angehakt, dann unten „Weiter“."
+                _("Matching ones are checked, then “Next” below.")
                 if anzahl
-                else "Bitte den richtigen anhaken, dann unten „Weiter“."
+                else _("Please check the right one, then “Next” below.")
             )
         if suche.fehler:
-            meldung += " Nicht alles durchsucht: " + " ".join(dict.fromkeys(suche.fehler))
+            meldung += _(" Not everything was searched: ") + " ".join(dict.fromkeys(suche.fehler))
         if weitere:
             meldung += (
-                "\nGoogle ist im Browser offen. Dort auf eine freie Stelle klicken, Strg+A "
-                "und Strg+C drücken, dann hier „Übersicht mit KI übernehmen“."
+                _(
+                    "\n"
+                    "Google is open in the browser. Click an empty spot there, press Ctrl+A "
+                    "and Ctrl+C, then click “Use AI overview” here."
+                )
             )
         self.wiki_status.set_text(meldung)
         if weitere:
@@ -2877,33 +3135,39 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Kopierte Google-Seite: nur die Übersicht mit KI auswerten."""
         place = kern.ort(self.dbstate.db, self.place)
         if place is None:
-            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
             return
         kopiert = self._ablage_text()
         if not kopiert.strip() or kopiert == self.vor_google:
             self._fehler(
-                "Noch nichts kopiert",
-                "Bitte zuerst „Auch andere Webseiten durchsuchen“ drücken. Dann auf der "
-                "Google-Seite auf eine freie Stelle klicken, Strg+A und Strg+C drücken.",
+                _("Nothing copied yet"),
+                _(
+                    "Please press “Search other websites as well” first. Then click an empty "
+                    "spot on the Google page and press Ctrl+A and Ctrl+C."
+                ),
             )
             return
         text = netzsuche.ki_text(kopiert)
         if not text:
             self._fehler(
-                "Keine Übersicht mit KI",
-                "Google hat zu dieser Suche keine Übersicht mit KI gezeigt. Klicke dort "
-                "oben auf „KI-Modus“, markiere die Antwort und kopiere sie mit Strg+C.",
+                _("No AI overview"),
+                _(
+                    "Google did not show an AI overview for this search. Click “AI Mode” at "
+                    "the top there, select the answer and copy it with Ctrl+C."
+                ),
             )
             return
         namen = self._suchnamen(place)[0]
         if not netzsuche.nennt(text, namen):
             self._fehler(
-                "Anderer Ort",
-                "Im kopierten Text kommt „%s“ nicht vor. Bitte die Google-Seite zu "
-                "diesem Ort kopieren." % namen[0],
+                _("Different place"),
+                _(
+                    "“%s” does not occur in the copied text. Please copy the Google page "
+                    "about this place."
+                ) % namen[0],
             )
             return
-        titel = "Google, Übersicht mit KI vom %s" % time.strftime("%d.%m.%Y")
+        titel = _("Google, AI overview of %s") % time.strftime("%d.%m.%Y")
         artikel = wiki.Artikel(titel, None, text)
         artikel.seite, artikel.adresse = None, netzsuche.namen_suche(namen[0])
         artikel.nur_geschichte = False
@@ -2912,7 +3176,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _browser_suchen(self, _knopf):
         place = kern.ort(self.dbstate.db, self.place)
         if place is None:
-            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
             return
         display_url(netzsuche.browser_suche(*self._suchnamen(place)))
 
@@ -2922,15 +3186,15 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         auswahl = [f for f in self.funde if f.an]
         if place is None or not auswahl:
             self._fehler(
-                "Kein Artikel angehakt",
-                "Bitte zuerst suchen und mindestens einen Artikel anhaken.",
+                _("No article checked"),
+                _("Please search first and check at least one article."),
             )
             return
         geladen, probleme = [], []
         self.inhalt.set_sensitive(False)
         try:
             for fund in auswahl:
-                self.wiki_status.set_text("Lade „%s“ …" % fund.titel)
+                self.wiki_status.set_text(_("Loading “%s” …") % fund.titel)
                 process_pending_events()
                 try:
                     geladen.append(
@@ -2943,7 +3207,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         if self.place != place.handle:
             return
         if not geladen:
-            self._fehler("Artikel nicht verfügbar", "\n".join(probleme))
+            self._fehler(_("Article not available"), "\n".join(probleme))
             return
         self._zeige_auswertung(place, geladen, probleme)
         fund = schreibweise.aus_artikeln(
@@ -2972,21 +3236,23 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self._abschnitt_zeigen(teil)
         self.schritte.set_visible_child_name("zeiten")
         listen = sum(t.an for t in self.abschnitte)
-        meldung = "Ausgewertet: %s. " % self.artikel.titel
+        meldung = _("Evaluated: %s. ") % self.artikel.titel
         if not self.abschnitte:
             meldung += (
-                "Keine Zeiträume erkannt. Vielleicht findet Claude im Text mehr, oder "
-                "du trägst sie mit „Zeile hinzufügen“ selbst ein."
+                _(
+                    "No periods recognized. Perhaps Claude finds more in the text, or you "
+                    "enter them yourself with “Add row”."
+                )
             )
         else:
-            meldung += "%d Zeiträume gefunden" % len(self.abschnitte)
+            meldung += _("%d periods found") % len(self.abschnitte)
             meldung += (
-                ", davon %d aus einer fertigen Liste (angehakt)." % listen
+                _(", %d of them from a finished list (checked).") % listen
                 if listen
-                else ". Bitte prüfen und Richtiges anhaken."
+                else _(". Please verify and check what is correct.")
             )
         if self.namensfunde:
-            meldung += " Andere Schreibweisen des Ortes: %d, siehe Reiter „%s“." % (
+            meldung += _(" Other spellings of the place: %d, see the “%s” tab.") % (
                 len(self.namensfunde), NAMEN_REITER,
             )  # fmt: skip
         self.wiki_status.set_text(" ".join([meldung, *probleme]))
@@ -2997,25 +3263,25 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Kopierten Text einer beliebigen Webseite wie einen Artikel auswerten."""
         place = kern.ort(self.dbstate.db, self.place)
         if place is None:
-            self._fehler("Kein Ort gewählt", "Bitte zuerst einen Ort wählen.")
+            self._fehler(_("No place chosen"), _("Please choose a place first."))
             return
         inhalt = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text() or ""
         dialog = Gtk.Dialog(
-            title="Text einer Webseite auswerten", transient_for=self.window, modal=True
+            title=_("Evaluate text from a website"), transient_for=self.window, modal=True
         )
         dialog.set_default_size(720, 460)
-        dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Auswerten", Gtk.ResponseType.OK)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Evaluate"), Gtk.ResponseType.OK)
         box = self._seite()
         adresse = Gtk.Entry()
         adresse.set_placeholder_text("https://…")
         adresse.set_hexpand(True)
         zeile = Gtk.Box(spacing=8)
-        zeile.pack_start(Gtk.Label(label="Adresse der Webseite"), False, False, 0)
+        zeile.pack_start(Gtk.Label(label=_("Address of the website")), False, False, 0)
         zeile.pack_start(adresse, True, True, 0)
         box.pack_start(zeile, False, False, 0)
         box.pack_start(
-            self._text("Die Adresse wird als Quelle am Ort vermerkt. Der kopierte Text:"),
+            self._text(_("The address is recorded as a source for the place. The copied text:")),
             False, False, 0,
         )  # fmt: skip
         feld = Gtk.TextView()
@@ -3037,14 +3303,14 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _werte_text_aus(self, place, text, quelle):
         if not text.strip():
             self._fehler(
-                "Kein Text",
-                "Bitte auf der Webseite den Text markieren und mit Strg+C kopieren.",
+                _("No text"),
+                _("Please select the text on the website and copy it with Ctrl+C."),
             )
             return
         if quelle and not re.match(r"https?://\S+$", quelle):
-            self._fehler("Adresse prüfen", "Sie muss mit http:// oder https:// beginnen.")
+            self._fehler(_("Check address"), _("It must begin with http:// or https://."))
             return
-        name = urllib.parse.urlsplit(quelle).netloc or "eingefügter Text"
+        name = urllib.parse.urlsplit(quelle).netloc or _("pasted text")
         artikel = wiki.Artikel(name, None, text)
         artikel.seite, artikel.adresse = None, quelle
         artikel.nur_geschichte = False
@@ -3052,15 +3318,17 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
     def _claude_lohnt(self, place):
         """Länder stehen meist selbst ganz oben: vorher Bescheid sagen, einmal je Ort."""
-        if int(place.get_type()) != kern.PT.COUNTRY or place.handle in self.trotzdem:
+        if kern.grund(place.get_type()) != kern.PT.COUNTRY or place.handle in self.trotzdem:
             return True
         frage = QuestionDialog2(
-            "Hier findet Claude meist nichts",
-            "„%s“ ist als Land eingetragen. Länder stehen oft selbst ganz oben, dann nennt "
-            "der Artikel kein größeres Gebiet darüber. Fehlt dir ein Oberort, klicke im "
-            "Flussdiagramm auf den Kasten des Landes."
+            _("Claude usually finds nothing here"),
+            _(
+                "“%s” is entered as a country. Countries are often at the very top "
+                "themselves, then the article names no larger territory above it. If you are "
+                "missing an enclosing place, click the box of the country in the flowchart."
+            )
             % place.get_name().get_value(),
-            "Trotzdem lesen lassen", "Abbrechen", parent=self.window,
+            _("Let it read anyway"), _("Cancel"), parent=self.window,
         )  # fmt: skip
         if not frage.run():
             return False
@@ -3070,16 +3338,20 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _nichts_gefunden(self):
         """Was „KEINE ANGABEN“ bedeutet und wie es weitergeht"""
         place = kern.ort(self.dbstate.db, self.place)
-        text = "Claude hat im Artikel nichts dazu gefunden, wozu der Ort gehörte. "
-        if place and int(place.get_type()) == kern.PT.COUNTRY:
+        text = _("Claude found nothing in the article about what the place belonged to. ")
+        if place and kern.grund(place.get_type()) == kern.PT.COUNTRY:
             return text + (
-                "Bei Ländern ist das oft richtig, sie stehen selbst ganz oben. Klicke im "
-                "Flussdiagramm auf den Kasten des Landes und wähle „Das ist der oberste "
-                "Ort“, oder lass dir dort Vorschläge zeigen."
+                _(
+                    "For countries this is often correct, they are at the very top "
+                    "themselves. Click the box of the country in the flowchart and choose "
+                    "“This is the topmost place”, or have suggestions shown there."
+                )
             )
         return text + (
-            "Hake unter „1. Gefundene Artikel“ andere Artikel an, zum Beispiel über den Kreis "
-            "oder die Herrschaft, oder versuche es mit „Aus GOV aufbauen“."
+            _(
+                "Check other articles under “1. Articles found”, for example about the "
+                "district or the dominion, or try “Build from GOV”."
+            )
         )
 
     def _claude_fragen(self, _knopf):
@@ -3099,25 +3371,29 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.wartet_auf_claude = self.artikel
         display_url(wiki.CLAUDE)
         self.wiki_status.set_text(
-            "Der Artikeltext ist kopiert, mit einer Anweisung für Claude. Auf claude.ai: 1. mit Strg+V einfügen und absenden "
-            "(der lange Text erscheint dort als Kästchen, das ist richtig). 2. Warten, bis "
-            "die Antwort fertig ist. 3. Unter der Antwort auf das Kopieren-Zeichen klicken. "
-            "4. Hierher zurückkehren, die Antwort wird dann von selbst übernommen."
-            + (" Der Artikel ist sehr lang, das Ende fehlt." if gekuerzt else "")
+            _(
+                "The article text has been copied, with instructions for Claude. On "
+                "claude.ai: 1. Paste with Ctrl+V and send (the long text appears there as a "
+                "small box, that is correct). 2. Wait until the answer is finished. 3. Click "
+                "the copy icon below the answer. 4. Come back here, the answer is then "
+                "applied automatically."
+            )
+            + (_(" The article is very long, the end is missing.") if gekuerzt else "")
         )
 
     def _claude_antwort(self, _knopf):
         if self.artikel is None:
             self._fehler(
-                "Kein Artikel geladen",
-                "Bitte zuerst den Artikel auswerten und den Artikeltext für Claude kopieren.",
+                _("No article loaded"),
+                _("Please evaluate the article first and copy the article text for Claude."),
             )
             return
         self._claude_uebernehmen(
             self._ablage_text(),
-            "In der Zwischenablage steht keine passende Antwort. Bitte auf claude.ai "
-            "unter der Antwort auf das Kopieren-Zeichen klicken und dann noch einmal "
-            "„2. Antwort von Claude einfügen“ drücken.",
+            _(
+                "The clipboard contains no matching answer. On claude.ai please click the "
+                "copy icon below the answer and then press “2. Paste answer from Claude” again."
+            ),
         )
 
     @staticmethod
@@ -3125,8 +3401,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Anfang des gelesenen Textes für die Fehlermeldung"""
         kurz = " ".join(text.split())
         if not kurz:
-            return "\n\nGelesen wurde: nichts, es ist kein Text da."
-        return "\n\nGelesen wurde: „%s%s“" % (kurz[:150], " …" if len(kurz) > 150 else "")
+            return _("\n\nWhat was read: nothing, there is no text.")
+        return _("\n\nWhat was read: “%s%s”") % (kurz[:150], " …" if len(kurz) > 150 else "")
 
     def _claude_zurueck(self, *_args):
         """Zurück aus dem Browser: Ist die Antwort schon kopiert, gleich übernehmen."""
@@ -3155,8 +3431,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             schluessel = claude.schluessel_laden()
             if not schluessel:
                 self.wiki_status.set_text(
-                    "Für „Direkt auswerten“ fehlt noch der API-Schlüssel "
-                    "(Einstellungen, Reiter Claude)."
+                    _(
+                        "The API key is still missing for “Evaluate directly” (Settings, "
+                        "Claude tab)."
+                    )
                 )
                 return
         place = kern.ort(self.dbstate.db, self.place)
@@ -3175,27 +3453,27 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             )
         except claude.Abgebrochen:
             self.wiki_status.set_text(
-                "Abgebrochen. Bis dahin Verbrauchtes kann trotzdem berechnet werden."
+                _("Canceled. What was used up to then may still be charged.")
             )
             return
         except claude.ClaudeFehler as err:
-            self._fehler("Claude konnte nicht auswerten", str(err))
+            self._fehler(_("Claude could not evaluate"), str(err))
             return
         self._claude_uebernehmen(
             antwort,
-            "Die Antwort von Claude hatte nicht den erwarteten Aufbau.",
-            " Kosten: etwa %s US-Cent." % ("%.1f" % (kosten * 100)).replace(".", ","),
+            _("Claude's answer did not have the expected structure."),
+            _(" Cost: about %s US cents.") % ("%.1f" % (kosten * 100)).replace(".", "," if kern.GENAU[0] else "."),
         )
 
     def _claude_warten(self, text, schluessel, modell):
         """Im Hintergrund fragen, damit Gramps bedienbar gezeichnet bleibt."""
         dialog = Gtk.Dialog(
-            title="Claude liest den Artikel", transient_for=self.window, modal=True
+            title=_("Claude is reading the article"), transient_for=self.window, modal=True
         )
-        dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         rad = Gtk.Spinner()
         rad.start()
-        zeile = self._zeile(rad, Gtk.Label(label="Das kann ein bis zwei Minuten dauern."))
+        zeile = self._zeile(rad, Gtk.Label(label=_("This can take one to two minutes.")))
         zeile.set_border_width(16)
         dialog.get_content_area().pack_start(zeile, True, True, 0)
         abbruch, ergebnis = threading.Event(), []
@@ -3228,21 +3506,24 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         rest, war_frage = wiki.ohne_frage(text)
         if not neue and war_frage and "KEINE ANGABEN" not in rest:
             self._fehler(
-                "Das ist noch der Artikeltext",
-                "In der Zwischenablage liegt noch der Artikeltext, nicht die Antwort von Claude. "
-                "Bitte auf claude.ai mit Strg+V einfügen, absenden und warten, bis die "
-                "Antwort fertig ist. Dann unter der Antwort auf das Kopieren-Zeichen "
-                "klicken und hierher zurückkehren.",
+                _("That is still the article text"),
+                _(
+                    "The clipboard still contains the article text, not Claude's answer. On "
+                    "claude.ai please paste with Ctrl+V, send and wait until the answer is "
+                    "finished. Then click the copy icon below the answer and come back here."
+                ),
             )
             return
         if not neue:
             self._fehler(
-                "Keine Zeiträume gefunden",
+                _("No periods found"),
                 (
                     self._nichts_gefunden()
                     if "KEINE ANGABEN" in rest
-                    else "Claude nennt Gebiete, aber keine Jahreszahlen dazu. Ohne Jahre "
-                    "lässt sich nichts übernehmen."
+                    else _(
+                        "Claude names territories, but no years for them. Without years "
+                        "nothing can be applied."
+                    )
                     if re.search(r"^\W*[-–—?]\s*\|\s*[-–—?]\s*\|.+\|", rest, re.M)
                     else unpassend + self._ablage_zeigen(text)
                 )
@@ -3252,16 +3533,18 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.wartet_auf_claude = None
         # erneutes Einfügen ersetzt die vorige Antwort
         self.abschnitte = [
-            a for a in self.abschnitte if "Claude: „" not in a.fundstelle
+            a for a in self.abschnitte if _("Claude: “") not in a.fundstelle
         ] + neue
         self.abschnitt_modell.clear()
         for teil in self.abschnitte:
             self._abschnitt_zeigen(teil)
         self.schritte.set_visible_child_name("zeiten")
-        fraglich = sum(a.fundstelle.startswith("ACHTUNG") for a in neue)
+        fraglich = sum(a.fundstelle.startswith(_("ATTENTION")) for a in neue)
         self.wiki_status.set_text(
-            "%d Zeiträume von Claude übernommen, %d davon mit ACHTUNG gekennzeichnet. "
-            "Bitte mit der Fundstelle vergleichen und Richtiges anhaken."
+            _(
+                "%d periods taken over from Claude, %d of them marked with ATTENTION. Please "
+                "compare them with the reference and check what is correct."
+            )
             % (len(neue), fraglich)
             + zusatz
         )
@@ -3279,7 +3562,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         )
 
     def _abschnitt_neu(self, _knopf):
-        teil = wiki.Abschnitt(None, None, [], "eigene Angabe", True)
+        teil = wiki.Abschnitt(None, None, [], _("your own information"), True)
         self.abschnitte.append(teil)
         self._abschnitt_zeigen(teil)
 
@@ -3301,12 +3584,12 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         place = kern.ort(self.dbstate.db, self.place)
         auswahl = [a for a in self.abschnitte if a.an and a.kette]
         if place is None or not auswahl:
-            melde("Nichts ausgewählt", "Bitte mindestens einen Zeitraum anhaken.")
+            melde(_("Nothing selected"), _("Please check at least one period."))
             return
         for teil in auswahl:
             if teil.von and teil.bis and teil.von > teil.bis:
                 melde(
-                    "Zeitraum prüfen", "Von %d bis %d geht nicht." % (teil.von, teil.bis)
+                    _("Check period"), _("From %d to %d is not possible.") % (teil.von, teil.bis)
                 )
                 return
         hierarchie = wiki.WikiHierarchie(
@@ -3317,8 +3600,8 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         )
         if not hierarchie.leisten[hierarchie.wurzel]:
             melde(
-                "Keine Zeiträume übrig",
-                "Alle angehakten Zeiträume beginnen nach dem eingestellten Jahr.",
+                _("No periods left"),
+                _("All checked periods begin after the year that is set."),
             )
             return
         self.wiki_plan.zeige(hierarchie)
@@ -3329,16 +3612,18 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         seite = self._seite()
         seite.pack_start(
             self._text(
-                "Zu welchen Reichen gehörte der Ort vor 1806, zurück bis zum Jahr 0? "
-                "Vorschläge aus einer Geschichtskarte, für Orte auf der ganzen Erde. "
-                "Dafür muss oben ein Ort gewählt sein."
+                _(
+                    "Which realms did the place belong to before 1806, back to the year 0? "
+                    "Suggestions from a historical map, for places all over the world. A "
+                    "place must be chosen above for this."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
         seite.pack_start(
             self._zeile(
                 self._betont(
-                    self._knopf("Vorschläge zeigen …", lambda _k: self._fruehe_zeit())
+                    self._knopf(_("Show suggestions …"), lambda _k: self._fruehe_zeit())
                 )
             ),
             False, False, 0,
@@ -3350,38 +3635,46 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         seite = self._seite()
         seite.pack_start(
             self._text(
-                "Findet fehlende Oberorte, Lücken, Überschneidungen, "
-                "Reihenfolge, ob die Zeiträume zu deinen Ereignissen passen und ob es "
-                "einen Oberort in dieser Zeit überhaupt gab. Doppelklick öffnet den Ort."
+                _(
+                    "Finds missing enclosing places, gaps, overlaps, order, whether the "
+                    "periods match your events and whether an enclosing place existed at all "
+                    "at that time. A double-click opens the place."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
         zeile = self._zeile(
             self._knopf(
-                "Diesen Ort prüfen", self._pruefe_einen, "Den gewählten Ort und seine Oberorte"
+                _("Check this place"), self._pruefe_einen, _("The chosen place and its enclosing places")
             ),
             self._knopf(
-                "Diesen Ort mit Internet prüfen", self._suche_bestand,
-                "Fragt für den gewählten Ort und seine Oberorte zuerst im GOV und bei "
-                "Wikipedia nach, von wann bis wann es sie gab",
+                _("Check this place with internet"), self._suche_bestand,
+                _(
+                    "First asks GOV and Wikipedia for the chosen place and its enclosing "
+                    "places from when to when they existed"
+                ),
             ),
-            self._knopf("Alle Orte prüfen", self._pruefe_alle),
+            self._knopf(_("Check all places"), self._pruefe_alle),
         )  # fmt: skip
         zeile.pack_end(
             self._knopf(
-                "Namen kürzen …",
+                _("Shorten names …"),
                 lambda _k: self._kuerze_namen(),
-                "Aus „Königreich Böhmen“ wird „Kgr. Böhmen“, aus „Heiliges Römisches "
-                "Reich“ wird „HRR“. Du wählst vorher aus",
+                _(
+                    "“Königreich Böhmen” becomes “Kgr. Böhmen”, “Heiliges Römisches Reich” "
+                    "becomes “HRR”. You choose beforehand"
+                ),
             ),
             False, False, 0,
         )  # fmt: skip
         zeile.pack_end(
             self._knopf(
-                "Fremde Sprachen …",
+                _("Foreign languages …"),
                 lambda _k: self._kuerze_namen(fremdnamen),
-                "Zeigt Ortsnamen in Sprachen, die du abgewählt hast. Entfernt wird nur, was "
-                "du anhakst",
+                _(
+                    "Shows place names in languages you have deselected. Only what you check "
+                    "is removed"
+                ),
             ),
             False, False, 0,
         )  # fmt: skip
@@ -3389,7 +3682,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.pruef_status = self._text()
         seite.pack_start(self.pruef_status, False, False, 0)
         rahmen, self.befund_modell = self._tabelle(
-            [("Stufe", 80), ("Ort", 200), ("Befund", 400), ("Vorschlag", 280)],
+            [(_("Level"), 80), (_("Place"), 200), (_("Finding"), 400), (_("Suggestion", "column"), 280)],
             haken=self._umschalter(lambda: self.befunde),
             aktiviert=lambda i: self._bearbeite(self.befunde[i].handle),
         )
@@ -3397,7 +3690,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         seite.pack_start(
             self._zeile(
                 self._betont(
-                    self._knopf("Angehakte Korrekturen übernehmen", self._verbessern)
+                    self._knopf(_("Apply checked corrections"), self._verbessern)
                 )
             ),
             False, False, 0,
@@ -3421,7 +3714,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         orte = [kern.ort(db, h) for h in kern.vorfahren(db, stand) | {stand}]
 
         def melden(text):
-            self.pruef_status.set_text("Sehe nach: %s …" % text)
+            self.pruef_status.set_text(_("Looking up: %s …") % text)
             process_pending_events()
 
         self.inhalt.set_sensitive(False)
@@ -3432,7 +3725,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 melden=melden,
             )  # fmt: skip
         except kern.GovFehler as err:
-            fehler = " Die Abfrage hat nicht ganz geklappt: %s" % err
+            fehler = _(" The query did not work completely: %s") % err
         finally:
             self.inhalt.set_sensitive(True)
         if self._signal is None or self.dbstate.db is not db or self.place != stand:
@@ -3440,7 +3733,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.auffrischen()
         self._pruefe_einen(None)
         if ohne:
-            fehler += " Keine Jahre gefunden für: %s." % ", ".join(sorted(ohne))
+            fehler += _(" No years found for: %s.") % ", ".join(sorted(ohne))
         self.pruef_status.set_text(self.pruef_status.get_text() + fehler)
 
     def _pruefe_alle(self, _knopf):
@@ -3451,7 +3744,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.befunde = []
         self.geprueft = handles
         balken = ProgressMeter(TITEL, "", can_cancel=True, parent=self.window)
-        balken.set_pass("Prüfe Orte", max(1, len(handles)))
+        balken.set_pass(_("Checking places"), max(1, len(handles)))
         for handle in handles:
             place = kern.ort(db, handle)
             if place:
@@ -3470,19 +3763,19 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                 [bef.an, bef.tun is not None, bef.stufe, bef.ort, bef.text, bef.vorschlag]
             )
         self.pruef_status.set_text(
-            "%s%d Befunde. Sicheres ist angehakt, alles andere bitte selbst entscheiden."
-            % ("Abgebrochen. " if abbruch else "", len(self.befunde))
+            _("%s%d findings. Safe ones are checked, please decide everything else yourself.")
+            % (_("Canceled. ") if abbruch else "", len(self.befunde))
         )
 
     def _verbessern(self, _knopf):
         auswahl = [b for b in self.befunde if b.an]
         if not auswahl:
-            self._fehler("Nichts ausgewählt", "Bitte Korrekturen anhaken.")
+            self._fehler(_("Nothing selected"), _("Please check corrections."))
             return
         anzahl = self.behebe(auswahl)
         self._pruefe(self.geprueft)
         self.pruef_status.set_text(
-            "%d Korrekturen übernommen, noch %d Befunde." % (anzahl, len(self.befunde))
+            _("%d corrections applied, %d findings left.") % (anzahl, len(self.befunde))
         )
 
     # ------------------------------------------------------------ Reiter 3
@@ -3490,21 +3783,22 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         seite = self._seite()
         seite.pack_start(
             self._text(
-                "Findet mehrfach angelegte Orte. Beim Zusammenführen bleibt der "
-                "häufiger verwendete Ort bestehen und übernimmt Ereignisse, Namen, "
-                "Notizen und Zuordnungen des anderen. Danach noch einmal suchen, "
-                "weil dann auch die Unterorte erkannt werden."
+                _(
+                    "Finds places that were created more than once. When merging, the place "
+                    "used more often remains and takes over events, names, notes and "
+                    "assignments of the other. Search again afterwards, because then the "
+                    "enclosed places are recognized as well."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
         seite.pack_start(
             self._zeile(
-                self._knopf("Doppelte suchen", self._suche_doppelte),
+                self._knopf(_("Search duplicates"), self._suche_doppelte),
                 self._knopf(
-                    "Getrennt gelassene wieder zeigen",
+                    _("Show separated ones again"),
                     self._zeige_getrennte,
-                    "Orte, bei denen du „Nicht verschmelzen“ gewählt hast, werden hier "
-                    "sonst ausgelassen",
+                    _("Places for which you chose “Do not merge” are otherwise left out here"),
                 ),
             ),
             False, False, 0,
@@ -3512,14 +3806,14 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self.doppel_status = self._text()
         seite.pack_start(self.doppel_status, False, False, 0)
         rahmen, self.paar_modell = self._tabelle(
-            [("Bleibt", 330), ("Geht darin auf", 330), ("Treffer", 110), ("Grund", 230)],
+            [(_("Remains"), 330), (_("Is merged into it"), 330), (_("Match", "column"), 110), (_("Reason"), 230)],
             haken=self._umschalter(lambda: self.paare),
             aktiviert=lambda i: self._bearbeite(self.paare[i].weg),
         )
         seite.pack_start(rahmen, True, True, 0)
         seite.pack_start(
             self._zeile(
-                self._betont(self._knopf("Angehakte zusammenführen", self._zusammen))
+                self._betont(self._knopf(_("Merge checked ones", "duplicates"), self._zusammen))
             ),
             False, False, 0,
         )  # fmt: skip
@@ -3528,12 +3822,12 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _suche_doppelte(self, _knopf=None):
         db = self.dbstate.db
         balken = ProgressMeter(TITEL, "", parent=self.window)
-        balken.set_pass("Suche doppelte Orte", max(1, db.get_number_of_places()))
+        balken.set_pass(_("Looking for duplicate places"), max(1, db.get_number_of_places()))
         try:
             self.paare = kern.finde_doppelte(db, balken.step)
             for bleibt, geht, wechsel in umbenannt.paare(db, self.merker):
                 paar = kern.Paar(
-                    bleibt, geht, kern.PRUEFEN, "vielleicht nur umbenannt: " + wechsel.text()
+                    bleibt, geht, kern.PRUEFEN, _("perhaps only renamed: ") + wechsel.text()
                 )
                 paar.wechsel = wechsel
                 self.paare.append(paar)
@@ -3550,9 +3844,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                  paar.guete, paar.grund]
             )  # fmt: skip
         self.doppel_status.set_text(
-            "%d mögliche Doppelte. Nur sichere Treffer sind angehakt." % len(self.paare)
+            _("%d possible duplicates. Only safe matches are checked.") % len(self.paare)
             + (
-                " %d Paare hast du getrennt gelassen." % (alle - len(self.paare))
+                _(" You have kept %d pairs separate.") % (alle - len(self.paare))
                 if alle > len(self.paare)
                 else ""
             )
@@ -3574,13 +3868,13 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         return "%s, %s%s" % (
             kern.bezeichnung(place),
             place.get_type(),
-            ", in " + " / ".join(oben) if oben else "",
+            _(", in ") + " / ".join(oben) if oben else "",
         )
 
     def _zusammen(self, _knopf):
         auswahl = [p for p in self.paare if p.an]
         if not auswahl:
-            self._fehler("Nichts ausgewählt", "Bitte Paare anhaken.")
+            self._fehler(_("Nothing selected"), _("Please check pairs."))
             return
         einzeln = [p for p in auswahl if p.wechsel]
         if einzeln:  # jedes Jahr selbst bestätigen lassen
@@ -3596,32 +3890,34 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
                     self._suche_doppelte()
                 return
         frage = QuestionDialog2(
-            "%d Ortspaare zusammenführen?" % len(auswahl),
-            "Hast du vorher eine Sicherung angelegt? Solange Gramps offen bleibt, "
-            "geht es auch mit „Rückgängig“ oben rechts zurück.",
-            "Zusammenführen",
-            "Abbrechen",
+            _("Merge %d pairs of places?") % len(auswahl),
+            _(
+                "Did you make a backup first? As long as Gramps stays open, you can also go "
+                "back with “Undo” at the top right."
+            ),
+            _("Merge", "duplicates"),
+            _("Cancel"),
             parent=self.window,
         )
         if not frage.run():
             return
         balken = ProgressMeter(TITEL, "", parent=self.window)
-        balken.set_pass("Führe Orte zusammen", len(auswahl))
+        balken.set_pass(_("Merging places"), len(auswahl))
         try:
             anzahl = RUECKGAENGIG.ausfuehren(
                 self.dbstate.db,
-                "%d Ortspaare zusammengeführt" % len(auswahl),
+                _("%d pairs of places merged") % len(auswahl),
                 lambda: kern.zusammenfuehren(self.dbstate, auswahl, balken.step),
             )
         finally:
             balken.close()
         if self.place and kern.ort(self.dbstate.db, self.place) is None:
             self.place = None
-            self.ort_label.set_text("Kein Ort gewählt")
+            self.ort_label.set_text(_("No place chosen"))
         self._leeren()
         self.auffrischen()
         self._suche_doppelte()
-        OkDialog("Fertig", "%d Orte zusammengeführt." % anzahl, parent=self.window)
+        OkDialog(_("Done"), _("%d places merged.") % anzahl, parent=self.window)
 
 
 class OrtshierarchieOptions(tool.ToolOptions):

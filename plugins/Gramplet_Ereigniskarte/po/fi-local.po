@@ -1,0 +1,105 @@
+# Gramplet_Ereigniskarte for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Gramplet_Ereigniskarte\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fi\n"
+
+#: ereigniskarte_info.py
+msgid "Version"
+msgstr "Versio"
+
+#: ereigniskarte_info.py
+msgid "Files dated"
+msgstr "Tiedostojen päiväys"
+
+#: ereigniskarte_info.py
+msgid "Authors"
+msgstr "Tekijät"
+
+#: ereigniskarte_info.py
+msgid "License"
+msgstr "Lisenssi"
+
+#: ereigniskarte_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versio 2 tai uudempi"
+
+#: ereigniskarte_info.py
+msgid "Folder"
+msgstr "Kansio"
+
+#: ereigniskarte_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Tiedosto %s puuttuu."
+
+#: ereigniskarte_info.py
+msgid "Close"
+msgstr "Sulje"
+
+#: ereigniskarte_info.py
+msgid "License text …"
+msgstr "Lisenssiteksti …"
+
+#: ereigniskarte_info.py
+msgid "Manual …"
+msgstr "Ohje …"
+
+#: ereigniskarte_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Tämä liitännäinen on vapaa ohjelma: saat käyttää, jakaa ja muuttaa sitä. Sillä ei ole mitään takuuta."
+
+#: ereigniskarte_info.py
+msgid "About …"
+msgstr "Tietoja …"
+
+#: ereigniskarte_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Näytä tämän liitännäisen versio, tekijät ja lisenssi"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Event map"
+msgstr "Tapahtumakartta"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Map with all events of the active person (optionally with family), connected as a life path."
+msgstr "Kartta, jossa aktiivisen henkilön kaikki tapahtumat (halutessa perheen kanssa) yhdistettynä elämänpoluksi."
+
+#: gramplet_ereigniskarte.py
+msgid "The map library (osmgpsmap) is not installed.\nIt is part of the Gramps Geography view."
+msgstr "Karttakirjastoa (osmgpsmap) ei ole asennettu.\nSe kuuluu Grampsin maantiedenäkymään."
+
+#: gramplet_ereigniskarte.py
+msgid "Include family"
+msgstr "Ota perhe mukaan"
+
+#: gramplet_ereigniskarte.py
+msgctxt "event map"
+msgid "Show all events"
+msgstr "Näytä kaikki tapahtumat"
+
+#: gramplet_ereigniskarte.py
+msgid "Zoom the map so that all events are visible"
+msgstr "Säädä kartta niin, että kaikki tapahtumat näkyvät"
+
+#: gramplet_ereigniskarte.py
+msgid "No active person."
+msgstr "Ei aktiivista henkilöä."
+
+#: gramplet_ereigniskarte.py
+msgid "(no coordinates)"
+msgstr "(ilman koordinaatteja)"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d events on the map"
+msgstr "%d tapahtumaa kartalla"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d without coordinates"
+msgstr "%d ilman koordinaatteja"

@@ -38,6 +38,7 @@ import os
 
 from gi.repository import Gdk, GLib, Gtk
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.datehandler import get_date
 from gramps.gen.display.name import displayer as name_displayer
 from gramps.gen.display.place import displayer as place_displayer
@@ -45,9 +46,13 @@ from gramps.gen.lib import EventType, Person
 from gramps.gen.plug import Gramplet
 from gramps.gen.utils.place import conv_lat_lon
 
-# Übersetzungen (Tabellen in ereigniskarte_sprache.py)
-from ereigniskarte_sprache import _
 from ereigniskarte_info import info_knopf
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
 
 _LOG = logging.getLogger(".gramplet_ereigniskarte")
 _UNKNOWN = "#8A8F98"
@@ -149,8 +154,8 @@ class EventMapGramplet(Gramplet):
             info.set_markup(
                 _muted(
                     _(
-                        "Die Kartenbibliothek (osmgpsmap) ist nicht installiert.\n"
-                        "Sie gehört zur Gramps-Geografieansicht."
+                        "The map library (osmgpsmap) is not installed.\nIt is part of the Gramps Geography "
+                        "view."
                     )
                 )
             )
@@ -175,12 +180,12 @@ class EventMapGramplet(Gramplet):
         side.set_margin_start(6)
         side.set_margin_end(6)
         side.set_margin_top(4)
-        check = Gtk.CheckButton(label=_("Familie einbeziehen"))
+        check = Gtk.CheckButton(label=_("Include family"))
         check.connect("toggled", self._toggle_family)
         side.pack_start(check, False, False, 0)
-        show_all = Gtk.Button(label=_("Alle Ereignisse zeigen"))
+        show_all = Gtk.Button(label=_("Show all events", "event map"))
         show_all.set_tooltip_text(
-            _("Karte so einstellen, dass alle Ereignisse zu sehen sind")
+            _("Zoom the map so that all events are visible")
         )
         show_all.connect("clicked", lambda _b: self._fit_all())
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
@@ -227,7 +232,7 @@ class EventMapGramplet(Gramplet):
         db = self.dbstate.db
         person = _safe_get(db, "person", handle) if handle else None
         if person is None:
-            self.status.set_markup(_muted(_("Keine aktive Person.")))
+            self.status.set_markup(_muted(_("No active person.")))
             self.set_has_data(False)
             yield False
             return
@@ -251,7 +256,7 @@ class EventMapGramplet(Gramplet):
                 text += "\n    " + _muted(_esc(place))
             if coords is None:
                 without += 1
-                text += "  " + _muted(_("(ohne Koordinaten)"))
+                text += "  " + _muted(_("(no coordinates)"))
             label = Gtk.Label(xalign=0)
             label.set_markup(text)
             label.set_line_wrap(True)
@@ -264,9 +269,9 @@ class EventMapGramplet(Gramplet):
 
         self._draw_map()
         shown = len(items) - without
-        message = _("%d Ereignisse auf der Karte") % shown
+        message = _("%d events on the map") % shown
         if without:
-            message += ", " + _("%d ohne Koordinaten") % without
+            message += ", " + _("%d without coordinates") % without
         self.status.set_markup(_muted(message))
         self.listbox.show_all()
         self.set_has_data(bool(items))

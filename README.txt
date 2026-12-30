@@ -19,8 +19,9 @@ plugins/
   Beziehungsansicht_Modern    Relationships › view "Modern view"
                               Three display modes: Cards, Network (up to 10
                               generations) and a rotatable 3D Sphere.
-                              Side panel with events, godparents,
-                              witnesses, sources, parish register pages.
+                              Gramplet "Events and sources" in the
+                              sidebar: events, godparents, witnesses,
+                              sources, parish register pages.
                               Also: view "Sphere" under Charts.
                               Menu "Links": show or hide siblings,
                               godparents and witnesses one by one.
@@ -68,7 +69,7 @@ plugins/
                               people": find, compare and merge
                               duplicates, one by one or many at once.
   Ortshierarchie              Tools › Woodys Toolbox › "Ortshierarchie"
-                              (place hierarchy, German interface only):
+                              (place hierarchy, in English and German):
                               dated enclosing places from GOV and German
                               Wikipedia, checks existing hierarchies,
                               finds and merges duplicate places. Changes
@@ -92,7 +93,8 @@ QUICK START
   Right-click a person: edit, move to centre, godparent connections.
 - Sphere: drag to rotate · click a person to bring them to the front ·
   double-click to edit · mouse wheel to zoom.
-- Event map: add the gramplet "Event map" to the bottom bar or sidebar.
+- Event map: "Modern view" puts it into the bottom bar. In other views, add
+  the gramplet "Event map" to the bottom bar or sidebar.
 - Theme workshop: Tools › Woodys Toolbox › "Theme workshop" › click a card.
   The icons change along with the theme; tab "Icons" lets you keep one set
   or go back to the original Gramps icons. Tab "Own icons": load your own

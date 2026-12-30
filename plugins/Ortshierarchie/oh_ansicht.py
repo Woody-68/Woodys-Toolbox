@@ -19,8 +19,16 @@
 #
 """Übersetzt Gramps-Bestand und Vorschläge in Kästen und Linien (ohne GTK-Aufrufe)."""
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
+
 import oh_kern as kern
 from oh_diagramm import Knoten, Zeile
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 
 def bestand(db, wurzel, luecken=(), befunde=None, spitzen=None):
@@ -36,25 +44,25 @@ def bestand(db, wurzel, luecken=(), befunde=None, spitzen=None):
             continue
         place = kern.ort(db, handle)
         if place is None:
-            knoten[handle] = Knoten("?", ["fehlt in der Datenbank"], "fremd")
+            knoten[handle] = Knoten("?", [_("missing from the database")], "fremd")
             continue
         knoten[handle] = Knoten(
             place.get_name().get_value() or "?",
             ["%s · %s" % (place.get_type(), place.gramps_id)],
             "ort" if handle == wurzel else "vorhanden",
-            "Doppelklick öffnet den Ort",
+            _("Double-click opens the place"),
         )
         funde = (befunde or {}).get(handle)
         if funde:
             kasten = knoten[handle]
             kasten.zeilen.append(
-                "⚠ %d %s: anklicken"
-                % (len(funde), "Auffälligkeit" if len(funde) == 1 else "Auffälligkeiten")
+                _("⚠ %d %s: click")
+                % (len(funde), _("issue") if len(funde) == 1 else _("issues"))
             )
             kasten.hinweis = "\n".join("• " + f.text for f in funde)
             doppelt = next((f.gleiche for f in funde if f.gleiche), None)
             if doppelt:
-                kasten.zeilen.append("%d gleichnamige Orte" % len(doppelt))
+                kasten.zeilen.append(_("%d places with the same name") % len(doppelt))
             stufen = {f.stufe for f in funde}
             if handle != wurzel and kern.FEHLER in stufen:
                 kasten.art = "fremd"
@@ -63,8 +71,11 @@ def bestand(db, wurzel, luecken=(), befunde=None, spitzen=None):
         if spitzen and handle in spitzen:
             knoten[handle].zeilen.append(spitzen[handle])
             knoten[handle].hinweis += (
-                "\nAnklicken: Oberort vorschlagen lassen, selbst wählen oder als obersten "
-                "Ort bestätigen"
+                _(
+                    "\n"
+                    "Click: get suggestions for an enclosing place, choose one yourself or "
+                    "confirm this as the topmost place"
+                )
             )
         linien = {}
         for rang, ref in enumerate(place.get_placeref_list()):
@@ -83,17 +94,17 @@ def bestand(db, wurzel, luecken=(), befunde=None, spitzen=None):
         zeile = Zeile(
             "%s\n%s"
             % (
-                luecke.zeit() if luecke.von or luecke.bis else "immer",
-                "%d %s" % (anzahl, "Ereignis" if anzahl == 1 else "Ereignisse")
+                luecke.zeit() if luecke.von or luecke.bis else _("always"),
+                "%d %s" % (anzahl, _("event") if anzahl == 1 else _("events"))
                 if anzahl
-                else "kein Ereignis",
+                else _("no event"),
             ),
             # ohne gültigen Namen geht der Weg nach oben trotzdem weiter
             luecke.art == "oberort" and (luecke.von, luecke.bis),
             art,
             None,
             luecke,
-            "Anklicken sucht Vorschläge für diese Zeit",
+            _("Click to look for suggestions for this period"),
         )
         zeile.klickbar = True
         zeile.rang = 10**6  # gilt nur, wenn kein Eintrag passt
@@ -102,14 +113,16 @@ def bestand(db, wurzel, luecken=(), befunde=None, spitzen=None):
         handle, art = schluessel
         betroffen = any(z.art == "weg" for z in zeilen)
         knoten[schluessel] = Knoten(
-            "Lücke",
+            _("Gap"),
             [
-                "kein Oberort eingetragen" if art == "oberort" else "kein Name gültig: „?“",
-                "anklicken: Vorschläge suchen",
+                _("no enclosing place entered") if art == "oberort" else _("no valid name: “?”"),
+                _("click: look for suggestions"),
             ],
             "fremd" if betroffen else "pruefen",
-            "Für diese Zeit fehlt bei „%s“ ein Eintrag.\nAnklicken sucht Vorschläge im GOV "
-            "und zeigt die betroffenen Ereignisse."
+            _(
+                "“%s” has no entry for this period.\n"
+                "Click to look for suggestions in GOV and to see the affected events."
+            )
             % knoten[handle].titel,
             True,
         )
@@ -142,14 +155,14 @@ def verbindungen(db, wurzel, grenze):
                 place.get_name().get_value() or "?",
                 ["%s · %s" % (place.get_type(), place.gramps_id)],
                 "vorhanden",
-                "Doppelklick öffnet den Ort",
+                _("Double-click opens the place"),
             )
         if zeilen and (place.handle, wurzel) not in vorhanden:
             kanten.append((place.handle, wurzel, zeilen))
     rest = len(kinder) - grenze
     if grenze and rest > 0:
         knoten[WEITERE] = Knoten(
-            "… %d weitere Orte" % rest, ["anklicken zeigt mehr davon"], blass=True
+            _("… %d more places") % rest, [_("click to show more of them")], blass=True
         )
         kanten.append((WEITERE, wurzel, [Zeile("…", False)]))
     return knoten, kanten, oben, len(kinder)
@@ -169,10 +182,10 @@ def entstehende(hierarchie, treffer, aktionen):
 
 
 ART = {
-    "Oberort ergänzen": "neu",
-    "Zeitraum ändern": "aendern",
-    "Oberort entfernen": "weg",
-    "Zuordnung offen": "offen",
+    _("Add enclosing place"): "neu",
+    _("Change period"): "aendern",
+    _("Remove enclosing place"): "weg",
+    _("Assignment open"): "offen",
 }
 
 
@@ -182,7 +195,7 @@ def angaben(schluessel, treffer, aktionen):
     return [a for a in aktionen if a.kante is None and handle and a.handle == handle]
 
 
-UNBEKANNT = "Zeit unbekannt"
+UNBEKANNT = _("Time unknown")
 
 
 def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
@@ -201,35 +214,35 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
             blass = schluessel not in neu
             if stand.guete == kern.MEHRDEUTIG:
                 art = "pruefen"
-                zeilen.append("⚠ %s: anklicken" % stand.grund)
+                zeilen.append(_("⚠ %s: click") % stand.grund)
             else:
                 art = "neu"
-                zeilen.append("wird neu angelegt" if not blass else "noch nicht in Gramps")
+                zeilen.append(_("will be created") if not blass else _("not yet in Gramps"))
                 name = obj.hauptname()[0]
                 kurz = kern.neuer_name(name, hierarchie.einordnung.gramps_typ(obj))
                 if kurz != name:
-                    zeilen.append("als „%s“" % kurz)
+                    zeilen.append(_("as “%s”") % kurz)
         else:
             name = place.get_name().get_value()
             gleich = kern.norm(name) == kern.norm(obj.hauptname()[0])
-            text = "in Gramps: " + (
+            text = _("in Gramps: ") + (
                 place.gramps_id if gleich else kern.bezeichnung(place)
             )
             if schluessel == hierarchie.wurzel:
                 art = "ort"
             elif stand.guete == kern.PRUEFEN:
-                art, text = "pruefen", "bitte prüfen: " + kern.bezeichnung(place)
+                art, text = "pruefen", _("please check: ") + kern.bezeichnung(place)
             zeilen.append(text)
             extra = angaben(schluessel, treffer, aktionen)
             if extra:
                 zeilen.append(
-                    "Angaben: %d von %d angehakt" % (sum(a.an for a in extra), len(extra))
+                    _("Details: %d of %d checked") % (sum(a.an for a in extra), len(extra))
                 )
         hinweis = "%s (%s)" % (stand.guete, stand.grund)
         if hasattr(hierarchie, "hinweis"):
             hinweis = "%s\n%s" % (hierarchie.hinweis(schluessel), hinweis)
         knoten[schluessel] = Knoten(
-            obj.hauptname()[0], zeilen, art, hinweis + "\nAnklicken für mehr", blass
+            obj.hauptname()[0], zeilen, art, hinweis + _("\nClick for more"), blass
         )
     nach_handle = {t.handle: s for s, t in treffer.items() if t.handle}
     nach_kante = {a.kante: a for a in aktionen if a.kante}
@@ -241,46 +254,48 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
             if (von, bis) == (None, None):
                 text = UNBEKANNT
             elif hierarchie.stichjahr(schluessel, ziel, von, bis):
-                text = "belegt " + text
+                text = _("recorded ") + text
             aktion = nach_kante.get((schluessel, ziel, von, bis))
             if aktion:
-                if aktion.art == "Zeitraum ändern":
-                    text += "\n%s %s" % ("statt" if aktion.tun else "in Gramps:", aktion.alt)
+                if aktion.art == _("Change period"):
+                    text += "\n%s %s" % (_("instead of") if aktion.tun else _("in Gramps:"), aktion.alt)
                 zeile = Zeile(
                     text, (von, bis), ART[aktion.art],
                     aktion.an if aktion.tun else None, aktion,
                     "\n".join(t for t in (aktion.art, aktion.hinweis) if t),
                 )  # fmt: skip
             elif treffer[schluessel].handle:
-                zeile = Zeile(text, (von, bis), hinweis="Steht schon in Gramps")
+                zeile = Zeile(text, (von, bis), hinweis=_("Already in Gramps"))
             elif zusatz:
                 zeile = Zeile(
                     text, (von, bis), "offen",
-                    hinweis="Steht zusätzlich %s. Einzeln wählbar, sobald der "
-                    "untere Ort in Gramps steht" % hierarchie.wo,
+                    hinweis=_(
+                        "Also recorded %s. Can be selected individually once the lower place "
+                        "exists in Gramps"
+                    ) % hierarchie.wo,
                 )  # fmt: skip
             else:
                 zeile = Zeile(
                     text, (von, bis), "folgt",
-                    hinweis="Kommt mit, wenn der Ort neu angelegt wird",
+                    hinweis=_("Is included when the place is created"),
                 )  # fmt: skip
             zeile.rang = rang
-            if text.startswith("belegt "):
+            if text.startswith(_("recorded ")):
                 zeile.hinweis += (
-                    "\nDas GOV nennt nur dieses eine Jahr. Wie lange es galt, ist offen."
+                    _("\nGOV gives only this one year. How long it applied is unknown.")
                 )
             belege = hierarchie.belege(schluessel, ziel, von, bis)
             for beleg in belege:
-                zeile.hinweis += "\nQuelle %s: %s" % (hierarchie.laut, beleg.titel)
+                zeile.hinweis += _("\nSource %s: %s") % (hierarchie.laut, beleg.titel)
             if zeile.haken is not None and any(b.adressen for b in belege):
-                zeile.hinweis += "\nBeim Übernehmen kommt ihr Link an den Ort."
+                zeile.hinweis += _("\nWhen you apply this, its link is added to the place.")
             if text.startswith(UNBEKANNT):
                 zeile.vermerk = UNBEKANNT
             if zusatz:
                 zeile.zeit = False  # „Wozu gehörte …?“ folgt der Zeitleiste
             linien.setdefault((schluessel, ziel), []).append(zeile)
     for aktion in aktionen:
-        if aktion.art != "Oberort entfernen":
+        if aktion.art != _("Remove enclosing place"):
             continue
         unten, handle, von, _bis = aktion.kante
         ziel = nach_handle.get(handle, handle)
@@ -288,11 +303,11 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
             place = kern.ort(db, handle)
             knoten[ziel] = Knoten(
                 place.get_name().get_value() if place else "?",
-                ["nur in Gramps, nicht in der Quelle"], "fremd",
-                "Bleibt erhalten, wenn du nichts anhakst",
+                [_("only in Gramps, not in the source")], "fremd",
+                _("Is kept if you do not check anything"),
             )  # fmt: skip
         linien.setdefault((unten, ziel), []).append(
-            Zeile("entfernen: " + von, False, "weg", aktion.an, aktion, aktion.hinweis)
+            Zeile(_("remove: ") + von, False, "weg", aktion.an, aktion, aktion.hinweis)
         )
     for unten, refs in (frueher or {}).items():
         for ref in refs:
@@ -301,13 +316,13 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
                 continue
             if ziel not in knoten:
                 knoten[ziel] = Knoten(
-                    place.get_name().get_value(), ["in Gramps: " + place.gramps_id],
-                    "vorhanden", "Steht schon in Gramps",
+                    place.get_name().get_value(), [_("in Gramps: ") + place.gramps_id],
+                    "vorhanden", _("Already in Gramps"),
                 )  # fmt: skip
             linien.setdefault((unten, ziel), []).append(
                 Zeile(
                     kern.kurz_datum(ref.get_date_object()), False,
-                    hinweis="Steht schon in Gramps. Zu dieser Zeit sagt die Quelle nichts.",
+                    hinweis=_("Already in Gramps. The source says nothing about this period."),
                 )
             )  # fmt: skip
     return knoten, [(von, nach, z) for (von, nach), z in linien.items()]

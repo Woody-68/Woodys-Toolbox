@@ -1,0 +1,105 @@
+# Gramplet_Ereigniskarte for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Gramplet_Ereigniskarte\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nl\n"
+
+#: ereigniskarte_info.py
+msgid "Version"
+msgstr "Versie"
+
+#: ereigniskarte_info.py
+msgid "Files dated"
+msgstr "Bestanden van"
+
+#: ereigniskarte_info.py
+msgid "Authors"
+msgstr "Auteurs"
+
+#: ereigniskarte_info.py
+msgid "License"
+msgstr "Licentie"
+
+#: ereigniskarte_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), versie 2 of later"
+
+#: ereigniskarte_info.py
+msgid "Folder"
+msgstr "Map"
+
+#: ereigniskarte_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Het bestand %s ontbreekt."
+
+#: ereigniskarte_info.py
+msgid "Close"
+msgstr "Sluiten"
+
+#: ereigniskarte_info.py
+msgid "License text …"
+msgstr "Licentietekst …"
+
+#: ereigniskarte_info.py
+msgid "Manual …"
+msgstr "Handleiding …"
+
+#: ereigniskarte_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Deze plug-in is vrije software: u mag hem gebruiken, delen en wijzigen. Er wordt geen enkele garantie gegeven."
+
+#: ereigniskarte_info.py
+msgid "About …"
+msgstr "Info …"
+
+#: ereigniskarte_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Versie, auteurs en licentie van deze plug-in tonen"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Event map"
+msgstr "Gebeurtenissenkaart"
+
+#: gramplet_ereigniskarte.gpr.py
+msgid "Map with all events of the active person (optionally with family), connected as a life path."
+msgstr "Kaart met alle gebeurtenissen van de actieve persoon (desgewenst met gezin), verbonden als levensloop."
+
+#: gramplet_ereigniskarte.py
+msgid "The map library (osmgpsmap) is not installed.\nIt is part of the Gramps Geography view."
+msgstr "De kaartbibliotheek (osmgpsmap) is niet geïnstalleerd.\nZe hoort bij de Gramps-weergave Geografie."
+
+#: gramplet_ereigniskarte.py
+msgid "Include family"
+msgstr "Gezin meenemen"
+
+#: gramplet_ereigniskarte.py
+msgctxt "event map"
+msgid "Show all events"
+msgstr "Alle gebeurtenissen tonen"
+
+#: gramplet_ereigniskarte.py
+msgid "Zoom the map so that all events are visible"
+msgstr "Kaart zo instellen dat alle gebeurtenissen zichtbaar zijn"
+
+#: gramplet_ereigniskarte.py
+msgid "No active person."
+msgstr "Geen actieve persoon."
+
+#: gramplet_ereigniskarte.py
+msgid "(no coordinates)"
+msgstr "(zonder coördinaten)"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d events on the map"
+msgstr "%d gebeurtenissen op de kaart"
+
+#: gramplet_ereigniskarte.py
+#, python-format
+msgid "%d without coordinates"
+msgstr "%d zonder coördinaten"

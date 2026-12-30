@@ -1,0 +1,434 @@
+# Werkzeug_Patenverbindungen for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Werkzeug_Patenverbindungen\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+
+#: patenverbindungen_info.py
+msgid "Version"
+msgstr "Version"
+
+#: patenverbindungen_info.py
+msgid "Files dated"
+msgstr "Fichiers du"
+
+#: patenverbindungen_info.py
+msgid "Authors"
+msgstr "Auteurs"
+
+#: patenverbindungen_info.py
+msgid "License"
+msgstr "Licence"
+
+#: patenverbindungen_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "Licence publique générale GNU (GPL), version 2 ou ultérieure"
+
+#: patenverbindungen_info.py
+msgid "Folder"
+msgstr "Dossier"
+
+#: patenverbindungen_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Le fichier %s est introuvable."
+
+#: patenverbindungen_info.py werkzeug_patenverbindungen.py
+msgid "Close"
+msgstr "Fermer"
+
+#: patenverbindungen_info.py
+msgid "License text …"
+msgstr "Texte de la licence …"
+
+#: patenverbindungen_info.py
+msgid "Manual …"
+msgstr "Mode d’emploi …"
+
+#: patenverbindungen_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Ce greffon est un logiciel libre : vous pouvez l’utiliser, le partager et le modifier. Il est fourni sans aucune garantie."
+
+#: patenverbindungen_info.py
+msgid "About …"
+msgstr "À propos …"
+
+#: patenverbindungen_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Afficher la version, les auteurs et la licence de ce greffon"
+
+#: werkzeug_patenverbindungen.gpr.py werkzeug_patenverbindungen.py
+msgid "Godparent connections"
+msgstr "Liens par les parrains"
+
+#: werkzeug_patenverbindungen.gpr.py
+msgid "Finds families sharing a godparent or witness and searches connections between them via ancestors, descendants and marriages – with hints and a tree."
+msgstr "Trouve les familles ayant le même parrain ou témoin et cherche des liens entre elles par ancêtres, descendants et mariages – avec indices et arbre."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching godparents"
+msgstr "Recherche des parrains"
+
+#: werkzeug_patenverbindungen.py
+msgid "child of"
+msgstr "enfant de"
+
+#: werkzeug_patenverbindungen.py
+msgid "parent of"
+msgstr "parent de"
+
+#: werkzeug_patenverbindungen.py
+msgid "married to"
+msgstr "marié(e) à"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Blood relatives: %s (steps: %d)"
+msgstr "Parents par le sang : %s (étapes : %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "related"
+msgstr "apparentés"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Related by marriage (steps: %d)"
+msgstr "Alliés par mariage (étapes : %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "no connection found"
+msgstr "aucun lien trouvé"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent is connected to family %s: %s"
+msgstr "Le parrain est lié à la famille %s : %s"
+
+#: werkzeug_patenverbindungen.py
+msgid "Mother"
+msgstr "Mère"
+
+#: werkzeug_patenverbindungen.py
+msgid "Father"
+msgstr "Père"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent %s has the name %s like %s %s in family %s – perhaps siblings or uncle/aunt."
+msgstr "Le parrain %s porte le nom %s comme %s %s de la famille %s – peut-être frère/sœur ou oncle/tante."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps siblings."
+msgstr "Même nom %s : %s – peut-être frère et sœur."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps related."
+msgstr "Même nom %s : %s – peut-être apparentés."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Similar sounding names %s / %s: %s – spelling variants?"
+msgstr "Noms à consonance proche %s / %s : %s – variantes d'orthographe ?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Common places: %s – neighbors or relatives in the place?"
+msgstr "Lieux communs : %s – voisins ou parents sur place ?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) about the same age as %s – siblings or cousins possible."
+msgstr "Parrain (*%d) à peu près du même âge que %s – frères/sœurs ou cousins possibles."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) a generation older than %s – uncle/aunt or grandparent possible."
+msgstr "Parrain (*%d) d'une génération plus âgé que %s – oncle/tante ou grand-parent possible."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family A) was %s at family B."
+msgstr "%s (famille A) a été %s dans la famille B."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family B) was %s at family A."
+msgstr "%s (famille B) a été %s dans la famille A."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was also godparent/witness for both families."
+msgstr "%s a aussi été parrain/témoin des deux familles."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid " (look for a baptism around %d)"
+msgstr " (chercher un baptême vers %d)"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Parents of %s (family %s) are not recorded%s."
+msgstr "Les parents de %s (famille %s) ne sont pas saisis%s."
+
+#: werkzeug_patenverbindungen.py
+msgid "Hints"
+msgstr "Indices"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: note"
+msgstr "Liens par les parrains : note"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: tag"
+msgstr "Liens par les parrains : étiquette"
+
+#: werkzeug_patenverbindungen.py
+msgid "Collecting godparenthoods"
+msgstr "Collecte des parrainages"
+
+#: werkzeug_patenverbindungen.py
+msgid "no family of their own"
+msgstr "sans famille propre"
+
+#: werkzeug_patenverbindungen.py
+msgid "no year"
+msgstr "sans année"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "No person selected"
+msgstr "Aucune personne choisie"
+
+#: werkzeug_patenverbindungen.py
+msgid "Active person"
+msgstr "Personne active"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose person …"
+msgstr "Choisir une personne …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Role"
+msgstr "Rôle"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparents and witnesses"
+msgstr "Parrains et témoins"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparents only"
+msgstr "parrains seulement"
+
+#: werkzeug_patenverbindungen.py
+msgid "witnesses only"
+msgstr "témoins seulement"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search depth"
+msgstr "Profondeur"
+
+#: werkzeug_patenverbindungen.py
+msgid "Maximum number of steps (parents, children, marriages) in a connection"
+msgstr "Nombre maximal d'étapes (parents, enfants, mariages) d'un lien"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search all godparents"
+msgstr "Parcourir tous les parrains"
+
+#: werkzeug_patenverbindungen.py
+msgid "Lists everyone who was godparent or witness for at least two families"
+msgstr "Liste toutes les personnes parrain ou témoin d'au moins deux familles"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent / witness"
+msgstr "Parrain / témoin"
+
+#: werkzeug_patenverbindungen.py
+msgid "Families"
+msgstr "Familles"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family A"
+msgstr "Famille A"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family B"
+msgstr "Famille B"
+
+#: werkzeug_patenverbindungen.py
+msgid "Connection"
+msgstr "Lien"
+
+#: werkzeug_patenverbindungen.py
+msgid "Note on the godparent"
+msgstr "Note au parrain"
+
+#: werkzeug_patenverbindungen.py
+msgid "Saves the connection and hints for this pair as a research note on the godparent"
+msgstr "Enregistre le lien et les indices de cette paire comme note (recherche) du parrain"
+
+#: werkzeug_patenverbindungen.py
+msgid "Tag families"
+msgstr "Marquer les familles"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Adds the tag “%s” to both families and the godparent"
+msgstr "Ajoute l'étiquette « %s » aux deux familles et au parrain"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent link"
+msgstr "Lien parrain"
+
+#: werkzeug_patenverbindungen.py
+msgid "One godparent or witness"
+msgstr "Un parrain ou témoin"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent network of a place"
+msgstr "Réseau de parrains d'un lieu"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save as image …"
+msgstr "Enregistrer comme image …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose godparent or witness"
+msgstr "Choisir parrain ou témoin"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d people were godparent or witness for at least two families."
+msgstr "%d personnes ont été parrain ou témoin d'au moins deux familles."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was godparent/witness for only %d family(ies) – at least two are needed to compare."
+msgstr "%s n'a été parrain/témoin que pour %d famille(s) – il en faut au moins deux."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching connections"
+msgstr "Recherche des liens"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Families: %d, pairs: %d, connected: %d."
+msgstr "Familles : %d, paires : %d, dont liées : %d."
+
+#: werkzeug_patenverbindungen.py
+msgid "Cancel"
+msgstr "Annuler"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save"
+msgstr "Enregistrer"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Enregistré : %s"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note added to %s."
+msgstr "Note ajoutée à %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note updated for %s."
+msgstr "Note de %s mise à jour."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Tag “%s” added to %d objects."
+msgstr "Étiquette « %s » ajoutée à %d objets."
+
+#: werkzeug_patenverbindungen.py
+msgid "Place"
+msgstr "Lieu"
+
+#: werkzeug_patenverbindungen.py
+msgid "Enclosed places (hamlets, farms, church …) are included"
+msgstr "Les lieux inclus (hameaux, fermes, église …) sont comptés"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "from"
+msgstr "de"
+
+#: werkzeug_patenverbindungen.py
+msgid "to"
+msgstr "à"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual only"
+msgstr "réciproques seulement"
+
+#: werkzeug_patenverbindungen.py
+msgid "Only families that provided godparents or witnesses for each other"
+msgstr "Seulement les familles qui se sont mutuellement fourni parrains ou témoins"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "Reload"
+msgstr "Recharger"
+
+#: werkzeug_patenverbindungen.py
+msgid "Reads all godparenthoods and witnesses again from the database"
+msgstr "Relit tous les parrainages et témoignages dans la base"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparent from this family"
+msgstr "parrain issu de cette famille"
+
+#: werkzeug_patenverbindungen.py
+msgid "Wedding witness"
+msgstr "Témoin de mariage"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual"
+msgstr "réciproque"
+
+#: werkzeug_patenverbindungen.py
+msgid "person without own family"
+msgstr "personne sans famille propre"
+
+#: werkzeug_patenverbindungen.py
+msgid "Click: highlight family · double-click: edit"
+msgstr "Clic : mettre en évidence · double-clic : modifier"
+
+#: werkzeug_patenverbindungen.py
+msgid "Year"
+msgstr "Année"
+
+#: werkzeug_patenverbindungen.py
+msgid "from family"
+msgstr "de la famille"
+
+#: werkzeug_patenverbindungen.py
+msgid "for family"
+msgstr "pour la famille"
+
+#: werkzeug_patenverbindungen.py
+msgid "Double-click opens the event"
+msgstr "Double-clic ouvre l'événement"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "all places (%d)"
+msgstr "tous les lieux (%d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "No godparents or witnesses between different families found."
+msgstr "Aucun parrain ou témoin entre familles différentes trouvé."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d families, %d connections, %d of them mutual."
+msgstr "%d familles, %d liens, dont %d réciproques."

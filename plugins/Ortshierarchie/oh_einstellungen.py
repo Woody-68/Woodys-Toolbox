@@ -28,6 +28,7 @@ import time
 
 from gi.repository import Gtk, Pango
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.const import USER_DATA
 from gramps.gui.display import display_url
 from gramps.gui.utils import process_pending_events
@@ -37,6 +38,12 @@ import oh_claude as claude
 import oh_kern as kern
 import oh_sprachen as sprachen
 import oh_webseiten as webseiten
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 LOG = logging.getLogger(".ortshierarchie")
 ORDNER = os.path.dirname(os.path.abspath(__file__))
@@ -62,12 +69,13 @@ ARIADNE = os.path.join(USER_DATA, "ortshierarchie_ariadne")  # Kopie der Datenba
 from oh_frueh import NENNUNG  # noqa: E402
 
 DANK = (
-    "Anregung: GetGOV von Nick Hall und Gary Griffin (GPL 2 oder später). "
-    "Es wurde kein Code übernommen."
+    _("Inspiration: GetGOV by Nick Hall and Gary Griffin (GPL 2 or later). No code was taken over.")
 )
 FREI = (
-    "Dieses Plugin ist freie Software: Du darfst es benutzen, weitergeben und "
-    "verändern. Es kommt ohne jede Gewährleistung."
+    _(
+        "This plugin is free software: you may use, share and change it. It comes without "
+        "any warranty."
+    )
 )
 
 
@@ -122,7 +130,7 @@ def lies(name):
         ) as datei:
             return datei.read()
     except OSError:
-        return "Die Datei %s fehlt." % name
+        return _("The file %s is missing.") % name
 
 
 def _anmeldung():
@@ -132,7 +140,7 @@ def _anmeldung():
 
         return BasePluginManager.get_instance().get_plugin(PLUGIN_ID)
     except Exception:
-        LOG.debug("Plugin-Eintrag nicht lesbar", exc_info=True)
+        LOG.debug(_("Plugin entry cannot be read"), exc_info=True)
         return None
 
 
@@ -161,15 +169,15 @@ def angaben():
         "Claude (Anthropic)",
     ]
     return getattr(eintrag, "description", None) or "", [
-        ("Version", getattr(eintrag, "version", None) or _version_aus_datei()),
-        ("Dateien vom", _dateistand()),
-        ("Autoren", ", ".join(autoren)),
-        ("Dank", DANK),
-        ("Lizenz", "GNU General Public License (GPL), Version 2 oder später"),
-        ("Datenquellen", "GOV (gov.genealogy.net), Wikipedia, GenWiki, Wikisource, Wikidata"),
+        (_("Version"), getattr(eintrag, "version", None) or _version_aus_datei()),
+        (_("Files from"), _dateistand()),
+        (_("Authors"), ", ".join(autoren)),
+        (_("Thanks"), DANK),
+        (_("License"), _("GNU General Public License (GPL), version 2 or later")),
+        (_("Data sources"), "GOV (gov.genealogy.net), Wikipedia, GenWiki, Wikisource, Wikidata"),
         ("Ariadne", ariadne.LIZENZ),
-        ("Zeit vor 1806", NENNUNG),
-        ("Ordner", ORDNER),
+        (_("Before 1806"), NENNUNG),
+        (_("Folder"), ORDNER),
         ("Gramps", str(VERSION)),
     ]
 
@@ -199,7 +207,7 @@ def _zeige_text(eltern, titel, name):
     """Lizenztext oder Anleitung zum Lesen."""
     dialog = Gtk.Dialog(title=titel, transient_for=eltern, modal=True)
     dialog.set_default_size(760, 560)
-    dialog.add_button("Schließen", Gtk.ResponseType.CLOSE)
+    dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
     ansicht = Gtk.TextView()
     ansicht.set_editable(False)
     ansicht.set_cursor_visible(False)
@@ -218,7 +226,7 @@ def _zeige_text(eltern, titel, name):
 def _seite_info(dialog):
     seite = _seite()
     beschreibung, zeilen = angaben()
-    seite.pack_start(_text("Ortshierarchie", fett=True), False, False, 0)
+    seite.pack_start(_text(_("Place Hierarchy"), fett=True), False, False, 0)
     if beschreibung:
         seite.pack_start(_text(beschreibung), False, False, 0)
     gitter = Gtk.Grid(column_spacing=14, row_spacing=6)
@@ -232,8 +240,8 @@ def _seite_info(dialog):
     seite.pack_start(_text(FREI), False, False, 0)
     knoepfe = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
     for text, titel, name in (
-        ("Lizenztext …", "Lizenz", "COPYING"),
-        ("Anleitung …", "Anleitung", "LIESMICH.txt"),
+        (_("License text …"), _("License"), "COPYING"),
+        (_("Manual …"), _("Manual"), "LIESMICH.txt" if kern.GENAU[0] else "MANUAL.txt"),
     ):
         knopf = Gtk.Button(label=text)
         knopf.connect("clicked", lambda _k, t=titel, n=name: _zeige_text(dialog, t, n))
@@ -248,27 +256,27 @@ class Einstellungen:
     def __init__(self, eltern, werte, reiter=0):
         self.reiter = reiter
         self.dialog = Gtk.Dialog(
-            title="Ortshierarchie: Einstellungen", transient_for=eltern, modal=True
+            title=_("Place Hierarchy: Settings"), transient_for=eltern, modal=True
         )
-        self.dialog.add_button("Abbrechen", Gtk.ResponseType.CANCEL)
-        self.dialog.add_button("Übernehmen", Gtk.ResponseType.OK)
+        self.dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        self.dialog.add_button(_("Apply", "button"), Gtk.ResponseType.OK)
         self.buch = Gtk.Notebook()
-        self.buch.append_page(self._allgemein(werte), Gtk.Label(label="Allgemein"))
+        self.buch.append_page(self._allgemein(werte), Gtk.Label(label=_("General")))
         self.buch.append_page(self._claude(werte), Gtk.Label(label="Claude"))
-        self.buch.append_page(self._webseiten(werte), Gtk.Label(label="Webseiten"))
+        self.buch.append_page(self._webseiten(werte), Gtk.Label(label=_("Websites")))
         self.buch.append_page(self._ariadne(werte), Gtk.Label(label="Ariadne"))
-        self.buch.append_page(self._sprachen(werte), Gtk.Label(label="Sprachen"))
-        self.buch.append_page(_seite_info(self.dialog), Gtk.Label(label="Info"))
+        self.buch.append_page(self._sprachen(werte), Gtk.Label(label=_("Languages")))
+        self.buch.append_page(_seite_info(self.dialog), Gtk.Label(label=_("Info")))
         self.dialog.get_content_area().pack_start(self.buch, True, True, 0)
 
     def _allgemein(self, werte):
         seite = _seite()
         seite.pack_start(
-            _text("Womit das Fenster beim Öffnen startet:"), False, False, 0
+            _text(_("What the window starts with when opened:")), False, False, 0
         )
         self.verwaltung = Gtk.ComboBoxText()
-        self.verwaltung.append(kern.POLITISCH, "Politische Verwaltung")
-        self.verwaltung.append(kern.KIRCHLICH, "Kirchliche Verwaltung")
+        self.verwaltung.append(kern.POLITISCH, _("Political administration"))
+        self.verwaltung.append(kern.KIRCHLICH, _("Church administration"))
         self.verwaltung.set_active_id(werte["verwaltung"])
         self.jahr_gov = Gtk.SpinButton.new_with_range(800, 2100, 1)
         self.jahr_gov.set_value(werte["jahr_gov"])
@@ -279,25 +287,25 @@ class Einstellungen:
         gitter = Gtk.Grid(column_spacing=14, row_spacing=6)
         for nummer, (name, feld) in enumerate(
             (
-                ("Verwaltung im Reiter GOV", self.verwaltung),
-                ("„Wozu gehörte der Ort im Jahr“, Reiter GOV", self.jahr_gov),
-                ("„Wozu gehörte der Ort im Jahr“, Reiter Wikipedia", self.jahr_wiki),
-                ("„Wozu gehörte der Ort im Jahr“, Reiter Ariadne", self.jahr_ariadne),
+                (_("Administration on the GOV tab"), self.verwaltung),
+                (_("“What did the place belong to in the year”, GOV tab"), self.jahr_gov),
+                (_("“What did the place belong to in the year”, Wikipedia tab"), self.jahr_wiki),
+                (_("“What did the place belong to in the year”, Ariadne tab"), self.jahr_ariadne),
             )
         ):
             gitter.attach(_text(name), 0, nummer, 1, 1)
             gitter.attach(feld, 1, nummer, 1, 1)
         seite.pack_start(gitter, False, False, 0)
         self.gemeinde = Gtk.CheckButton(
-            label="Gleichnamige Gemeinde zwischen Dorf und Kreis überspringen"
+            label=_("Skip a municipality of the same name between village and district")
         )
         self.gemeinde.set_active(werte["gemeinde_ueberspringen"])
         seite.pack_start(self.gemeinde, False, False, 0)
         self.kuerzen = Gtk.CheckButton(
-            label="Neue Orte mit kurzem Namen anlegen (Kgr. Böhmen, HRR)"
+            label=_("Create new places with short names (Kgr. Böhmen, HRR)")
         )
         self.kuerzen.set_tooltip_text(
-            "Der ausgeschriebene Name bleibt als weiterer Name am Ort."
+            _("The full name is kept as an additional name of the place.")
         )
         self.kuerzen.set_active(werte["namen_kuerzen"])
         seite.pack_start(self.kuerzen, False, False, 0)
@@ -307,8 +315,10 @@ class Einstellungen:
         seite = _seite()
         seite.pack_start(
             _text(
-                "Nur für „Direkt auswerten“ im Reiter Wikipedia. Der Weg über Kopieren "
-                "und Einfügen auf claude.ai braucht hier nichts."
+                _(
+                    "Only for “Evaluate directly” on the Wikipedia tab. The way via copy and "
+                    "paste on claude.ai needs nothing here."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
@@ -322,7 +332,7 @@ class Einstellungen:
         self.modell.set_active_id(werte["claude_modell"])
         gitter = Gtk.Grid(column_spacing=14, row_spacing=6)
         for nummer, (name, feld) in enumerate(
-            (("API-Schlüssel", self.schluessel), ("Modell", self.modell))
+            ((_("API key"), self.schluessel), (_("Model"), self.modell))
         ):
             gitter.attach(_text(name), 0, nummer, 1, 1)
             gitter.attach(feld, 1, nummer, 1, 1)
@@ -331,8 +341,8 @@ class Einstellungen:
         seite.pack_start(self.schluessel_stand, False, False, 0)
         knoepfe = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         for text, funktion in (
-            ("Schlüssel anlegen (Browser) …", lambda _k: display_url(claude.KONSOLE)),
-            ("Gespeicherten Schlüssel löschen", self._schluessel_loeschen),
+            (_("Create key (browser) …"), lambda _k: display_url(claude.KONSOLE)),
+            (_("Delete saved key"), self._schluessel_loeschen),
         ):
             knopf = Gtk.Button(label=text)
             knopf.connect("clicked", funktion)
@@ -340,10 +350,11 @@ class Einstellungen:
         seite.pack_start(knoepfe, False, False, 0)
         seite.pack_start(
             _text(
-                "Jede Auswertung kostet Geld und wird deinem Konto auf "
-                "platform.claude.com berechnet, nicht dem Abo auf claude.ai. Der "
-                "Schlüssel bleibt auf diesem Computer und wird unter Windows "
-                "verschlüsselt gespeichert."
+                _(
+                    "Every evaluation costs money and is billed to your account at "
+                    "platform.claude.com, not to the subscription on claude.ai. The key "
+                    "stays on this computer and is stored encrypted on Windows."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
@@ -354,8 +365,10 @@ class Einstellungen:
         seite = _seite()
         seite.pack_start(
             _text(
-                "Diese Webseiten werden durchsucht. Ohne Haken fragt das Plugin die Seite "
-                "nicht mehr ab. Schon Geladenes aus dem GOV bleibt nutzbar."
+                _(
+                    "These websites are searched. Without a check mark the plugin no longer "
+                    "queries the site. Data already loaded from GOV remains usable."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
@@ -380,10 +393,10 @@ class Einstellungen:
         self.web_feld = Gtk.Entry()
         self.web_feld.set_placeholder_text("https://…")
         self.web_feld.connect("activate", self._web_pruefen)
-        knopf = Gtk.Button(label="Prüfen und eintragen")
+        knopf = Gtk.Button(label=_("Check and add"))
         knopf.connect("clicked", self._web_pruefen)
         zeile = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        zeile.pack_start(_text("Neue Webseite"), False, False, 0)
+        zeile.pack_start(_text(_("New website")), False, False, 0)
         zeile.pack_start(self.web_feld, True, True, 0)
         zeile.pack_start(knopf, False, False, 0)
         seite.pack_start(zeile, False, False, 0)
@@ -395,9 +408,12 @@ class Einstellungen:
         seite = _seite()
         seite.pack_start(
             _text(
-                "Die Ariadne Datenbank ist eine öffentliche Sammlung von Staaten, Ländern, "
-                "Kreisen und Bezirken. Auf diesem PC liegt eine Kopie, damit es auch ohne "
-                "Internet geht. Einmal am Tag sieht das Plugin beim Suchen nach Neuem."
+                _(
+                    "The Ariadne Database is a public collection of states, countries, "
+                    "districts and counties. A copy is kept on this computer so that it also "
+                    "works without internet. Once a day the plugin looks for updates when "
+                    "searching."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
@@ -405,42 +421,47 @@ class Einstellungen:
         teile = ariadne.teile_der_kopie(ARIADNE)
         seite.pack_start(
             _text(
-                "Diese Teile werden geladen:"
+                _("These parts are loaded:")
                 if teile
-                else "Welche Teile geladen werden, kannst du hier wählen, sobald du im "
-                "Reiter „Aus Ariadne aufbauen“ zum ersten Mal gesucht hast."
+                else _(
+                    "You can choose here which parts are loaded once you have searched for "
+                    "the first time on the “Build from Ariadne” tab."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
         for datei, titel, orte in teile:
-            haken = Gtk.CheckButton(label="%s (%s Orte)" % (titel, orte))
+            haken = Gtk.CheckButton(label=_("%s (%s places)") % (titel, orte))
             haken.set_active(datei in ariadne.GRUNDLAGE or datei not in self._ari_aus)
             if datei in ariadne.GRUNDLAGE:
                 haken.set_sensitive(False)
-                haken.set_tooltip_text("Wird immer gebraucht")
+                haken.set_tooltip_text(_("Is always needed"))
             else:
                 self.ari_teile[datei] = haken
             seite.pack_start(haken, False, False, 0)
         self.ari_ordner = Gtk.Entry()
         self.ari_ordner.set_text(werte["ariadne_ordner"])
-        self.ari_ordner.set_placeholder_text("leer lassen, wenn du nichts davon hast")
+        self.ari_ordner.set_placeholder_text(_("leave empty if you have none of this"))
         self.ari_ordner.connect("changed", self._ari_pruefen)
-        knopf = Gtk.Button(label="Ordner wählen …")
+        knopf = Gtk.Button(label=_("Choose folder …"))
         knopf.connect("clicked", self._ari_waehlen)
         zeile = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         zeile.pack_start(self.ari_ordner, True, True, 0)
         zeile.pack_start(knopf, False, False, 0)
         seite.pack_start(
             _text(
-                "Nur für den Herausgeber: Ordner „Ariadne-Datenbank“ auf diesem PC. Dann "
-                "liest das Plugin direkt daraus, auch was noch nicht hochgeladen ist."
+                _(
+                    "Only for the publisher: folder “Ariadne-Datenbank” on this computer. "
+                    "The plugin then reads directly from it, including what has not been "
+                    "uploaded yet."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
         seite.pack_start(zeile, False, False, 0)
         self.ari_stand = _text("")
         seite.pack_start(self.ari_stand, False, False, 0)
-        seite.pack_start(_text("Lizenz: " + ariadne.LIZENZ), False, False, 0)
+        seite.pack_start(_text(_("License: ") + ariadne.LIZENZ), False, False, 0)
         self._ari_pruefen(None)
         return seite
 
@@ -448,17 +469,17 @@ class Einstellungen:
         ordner = self.ari_ordner.get_text().strip()
         self.ari_stand.set_text(
             "" if not ordner
-            else "Ordner gefunden." if ariadne.ist_eigener_ordner(ordner)
-            else "In diesem Ordner liegt die Datenbank nicht. Er wird nicht benutzt."
+            else _("Folder found.") if ariadne.ist_eigener_ordner(ordner)
+            else _("The database is not in this folder. The folder is not used.")
         )  # fmt: skip
 
     def _ari_waehlen(self, _knopf):
         dialog = Gtk.FileChooserDialog(
-            title="Ordner „Ariadne-Datenbank“ wählen",
+            title=_("Choose the folder “Ariadne-Datenbank”"),
             transient_for=self.dialog,
             action=Gtk.FileChooserAction.SELECT_FOLDER,
         )
-        dialog.add_buttons("Abbrechen", Gtk.ResponseType.CANCEL, "Wählen", Gtk.ResponseType.OK)
+        dialog.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Choose"), Gtk.ResponseType.OK)
         if dialog.run() == Gtk.ResponseType.OK:
             self.ari_ordner.set_text(dialog.get_filename() or "")
         dialog.destroy()
@@ -471,7 +492,9 @@ class Einstellungen:
     def _sprachen(self, werte):
         seite = _seite()
         seite.pack_start(
-            _text("Ortsnamen aus GOV und Ariadne werden nur in den angehakten Sprachen übernommen:"),
+            _text(_(
+                "Place names from GOV and Ariadne are only taken over in the checked languages:"
+            )),
             False, False, 0,
         )  # fmt: skip
         aus, self.sprachen = sprachen.bereinigt(werte), {}
@@ -484,7 +507,7 @@ class Einstellungen:
         seite.pack_start(gitter, False, False, 0)
         knoepfe = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         for text, welche in (
-            ("Alle anhaken", sprachen.BEKANNT), ("Nur Deutsch", ["de"]),
+            (_("Check all"), sprachen.BEKANNT), (_("German only"), ["de"]),
         ):  # fmt: skip
             knopf = Gtk.Button(label=text)
             knopf.connect("clicked", lambda _k, w=welche: self._sprachen_setzen(w))
@@ -492,11 +515,13 @@ class Einstellungen:
         seite.pack_start(knoepfe, False, False, 0)
         seite.pack_start(
             _text(
-                "Namen, die schon in Gramps stehen, bleiben. Entfernen kannst du sie im Reiter "
-                "„Hierarchie prüfen“ mit „Fremde Sprachen …“. Hauptname eines neuen Ortes "
-                "wird der deutsche, wenn Deutsch angehakt ist. Kennt die Quelle einen neuen "
-                "Ort in keiner angehakten Sprache, bekommt er trotzdem einen Namen von "
-                "dort, damit er nicht namenlos ist."
+                _(
+                    "Names already in Gramps are kept. You can remove them on the “Check "
+                    "hierarchy” tab with “Foreign languages …”. The main name of a new place "
+                    "is the German one if German is checked. If the source knows a new place "
+                    "in none of the checked languages, it still gets a name from there so "
+                    "that it is not nameless."
+                )
             ),
             False, False, 0,
         )  # fmt: skip
@@ -511,7 +536,7 @@ class Einstellungen:
         haken = Gtk.CheckButton(label=eintrag["name"])
         haken.set_active(eintrag["an"])
         rechner = _text(eintrag["technik"].split("/")[2])
-        weg = Gtk.Button(label="Entfernen")
+        weg = Gtk.Button(label=_("Remove"))
         weg.set_halign(Gtk.Align.START)
         satz = (haken, eintrag)
 
@@ -520,7 +545,7 @@ class Einstellungen:
             for teil in (haken, rechner, weg):
                 self.web_gitter.remove(teil)
             self.web_stand.set_text(
-                "%s ist aus der Liste. Es gilt nach „Übernehmen“." % eintrag["name"]
+                _("%s has been removed from the list. It takes effect after “Apply”.") % eintrag["name"]
             )
 
         weg.connect("clicked", entfernen)
@@ -532,9 +557,9 @@ class Einstellungen:
 
     def _web_pruefen(self, _feld):
         if not self.web_feld.get_text().strip():
-            self.web_stand.set_text("Bitte zuerst eine Adresse eintippen.")
+            self.web_stand.set_text(_("Please type an address first."))
             return
-        self.web_stand.set_text("Die Adresse wird geprüft …")
+        self.web_stand.set_text(_("Checking the address …"))
         process_pending_events()
         try:
             eintrag = webseiten.erkenne(self.web_feld.get_text())
@@ -542,29 +567,28 @@ class Einstellungen:
             self.web_stand.set_text(str(err))
             return
         if eintrag["technik"] in [e["technik"] for _h, e in self.web_eigene]:
-            self.web_stand.set_text("%s steht schon in der Liste." % eintrag["name"])
+            self.web_stand.set_text(_("%s is already in the list.") % eintrag["name"])
             return
         self._web_dazu(eintrag)
         self.web_feld.set_text("")
         self.web_stand.set_text(
-            "%s lässt sich durchsuchen und steht jetzt in der Liste. Es gilt nach "
-            "„Übernehmen“." % eintrag["name"]
+            _("%s can be searched and is now in the list. It takes effect after “Apply”.") % eintrag["name"]
         )
 
     def _zeige_stand(self):
         if os.path.exists(claude.DATEI):
-            text = "Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten."
+            text = _("A key is saved. Leave empty to keep it.")
         elif claude.schluessel_laden():
-            text = "Es wird der Schlüssel aus ANTHROPIC_API_KEY benutzt."
+            text = _("The key from ANTHROPIC_API_KEY is used.")
         else:
-            text = "Noch kein Schlüssel gespeichert."
+            text = _("No key saved yet.")
         self.schluessel_stand.set_text(text)
 
     def _schluessel_loeschen(self, _knopf):
         try:
             claude.schluessel_loeschen()
         except OSError as err:
-            self.schluessel_stand.set_text("Löschen gescheitert: %s" % err)
+            self.schluessel_stand.set_text(_("Deleting failed: %s") % err)
             return
         self.schluessel.set_text("")
         self._zeige_stand()

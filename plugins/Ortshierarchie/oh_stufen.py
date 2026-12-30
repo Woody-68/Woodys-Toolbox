@@ -26,12 +26,19 @@ Stufen zwischen dem Ort und dem großen Land vor 1806: Herrschaft, Kloster, Amt,
 import math
 import re
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceType
 
 import oh_kern as kern
 import oh_suche as suche
 import oh_wiki as wiki
 from oh_luecke import KURZ, _innen, _ohne, _schnitt, _vereint, zeit as zeit_text
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 LETZTES = 1850  # was erst danach beginnt, gehört nicht hierher
 REICH, LAND, KREIS, HERRSCHAFT = range(4)  # von oben nach unten
@@ -106,8 +113,8 @@ class Stufe:
 
     def herkunft(self):
         if self.artikel is None:
-            return "Von dir eingetragen"
-        return "%s, Artikel „%s“" % (self.artikel.herkunft, self.artikel.titel)
+            return _("Entered by you")
+        return _("%s, article “%s”") % (self.artikel.herkunft, self.artikel.titel)
 
 
 def rang(name):
@@ -231,7 +238,7 @@ def _aus_satz(satz, artikel, namen, eigener):
     if not funde:
         return []
     von, bis, genau = wann
-    hinweis = "" if genau else "Nur das Jahrhundert ist genannt."
+    hinweis = "" if genau else _("Only the century is given.")
     raenge = [rang(n) for n in funde]
     if len(funde) > 1 and len(set(raenge)) == len(raenge):
         kette = [n for _r, n in sorted(zip(raenge, funde), reverse=True)]
@@ -239,7 +246,7 @@ def _aus_satz(satz, artikel, namen, eigener):
         stufe.oben = kette[1:]
         return [stufe]
     if len(funde) > 1:
-        hinweis += " Der Satz nennt mehrere Gebiete, bitte genau lesen."
+        hinweis += _(" The sentence names several territories, please read carefully.")
     return [Stufe(n, von, bis, satz.strip(), artikel, hinweis.strip()) for n in funde]
 
 
@@ -261,7 +268,7 @@ def lies_gebiet(artikel, namen):
             satz = "…%s…" % satz[max(0, stelle.start() - 150) : stelle.end() + 150]
         ergebnis.append(
             Stufe(titel, *(wann[:2] if wann else (None, None)), satz, artikel,
-                  "Bitte prüfen, ob das Jahr deinen Ort meint." if wann else "Der Satz nennt kein Jahr.")
+                  _("Please check whether the year refers to your place.") if wann else _("The sentence gives no year."))
         )  # fmt: skip
     # am besten ein Satz mit Jahr
     ergebnis.sort(key=lambda s: s.von is None and s.bis is None)
@@ -357,7 +364,7 @@ class Suche:
         # Artikel über Herrschaften, die den Ort nennen
         worte = '"%s" intitle:/(%s) /' % (self.namen[0].replace('"', " "), "|".join(WORTE))
         gesehen = {f.titel for f in orte}
-        self.melden("%s: Herrschaften zu %s" % (seite.name, self.namen[0]))
+        self.melden(_("%s: dominions for %s") % (seite.name, self.namen[0]))
         for titel, _auszug, uebersicht in self.quellen[seite].volltext(worte, 8):
             kurz = re.sub(r"\s*\([^)]*\)$", "", titel)
             if uebersicht or titel in gesehen or not gebiete(kurz) or gebiete(kurz)[0][1]:
@@ -412,12 +419,12 @@ class Suche:
             ende, satz = _lebenszeit(artikel)
             if ende and ende > (stufe.von or 0) and ende <= LETZTES:
                 stufe.bis = ende
-                stufe.hinweis += " Ende laut Artikel „%s“: „%s“" % (artikel.titel, satz[:220])
+                stufe.hinweis += _(" End according to the article “%s”: “%s”") % (artikel.titel, satz[:220])
         if not stufe.oben:
             name, satz = _darueber(artikel, stufe)
             if name:
                 stufe.oben = [name]
-                stufe.hinweis += " „%s“ laut Artikel „%s“: „%s“" % (name, artikel.titel, satz[:220])
+                stufe.hinweis += _(" “%s” according to the article “%s”: “%s”") % (name, artikel.titel, satz[:220])
         stufe.hinweis = stufe.hinweis.strip()
 
 
@@ -440,16 +447,16 @@ def _ende(stufe, stufen, habsburg, grenze):
     ]  # fmt: skip
     if spaeter:
         danach = min(spaeter, key=lambda s: s.von)
-        return danach.von - 1, "angenommen bis zum Wechsel zu „%s“" % danach.name
+        return danach.von - 1, _("assumed until the change to “%s”") % danach.name
     if GEISTLICH.match(stufe.name) or any(GEISTLICH.match(n) for n in stufe.oben):
-        jahr, grund = 1802, "Ende der geistlichen Länder"
+        jahr, grund = 1802, _("end of the ecclesiastical states")
     elif stufe.rang >= KREIS and habsburg:
-        jahr, grund = 1848, "Ende der Grundherrschaft in Österreich, danach kamen Bezirke"
+        jahr, grund = 1848, _("end of manorial rule in Austria, followed by districts")
     else:
-        jahr, grund = grenze, "danach beginnen neue Verwaltungen"
+        jahr, grund = grenze, _("new administrations begin after that")
     if stufe.von and stufe.von > jahr:
-        jahr, grund = LETZTES, "Grenze dieses Fensters"
-    return jahr, "angenommen %d (%s)" % (jahr, grund)
+        jahr, grund = LETZTES, _("limit of this window")
+    return jahr, _("assumed %d (%s)") % (jahr, grund)
 
 
 class Einbau:
@@ -470,9 +477,9 @@ class Einbau:
             gruende, bis = [], stufe.bis
             if bis is None:
                 bis, grund = _ende(stufe, stufen, habsburg, grenze)
-                gruende.append("Das Ende ist nicht genannt, %s." % grund)
+                gruende.append(_("The end is not given, %s.") % grund)
             if stufe.von is None:
-                gruende.append("Der Anfang ist nicht genannt.")
+                gruende.append(_("The beginning is not given."))
             if stufe.von and stufe.von > bis:
                 continue
             self.zeilen.append((stufe, self._objekt(stufe.name, stufe), _tage(stufe.von, bis), gruende))
@@ -538,14 +545,14 @@ class Einbau:
             for andere, ziel, zeit2, _g in self.zeilen:
                 if andere.rang < stufe.rang and _schnitt([teil], [zeit2]):
                     self._haenge(schluessel, ziel, _schnitt([teil], [zeit2]))
-                    gruende.append("Darüber steht „%s“ aus einer anderen Fundstelle." % andere.name)
+                    gruende.append(_("Above it is “%s” from another reference.") % andere.name)
         spitze = kette[-1]
         spitzenrang = rang(self.hier.objekte[spitze].namen[0][0])
         if spitzenrang != REICH:
             abgeleitet = self._ableiten(spitze, spitzenrang, teil)
             if abgeleitet and spitze == schluessel:
                 gruende.append(
-                    "Darüber bleibt, was jetzt gilt: %s (abgeleitet, keine Fundstelle)." % ", ".join(abgeleitet)
+                    _("What applies now remains above it: %s (derived, no reference).") % ", ".join(abgeleitet)
                 )
 
     def _ableiten(self, spitze, spitzenrang, teil):
@@ -577,7 +584,7 @@ class Einbau:
     def fertig(self):
         """Nach dem Abgleich: vorhandene Orte festhalten"""
         for schluessel, handle in self.orte.items():
-            self.v.treffer[schluessel] = kern.Treffer(handle, kern.SICHER, "steht schon in Gramps")
+            self.v.treffer[schluessel] = kern.Treffer(handle, kern.SICHER, _("already in Gramps", "list entry"))
 
     def vorschlaege(self):
         """[(Handle, Schlüssel, Zeit, Stufe, [Gründe])], vom Land zur Herrschaft"""
@@ -608,7 +615,7 @@ class Einbau:
                     if stueck[1] - stueck[0] >= KURZ and not any(
                         e[0] == handle and e[1] == ziel and e[2] == stueck for e in ergebnis
                     ):
-                        ergebnis.append((handle, ziel, stueck, None, ["Damit die Kette nach oben weitergeht."]))
+                        ergebnis.append((handle, ziel, stueck, None, [_("So that the chain continues upward.")]))
         return ergebnis
 
 

@@ -24,12 +24,19 @@ der Abgleich, welche Lücken mit den angehakten Vorschlägen noch bleiben.
 
 import math
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import Place
 
 import oh_ansicht as ansicht
 import oh_kern as kern
 from oh_diagramm import Knoten, Zeile
 from oh_luecke import _innen, _ohne, _schnitt, zeit
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
 
 
 class Probe:
@@ -92,14 +99,14 @@ def abgleich(suche, offen):
         teil = _spanne(luecke)
         text = "%s, %s: %s" % (
             kern.bezeichnung(kern.ort(suche.db, luecke.ort)) if kern.ort(suche.db, luecke.ort)
-            else "neuer Ort",
+            else _("new place"),
             zeit(teil),
-            "kein Oberort" if luecke.art == "oberort" else "kein gültiger Name",
+            _("no enclosing place") if luecke.art == "oberort" else _("no valid name"),
         )  # fmt: skip
         anzahl = len(luecke.ereignisse)
         if anzahl:
-            text += " (%d %s betroffen)" % (
-                anzahl, "Ereignis" if anzahl == 1 else "Ereignisse",
+            text += _(" (%d %s affected)") % (
+                anzahl, _("event") if anzahl == 1 else _("events"),
             )  # fmt: skip
         passend = [
             v.ziel_name
@@ -109,14 +116,14 @@ def abgleich(suche, offen):
         ]  # fmt: skip
         if passend:
             namen = list(dict.fromkeys(passend))
-            text += ". Noch nicht angehakt: " + ", ".join(namen[:4])
+            text += _(". Not checked yet: ") + ", ".join(namen[:4])
             text += " …" if len(namen) > 4 else ""
         elif teil[0] > ende:
-            text += ". Nach dem Übernehmen im Hauptfenster auf die Lücke klicken"
+            text += _(". After applying, click the gap in the main window")
         elif luecke.art == "oberort" and luecke.ort == suche.handle:
-            text += ". Die Karte kennt hier kein Reich"
+            text += _(". The map knows no realm here")
         elif luecke.art == "oberort":
-            text += ". Zum Füllen oben bei „Eintragen bei“ diesen Ort wählen"
+            text += _(". To fill it, choose this place above under “Enter at”")
         ergebnis.append(text if text.endswith("…") else text + ".")
     return ergebnis
 
@@ -147,9 +154,9 @@ def diagramm(suche, wurzel, offen):
         if zeilen:
             linien[von, nach] = zeilen
     for kasten in knoten.values():
-        if kasten.titel == "Lücke":
-            kasten.zeilen = ["kein Vorschlag vorhanden", "anklicken"]
-            kasten.hinweis = "Anklicken zeigt, was du hier tun kannst"
+        if kasten.titel == _("Gap"):
+            kasten.zeilen = [_("no suggestion available"), _("click")]
+            kasten.hinweis = _("Click to see what you can do here")
     _markiere_gekuerztes(suche, linien)
     ziele = {}
 
@@ -163,7 +170,7 @@ def diagramm(suche, wurzel, offen):
             place = kern.ort(db, treffer.handle)
             knoten[schluessel] = Knoten(
                 place.get_name().get_value(),
-                [("bitte prüfen: %s" if pruefen else "in Gramps: %s") % place.gramps_id],
+                [(_("please check: %s") if pruefen else _("in Gramps: %s")) % place.gramps_id],
                 "pruefen" if pruefen else "vorhanden",
                 treffer.grund,
             )
@@ -174,14 +181,14 @@ def diagramm(suche, wurzel, offen):
         titel = kern.neuer_name(name, suche.hier.einordnung.gramps_typ(obj))
         knoten[schluessel] = Knoten(
             name if unklar else titel,
-            ["⚠ %s: anklicken" % treffer.grund if unklar else "noch nicht in Gramps"],
+            [_("⚠ %s: click") % treffer.grund if unklar else _("not yet in Gramps")],
             "pruefen" if unklar else "neu",
         )
         for oben, von, bis in suche.hier.leisten.get(ziel, ()):
             linien.setdefault((schluessel, kasten_fuer(oben)), []).append(
                 Zeile(
                     kern.kurz_datum(kern.als_datum(von, bis)), (von, bis), "folgt",
-                    hinweis="Kommt mit, wenn das Gebiet neu angelegt wird",
+                    hinweis=_("Is included when the territory is created"),
                 )
             )  # fmt: skip
         return schluessel
@@ -190,7 +197,7 @@ def diagramm(suche, wurzel, offen):
         if v.aktion.handle not in knoten:  # nicht mit dem gewählten Ort verbunden
             place = kern.ort(db, v.aktion.handle)
             knoten[v.aktion.handle] = Knoten(
-                place.get_name().get_value(), ["in Gramps: " + place.gramps_id]
+                place.get_name().get_value(), [_("in Gramps: ") + place.gramps_id]
             )
         nach = kasten_fuer(v.ziel)
         ziele.setdefault(nach, []).append(v)
@@ -204,7 +211,7 @@ def diagramm(suche, wurzel, offen):
     for schluessel, vs in ziele.items():
         if any(v.aktion.tun for v in vs):
             knoten[schluessel].hinweis = (
-                "Anklicken hakt alle Zeiten dieses Gebiets an oder ab"
+                _("Click to check or uncheck all periods of this territory")
             )
             if knoten[schluessel].art == "neu":
                 knoten[schluessel].blass = not any(v.aktion.an for v in vs)
@@ -254,8 +261,8 @@ def _markiere_gekuerztes(suche, linien):
             if rest == [_innen(*zeile.zeit)]:
                 continue
             if rest:
-                zeile.text = "%s\nstatt %s" % (", ".join(zeit(t) for t in rest), zeile.text)
+                zeile.text = _("%s\ninstead of %s") % (", ".join(zeit(t) for t in rest), zeile.text)
                 zeile.art = "aendern"
             else:
-                zeile.text, zeile.art = "entfällt: " + zeile.text, "weg"
-            zeile.hinweis = "Weicht den angehakten Vorschlägen"
+                zeile.text, zeile.art = _("dropped: ") + zeile.text, "weg"
+            zeile.hinweis = _("Gives way to the checked suggestions")

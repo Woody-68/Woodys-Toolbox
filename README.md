@@ -3,7 +3,7 @@
 Sieben Plugins und 24 Farbthemen für das Ahnenforschungsprogramm [Gramps](https://gramps-project.org).
 Geprüft unter Windows mit Gramps 6.0.8, 6.1 (Beta) und 5.2.4.
 
-*English: see [README.txt](README.txt). All plugins except “Ortshierarchie” (German only) are available in 16 languages.*
+*English: see [README.txt](README.txt). The plugins are available in 16 languages, “Ortshierarchie” in English and German. Each plugin folder contains an English README.md.*
 
 ![Netzansicht einer Familie](bilder/2_Modern_view_Network.png)
 

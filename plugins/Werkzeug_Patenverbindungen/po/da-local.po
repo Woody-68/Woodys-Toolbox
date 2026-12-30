@@ -1,0 +1,434 @@
+# Werkzeug_Patenverbindungen for Gramps
+# Copyright (C) 2026  Stefan Fleischmann, GPL 2 or later
+msgid ""
+msgstr ""
+"Project-Id-Version: Werkzeug_Patenverbindungen\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: da\n"
+
+#: patenverbindungen_info.py
+msgid "Version"
+msgstr "Version"
+
+#: patenverbindungen_info.py
+msgid "Files dated"
+msgstr "Filer fra"
+
+#: patenverbindungen_info.py
+msgid "Authors"
+msgstr "Forfattere"
+
+#: patenverbindungen_info.py
+msgid "License"
+msgstr "Licens"
+
+#: patenverbindungen_info.py
+msgid "GNU General Public License (GPL), version 2 or later"
+msgstr "GNU General Public License (GPL), version 2 eller nyere"
+
+#: patenverbindungen_info.py
+msgid "Folder"
+msgstr "Mappe"
+
+#: patenverbindungen_info.py
+#, python-format
+msgid "The file %s is missing."
+msgstr "Filen %s mangler."
+
+#: patenverbindungen_info.py werkzeug_patenverbindungen.py
+msgid "Close"
+msgstr "Luk"
+
+#: patenverbindungen_info.py
+msgid "License text …"
+msgstr "Licenstekst …"
+
+#: patenverbindungen_info.py
+msgid "Manual …"
+msgstr "Vejledning …"
+
+#: patenverbindungen_info.py
+msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."
+msgstr "Dette plugin er fri software: du må bruge, dele og ændre det. Det leveres uden nogen garanti."
+
+#: patenverbindungen_info.py
+msgid "About …"
+msgstr "Om …"
+
+#: patenverbindungen_info.py
+msgid "Show version, authors and license of this plugin"
+msgstr "Vis version, forfattere og licens for dette plugin"
+
+#: werkzeug_patenverbindungen.gpr.py werkzeug_patenverbindungen.py
+msgid "Godparent connections"
+msgstr "Fadderforbindelser"
+
+#: werkzeug_patenverbindungen.gpr.py
+msgid "Finds families sharing a godparent or witness and searches connections between them via ancestors, descendants and marriages – with hints and a tree."
+msgstr "Finder familier med samme fadder eller vidne og søger forbindelser via aner, efterkommere og ægteskaber – med spor og stamtræ."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching godparents"
+msgstr "Søger faddere"
+
+#: werkzeug_patenverbindungen.py
+msgid "child of"
+msgstr "barn af"
+
+#: werkzeug_patenverbindungen.py
+msgid "parent of"
+msgstr "forælder til"
+
+#: werkzeug_patenverbindungen.py
+msgid "married to"
+msgstr "gift med"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Blood relatives: %s (steps: %d)"
+msgstr "Blodsbeslægtede: %s (trin: %d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "related"
+msgstr "beslægtet"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Related by marriage (steps: %d)"
+msgstr "Besvogrede (trin: %d, også via ægteskaber)"
+
+#: werkzeug_patenverbindungen.py
+msgid "no connection found"
+msgstr "ingen forbindelse fundet"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent is connected to family %s: %s"
+msgstr "Fadderen er forbundet med familie %s: %s"
+
+#: werkzeug_patenverbindungen.py
+msgid "Mother"
+msgstr "Mor"
+
+#: werkzeug_patenverbindungen.py
+msgid "Father"
+msgstr "Far"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent %s has the name %s like %s %s in family %s – perhaps siblings or uncle/aunt."
+msgstr "Fadderen %s hedder %s ligesom %s %s i familie %s – måske søskende eller onkel/tante."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps siblings."
+msgstr "Samme navn %s: %s – måske søskende."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Same name %s: %s – perhaps related."
+msgstr "Samme navn %s: %s – måske beslægtet."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Similar sounding names %s / %s: %s – spelling variants?"
+msgstr "Lignende navne %s / %s: %s – stavevarianter?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Common places: %s – neighbors or relatives in the place?"
+msgstr "Fælles steder: %s – naboer eller slægtninge på stedet?"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) about the same age as %s – siblings or cousins possible."
+msgstr "Fadder (*%d) omtrent jævnaldrende med %s – søskende eller fætre mulige."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Godparent (*%d) a generation older than %s – uncle/aunt or grandparent possible."
+msgstr "Fadder (*%d) en generation ældre end %s – onkel/tante eller bedsteforælder mulig."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family A) was %s at family B."
+msgstr "%s (familie A) var selv %s i familie B."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s (family B) was %s at family A."
+msgstr "%s (familie B) var selv %s i familie A."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was also godparent/witness for both families."
+msgstr "Også %s var fadder/vidne i begge familier."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid " (look for a baptism around %d)"
+msgstr " (søg dåb omkring %d)"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Parents of %s (family %s) are not recorded%s."
+msgstr "Forældrene til %s (familie %s) er ikke registreret%s."
+
+#: werkzeug_patenverbindungen.py
+msgid "Hints"
+msgstr "Spor"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: note"
+msgstr "Fadderforbindelser: note"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent connections: tag"
+msgstr "Fadderforbindelser: mærke"
+
+#: werkzeug_patenverbindungen.py
+msgid "Collecting godparenthoods"
+msgstr "Samler fadderskaber"
+
+#: werkzeug_patenverbindungen.py
+msgid "no family of their own"
+msgstr "uden egen familie"
+
+#: werkzeug_patenverbindungen.py
+msgid "no year"
+msgstr "uden år"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "No person selected"
+msgstr "Ingen person valgt"
+
+#: werkzeug_patenverbindungen.py
+msgid "Active person"
+msgstr "Aktiv person"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose person …"
+msgstr "Vælg person …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Role"
+msgstr "Rolle"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparents and witnesses"
+msgstr "Faddere og vidner"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparents only"
+msgstr "kun faddere"
+
+#: werkzeug_patenverbindungen.py
+msgid "witnesses only"
+msgstr "kun vidner"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search depth"
+msgstr "Søgedybde"
+
+#: werkzeug_patenverbindungen.py
+msgid "Maximum number of steps (parents, children, marriages) in a connection"
+msgstr "Største antal trin (forældre, børn, ægteskaber) i en forbindelse"
+
+#: werkzeug_patenverbindungen.py
+msgid "Search all godparents"
+msgstr "Gennemsøg alle faddere"
+
+#: werkzeug_patenverbindungen.py
+msgid "Lists everyone who was godparent or witness for at least two families"
+msgstr "Viser alle, der var fadder eller vidne i mindst to familier"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent / witness"
+msgstr "Fadder / vidne"
+
+#: werkzeug_patenverbindungen.py
+msgid "Families"
+msgstr "Familier"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family A"
+msgstr "Familie A"
+
+#: werkzeug_patenverbindungen.py
+msgid "Family B"
+msgstr "Familie B"
+
+#: werkzeug_patenverbindungen.py
+msgid "Connection"
+msgstr "Forbindelse"
+
+#: werkzeug_patenverbindungen.py
+msgid "Note on the godparent"
+msgstr "Note hos fadderen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Saves the connection and hints for this pair as a research note on the godparent"
+msgstr "Gemmer forbindelse og spor for parret som note (forskning) hos fadderen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Tag families"
+msgstr "Mærk familier"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Adds the tag “%s” to both families and the godparent"
+msgstr "Sætter mærket »%s« på begge familier og fadderen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent link"
+msgstr "Fadderforbindelse"
+
+#: werkzeug_patenverbindungen.py
+msgid "One godparent or witness"
+msgstr "Én fadder eller ét vidne"
+
+#: werkzeug_patenverbindungen.py
+msgid "Godparent network of a place"
+msgstr "Faddernetværk for et sted"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save as image …"
+msgstr "Gem som billede …"
+
+#: werkzeug_patenverbindungen.py
+msgid "Choose godparent or witness"
+msgstr "Vælg fadder eller vidne"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d people were godparent or witness for at least two families."
+msgstr "%d personer var fadder eller vidne i mindst to familier."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%s was godparent/witness for only %d family(ies) – at least two are needed to compare."
+msgstr "%s var kun fadder/vidne i %d familie(r) – der skal mindst to til at sammenligne."
+
+#: werkzeug_patenverbindungen.py
+msgid "Searching connections"
+msgstr "Søger forbindelser"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Families: %d, pairs: %d, connected: %d."
+msgstr "Familier: %d, par: %d, heraf med forbindelse: %d."
+
+#: werkzeug_patenverbindungen.py
+msgid "Cancel"
+msgstr "Annuller"
+
+#: werkzeug_patenverbindungen.py
+msgid "Save"
+msgstr "Gem"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Saved: %s"
+msgstr "Gemt: %s"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note added to %s."
+msgstr "Note tilføjet hos %s."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Note updated for %s."
+msgstr "Note hos %s opdateret."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "Tag “%s” added to %d objects."
+msgstr "Mærket »%s« sat på %d objekter."
+
+#: werkzeug_patenverbindungen.py
+msgid "Place"
+msgstr "Sted"
+
+#: werkzeug_patenverbindungen.py
+msgid "Enclosed places (hamlets, farms, church …) are included"
+msgstr "Underordnede steder (landsbyer, gårde, kirke …) tælles med"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "from"
+msgstr "fra"
+
+#: werkzeug_patenverbindungen.py
+msgid "to"
+msgstr "til"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual only"
+msgstr "kun gensidige"
+
+#: werkzeug_patenverbindungen.py
+msgid "Only families that provided godparents or witnesses for each other"
+msgstr "Kun familier, der har stillet faddere eller vidner for hinanden"
+
+#: werkzeug_patenverbindungen.py
+msgctxt "godparents"
+msgid "Reload"
+msgstr "Indlæs igen"
+
+#: werkzeug_patenverbindungen.py
+msgid "Reads all godparenthoods and witnesses again from the database"
+msgstr "Indlæser alle fadderskaber og vidner igen fra databasen"
+
+#: werkzeug_patenverbindungen.py
+msgid "godparent from this family"
+msgstr "fadder fra denne familie"
+
+#: werkzeug_patenverbindungen.py
+msgid "Wedding witness"
+msgstr "Forlover"
+
+#: werkzeug_patenverbindungen.py
+msgid "mutual"
+msgstr "gensidigt"
+
+#: werkzeug_patenverbindungen.py
+msgid "person without own family"
+msgstr "person uden egen familie"
+
+#: werkzeug_patenverbindungen.py
+msgid "Click: highlight family · double-click: edit"
+msgstr "Klik: fremhæv familie · dobbeltklik: rediger"
+
+#: werkzeug_patenverbindungen.py
+msgid "Year"
+msgstr "År"
+
+#: werkzeug_patenverbindungen.py
+msgid "from family"
+msgstr "fra familie"
+
+#: werkzeug_patenverbindungen.py
+msgid "for family"
+msgstr "hos familie"
+
+#: werkzeug_patenverbindungen.py
+msgid "Double-click opens the event"
+msgstr "Dobbeltklik åbner begivenheden"
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "all places (%d)"
+msgstr "alle steder (%d)"
+
+#: werkzeug_patenverbindungen.py
+msgid "No godparents or witnesses between different families found."
+msgstr "Ingen faddere eller vidner mellem forskellige familier fundet."
+
+#: werkzeug_patenverbindungen.py
+#, python-format
+msgid "%d families, %d connections, %d of them mutual."
+msgstr "%d familier, %d forbindelser, heraf %d gensidige."

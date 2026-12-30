@@ -38,7 +38,11 @@ from gramps.gen.plug import BasePluginManager
 from gramps.gui.editors.displaytabs.backreflist import BackRefList
 from gramps.gui.utils import edit_object
 
-from beziehungsansicht_sprache import _
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
 
 LOG = logging.getLogger(".beziehungsansicht_referenzen")
 _gramps = glocale.translation.gettext      # Einträge, die es in Gramps schon gibt
@@ -76,7 +80,7 @@ def netz_fenster(dbstate, uistate, handle):
 def netz_eintraege(db, objclass, handle):
     """[(Beschriftung, Person)] für das Menü; leer, wenn es nichts zu zeigen gibt."""
     if objclass == "Person":
-        return [(_("Netzdiagramm öffnen"), handle)] if db.has_person_handle(handle) else []
+        return [(_("Open network diagram"), handle)] if db.has_person_handle(handle) else []
     if objclass != "Family" or not db.has_family_handle(handle):
         return []
     family = db.get_family_from_handle(handle)
@@ -84,7 +88,7 @@ def netz_eintraege(db, objclass, handle):
     for partner in (family.get_father_handle(), family.get_mother_handle()):
         if partner and db.has_person_handle(partner):
             name = name_displayer.display(db.get_person_from_handle(partner))
-            result.append((_("Netzdiagramm von %s öffnen") % name, partner))
+            result.append((_("Open network diagram of %s") % name, partner))
     return result
 
 

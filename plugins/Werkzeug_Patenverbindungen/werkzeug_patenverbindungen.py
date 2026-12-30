@@ -51,6 +51,7 @@ from itertools import combinations
 
 from gi.repository import Gdk, GLib, Gtk, Pango
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.datehandler import get_date
 from gramps.gen.display.name import displayer as name_displayer
 from gramps.gen.display.place import displayer as place_displayer
@@ -59,8 +60,13 @@ from gramps.gen.utils.db import get_birth_or_fallback, get_death_or_fallback
 from gramps.gui.managedwindow import ManagedWindow
 from gramps.gui.plug import tool
 
-from patenverbindungen_sprache import _
 from patenverbindungen_info import info_knopf
+
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:  # Sprache ohne Übersetzung: Englisch
+    _trans = glocale.translation
+_ = _trans.gettext
 
 try:
     from gi.repository import PangoCairo
@@ -194,7 +200,7 @@ def all_sponsors(db, kinds=(KIND_PATE, KIND_ZEUGE), progress=None):
     result = []
     people = list(db.iter_person_handles())
     if progress:
-        progress.set_pass(_("Paten suchen"), len(people))
+        progress.set_pass(_("Searching godparents"), len(people))
     for handle in people:
         if progress and progress.step():
             break
@@ -444,7 +450,7 @@ class PairResult:
 
 def describe_path(db, path):
     """Weg in Worten: 'A – Vater von → B – Sohn von → …'."""
-    words = {"up": _("Kind von"), "down": _("Vater/Mutter von"), "spouse": _("verheiratet mit")}
+    words = {"up": _("child of"), "down": _("parent of"), "spouse": _("married to")}
     parts = []
     for h, step in path:
         parts.append(display(db, h))
@@ -486,11 +492,11 @@ def analyse_pair(db, sponsor, fam_a, fam_b, max_steps=12, cache=None):
         rel = relationship_text(db, a, b) if result.blood else ""
         steps = len(result.path) - 1
         if result.blood:
-            result.relation = _("Blutsverwandt: %s (Schritte: %d)") % (rel or _("verwandt"), steps)
+            result.relation = _("Blood relatives: %s (steps: %d)") % (rel or _("related"), steps)
         else:
-            result.relation = _("Verschwägert (Schritte: %d, auch über Ehen)") % steps
+            result.relation = _("Related by marriage (steps: %d)") % steps
     else:
-        result.relation = _("keine Verbindung gefunden")
+        result.relation = _("no connection found")
     # Wie hängt der Pate mit beiden Familien zusammen?
     for fam, parents in ((fam_a, pa), (fam_b, pb)):
         sp = find_path(db, [sponsor], parents, (), with_spouses=False, max_steps=8, cache=cache)
@@ -515,7 +521,7 @@ def make_hints(db, sponsor, fam_a, fam_b, result):
         if fam in result.sponsor_paths:
             sp, blood = result.sponsor_paths[fam]
             rel = relationship_text(db, sponsor, sp[-1][0]) if blood else ""
-            text = _("Pate ist mit Familie %s verbunden: %s") % (
+            text = _("Godparent is connected to family %s: %s") % (
                 label, rel + " – " if rel else "") + describe_path(db, sp)
             hints.append((3, text))
 
@@ -525,9 +531,9 @@ def make_hints(db, sponsor, fam_a, fam_b, result):
             common = sponsor_names & surnames(db, h)
             if common:
                 person = _safe_get(db, "person", h)
-                role = _("Mutter") if person and person.get_gender() == Person.FEMALE else _("Vater")
-                hints.append((2, _("Pate %s trägt den Namen %s wie %s %s in Familie %s – "
-                                   "vielleicht Geschwister oder Onkel/Tante.")
+                role = _("Mother") if person and person.get_gender() == Person.FEMALE else _("Father")
+                hints.append((2, _("Godparent %s has the name %s like %s %s in family %s – perhaps siblings or "
+                                   "uncle/aunt.")
                               % (sponsor_name, ", ".join(sorted(common)), role, display(db, h), label)))
 
     # 3. Namen beider Familien gleich oder ähnlich klingend – mit den Personen
@@ -540,18 +546,18 @@ def make_hints(db, sponsor, fam_a, fam_b, result):
                     who = "%s (A%s) / %s (B%s)" % (display(db, ha), ", *%d" % ya if ya else "",
                                                    display(db, hb), ", *%d" % yb if yb else "")
                     if na == nb_:
-                        text = (_("Gleicher Name %s: %s – vielleicht Geschwister.") if close
-                                else _("Gleicher Name %s: %s – vielleicht verwandt.")) % (na, who)
+                        text = (_("Same name %s: %s – perhaps siblings.") if close
+                                else _("Same name %s: %s – perhaps related.")) % (na, who)
                         hints.append((3 if close else 2, text))
                     elif koelner_phonetik(na) and koelner_phonetik(na) == koelner_phonetik(nb_):
-                        hints.append((1, _("Ähnlich klingende Namen %s / %s: %s – Schreibvarianten?")
+                        hints.append((1, _("Similar sounding names %s / %s: %s – spelling variants?")
                                       % (na, nb_, who)))
 
     # 4. gleiche Orte
     common_places = family_places(db, fam_a) & family_places(db, fam_b)
     if common_places:
         shown = " · ".join(sorted(common_places)[:4])
-        hints.append((1, _("Gemeinsame Orte: %s – Nachbarn oder Verwandte am Ort?") % shown))
+        hints.append((1, _("Common places: %s – neighbors or relatives in the place?") % shown))
 
     # 5. Alter des Paten im Vergleich zu den Eltern (zusammengefasst)
     year = birth_year(db, sponsor)
@@ -564,23 +570,23 @@ def make_hints(db, sponsor, fam_a, fam_b, result):
             elif other and 18 <= other - year <= 45:
                 older.append("%s (*%d)" % (display(db, h), other))
         if same:
-            hints.append((1, _("Pate (*%d) etwa gleich alt wie %s – Geschwister oder Vettern möglich.")
+            hints.append((1, _("Godparent (*%d) about the same age as %s – siblings or cousins possible.")
                           % (year, ", ".join(same))))
         if older:
-            hints.append((1, _("Pate (*%d) eine Generation älter als %s – Onkel/Tante oder "
-                               "Großeltern möglich.") % (year, ", ".join(older))))
+            hints.append((1, _("Godparent (*%d) a generation older than %s – uncle/aunt or grandparent "
+                               "possible.") % (year, ", ".join(older))))
 
     # 6. Gegenpatenschaften und weitere gemeinsame Paten
     spons_a, spons_b = family_sponsors(db, fam_a), family_sponsors(db, fam_b)
     for h in pa:
         if h in spons_b:
-            hints.append((3, _("%s (Familie A) war selbst %s bei Familie B.") % (display(db, h), spons_b[h])))
+            hints.append((3, _("%s (family A) was %s at family B.") % (display(db, h), spons_b[h])))
     for h in pb:
         if h in spons_a:
-            hints.append((3, _("%s (Familie B) war selbst %s bei Familie A.") % (display(db, h), spons_a[h])))
+            hints.append((3, _("%s (family B) was %s at family A.") % (display(db, h), spons_a[h])))
     others = (set(spons_a) & set(spons_b)) - {sponsor}
     for h in sorted(others, key=lambda x: display(db, x))[:5]:
-        hints.append((2, _("Auch %s war bei beiden Familien Pate/Zeuge.") % display(db, h)))
+        hints.append((2, _("%s was also godparent/witness for both families.") % display(db, h)))
 
     # 7. fehlende Eltern: hier lohnt das Weitersuchen
     if not result.found:
@@ -589,8 +595,8 @@ def make_hints(db, sponsor, fam_a, fam_b, result):
                 person = _safe_get(db, "person", h)
                 if person is not None and not person.get_parent_family_handle_list():
                     y = birth_year(db, h)
-                    when = _(" (Taufe um %d suchen)") % y if y else ""
-                    hints.append((1, _("Eltern von %s (Familie %s) sind nicht erfasst%s.")
+                    when = _(" (look for a baptism around %d)") % y if y else ""
+                    hints.append((1, _("Parents of %s (family %s) are not recorded%s.")
                                   % (display(db, h), label, when)))
     hints.sort(key=lambda item: -item[0])
     return hints
@@ -768,14 +774,14 @@ def draw_tree(cr, db, tree, fg, base, layout_factory=None):
 # ------------------------------------------------------------------------
 def note_text(db, sponsor, result):
     """Text der Notiz für ein Familienpaar."""
-    lines = ["%s: %s" % (_("Patenverbindungen"), display(db, sponsor)),
+    lines = ["%s: %s" % (_("Godparent connections"), display(db, sponsor)),
              "%s  ↔  %s" % (family_label(db, result.fam_a), family_label(db, result.fam_b)),
              result.relation]
     if result.path:
         lines.append(describe_path(db, result.path))
     if result.hints:
         lines.append("")
-        lines.append(_("Hinweise") + ":")
+        lines.append(_("Hints") + ":")
         for weight, text in result.hints:
             lines.append("%s %s" % ("★" * weight, text))
     return "\n".join(lines)
@@ -795,7 +801,7 @@ def attach_note(db, sponsor, result):
         return None
     text = note_text(db, sponsor, result)
     head = "\n".join(text.split("\n")[:2])
-    with DbTxn(_("Patenverbindungen: Notiz"), db) as trans:
+    with DbTxn(_("Godparent connections: note"), db) as trans:
         for note_handle in person.get_note_list():
             note = _safe_get(db, "note", note_handle)
             if note is not None and note.get().startswith(head):
@@ -820,7 +826,7 @@ def mark_objects(db, families, people, tag_name, colour="#C2185B"):
     from gramps.gen.lib import Tag
 
     changed = 0
-    with DbTxn(_("Patenverbindungen: Etikett"), db) as trans:
+    with DbTxn(_("Godparent connections: tag"), db) as trans:
         tag = db.get_tag_from_name(tag_name)
         if tag is None:
             tag = Tag()
@@ -934,7 +940,7 @@ def collect_records(db, progress=None):
     records = []
     people = list(db.iter_person_handles())
     if progress:
-        progress.set_pass(_("Patenschaften sammeln"), len(people))
+        progress.set_pass(_("Collecting godparenthoods"), len(people))
     for handle in people:
         if progress and progress.step():
             break
@@ -986,7 +992,7 @@ def build_network(db, records, place=None, kinds=(KIND_PATE, KIND_ZEUGE), year_f
 def net_label(db, node):
     """Zwei Zeilen für ein Kästchen: Familiennamen und Vornamen."""
     if node.startswith("P:"):
-        return display(db, node[2:]), _("ohne eigene Familie")
+        return display(db, node[2:]), _("no family of their own")
     sur, given = [], []
     for h in parents_of_family(db, node):
         person = _safe_get(db, "person", h)
@@ -1121,7 +1127,7 @@ def draw_network(cr, db, net, fg, base, layout_factory=None, selected=None, labe
         if layout_factory is not None:
             layout_factory(cr, str(year), "", x + 3, 14, 60, fg)
     if net["unknown"] and layout_factory is not None:
-        layout_factory(cr, _("ohne Jahr"), "", NET_LEFT, 14, NET_W, fg)
+        layout_factory(cr, _("no year"), "", NET_LEFT, 14, NET_W, fg)
     related = None
     if selected in nodes:
         related = {selected}
@@ -1237,30 +1243,30 @@ class PatenTool(tool.Tool, ManagedWindow):
         # Kopfzeile: Person, Rolle, Tiefe
         top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.person_label = Gtk.Label(xalign=0)
-        self.person_label.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("Keine Person gewählt")))
+        self.person_label.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("No person selected", "godparents")))
         top.pack_start(self.person_label, True, True, 0)
-        active = Gtk.Button(label=_("Aktive Person"))
+        active = Gtk.Button(label=_("Active person"))
         active.connect("clicked", self._use_active)
         top.pack_start(active, False, False, 0)
-        choose = Gtk.Button(label=_("Person wählen …"))
+        choose = Gtk.Button(label=_("Choose person …"))
         choose.connect("clicked", self._choose_person)
         top.pack_start(choose, False, False, 0)
-        top.pack_start(Gtk.Label(label=_("Rolle")), False, False, 6)
+        top.pack_start(Gtk.Label(label=_("Role")), False, False, 6)
         self.kind_combo = Gtk.ComboBoxText()
-        self.kind_combo.append("beide", _("Paten und Trauzeugen"))
-        self.kind_combo.append(KIND_PATE, _("nur Paten"))
-        self.kind_combo.append(KIND_ZEUGE, _("nur Trauzeugen/Zeugen"))
+        self.kind_combo.append("beide", _("Godparents and witnesses"))
+        self.kind_combo.append(KIND_PATE, _("godparents only"))
+        self.kind_combo.append(KIND_ZEUGE, _("witnesses only"))
         self.kind_combo.set_active_id("beide")
         self.kind_combo.connect("changed", lambda _c: self._analyse())
         top.pack_start(self.kind_combo, False, False, 0)
-        top.pack_start(Gtk.Label(label=_("Suchtiefe")), False, False, 6)
+        top.pack_start(Gtk.Label(label=_("Search depth")), False, False, 6)
         self.depth = Gtk.SpinButton.new_with_range(4, 20, 1)
         self.depth.set_value(12)
-        self.depth.set_tooltip_text(_("Wie viele Schritte (Eltern, Kinder, Ehen) die Verbindung höchstens lang sein darf"))
+        self.depth.set_tooltip_text(_("Maximum number of steps (parents, children, marriages) in a connection"))
         self.depth.connect("value-changed", lambda _s: self._analyse())
         top.pack_start(self.depth, False, False, 0)
-        scan = Gtk.Button(label=_("Alle Paten durchsuchen"))
-        scan.set_tooltip_text(_("Listet alle Personen, die bei mindestens zwei Familien Pate oder Zeuge waren"))
+        scan = Gtk.Button(label=_("Search all godparents"))
+        scan.set_tooltip_text(_("Lists everyone who was godparent or witness for at least two families"))
         scan.connect("clicked", self._scan_all)
         top.pack_start(scan, False, False, 0)
         page1.pack_start(top, False, False, 0)
@@ -1269,7 +1275,7 @@ class PatenTool(tool.Tool, ManagedWindow):
         # links: Paten (nach "Alle Paten durchsuchen")
         self.sponsor_store = Gtk.ListStore(str, int, str)
         sponsor_view = Gtk.TreeView(model=self.sponsor_store)
-        for index, title in ((0, _("Pate / Zeuge")), (1, _("Familien"))):
+        for index, title in ((0, _("Godparent / witness")), (1, _("Families"))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=index)
             column.set_sort_column_id(index)
             column.set_resizable(True)
@@ -1284,12 +1290,12 @@ class PatenTool(tool.Tool, ManagedWindow):
         # oben: Familienpaare
         self.pair_store = Gtk.ListStore(str, str, str, int, int)
         pair_view = Gtk.TreeView(model=self.pair_store)
-        for index, title in ((0, _("Familie A")), (1, _("Familie B")), (2, _("Verbindung"))):
+        for index, title in ((0, _("Family A")), (1, _("Family B")), (2, _("Connection"))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=index)
             column.set_resizable(True)
             column.set_expand(index == 2)
             pair_view.append_column(column)
-        column = Gtk.TreeViewColumn(_("Hinweise"), Gtk.CellRendererText(), text=3)
+        column = Gtk.TreeViewColumn(_("Hints"), Gtk.CellRendererText(), text=3)
         pair_view.append_column(column)
         pair_view.get_selection().connect("changed", self._pair_selected)
         pairs = Gtk.ScrolledWindow()
@@ -1317,12 +1323,13 @@ class PatenTool(tool.Tool, ManagedWindow):
         hint_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         hint_box.pack_start(hint_scroll, True, True, 0)
         buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        self.note_button = Gtk.Button(label=_("Als Notiz an den Paten"))
-        self.note_button.set_tooltip_text(_("Speichert Verbindung und Hinweise dieses Paares als Notiz (Recherche) beim Paten"))
+        self.note_button = Gtk.Button(label=_("Note on the godparent"))
+        self.note_button.set_tooltip_text(_("Saves the connection and hints for this pair as a research note "
+                                            "on the godparent"))
         self.note_button.connect("clicked", self._attach_note)
         buttons.pack_start(self.note_button, True, True, 0)
-        self.tag_button = Gtk.Button(label=_("Familien markieren"))
-        self.tag_button.set_tooltip_text(_("Setzt das Etikett „%s“ an beide Familien und den Paten") % _("Patenverbindung"))
+        self.tag_button = Gtk.Button(label=_("Tag families"))
+        self.tag_button.set_tooltip_text(_("Adds the tag “%s” to both families and the godparent") % _("Godparent link"))
         self.tag_button.connect("clicked", self._mark_pair)
         buttons.pack_start(self.tag_button, True, True, 0)
         hint_box.pack_start(buttons, False, False, 0)
@@ -1332,8 +1339,8 @@ class PatenTool(tool.Tool, ManagedWindow):
         right.pack2(bottom, True, True)
         paned.pack2(right, True, True)
         page1.pack_start(paned, True, True, 0)
-        self.notebook.append_page(page1, Gtk.Label(label=_("Ein Pate oder Zeuge")))
-        self.notebook.append_page(self._build_net_page(), Gtk.Label(label=_("Patennetz eines Ortes")))
+        self.notebook.append_page(page1, Gtk.Label(label=_("One godparent or witness")))
+        self.notebook.append_page(self._build_net_page(), Gtk.Label(label=_("Godparent network of a place")))
         self.notebook.connect("switch-page", self._page_switched)
         outer.pack_start(self.notebook, True, True, 0)
 
@@ -1341,11 +1348,11 @@ class PatenTool(tool.Tool, ManagedWindow):
         self.status = Gtk.Label(xalign=0)
         self.status.set_ellipsize(Pango.EllipsizeMode.END)
         foot.pack_start(self.status, True, True, 0)
-        save = Gtk.Button(label=_("Als Bild speichern …"))
+        save = Gtk.Button(label=_("Save as image …"))
         save.connect("clicked", self._save_png)
         foot.pack_start(save, False, False, 0)
         foot.pack_start(info_knopf(window, "werkzeug_patenverbindungen"), False, False, 0)
-        close = Gtk.Button(label=_("Schließen"))
+        close = Gtk.Button(label=_("Close"))
         close.connect("clicked", lambda _b: self.close())
         foot.pack_start(close, False, False, 0)
         outer.pack_start(foot, False, False, 0)
@@ -1353,7 +1360,7 @@ class PatenTool(tool.Tool, ManagedWindow):
         self.current = None
         self.font = self.area.get_pango_context().get_font_description()
         window.add(outer)
-        self.set_window(window, None, _("Patenverbindungen"))
+        self.set_window(window, None, _("Godparent connections"))
         self.show()
         if PatenTool.start_person:
             self._set_sponsor(PatenTool.start_person)
@@ -1363,7 +1370,7 @@ class PatenTool(tool.Tool, ManagedWindow):
     def build_menu_names(self, obj):
         # Der zweite Name meldet das Fenster bei Gramps als eines mit Unterfenstern an (Personenauswahl);
         # mit None bricht Gramps beim Öffnen der Auswahl ab ("Is parent not a leaf?").
-        return (_("Patenverbindungen"), _("Patenverbindungen"))
+        return (_("Godparent connections"), _("Godparent connections"))
 
     # ---------------- Auswahl
     def _kinds(self):
@@ -1378,7 +1385,7 @@ class PatenTool(tool.Tool, ManagedWindow):
     def _choose_person(self, _button):
         from gramps.gui.selectors import SelectorFactory
 
-        select = SelectorFactory("Person")(self.dbstate, self.uistate, self.track, _("Pate oder Zeuge wählen"))
+        select = SelectorFactory("Person")(self.dbstate, self.uistate, self.track, _("Choose godparent or witness"))
         person = select.run()
         if person is not None:
             self._set_sponsor(person.get_handle())
@@ -1393,13 +1400,13 @@ class PatenTool(tool.Tool, ManagedWindow):
     def _scan_all(self, _button):
         from gramps.gui.utils import ProgressMeter
 
-        progress = ProgressMeter(_("Patenverbindungen"), can_cancel=True, parent=self.window)
+        progress = ProgressMeter(_("Godparent connections"), can_cancel=True, parent=self.window)
         found = all_sponsors(self.db, self._kinds(), progress)
         progress.close()
         self.sponsor_store.clear()
         for handle, count in found:
             self.sponsor_store.append([display(self.db, handle), count, handle])
-        self.status.set_text(_("%d Personen waren bei mindestens zwei Familien Pate oder Zeuge.") % len(found))
+        self.status.set_text(_("%d people were godparent or witness for at least two families.") % len(found))
 
     def _sponsor_selected(self, selection):
         model, it = selection.get_selected()
@@ -1430,7 +1437,8 @@ class PatenTool(tool.Tool, ManagedWindow):
             if child:
                 self.children.setdefault(fam, []).append(child)
         if len(families) < 2:
-            self.status.set_text(_("%s war nur bei %d Familie(n) Pate/Zeuge – zum Vergleichen braucht es mindestens zwei.")
+            self.status.set_text(_("%s was godparent/witness for only %d family(ies) – at least two are needed "
+                                   "to compare.")
                                  % (display(self.db, self.sponsor), len(families)))
             return
         max_steps = int(self.depth.get_value())
@@ -1439,8 +1447,8 @@ class PatenTool(tool.Tool, ManagedWindow):
         if len(pairs) > 3:
             from gramps.gui.utils import ProgressMeter
 
-            progress = ProgressMeter(_("Patenverbindungen"), can_cancel=True, parent=self.window)
-            progress.set_pass(_("Verbindungen suchen"), len(pairs))
+            progress = ProgressMeter(_("Godparent connections"), can_cancel=True, parent=self.window)
+            progress.set_pass(_("Searching connections"), len(pairs))
         for index, (fa, fb) in enumerate(pairs):
             if progress is not None and progress.step():
                 break
@@ -1451,7 +1459,7 @@ class PatenTool(tool.Tool, ManagedWindow):
         if progress is not None:
             progress.close()
         found = sum(1 for r in self.results if r.found)
-        self.status.set_text(_("Familien: %d, Paare: %d, davon mit Verbindung: %d.")
+        self.status.set_text(_("Families: %d, pairs: %d, connected: %d.")
                              % (len(families), len(pairs), found))
         self.cache = {}  # beim nächsten Mal frische Daten
 
@@ -1471,7 +1479,7 @@ class PatenTool(tool.Tool, ManagedWindow):
         if result.path:
             lines.append((3, GLib.markup_escape_text(describe_path(self.db, result.path))))
         if result.hints:
-            lines.append((3, "\n<b>%s</b>" % GLib.markup_escape_text(_("Hinweise"))))
+            lines.append((3, "\n<b>%s</b>" % GLib.markup_escape_text(_("Hints"))))
         for weight, text in result.hints:
             lines.append((weight, "%s %s" % ("★" * weight, GLib.markup_escape_text(text))))
         self._show_hints(lines)
@@ -1550,9 +1558,9 @@ class PatenTool(tool.Tool, ManagedWindow):
 
             def paint(cr):
                 draw_tree(cr, self.db, self.tree, (0.1, 0.1, 0.12), (1, 1, 1), self._text)
-        dialog = Gtk.FileChooserDialog(title=_("Als Bild speichern …"), transient_for=self.window,
+        dialog = Gtk.FileChooserDialog(title=_("Save as image …"), transient_for=self.window,
                                        action=Gtk.FileChooserAction.SAVE)
-        dialog.add_buttons(_("Abbrechen"), Gtk.ResponseType.CANCEL, _("Speichern"), Gtk.ResponseType.OK)
+        dialog.add_buttons(_("Cancel"), Gtk.ResponseType.CANCEL, _("Save"), Gtk.ResponseType.OK)
         dialog.set_current_name(name)
         dialog.set_do_overwrite_confirmation(True)
         if dialog.run() == Gtk.ResponseType.OK:
@@ -1564,7 +1572,7 @@ class PatenTool(tool.Tool, ManagedWindow):
             cr.paint()
             paint(cr)
             surface.write_to_png(dialog.get_filename())
-            self.status.set_text(_("Gespeichert: %s") % dialog.get_filename())
+            self.status.set_text(_("Saved: %s") % dialog.get_filename())
         dialog.destroy()
 
     # ---------------- Notiz und Etikett
@@ -1575,15 +1583,15 @@ class PatenTool(tool.Tool, ManagedWindow):
         done = attach_note(self.db, self.sponsor, result)
         if done is None:
             return
-        self.status.set_text((_("Notiz bei %s angelegt.") if done else _("Notiz bei %s aktualisiert."))
+        self.status.set_text((_("Note added to %s.") if done else _("Note updated for %s."))
                              % display(self.db, self.sponsor))
 
     def _mark_pair(self, _button):
         result = getattr(self, "current", None)
         if result is None or not self.sponsor:
             return
-        count = mark_objects(self.db, [result.fam_a, result.fam_b], [self.sponsor], _("Patenverbindung"))
-        self.status.set_text(_("Etikett „%s“ an %d Objekte gesetzt.") % (_("Patenverbindung"), count))
+        count = mark_objects(self.db, [result.fam_a, result.fam_b], [self.sponsor], _("Godparent link"))
+        self.status.set_text(_("Tag “%s” added to %d objects.") % (_("Godparent link"), count))
 
     # ---------------- Patennetz eines Ortes
     def _build_net_page(self):
@@ -1591,36 +1599,36 @@ class PatenTool(tool.Tool, ManagedWindow):
         for side in ("start", "end", "top", "bottom"):
             getattr(page, "set_margin_" + side)(6)
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        bar.pack_start(Gtk.Label(label=_("Ort")), False, False, 0)
+        bar.pack_start(Gtk.Label(label=_("Place")), False, False, 0)
         self.place_combo = Gtk.ComboBoxText()
         self.place_combo.set_size_request(320, -1)
-        self.place_combo.set_tooltip_text(_("Untergeordnete Orte (Weiler, Höfe, Kirche …) werden mitgezählt"))
+        self.place_combo.set_tooltip_text(_("Enclosed places (hamlets, farms, church …) are included"))
         self.place_combo.connect("changed", self._net_changed)
         bar.pack_start(self.place_combo, False, False, 0)
-        bar.pack_start(Gtk.Label(label=_("von")), False, False, 6)
+        bar.pack_start(Gtk.Label(label=_("from", "godparents")), False, False, 6)
         self.year_from = Gtk.SpinButton.new_with_range(1000, 2100, 1)
         self.year_from.set_value(1000)
         self.year_from.connect("value-changed", self._net_changed)
         bar.pack_start(self.year_from, False, False, 0)
-        bar.pack_start(Gtk.Label(label=_("bis")), False, False, 0)
+        bar.pack_start(Gtk.Label(label=_("to")), False, False, 0)
         self.year_to = Gtk.SpinButton.new_with_range(1000, 2100, 1)
         self.year_to.set_value(2100)
         self.year_to.connect("value-changed", self._net_changed)
         bar.pack_start(self.year_to, False, False, 0)
-        bar.pack_start(Gtk.Label(label=_("Rolle")), False, False, 6)
+        bar.pack_start(Gtk.Label(label=_("Role")), False, False, 6)
         self.net_kind = Gtk.ComboBoxText()
-        self.net_kind.append("beide", _("Paten und Trauzeugen"))
-        self.net_kind.append(KIND_PATE, _("nur Paten"))
-        self.net_kind.append(KIND_ZEUGE, _("nur Trauzeugen/Zeugen"))
+        self.net_kind.append("beide", _("Godparents and witnesses"))
+        self.net_kind.append(KIND_PATE, _("godparents only"))
+        self.net_kind.append(KIND_ZEUGE, _("witnesses only"))
         self.net_kind.set_active_id("beide")
         self.net_kind.connect("changed", self._net_changed)
         bar.pack_start(self.net_kind, False, False, 0)
-        self.only_mutual = Gtk.CheckButton(label=_("nur gegenseitige"))
-        self.only_mutual.set_tooltip_text(_("Nur Familien, die sich gegenseitig Paten oder Zeugen gestellt haben"))
+        self.only_mutual = Gtk.CheckButton(label=_("mutual only"))
+        self.only_mutual.set_tooltip_text(_("Only families that provided godparents or witnesses for each other"))
         self.only_mutual.connect("toggled", self._net_changed)
         bar.pack_start(self.only_mutual, False, False, 6)
-        reload = Gtk.Button(label=_("Neu einlesen"))
-        reload.set_tooltip_text(_("Liest alle Paten- und Zeugenschaften neu aus der Datenbank"))
+        reload = Gtk.Button(label=_("Reload", "godparents"))
+        reload.set_tooltip_text(_("Reads all godparenthoods and witnesses again from the database"))
         reload.connect("clicked", lambda _b: self._load_records(force=True))
         bar.pack_end(reload, False, False, 0)
         page.pack_start(bar, False, False, 0)
@@ -1629,9 +1637,9 @@ class PatenTool(tool.Tool, ManagedWindow):
         legend.set_markup('<span foreground="#d43b87">━━▶</span> %s    <span foreground="#1a8c9e">━━▶</span> %s    '
                           '<span foreground="#ed850f">◀━━▶</span> %s    ┄┄ %s    %s' % tuple(
                               GLib.markup_escape_text(t) for t in (
-                                  _("Pate aus dieser Familie"), _("Trauzeuge"), _("gegenseitig"),
-                                  _("Person ohne eigene Familie"),
-                                  _("Klick: Familie hervorheben · Doppelklick: bearbeiten"))))
+                                  _("godparent from this family"), _("Wedding witness"), _("mutual"),
+                                  _("person without own family"),
+                                  _("Click: highlight family · double-click: edit"))))
         page.pack_start(legend, False, False, 0)
 
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
@@ -1645,14 +1653,14 @@ class PatenTool(tool.Tool, ManagedWindow):
         # Jahr, Art, Pate, von Familie, bei Familie, Ereignis-Handle
         self.edge_store = Gtk.ListStore(int, str, str, str, str, str)
         edge_view = Gtk.TreeView(model=self.edge_store)
-        for index, title in ((0, _("Jahr")), (1, _("Rolle")), (2, _("Pate / Zeuge")), (3, _("aus Familie")),
-                             (4, _("bei Familie"))):
+        for index, title in ((0, _("Year")), (1, _("Role")), (2, _("Godparent / witness")), (3, _("from family")),
+                             (4, _("for family"))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=index)
             column.set_sort_column_id(index)
             column.set_resizable(True)
             edge_view.append_column(column)
         edge_view.connect("row-activated", self._edge_activated)
-        edge_view.set_tooltip_text(_("Doppelklick öffnet das Ereignis"))
+        edge_view.set_tooltip_text(_("Double-click opens the event"))
         edges = Gtk.ScrolledWindow()
         edges.set_size_request(430, -1)
         edges.add(edge_view)
@@ -1671,7 +1679,7 @@ class PatenTool(tool.Tool, ManagedWindow):
             return False
         from gramps.gui.utils import ProgressMeter
 
-        progress = ProgressMeter(_("Patenverbindungen"), can_cancel=True, parent=self.window)
+        progress = ProgressMeter(_("Godparent connections"), can_cancel=True, parent=self.window)
         self.records = collect_records(self.db, progress)
         progress.close()
         self.place_cache, self.year_cache = {}, {}
@@ -1679,7 +1687,7 @@ class PatenTool(tool.Tool, ManagedWindow):
         years = [r[0] for r in self.records if r[0]]
         self._loading = True
         self.place_combo.remove_all()
-        self.place_combo.append("", _("alle Orte (%d)") % len(self.records))
+        self.place_combo.append("", _("all places (%d)") % len(self.records))
         entries = []
         for handle, count in counts.items():
             if count < 2:
@@ -1723,7 +1731,7 @@ class PatenTool(tool.Tool, ManagedWindow):
             self.net_area.set_size_request(-1, -1)
             self.net_area.queue_draw()
             self._fill_edges()
-            self.net_info.set_text(_("Keine Paten- oder Zeugenschaften zwischen verschiedenen Familien gefunden."))
+            self.net_info.set_text(_("No godparents or witnesses between different families found."))
             return False
         self.net = layout_network(self.db, edges, self.year_cache)
         self.net_labels = {node: net_label(self.db, node) for node in self.net["nodes"]}
@@ -1732,7 +1740,7 @@ class PatenTool(tool.Tool, ManagedWindow):
         self._fill_edges()
         mutual = sum(1 for e in edge_info(edges) if e[3])
         families = sum(1 for n in self.net["nodes"] if not n.startswith("P:"))
-        self.net_info.set_text(_("%d Familien, %d Verbindungen, davon %d gegenseitig.")
+        self.net_info.set_text(_("%d families, %d connections, %d of them mutual.")
                                % (families, len(edge_info(edges)), mutual))
         return False
 

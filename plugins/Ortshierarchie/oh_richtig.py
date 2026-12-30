@@ -28,6 +28,7 @@ gibt es mehrere Möglichkeiten zur Auswahl. Vorab gewählt ist nie etwas.
 import math
 import types
 
+from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gen.lib import PlaceRef
 from gramps.gen.lib import PlaceType as PT
 
@@ -36,7 +37,13 @@ from oh_luecke import (
     IMMER, KURZ, _aussen, _innen, _mache_vorrang, _ohne, _schnitt, bestehen, zeit,
 )  # fmt: skip
 
-GERECHNET = "Nur aus deinen Jahren gerechnet, ohne Quelle."
+try:
+    _trans = glocale.get_addon_translator(__file__)
+except ValueError:
+    _trans = glocale.translation
+_ = _trans.gettext
+
+GERECHNET = _("Only calculated from your years, without a source.")
 
 
 class Eintrag:
@@ -118,7 +125,7 @@ class Richtigstellung:
         self.fragen, self.zusaetze, self.schritte = [], [], []
         self.treffer = kern.gleiche_ab(db, hierarchie, place.handle) if hierarchie else {}
         self.planer = kern.Planer(
-            db, hierarchie or types.SimpleNamespace(herkunft="Prüfung"), self.treffer
+            db, hierarchie or types.SimpleNamespace(herkunft=_("check")), self.treffer
         )
         self.laut_gov = hierarchie.zuordnungen(hierarchie.wurzel) if hierarchie else []
         nach_handle = {t.handle: k for k, t in self.treffer.items() if t.handle}
@@ -139,7 +146,7 @@ class Richtigstellung:
                 self._anfang(eintrag)
 
     def _aktion(self, text, tun):
-        return kern.Aktion(self.handle, self.ort, "Richtigstellung", "", text, False, tun)
+        return kern.Aktion(self.handle, self.ort, _("Correction"), "", text, False, tun)
 
     # --- Überschneidungen
     def _ueberschneidungen(self):
@@ -157,8 +164,10 @@ class Richtigstellung:
                 strittig |= {eins, zwei}
                 self.fragen.append(
                     Frage(
-                        "Wozu gehörte „%s“ in der Zeit %s? Eingetragen sind „%s“ (%s) und "
-                        "„%s“ (%s)."
+                        _(
+                            "What did “%s” belong to in the period %s? Entered are “%s” (%s) "
+                            "and “%s” (%s)."
+                        )
                         % (
                             self.name, zeit(doppelt[0]), eins.name, zeit(eins.zeit),
                             zwei.name, zeit(zwei.zeit),
@@ -194,7 +203,7 @@ class Richtigstellung:
                     von = leben[0]
                     weich.add((eintrag, 0))
                     gruende.append(
-                        "„%s“ gab es laut GOV erst %s."
+                        _("According to GOV “%s” existed only %s.")
                         % (eintrag.name, zeit((von, math.inf)))
                     )
                 passt = math.isinf(bis) if nur_offene else bis == doppelt[0][1]
@@ -202,7 +211,7 @@ class Richtigstellung:
                     bis = leben[1]
                     weich.add((eintrag, 1))
                     gruende.append(
-                        "„%s“ gab es laut GOV nur %s."
+                        _("According to GOV “%s” existed no longer than %s.")
                         % (eintrag.name, zeit((-math.inf, bis)))
                     )
                 teile[eintrag] = (von, bis)
@@ -220,8 +229,8 @@ class Richtigstellung:
             if not all(t for _e, t in aenderungen):
                 return
             text = "\n".join(
-                "%s: %s  (statt %s)"
-                % (e.name, " und ".join(zeit(t) for t in teil), zeit(e.zeit))
+                _("%s: %s  (instead of %s)")
+                % (e.name, _(" and ").join(zeit(t) for t in teil), zeit(e.zeit))
                 for e, teil in aenderungen
             )
             if any(m.text == text for m in ergebnis):
@@ -244,11 +253,11 @@ class Richtigstellung:
         elif a[1] < b[1]:  # die Zeiträume greifen ineinander
             danach = lambda: dazu(  # noqa: E731
                 {frueh: [a], spaet: [(a[1] + 1, b[1])]},
-                "„%s“ beginnt, wenn „%s“ endet." % (spaet.name, frueh.name),
+                _("“%s” begins when “%s” ends.") % (spaet.name, frueh.name),
             )
             davor = lambda: dazu(  # noqa: E731
                 {frueh: [(a[0], b[0] - 1)], spaet: [b]},
-                "„%s“ endet, wenn „%s“ beginnt." % (frueh.name, spaet.name),
+                _("“%s” ends when “%s” begins.") % (frueh.name, spaet.name),
             )
             anfang_weich, ende_weich = (spaet, 0) in weich, (frueh, 1) in weich
             # eine eingetragene Grenze geht vor einer erschlossenen
@@ -260,18 +269,18 @@ class Richtigstellung:
             if math.isinf(a[0]) and b[1] < a[1]:
                 dazu(
                     {frueh: [(b[1] + 1, a[1])], spaet: [b]},
-                    "„%s“ gilt erst nach „%s“." % (frueh.name, spaet.name),
+                    _("“%s” applies only after “%s”.") % (frueh.name, spaet.name),
                 )
             if math.isinf(a[1]) and a[0] < b[0]:
                 dazu(
                     {frueh: [(a[0], b[0] - 1)], spaet: [b]},
-                    "„%s“ gilt nur vor „%s“." % (frueh.name, spaet.name),
+                    _("“%s” applies only before “%s”.") % (frueh.name, spaet.name),
                 )
             rest = _ohne([a], [b])
             if rest:
                 dazu(
                     {frueh: rest, spaet: [b]},
-                    "Die engere Angabe „%s“ geht in ihrer Zeit vor." % spaet.name,
+                    _("The narrower entry “%s” takes precedence in its period.") % spaet.name,
                 )
         genannt = {z for z, _t, _g in self.laut_gov}
         if genannt:
@@ -281,11 +290,14 @@ class Richtigstellung:
         return ergebnis
 
     def _entfernen(self, eintrag):
-        text = "„%s“ (%s) als Oberort entfernen" % (
-            eintrag.name, "ohne Datum" if eintrag.undatiert else zeit(eintrag.zeit),
+        text = _("Remove “%s” (%s) as enclosing place") % (
+            eintrag.name, _("undated") if eintrag.undatiert else zeit(eintrag.zeit),
         )  # fmt: skip
         grund = (
-            "Das GOV nennt ihn nicht als Oberort von „%s“. Der Ort selbst bleibt in Gramps."
+            _(
+                "GOV does not list it as an enclosing place of “%s”. The place itself stays "
+                "in Gramps."
+            )
             % self.name
         )
         return Moeglichkeit(
@@ -296,22 +308,22 @@ class Richtigstellung:
     def _laut_gov(self, place, strittig):
         wurzel = self.hier.wurzel
         typ = self.hier.einordnung.gramps_typ(self.hier.objekte[wurzel])
-        if int(place.get_type()) == PT.UNKNOWN and int(PT(typ)) != PT.UNKNOWN:
-            text = "Ortstyp: %s" % PT(typ)
+        if kern.grund(place.get_type()) == PT.UNKNOWN and int(PT(typ)) != PT.UNKNOWN:
+            text = _("Place type: %s") % PT(typ)
             self.zusaetze.append(
                 Moeglichkeit(
-                    text, "So ordnet das GOV den Ort ein.",
+                    text, _("This is how GOV classifies the place."),
                     self._aktion(text, _setze_typ(typ)), [wurzel],
                 )  # fmt: skip
             )
-        rang = kern.RANG.get(int(place.get_type()))
+        rang = kern.RANG.get(kern.grund(place.get_type()))
         genannte = {z for z, _t, _g in self.laut_gov}
         for eintrag in self.eintraege:
             if eintrag in strittig:
                 continue
             if eintrag.gov not in genannte:
                 oben = kern.ort(self.db, eintrag.handle)
-                rang_oben = kern.RANG.get(int(oben.get_type()))
+                rang_oben = kern.RANG.get(kern.grund(oben.get_type()))
                 if genannte and rang and rang_oben and rang_oben - rang >= 2:
                     self.zusaetze.append(self._entfernen(eintrag))
                 continue
@@ -322,13 +334,13 @@ class Richtigstellung:
                 teile = [t for t in teile if _schnitt([t], [eintrag.zeit])]
                 if len(teile) != 1 or not self._weiter(eintrag.zeit, teile[0]):
                     continue  # gleich oder die eigene Angabe ist genauer
-            alt = "ohne Datum" if eintrag.undatiert else zeit(eintrag.zeit)
-            text = "%s: %s  (statt %s)" % (
-                eintrag.name, " und ".join(zeit(t) for t in teile), alt,
+            alt = _("undated") if eintrag.undatiert else zeit(eintrag.zeit)
+            text = _("%s: %s  (instead of %s)") % (
+                eintrag.name, _(" and ").join(zeit(t) for t in teile), alt,
             )  # fmt: skip
             self.zusaetze.append(
                 Moeglichkeit(
-                    text, "Diese Jahre nennt das GOV.",
+                    text, _("These are the years given by GOV."),
                     self._aktion(text, _ersetze([(eintrag, teile)])), [wurzel],
                 )  # fmt: skip
             )
@@ -355,12 +367,14 @@ class Richtigstellung:
         if not math.isinf(von) or math.isinf(leben[0]) or leben[0] >= bis:
             return
         teil = (leben[0], bis)
-        text = "%s: %s  (statt %s)" % (eintrag.name, zeit(teil), zeit(eintrag.zeit))
+        text = _("%s: %s  (instead of %s)") % (eintrag.name, zeit(teil), zeit(eintrag.zeit))
         self.zusaetze.append(
             Moeglichkeit(
                 text,
-                "„%s“ gab es laut %s erst %s. Ob „%s“ von Anfang an dazugehörte, steht "
-                "dort nicht, bitte prüfen."
+                _(
+                    "“%s” existed according to %s only %s. Whether “%s” belonged to it from "
+                    "the beginning is not stated there, please check."
+                )
                 % (eintrag.name, quelle, zeit((leben[0], math.inf)), self.name),
                 self._aktion(text, _ersetze([(eintrag, [teil])])),
                 [eintrag.gov] if eintrag.gov else (),
@@ -374,34 +388,38 @@ class Richtigstellung:
 
     def _ergaenzen(self, ziel, teil, genannt):
         name = self.hier.objekte[ziel].hauptname()[0]
-        text = "%s: %s  (neu dazu)" % (name, zeit(teil))
+        text = _("%s: %s  (added)") % (name, zeit(teil))
         grund = (
-            "Das GOV nennt diese Zugehörigkeit mit Jahren."
+            _("GOV gives this affiliation with years.")
             if genannt
-            else "Das GOV nennt sie ohne vollständige Jahre. Der Zeitraum stammt daraus, "
-            "wann es beide Gebiete gab."
+            else _(
+                "GOV gives it without complete years. The period is derived from when both "
+                "territories existed."
+            )
         )
         aussen, wurzel = _aussen(teil), self.hier.wurzel
         for beleg in self.hier.belege(wurzel, ziel, *aussen):
-            grund += " Quelle laut GOV: %s." % beleg.titel.rstrip(".")
+            grund += _(" Source according to GOV: %s.") % beleg.titel.rstrip(".")
         tun = _mache_vorrang(
             ziel, teil, self.planer._quellenlinks(wurzel, ziel, *aussen)
         )
         if self.planer.offen(ziel):
             tun = None
             grund += (
-                " Nicht auswählbar: In Gramps gibt es mehrere gleichnamige Orte dazu. "
-                "Bitte zuerst rechts auf „Klären …“ klicken."
+                _(
+                    " Cannot be selected: there are several places of the same name for this "
+                    "in Gramps. Please first click “Clarify …” on the right."
+                )
             )
         elif not self.treffer[ziel].handle:
-            grund += " „%s“ wird neu angelegt." % name
+            grund += _(" “%s” will be created.") % name
         ergebnis = Moeglichkeit(text, grund, self._aktion(text, tun), [wurzel])
         ergebnis.unklar = self.planer.unklar(ziel)
         return ergebnis
 
     def _schritte(self, _place):
         self.schritte.append(
-            "Das GOV nennt für „%s“: %s."
+            _("For “%s” GOV gives: %s.")
             % (
                 self.hier.objekte[self.hier.wurzel].hauptname()[0],
                 "; ".join(
@@ -409,24 +427,24 @@ class Richtigstellung:
                     for z, v, b in self.hier.objekte[self.hier.wurzel].eltern
                     if z in self.hier.objekte
                 )
-                or "keinen Oberort",
+                or _("no enclosing place", "accusative"),
             )
         )
         for eintrag in self.eintraege:
             leben = self._leben(eintrag)
             if leben:
                 self.schritte.append(
-                    "„%s“ gab es laut GOV: %s." % (eintrag.name, zeit(leben))
+                    _("According to GOV “%s” existed: %s.") % (eintrag.name, zeit(leben))
                 )
         fremd = [e.name for e in self.eintraege if not e.gov]
         if fremd:
             self.schritte.append(
-                "Im GOV nicht unter den Oberorten gefunden: %s." % ", ".join(fremd)
+                _("Not found among the enclosing places in GOV: %s.") % ", ".join(fremd)
             )
 
     @staticmethod
     def _gov_zeit(_ziel, von, bis):
-        return "ohne Jahre" if (von, bis) == (None, None) else zeit(_innen(von, bis))
+        return _("without years") if (von, bis) == (None, None) else zeit(_innen(von, bis))
 
     # --- Übernehmen
     def gewaehlt(self):
