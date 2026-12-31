@@ -59,7 +59,7 @@
   "i": "ortshierarchie",
   "t": 2,
   "d": "Builds the historically correct hierarchy of a place from GOV, Wikipedia and Ariadne, checks existing hierarchies and finds duplicate places. Existing data is not overwritten.",
-  "v": "1.36.0",
+  "v": "1.38.0",
   "g": "5.2",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",

@@ -152,7 +152,8 @@ def ortsfeld(klasse):
         try:
             from gi.repository import Gtk
 
-            reihe = feld.share.get_parent()
+            # nicht 'share': Im Ereignis einer Person liegt dieser Knopf außerhalb der Zeile
+            reihe = feld.label_event_box.get_parent()
             if feld.db.readonly or not isinstance(reihe, Gtk.Box):
                 return
             knopf = Gtk.Button(label=_("Search place …"))

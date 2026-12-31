@@ -361,7 +361,8 @@ class Plan:
             self.legende.set_text("")
         else:
             knoten, kanten = ansicht.vorschlaege(
-                db, self.hierarchie, self.treffer, self.aktionen, self.planer.frueher
+                db, self.hierarchie, self.treffer, self.aktionen, self.planer.frueher,
+                self.planer.gedeckt,
             )
             self.bild.setze(knoten, kanten, self.hierarchie.wurzel)
         self._wachsen = True
@@ -1039,10 +1040,10 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             self._auswahl_wartet = True
             GLib.idle_add(self._folge_auswahl)
 
-    def unfertig(self):
+    def unfertig(self, ausser=None):
         """Gibt es hier Vorschläge, die beim Wechseln verloren gingen?"""
         return (
-            any(a.an for p in self.plaene for a in p.aktionen)
+            any(a.an for p in self.plaene if p is not ausser for a in p.aktionen)
             or bool(self.abschnitte) and self.wiki_plan.hierarchie is None
         )
 
@@ -1079,9 +1080,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             if wikipedia:
                 self.suche_ort(handle, 1)
 
-    def _verlassen(self):
+    def _verlassen(self, ausser=None):
         """Angehaktes ginge beim Wechseln verloren: vorher fragen"""
-        return not self.unfertig() or bool(
+        return not self.unfertig(ausser) or bool(
             QuestionDialog2(
                 _("Show another place?"),
                 _(
@@ -1825,6 +1826,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         self._untersuche()
         for plan in self.plaene:
             plan.auffrischen()
+        self.textreiter.auffrischen()
         self._namen_zeigen()
         self.landkarte.auffrischen(self.inhalt.get_current_page() == REITER_KARTE)
         self._folge_auswahl()

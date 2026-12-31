@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.36.0)
+Ortshierarchie (Version 1.38.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch, in anderen
@@ -46,6 +46,10 @@ Aus GOV aufbauen
   und gespeicherte GOV-Dateien einlesen.
   Für jede Zeit steht dort ein Oberort. Einträge mit Jahreszahl gehen denen ohne
   Datum vor; diese heißen "Zeit unbekannt", weil das GOV keine Jahre nennt.
+  Alternative Namen mit Datum zählen mit: Hat der Oberort in Gramps etwa "Kgr. Preußen"
+  1701 bis 1918 und "Freistaat Preußen" ab 1918, dann bleibt dein Zeitraum stehen, wenn er
+  zu diesen Namen passt. Vorgeschlagen wird höchstens, ihn zu verlängern. Nennt das GOV für
+  einen vorhandenen Namen einen anderen Zeitraum, kannst du auch den anpassen.
   "Alle GOV-Verbindungen zeigen" blendet auch die übrigen Verbindungen aus dem
   GOV-Diagramm ein. Sie sind nie vorab angehakt.
   Nennt das GOV eine Quelle, erscheint sie, wenn du auf die Jahreszahl zeigst. Beim
@@ -153,13 +157,16 @@ Aus Textdatei
     Musterdorf;Dorf;Musterbezirk > Musterland;1850;1938;48,8;16,0;;Ortschronik, Seite 12
   Nötig ist nur der Ort. Leere Angaben bleiben offen, geraten wird nichts. Zeilen, die nicht
   zu lesen sind (etwa "um 1850"), bleiben weg und stehen unter "Hinweise zur Datei".
-  1. "Textdatei wählen ...". Steht der gewählte Ort in der Datei, wird er gleich verglichen,
-     sonst wählst du ihn aus einer Liste. Sie sagt auch, was es in Gramps schon gibt.
-  2. Die beiden Flussdiagramme zeigen oben Gramps und unten die Datei. Nichts wird entfernt,
-     und ein Datum, das schon in Gramps steht, ist nie vorab angehakt.
-  3. "Angehaktes übernehmen", dann "Nächster Ort". Fehlt ein Ort in Gramps, zeigt ein Fenster
-     ihn mit seinen Oberorten, "Ort anlegen" trägt ihn ein.
-  Bei gleichnamigen Orten fragt das Plugin nach. Oder du schreibst die Art oder die Kennung aus
+  1. "Textdatei wählen ..." zeigt alle Orte der Datei in einem Flussdiagramm: was wozu gehört,
+     in welchem Zeitraum und was es in Gramps schon gibt. Bei großen Dateien wählst du
+     bei "Zeigen" einen Teil, etwa einen Bezirk mit allem, was dazugehört.
+  2. Ein Klick auf einen Ort vergleicht ihn: oben Gramps, unten die Datei. Nichts wird
+     entfernt, und ein Datum, das schon in Gramps steht, ist nie vorab angehakt.
+     "Angehaktes übernehmen" trägt ein. "Alle Orte anzeigen" führt zurück zum Ganzen.
+  3. "Nächster Ort" und "Voriger Ort" blättern durch die Datei, auch ohne etwas einzutragen.
+     Fehlt ein Ort in Gramps, siehst du ihn mit seinen Oberorten. Angelegt wird er nur,
+     wenn du auf "Diesen Ort anlegen ..." klickst.
+  Bei gleichnamigen Orten klickst du auf "Welcher Ort ist es ...". Oder du schreibst die Art oder die Kennung aus
   Gramps dazu: "Znaim (Bezirk)", "Znaim [P0012]". Die Quelle kommt als Notiz an den Ort, eine
   Internetadresse als Link.
   "Dorf > Bezirk > Land" mit 1850 und 1938 sagt über Bezirk und Land nur, dass es in dieser Zeit

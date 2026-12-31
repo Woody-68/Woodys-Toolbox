@@ -1,4 +1,4 @@
-Place Hierarchy (version 1.36.0)
+Place Hierarchy (version 1.38.0)
 ================================
 Tool for Gramps 5.2, 6.0 and 6.1. You find it under Tools > Woodys Toolbox > Place Hierarchy.
 The interface is in English, or in German if Gramps runs in German.
@@ -26,7 +26,8 @@ THE TWO FLOWCHARTS
 BUILD FROM GOV
   "Search GOV" finds the place in the Genealogical Gazetteer (gov.genealogy.net). Right-click the
   button to choose political or church administration. If GOV names a source, its link is recorded
-  at the place.
+  at the place. Alternative names with dates count as well: if your period fits the dated names of
+  the enclosing place, it is kept and at most an extension is suggested.
 
 FROM WIKIPEDIA AND WEBSITES
   Searches the German Wikipedia and GenWiki, evaluates the articles you check and shows the
@@ -47,8 +48,11 @@ FROM TEXT FILE
     Example village;Village;Example district > Example country;1850;1938;48.8;16.0;;Chronicle
   Only the place is required. Nothing is guessed: lines that cannot be read, such as "about 1850",
   are left out and listed under "Notes on the file". Existing entries are never removed, and a
-  date you already have is never checked in advance. If a place is missing in Gramps, a window
-  offers to create it. For places with the same name add the type or the Gramps ID:
+  date you already have is never checked in advance.
+  First a flowchart shows all places of the file, what they belong to and what is already in
+  Gramps. Click a place to compare it, or go through the file with "Next place" and "Previous
+  place". A place that is missing in Gramps is only created if you click "Create this place ...".
+  For places with the same name add the type or the Gramps ID:
   "Znaim (District)" or "Znaim [P0012]".
 
 BEFORE 1806

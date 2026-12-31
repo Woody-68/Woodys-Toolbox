@@ -139,6 +139,7 @@ def _arten():
     return ergebnis
 
 
+NEU = "neu"  # vom Benutzer bestätigt: diesen Ort gibt es in Gramps noch nicht
 ARTEN = _arten()  # so, wie Gramps die Arten nennt
 DEUTSCH = {kern.norm(name): nummer for name, nummer in kern.STANDARD.items()}
 
@@ -519,6 +520,75 @@ class TextHierarchie(kern.GovHierarchie):
         zeilen = sorted(set(self.objekte[kennung].zeilen))
         text = ", ".join(str(z) for z in zeilen[:8]) + (" …" if len(zeilen) > 8 else "")
         return _("Text file, line %s") % text
+
+
+def zuordnung(db, datei, nach_name, gewaehlt):
+    """Kennung der Datei -> [Handles in Gramps]; was der Benutzer bestätigt hat, gilt."""
+    ergebnis = {}
+    for kennung, ort in datei.orte.items():
+        wahl = gewaehlt.get(kennung)
+        if wahl == NEU:
+            ergebnis[kennung] = []
+        elif wahl and kern.ort(db, wahl):
+            ergebnis[kennung] = [wahl]
+        else:
+            ergebnis[kennung] = kandidaten(db, ort, nach_name)
+    return ergebnis
+
+
+def ausschnitt(datei, wurzel, grenze):
+    """
+    Zusammengehörige Orte: 'wurzel' mit allem, was dazugehört, None: die ganze Datei.
+    Höchstens 'grenze' Orte, dazu alle ihre Oberorte. Liefert (Kennungen, Zahl aller).
+    """
+    if wurzel is None:
+        alle = list(datei.orte)
+    else:
+        kinder = unterorte(datei)
+        alle, gesehen = [wurzel], {wurzel}
+        for kennung in alle:  # wächst beim Durchlaufen
+            for kind in kinder.get(kennung, ()):
+                if kind not in gesehen:
+                    gesehen.add(kind)
+                    alle.append(kind)
+    return mit_oberorten(datei, alle[:grenze]), len(alle)
+
+
+def mit_oberorten(datei, kennungen):
+    offen = list(kennungen)
+    gesehen = set(offen)
+    for kennung in offen:  # wächst beim Durchlaufen
+        for ziel, _von, _bis in datei.orte[kennung].eltern:
+            if ziel not in gesehen:
+                gesehen.add(ziel)
+                offen.append(ziel)
+    return offen
+
+
+def unterorte(datei):
+    kinder = {}
+    for kennung, ort in datei.orte.items():
+        for ziel in dict.fromkeys(e[0] for e in ort.eltern):
+            kinder.setdefault(ziel, []).append(kennung)
+    return kinder
+
+
+def stand_der_kante(db, unten, oben, zeit, nur_belegt):
+    """Steht die Zugehörigkeit schon in Gramps? vorhanden, aendern (anderer Zeitraum), neu"""
+    refs = [r for r in kern.ort(db, unten).get_placeref_list() if r.ref == oben]
+    if not refs:
+        return "neu"
+    for ref in refs:
+        ist = kern.wirksam(ref.get_date_object())
+        if ist is False:
+            continue
+        if all(
+            a == b or None not in (a, b) and abs(a - b) <= kern.JAHR for a, b in zip(ist, zeit)
+        ) or ((nur_belegt or zeit == (None, None)) and kern.umfasst(ist, zeit)):
+            return "vorhanden"
+        if zeit == (None, None):  # die Datei nennt keinen Zeitraum, Gramps weiß mehr
+            return "vorhanden"
+    return "aendern"
 
 
 def in_gramps(db):

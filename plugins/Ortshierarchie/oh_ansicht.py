@@ -198,10 +198,11 @@ def angaben(schluessel, treffer, aktionen):
 UNBEKANNT = _("Time unknown")
 
 
-def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
+def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None, gedeckt=None):
     """
     Die Hierarchie der Quelle samt dem, was sich übernehmen lässt. 'frueher': Einträge
-    aus der Zeit, zu der die Quelle nichts sagt {Schlüssel: [PlaceRef]}.
+    aus der Zeit, zu der die Quelle nichts sagt {Schlüssel: [PlaceRef]}. 'gedeckt':
+    Zeiträume der Quelle, die eine eigene Angabe schon einschließt {Kante: [Datum]}.
     """
     neu = entstehende(hierarchie, treffer, aktionen)
     knoten, linien = {}, {}
@@ -233,6 +234,16 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
             elif stand.guete == kern.PRUEFEN:
                 art, text = "pruefen", _("please check: ") + kern.bezeichnung(place)
             zeilen.append(text)
+            weiterer = next(
+                (n for n in place.get_alternative_names()
+                 if kern.norm(n.get_value()) == kern.norm(obj.hauptname()[0])), None,
+            )  # fmt: skip
+            if not gleich and weiterer:
+                zeit = weiterer.get_date_object()
+                zeilen.append(
+                    _("additional name there")
+                    + ("" if zeit.is_empty() else ": " + kern.kurz_datum(zeit))
+                )
             extra = angaben(schluessel, treffer, aktionen)
             if extra:
                 zeilen.append(
@@ -263,6 +274,14 @@ def vorschlaege(db, hierarchie, treffer, aktionen, frueher=None):
                     text, (von, bis), ART[aktion.art],
                     aktion.an if aktion.tun else None, aktion,
                     "\n".join(t for t in (aktion.art, aktion.hinweis) if t),
+                )  # fmt: skip
+            elif (schluessel, ziel, von, bis) in (gedeckt or {}):
+                eigen = ", ".join(
+                    kern.kurz_datum(d) for d in gedeckt[(schluessel, ziel, von, bis)]
+                )
+                zeile = Zeile(
+                    "%s\n%s %s" % (text, _("in Gramps:"), eigen), (von, bis),
+                    hinweis=_("Your entry in Gramps already includes this period."),
                 )  # fmt: skip
             elif treffer[schluessel].handle:
                 zeile = Zeile(text, (von, bis), hinweis=_("Already in Gramps"))

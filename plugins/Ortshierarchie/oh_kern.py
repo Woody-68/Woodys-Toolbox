@@ -209,6 +209,45 @@ def umfasst(gross, klein):
     )
 
 
+def namenszeit(place):
+    """
+    Zeiträume, in denen der Ort laut seinen datierten Namen bestand, zusammengefasst:
+    „Kgr. Preußen“ 1701–1918 und „Freistaat Preußen“ 1918–1933 ergeben 1701–1933.
+    """
+    zeiten = [
+        wirksam(n.get_date_object())
+        for n in place.get_all_names()
+        if n.get_value() and not n.get_date_object().is_empty()
+    ]
+    ergebnis = []
+    for von, bis in sorted(
+        (z for z in zeiten if z), key=lambda z: -math.inf if z[0] is None else z[0]
+    ):
+        # eine Lücke bis zu einem Jahr kommt nur vom Runden der Grenzjahre
+        if ergebnis and (
+            ergebnis[-1][1] is None or von is None or von <= ergebnis[-1][1] + JAHR + 1
+        ):
+            letzte = ergebnis[-1]
+            letzte[1] = None if None in (letzte[1], bis) else max(letzte[1], bis)
+        else:
+            ergebnis.append([von, bis])
+    return [tuple(z) for z in ergebnis]
+
+
+def huelle(eins, zwei):
+    """Kleinster Zeitraum, der beide umfasst"""
+    von = None if None in (eins[0], zwei[0]) else min(eins[0], zwei[0])
+    bis = None if None in (eins[1], zwei[1]) else max(eins[1], zwei[1])
+    return von, bis
+
+
+def erweitert(eigen, quelle):
+    """Eigener Zeitraum, um die Angabe der Quelle verlängert; Offenes dort sagt nichts."""
+    von = eigen[0] if None in (eigen[0], quelle[0]) else min(eigen[0], quelle[0])
+    bis = eigen[1] if None in (eigen[1], quelle[1]) else max(eigen[1], quelle[1])
+    return von, bis
+
+
 def zeit_text(datum):
     return date_displayer.display(datum) if not datum.is_empty() else _("undated")
 
@@ -1601,6 +1640,7 @@ class Planer:
         self.neu_angelegt = {}
         self.notizen = set()  # in diesem Schritt angelegt
         self.frueher = {}  # {Kennung: [PlaceRef]}, siehe aus_frueher_zeit
+        self.gedeckt = {}  # {Kante: [Datum in Gramps]}, die eigene Angabe schließt sie ein
         self.trans = None
 
     def _quellenlinks(self, gov_id, ziel, von, bis):
@@ -1645,7 +1685,7 @@ class Planer:
         return next((k for k in oben if k is not None), None)
 
     def aktionen(self):
-        ergebnis, self.frueher = [], {}
+        ergebnis, self.frueher, self.gedeckt = [], {}, {}
         for gov_id in self.hier.leisten:
             treffer = self.treffer[gov_id]
             if treffer.handle:
@@ -1704,6 +1744,12 @@ class Planer:
                     r.ref == handle and umfasst(wirksam(r.get_date_object()), (von, bis))
                     for r in refs
                 ):
+                    continue
+            if self.hier.vollstaendig and handle:
+                fertig, aktion = self._eigener_eintrag(gov_id, place, refs, frei, (ziel, von, bis))
+                if aktion:
+                    ergebnis.append(aktion)
+                if fertig:
                     continue
             index = next(
                 (
@@ -1809,6 +1855,99 @@ class Planer:
             )
         return ergebnis
 
+    def _eigener_eintrag(self, gov_id, place, refs, frei, eintrag):
+        """
+        Der Oberort steht mit eigenem Zeitraum schon da. Decken seine datierten Namen diesen
+        Zeitraum, bleibt er stehen und wird höchstens verlängert. Sonst zählt nur, dass
+        derselbe Oberort nie ein zweites Mal für dieselbe Zeit dazukommt.
+        Liefert (erledigt, Aktion oder None).
+        """
+        ziel, von, bis = eintrag
+        handle = self.treffer[ziel].handle
+        eigene = [
+            (i, r, wirksam(r.get_date_object()))
+            for i, r in enumerate(refs)
+            if r.ref == handle and not r.get_date_object().is_empty()
+        ]
+        eigene = [e for e in eigene if e[2]]
+        belegt = namenszeit(ort(self.db, handle))
+        passend = sorted(
+            (e for e in eigene
+             if ueberlappung(e[2], (von, bis)) and any(
+                 umfasst(n, e[2])
+                 or ueberlappung(n, (von, bis)) and umfasst(huelle(n, (von, bis)), e[2])
+                 for n in belegt)),
+            key=lambda e: -math.inf if e[2][0] is None else e[2][0],
+        )  # fmt: skip
+        if passend:  # etwa 1701–1918 und 1918–1947: Die Quelle fasst beides zusammen
+            for index, _ref, _zeit in passend:
+                if index in frei:
+                    frei.remove(index)
+            stelle = 0
+            ende = passend[-1][2][1]
+            if None not in (ende, bis) and bis - ende > JAHR:
+                stelle = -1  # am Ende verlängern
+            index, ref, zeit = passend[stelle]
+            neu = erweitert(zeit, (von, bis))
+            if len(passend) > 1:
+                neu = (zeit[0], neu[1]) if stelle else (neu[0], zeit[1])
+            alt = Date(ref.get_date_object())
+            andere = [z for i, _r, z in eigene if i != index]
+            if all(
+                n == z or None not in (n, z) and abs(n - z) <= JAHR for n, z in zip(neu, zeit)
+            ) or any(ueberlappung(neu, z) > ueberlappung(zeit, z) for z in andere):
+                self.gedeckt[(gov_id, *eintrag)] = [Date(e[1].get_date_object()) for e in passend]
+                return True, None
+            datum = als_datum(*neu)
+            return True, Aktion(
+                place.handle, bezeichnung(place), _("Change period"), zeit_text(alt),
+                "%s, %s" % (self._zielname(ziel), zeit_text(datum)), False,
+                self._mache_zeitraum(
+                    handle, alt, datum, self._quellenlinks(gov_id, ziel, von, bis)
+                ),
+                _("Your date fits the names of the enclosing place. It would only be extended."),
+                (gov_id, *eintrag),
+            )  # fmt: skip
+        for index, ref, zeit in eigene:
+            if index not in frei and umfasst(zeit, (von, bis)):
+                self.gedeckt[(gov_id, *eintrag)] = [Date(ref.get_date_object())]
+                return True, None
+        return False, None
+
+    def _namen_anpassen(self, obj, place):
+        """Namen, die schon am Ort stehen: nur ihr Zeitraum lässt sich anpassen"""
+        ergebnis = []
+        for wert in dict.fromkeys(norm(n[0]) for n in sprachen.erlaubte(obj.namen)):
+            quelle = [n for n in obj.namen if norm(n[0]) == wert]
+            eigene = [
+                n for n in place.get_all_names()
+                if wert in (norm(n.get_value()), norm(namen.voll(n.get_value())))
+            ]  # fmt: skip
+            if len(quelle) != 1 or len(eigene) != 1 or tuple(quelle[0][2:4]) == (None, None):
+                continue
+            name, zeit = eigene[0], tuple(quelle[0][2:4])
+            alt = Date(name.get_date_object())
+            ist = wirksam(alt)
+            if ist is False or not alt.is_empty() and all(
+                q is None or e is not None and abs(e - q) <= JAHR for e, q in zip(ist, zeit)
+            ):
+                continue
+            if not alt.is_empty():  # was die Quelle offen lässt, bleibt
+                zeit = tuple(e if q is None else q for e, q in zip(ist, zeit))
+                if None not in zeit and zeit[0] > zeit[1]:
+                    continue
+            datum = als_datum(*zeit)
+            ergebnis.append(
+                Aktion(
+                    place.handle, bezeichnung(place), _("Period of the name"),
+                    "%s, %s" % (name.get_value(), zeit_text(alt)),
+                    "%s, %s" % (name.get_value(), zeit_text(datum)), False,
+                    self._mache_namenszeit(name.get_value(), alt, datum),
+                    "" if alt.is_empty() else _("You already have a date here."),
+                )  # fmt: skip
+            )
+        return ergebnis
+
     def _angaben(self, gov_id, place, sicher):
         ergebnis = []
         text = bezeichnung(place)
@@ -1846,6 +1985,7 @@ class Planer:
                     ),
                 )  # fmt: skip
             )
+        ergebnis += self._namen_anpassen(obj, place)
         vorhanden = ortsnamen(place)
         for eintrag in sprachen.erlaubte(obj.namen):
             if norm(eintrag[0]) not in vorhanden:
@@ -1904,6 +2044,17 @@ class Planer:
                 if ref.ref == handle and ref.get_date_object().is_equal(alt):
                     ref.set_date_object(Date(neu))
                     _links_dazu(place, links, planer)
+                    return True
+            return False
+
+        return tun
+
+    @staticmethod
+    def _mache_namenszeit(wert, alt, neu):
+        def tun(place, _planer):
+            for name in place.get_all_names():
+                if name.get_value() == wert and name.get_date_object().is_equal(alt):
+                    name.set_date_object(Date(neu))
                     return True
             return False
 
