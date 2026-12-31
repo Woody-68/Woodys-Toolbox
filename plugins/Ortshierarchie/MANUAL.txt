@@ -1,4 +1,4 @@
-Place Hierarchy (version 1.39.0)
+Place Hierarchy (version 1.39.1)
 ================================
 Tool for Gramps 5.2, 6.0 and 6.1. You find it under Tools > Woodys Toolbox > Place Hierarchy.
 The interface is in English, or in German if Gramps runs in German.
@@ -46,7 +46,11 @@ FROM TEXT FILE
   or in Excel (save as CSV, or copy the cells and click "Use copied text").
   "How the file should look ..." explains the columns and saves a sample file:
     Place;Type;Belongs to;From;Until;Latitude;Longitude;Additional name;Source
-    Example village;Village;Example district > Example country;1850;1938;48.8;16.0;;Chronicle
+    Example village;Village;Example district;1850;30.9.1938;48.8;16.0;;Chronicle
+    Example village;;New district;1.10.1938;8.5.1945;;;;
+    Example district;District;Example province;1850;;;;;
+  It is best to name only the next higher place and to give that place its own line. The short form
+  "Example district > Example province" works too. "Until 1938" means the whole year.
   Only the place is required. Nothing is guessed: lines that cannot be read, such as "about 1850",
   are left out and listed under "Notes on the file". Existing entries are never removed, and a
   date you already have is never checked in advance.

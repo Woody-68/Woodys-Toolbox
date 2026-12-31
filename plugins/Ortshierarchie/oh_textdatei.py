@@ -71,12 +71,20 @@ ENDE = "ende"
 MUSTER = _(
     "# One line per statement. Columns are separated by semicolons.\n"
     "# Empty cells are allowed. Lines beginning with # are ignored.\n"
+    "# Belongs to: the next higher place. It gets its own line further down.\n"
+    "# Two places with the same name: add the type, for example Example village (Town).\n"
     "Place;Type;Belongs to;From;Until;Latitude;Longitude;Additional name;Source\n"
-    "Example village;Village;Example district > Example country;1850;1938;48.8;16.0;;Chronicle, page 12\n"
+    "Example village;Village;Example district;1850;30.9.1938;48.8;16.0;;Chronicle, page 12\n"
     "Example village;;New district;1.10.1938;8.5.1945;;;;\n"
+    "Example village;;Example district;9.5.1945;;;;;\n"
     "Example village;;;1349;1400;;;Exampledorf;Charter of 1349\n"
-    "Example district;District;;;;;;;\n"
-    "Example country;Country;Example empire;;1918;;;;\n"
+    "Example district;District;Example province;1850;;;;;\n"
+    "New district;District;New empire;1.10.1938;8.5.1945;;;;\n"
+    "Example province;Province;Example empire;;27.10.1918;;;;\n"
+    "Example province;;Successor state;28.10.1918;;;;;\n"
+    "Example empire;Country;;;;;;;\n"
+    "Successor state;Country;;;;;;;\n"
+    "New empire;Country;;;;;;;\n"
 )
 
 

@@ -51,7 +51,7 @@ register(
         "checks existing hierarchies and finds duplicate places. "
         "Existing data is not overwritten."
     ),
-    version="1.39.0",
+    version="1.39.1",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="ortshierarchie.py",
@@ -70,7 +70,7 @@ register(
     id="ortshierarchie_menue",
     name=_("Place Hierarchy (context menu)"),
     description=_("Starts Place Hierarchy with a right-click on a place."),
-    version="1.39.0",
+    version="1.39.1",
     gramps_target_version=_oh_ziel,
     status=STABLE,
     fname="oh_menue.py",

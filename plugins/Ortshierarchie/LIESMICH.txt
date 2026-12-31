@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.39.0)
+Ortshierarchie (Version 1.39.1)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch, in anderen
@@ -154,7 +154,12 @@ Aus Textdatei
   Editor oder in Excel (als CSV speichern oder Zellen kopieren und "Kopierten Text nehmen").
   "So muss die Datei aussehen ..." erklärt die Spalten und speichert eine Musterdatei:
     Ort;Art;Gehört zu;Von;Bis;Breite;Länge;Weiterer Name;Quelle
-    Musterdorf;Dorf;Musterbezirk > Musterland;1850;1938;48,8;16,0;;Ortschronik, Seite 12
+    Musterdorf;Dorf;Musterbezirk;1850;30.9.1938;48,8;16,0;;Ortschronik, Seite 12
+    Musterdorf;;Neuer Kreis;1.10.1938;8.5.1945;;;;
+    Musterbezirk;Bezirk;Musterprovinz;1850;;;;;
+  Am besten steht bei "Gehört zu" nur der nächsthöhere Ort, und der bekommt seine eigene Zeile.
+  Die Kurzform "Musterbezirk > Musterprovinz" geht auch. "Bis 1938" meint das ganze Jahr, bei
+  einem Wechsel mitten im Jahr schreibst du den Tag. Ein Staat ohne Oberort braucht keine Jahre.
   Nötig ist nur der Ort. Leere Angaben bleiben offen, geraten wird nichts. Zeilen, die nicht
   zu lesen sind (etwa "um 1850"), bleiben weg und stehen unter "Hinweise zur Datei".
   1. "Textdatei wählen ..." zeigt alle Orte der Datei in einem Flussdiagramm: was wozu gehört,

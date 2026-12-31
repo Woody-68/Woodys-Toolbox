@@ -59,7 +59,7 @@
   "i": "ortshierarchie",
   "t": 2,
   "d": "Baut zu einem Ort die zeitlich richtige Hierarchie aus GOV, Wikipedia und Ariadne auf, prüft vorhandene Hierarchien und findet doppelte Orte. Vorhandene Daten werden nicht überschrieben.",
-  "v": "1.39.0",
+  "v": "1.39.1",
   "g": "5.2",
   "s": 3,
   "z": "Ortshierarchie.addon.tgz",
