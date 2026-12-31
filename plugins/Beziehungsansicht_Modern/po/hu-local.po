@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Megjelenítés újra itt"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Szülők hozzáadása"
+msgid "Start person"
+msgstr "Kiinduló személy"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "A köztes személyek megjelenítése"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Kiinduló személy – a fonal ide vezet vissza."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Kezdés innen"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "A megjelenített személy legyen az új kiinduló személy"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Vissza a kiinduló személyhez"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "A kiinduló személyhez vezető fonal megjelenítése vagy elrejtése, szín kiválasztása"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Fonal"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Fonal megjelenítése"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Szín"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "A fonal színe"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Eredeti piros"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "ismeretlen"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Kattintás: középre · dupla kattintás: személy szerkesztése"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Szülők hozzáadása"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Dupla kattintás: család szerkesztése"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Kattintás: középre · dupla kattintás: szerkesztés"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Kattintás: középre · dupla kattintás: személy szerkesztése"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

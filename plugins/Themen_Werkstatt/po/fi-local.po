@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Valikkopalkki"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Laske vaaleista väreistä"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Kulmien pyöristys"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Luo ja ota teema käyttöön"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "Tumma versio lasketaan väreistä automaattisesti."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Napsauta esikatselukuvaa muuttaaksesi vaalean tai tumman teeman värejä. Tummat värit lasketaan vaaleista, kunnes muutat niitä itse."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Vaalea"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Tumma"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Muuta tumman teeman värejä"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Muuta vaalean teeman värejä"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Tumman teeman värit"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Vaalean teeman värit"
 
 #: themen_werkstatt.py
 #, python-format

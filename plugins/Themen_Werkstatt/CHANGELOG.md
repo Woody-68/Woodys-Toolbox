@@ -1,5 +1,10 @@
 # Changes
 
+## 1.9.0 (2026-12-31)
+
+* Own theme: the colors of the dark theme can now be changed too. Click the light or the dark preview to choose which one you edit.
+* Fixed: rows in lists were cut off after changing the theme.
+
 ## 1.8.0 (2026-12-30)
 
 * The program now uses English as its base language, like other Gramps add-ons. German and the other languages are translations.

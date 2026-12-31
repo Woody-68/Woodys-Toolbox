@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Valmyndastika"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Reikna út frá ljósu litunum"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Rúnun horna"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Búa til og virkja þema"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "Dökka útgáfan er reiknuð sjálfkrafa út frá litunum."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Smelltu á forskoðun til að breyta litum ljósa eða dökka þemans. Dökku litirnir eru reiknaðir út frá þeim ljósu þar til þú breytir þeim."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Ljóst"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Dökkt"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Breyta litum dökka þemans"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Breyta litum ljósa þemans"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Litir dökka þemans"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Litir ljósa þemans"
 
 #: themen_werkstatt.py
 #, python-format

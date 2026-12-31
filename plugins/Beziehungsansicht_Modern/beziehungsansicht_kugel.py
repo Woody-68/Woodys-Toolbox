@@ -392,6 +392,8 @@ class KugelNetz(Gtk.DrawingArea):
         self.rot = _identity()
         self.anim = None
         self.hover = None
+        self.thread = set()        # Faden zur Ausgangsperson: Paare benachbarter Personen (setzt die Ansicht)
+        self.thread_rgb = (0.898, 0.282, 0.302)
         self.drag = None
         self._click_timer = None
         self._tick = None
@@ -421,6 +423,9 @@ class KugelNetz(Gtk.DrawingArea):
         # Schrift oder Thema geändert: gespeicherte Textlayouts verwerfen
         self.connect("style-updated", lambda *_a: self.__dict__.pop("_layouts", None))
         self._laid_out_for = None
+
+    def set_thread_color(self, spec):
+        self.thread_rgb = _rgba(spec)[:3]
 
     # ------------------------------------------------------------ Zustand
     _STATE = ("focus", "nodes", "edges", "skipped", "info", "depth", "zoom", "rot",
@@ -690,15 +695,18 @@ class KugelNetz(Gtk.DrawingArea):
             f = (z + 1.0) / 2.0
             strong = self.hover in (a, b)
             alpha = (0.08 + 0.55 * f ** 2) * (1.6 if strong else 1.0)
-            if kind == "spouse":
+            marked = frozenset((a, b)) in self.thread
+            if marked:
+                col, alpha = self.thread_rgb, 0.35 + 0.65 * f
+            elif kind == "spouse":
                 col = (0.78, 0.27, 0.48)
             elif kind == "link":
                 col = (0.69, 0.54, 0.24)
             else:
                 col = fg
             cr.set_source_rgba(col[0], col[1], col[2], min(1.0, alpha))
-            cr.set_line_width((0.6 + 1.6 * f) * (1.6 if strong else 1.0))
-            if kind == "link":
+            cr.set_line_width((0.6 + 1.6 * f) * (1.6 if strong or marked else 1.0))
+            if kind == "link" and not marked:
                 cr.set_dash([4.0, 3.0])
             else:
                 cr.set_dash([])
@@ -847,6 +855,8 @@ class KugelNetz(Gtk.DrawingArea):
         light = 0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2] > 0.5
         strong = (0.04, 0.04, 0.06) if light else (0.98, 0.98, 0.99)
         ink = tuple(fg[i] + (strong[i] - fg[i]) * front for i in range(3))
+        # Etikett: Name in dessen Farbe
+        name_ink = _rgba(info["ink"])[:3] if info.get("ink") else None
 
         if f < 0.32:
             # ganz hinten: nur ein unscharfer Punkt mit blassem Namen
@@ -856,7 +866,7 @@ class KugelNetz(Gtk.DrawingArea):
                 cr.arc(x + dx, y + dy, r, 0, 2 * math.pi)
                 cr.fill()
             if f > 0.18 and not self._fast:
-                self._text(cr, info.get("name", ""), x - 60, y + r + 1, 7.0, False, fg,
+                self._text(cr, info.get("name", ""), x - 60, y + r + 1, 7.0, False, name_ink or fg,
                            alpha * 0.8, 120, center=True, blur=blur)
             return
 
@@ -872,6 +882,9 @@ class KugelNetz(Gtk.DrawingArea):
         if focus or hover:
             cr.set_source_rgba(accent[0], accent[1], accent[2], min(1.0, alpha * 1.1))
             cr.set_line_width(2.4 if focus else 1.8)
+        elif any(handle in pair for pair in self.thread):
+            cr.set_source_rgba(*self.thread_rgb, alpha)
+            cr.set_line_width(2.0)
         else:
             cr.set_source_rgba(fg[0], fg[1], fg[2], 0.22 * alpha)
             cr.set_line_width(1.0)
@@ -918,7 +931,7 @@ class KugelNetz(Gtk.DrawingArea):
         if ", " in name:
             name = name.replace(", ", ",\n", 1)
         name_size = size * 0.86
-        name_h = self._text(cr, name, text_x, y0 + h * 0.08, name_size, True, ink,
+        name_h = self._text(cr, name, text_x, y0 + h * 0.08, name_size, True, name_ink or ink,
                             min(1.0, alpha * (1.0 + 0.1 * front)), text_w, blur=blur, lines=2)
         if f > 0.45:
             self._text(cr, info.get("dates", ""), text_x, y0 + h * 0.08 + (name_h or name_size * 2.6),

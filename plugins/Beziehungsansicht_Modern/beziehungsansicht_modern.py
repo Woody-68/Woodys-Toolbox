@@ -44,6 +44,8 @@ import html
 import logging
 import math
 import os
+import re
+import weakref
 
 from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, Pango
 
@@ -72,6 +74,7 @@ def N_(text):
 from beziehungsansicht_kugel import KugelNetz  # noqa: E402
 from beziehungsansicht_buehne import Buehne, fills_screen, key_action, monitor_geometry  # noqa: E402
 from beziehungsansicht_info import info_knopf  # noqa: E402
+from beziehungsansicht_faden import Faden  # noqa: E402
 
 _LOG = logging.getLogger(".beziehungsansicht_modern")
 
@@ -254,6 +257,8 @@ _MALE = "#3B6FD8"
 _FEMALE = "#C7447A"
 _UNKNOWN = "#8A8F98"
 _ROLE_COLOR = "#B08A3E"
+_THREAD_COLOR = "#E5484D"   # Faden zur Ausgangsperson: Farbe, solange keine andere gewählt ist
+_THREAD_ROOM = 42           # Höhe der Zeile mit dem Faden über Netz und Kugel
 
 # Größenstufen für Schrift und Kästchen (Auswahl im Kopf der Ansicht)
 _SIZES = {
@@ -315,6 +320,7 @@ def _esc(text):
 
 # Helles oder dunkles Thema? Wird bei jedem Zeichnen neu geprüft.
 _LIGHT_THEME = False
+_BASE_RGB = (0.18, 0.18, 0.18)      # Grund der Kästchen, für lesbare Etikettfarben
 _text_provider = None
 
 
@@ -330,13 +336,14 @@ def _update_text_colour(widget):
     (theme_base_color, der Hintergrund der Kästchen) erkannt; so passt es
     auch, wenn in den Einstellungen die dunkle Variante gewählt ist.
     """
-    global _LIGHT_THEME, _text_provider
+    global _LIGHT_THEME, _BASE_RGB, _text_provider
     light = False
     try:
         found, rgba = widget.get_style_context().lookup_color("theme_base_color")
         if found:
             luminance = 0.2126 * rgba.red + 0.7152 * rgba.green + 0.0722 * rgba.blue
             light = luminance > 0.5
+            _BASE_RGB = (rgba.red, rgba.green, rgba.blue)
     except Exception:
         light = False
     _LIGHT_THEME = light
@@ -379,6 +386,32 @@ def _set_net_font(points):
         _LOG.warning("Beziehungsansicht Modern: Schriftgröße nicht gesetzt (%s)", err)
 
 
+# Faden zur Ausgangsperson: an/aus und Farbe, bei jedem Zeichnen neu gelesen
+_thread = {"on": True, "color": _THREAD_COLOR, "css": None, "provider": None}
+
+
+def _load_thread():
+    settings = _load_settings()
+    color = settings.get("faden_farbe")
+    _thread["on"] = settings.get("faden_an", True) is not False
+    _thread["color"] = color if isinstance(color, str) and re.fullmatch("#[0-9A-Fa-f]{6}", color) else _THREAD_COLOR
+    if _thread["css"] == _thread["color"]:
+        return
+    try:
+        if _thread["provider"] is None:
+            _thread["provider"] = Gtk.CssProvider()
+            Gtk.StyleContext.add_provider_for_screen(
+                Gdk.Screen.get_default(), _thread["provider"], Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+        _thread["provider"].load_from_data((".mrv-thread { border: 2px solid %s; }" % _thread["color"]).encode("ascii"))
+        _thread["css"] = _thread["color"]
+    except Exception as err:
+        _LOG.warning("Beziehungsansicht Modern: Farbe des Fadens nicht gesetzt (%s)", err)
+
+
+def _thread_room():
+    return _THREAD_ROOM if _thread["on"] else 0
+
+
 def _rect_exit(cx, cy, half_w, half_h, dx, dy):
     """Punkt, an dem eine Linie von der Mitte eines Kästchens in Richtung
     (dx, dy) dessen Rand verlässt – so enden Linien genau am Kästchen."""
@@ -408,6 +441,50 @@ def _tag_color(color):
     if len(color) == 7 and color.startswith("#"):
         return color
     return "#888888"
+
+
+def _contrast(one, two):
+    """Kontrast zweier Farben (0–1 je Anteil) nach WCAG: 1 = gleich, 21 = schwarz/weiß."""
+    def light(rgb):
+        r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    high, low = sorted((light(one), light(two)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def _readable(color, base):
+    """Etikettfarbe als Schriftfarbe. Nur wenn sie sich vom Grund kaum abhebt
+    (Hellgelb auf Weiß), wird sie schrittweise dunkler bzw. heller."""
+    rgb = tuple(int(color[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+    goal = 0.0 if _contrast(base, (0, 0, 0)) > _contrast(base, (1, 1, 1)) else 1.0
+    for _step in range(20):
+        if _contrast(rgb, base) >= 3.0:
+            break
+        rgb = tuple(c + (goal - c) * 0.12 for c in rgb)
+    return "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in rgb)
+
+
+def _tag_ink_of(tag):
+    """Schriftfarbe eines Etiketts; "" bei Schwarz (in Gramps die Vorgabe)."""
+    color = _tag_color(tag.get_color())
+    return "" if color == "#000000" else _readable(color, _BASE_RGB)
+
+
+def _tag_ink(db, *objects):
+    """Schriftfarbe nach dem Etikett: das erste Objekt mit Etikett zählt, bei
+    mehreren Etiketten wie in den Listen von Gramps das oberste. "" = keine."""
+    for obj in objects:
+        if obj is None or not hasattr(obj, "get_tag_list"):
+            continue
+        tags = [tag for tag in (_safe_get(db, "tag", h) for h in obj.get_tag_list()) if tag is not None]
+        if tags:
+            return _tag_ink_of(min(tags, key=lambda tag: tag.get_priority()))
+    return ""
+
+
+def _inked(ink, text):
+    """Markup in Etikettfarbe, auch innerhalb blasser Nebentexte voll deckend."""
+    return '<span foreground="%s" alpha="100%%">%s</span>' % (ink, text) if ink and text else text
 
 
 def _crop_percent(pixbuf, rect):
@@ -807,7 +884,18 @@ class ModernRelationshipView(RelationshipView):
         self._zoom_anchor = None
         self._drag = None
         self._stage = None      # Großansicht über den ganzen Bildschirm (Buehne)
+        self._offene.add(self)
         _install_css()
+
+    # Faden zur Ausgangsperson, gemeinsam für „Modern view“ und „Sphere“
+    _faden = Faden()
+    _offene = weakref.WeakSet()     # Ansichten und Netzfenster, die ihn zeigen
+
+    def _connect_db_signals(self):
+        """Auch neu zeichnen, wenn sich Etiketten oder ihre Farben ändern."""
+        RelationshipView._connect_db_signals(self)
+        for name in ("tag-update", "place-update", "citation-update", "source-update"):
+            self.callman.add_db_signal(name, self.family_update)
 
     # --------------------------------------------------------------------
     # Leisten: Personendaten rechts, Ereigniskarte unten
@@ -828,6 +916,8 @@ class ModernRelationshipView(RelationshipView):
         return (side, bottom)
 
     def set_active(self):
+        if self.dbstate.db.is_open():
+            self._faden.ankunft(self.dbstate.db, self.get_active())
         RelationshipView.set_active(self)
         self._ensure_bars()
         self._watch_sidebar()
@@ -1083,6 +1173,7 @@ class ModernRelationshipView(RelationshipView):
 
     def _draw(self, handle):
         _update_text_colour(self.vbox)
+        _load_thread()
         for child in self.header.get_children():
             self.header.remove(child)
         for child in self.vbox.get_children():
@@ -1114,7 +1205,10 @@ class ModernRelationshipView(RelationshipView):
             self.order_action, self.reorder_sensitive
         )
 
+        self._thread_step(handle)
         self._draw_header(person)
+        if _thread["on"]:
+            self.header.pack_start(self._thread_bar(), False, False, 0)
 
         columns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
         columns.get_style_context().add_class("mrv-view")
@@ -1135,6 +1229,9 @@ class ModernRelationshipView(RelationshipView):
             self._draw_own_families(content, person)
         if self._stage is not None:
             # Großansicht offen: Netz bzw. Sphere dort zeigen, hier einen Hinweis
+            if _thread["on"]:
+                content.pack_start(self._thread_bar(), False, False, 0)
+                content.reorder_child(content.get_children()[-1], 0)
             self._stage.set_content(content, '<span size="large" weight="bold">%s</span>  %s' % (
                 _esc(name_displayer.display(person)), _muted("[%s]" % _esc(person.get_gramps_id()))))
             content = self._stage_placeholder()
@@ -1157,6 +1254,158 @@ class ModernRelationshipView(RelationshipView):
         self.vbox.pack_start(columns, False, False, 0)
         self.header.show_all()
         self.vbox.show_all()
+
+    # --------------------------------------------------------------------
+    # Faden zur Ausgangsperson
+    # --------------------------------------------------------------------
+    def _thread_step(self, handle):
+        db = self.dbstate.db
+        self._faden.schritt(db, handle)
+        self._faden.entfernen(lambda h: _safe_get(db, "person", h) is None)
+
+    def _thread_bar(self):
+        """Zeile „Ausgangsperson ━ … ━ gezeigte Person“. Sie ist immer da, damit
+        beim ersten Klick nichts verrutscht."""
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
+        bar.get_style_context().add_class("mrv-view")
+        bar.set_size_request(-1, _THREAD_ROOM - 6)
+        start, hidden, rest = self._faden.ausschnitt()
+
+        def line(text):
+            label = Gtk.Label()
+            label.set_markup('<span foreground="%s" weight="bold">%s</span>' % (_thread["color"], text))
+            bar.pack_start(label, False, False, 0)
+
+        line("●")
+        for handle in start:
+            bar.pack_start(self._thread_person(handle, _("Start person")), False, True, 0)
+        if hidden:
+            line("━━")
+            more = Gtk.Button(label="… %d …" % len(hidden))
+            more.set_relief(Gtk.ReliefStyle.NONE)
+            more.get_style_context().add_class("mrv-link")
+            more.set_tooltip_text(_("Show the people in between"))
+            more.connect("clicked", self._thread_menu, hidden)
+            bar.pack_start(more, False, False, 0)
+        bar.pack_end(self._thread_switch(), False, False, 4)
+        for handle in rest:
+            line("━━")
+            bar.pack_start(self._thread_person(handle), False, True, 0)
+        if not rest:
+            hint = Gtk.Label(xalign=0)
+            hint.set_markup(_muted(_esc(_("Start person – the thread leads back here."))))
+            hint.set_ellipsize(Pango.EllipsizeMode.END)
+            bar.pack_start(hint, True, True, 6)
+            return bar
+        new = Gtk.Button(label=_("Start here"))
+        new.set_tooltip_text(_("Make the person shown the new start person"))
+        new.connect("clicked", self._thread_new)
+        bar.pack_end(new, False, False, 0)
+        back = Gtk.Button(label="↩ " + _("Back to start person"))
+        back.set_tooltip_text(self._person_name(start[0]))
+        back.connect("clicked", lambda _b: self.change_active(start[0]))
+        bar.pack_end(back, False, False, 4)
+        return bar
+
+    def _thread_switch(self):
+        """Aufklappmenü „Faden“: anzeigen oder nicht, Farbe wählen. Ist der Faden
+        aus, steht es bei Karten, Netz und Sphere, damit man ihn wiederfindet."""
+        button = Gtk.MenuButton()
+        button.set_valign(Gtk.Align.CENTER)
+        button.set_tooltip_text(_("Show or hide the thread to the start person, choose its color"))
+        inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        inner.pack_start(Gtk.Label(label=_("Thread")), False, False, 0)
+        inner.pack_start(Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.MENU), False, False, 0)
+        button.add(inner)
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        column.set_border_width(8)
+        check = Gtk.CheckButton(label=_("Show thread"))
+        check.set_active(_thread["on"])
+        check.connect("toggled", lambda c: self._thread_save(faden_an=c.get_active()))
+        column.pack_start(check, False, False, 0)
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        row.pack_start(Gtk.Label(label=_("Color")), False, False, 0)
+        rgba = Gdk.RGBA()
+        rgba.parse(_thread["color"])
+        choose = Gtk.ColorButton()
+        choose.set_rgba(rgba)
+        choose.set_title(_("Color of the thread"))
+        choose.connect("color-set", self._thread_color_set)
+        row.pack_start(choose, False, False, 0)
+        original = Gtk.Button(label=_("Original red"))
+        original.set_sensitive(_thread["color"].upper() != _THREAD_COLOR)
+        original.connect("clicked", lambda _b: self._thread_save(faden_farbe=_THREAD_COLOR))
+        row.pack_start(original, False, False, 0)
+        column.pack_start(row, False, False, 0)
+        column.show_all()
+        popover = Gtk.Popover()
+        popover.add(column)
+        button.set_popover(popover)
+        return button
+
+    def _thread_color_set(self, button):
+        rgba = button.get_rgba()
+        self._thread_save(faden_farbe="#%02X%02X%02X" % tuple(
+            int(round(c * 255)) for c in (rgba.red, rgba.green, rgba.blue)))
+
+    def _thread_save(self, **values):
+        """Einstellung merken und überall neu zeichnen, wo der Faden zu sehen ist."""
+        _save_settings(**values)
+        for view in list(self._offene):
+            GLib.idle_add(view._thread_redraw)
+            if "faden_an" in values:
+                # Zeile kommt dazu oder fällt weg: noch einmal, wenn die neue Höhe feststeht
+                GLib.timeout_add(200, view._thread_redraw)
+
+    def _thread_redraw(self):
+        if getattr(self, "active", False) and self.old_handle:      # sonst zeichnet set_active neu
+            self._refit()
+        return False
+
+    def _stands_alone(self):
+        """Großansicht oder eigenes Fenster: der Kopf der Ansicht ist nicht zu sehen."""
+        return self._stage is not None
+
+    def _thread_links(self):
+        return self._faden.strecken() if _thread["on"] else set()
+
+    def _person_name(self, handle):
+        person = _safe_get(self.dbstate.db, "person", handle)
+        return name_displayer.display(person) if person is not None else _("unknown")
+
+    def _thread_person(self, handle, note=""):
+        """Name auf dem roten Faden: Klick, Doppelklick, Rechtsklick wie überall."""
+        person = _safe_get(self.dbstate.db, "person", handle)
+        name = self._person_name(handle)
+        button = Gtk.Button()
+        button.set_relief(Gtk.ReliefStyle.NONE)
+        button.get_style_context().add_class("mrv-link")
+        label = Gtk.Label()
+        text = _inked(_tag_ink(self.dbstate.db, person), _esc(name))
+        label.set_markup("<b>%s</b>" % text if handle == self.old_handle else text)
+        label.set_ellipsize(Pango.EllipsizeMode.END)
+        label.set_width_chars(min(len(name), 12))
+        label.set_max_width_chars(28)
+        button.add(label)
+        button.set_tooltip_text("\n".join(
+            x for x in (note, name, _("Click: move to center · Double-click: edit person")) if x))
+        button.connect("button-press-event", self._person_press, handle)
+        return button
+
+    def _thread_menu(self, button, handles):
+        menu = Gtk.Menu()
+        for handle in handles:
+            item = Gtk.MenuItem(label=self._person_name(handle))
+            item.connect("activate", lambda _i, h=handle: self.change_active(h))
+            menu.append(item)
+        menu.show_all()
+        menu.attach_to_widget(button, None)
+        menu.popup_at_widget(button, Gdk.Gravity.SOUTH_WEST, Gdk.Gravity.NORTH_WEST, None)
+
+    def _thread_new(self, _button=None):
+        self._faden.neu()
+        handle, self.old_handle = self.old_handle, None
+        GLib.idle_add(lambda: self._change_person(handle) and False)
 
     # --------------------------------------------------------------------
     # Kopfbereich
@@ -1182,7 +1431,7 @@ class ModernRelationshipView(RelationshipView):
         title.set_markup(
             '<span size="x-large" weight="bold">%s</span>  %s'
             % (
-                _esc(name_displayer.display(person)),
+                _inked(_tag_ink(self.dbstate.db, person), _esc(name_displayer.display(person))),
                 _muted("[%s]" % _esc(person.get_gramps_id())),
             )
         )
@@ -1214,12 +1463,14 @@ class ModernRelationshipView(RelationshipView):
             chip = Gtk.Label()
             chip.set_markup(
                 '<span foreground="%s">●</span> %s'
-                % (_tag_color(tag.get_color()), _esc(tag.get_name()))
+                % (_tag_color(tag.get_color()), _inked(_tag_ink_of(tag), _esc(tag.get_name())))
             )
             tags.pack_start(chip, False, False, 0)
         box.pack_end(info_knopf(self._main_window, self._PLUGIN_ID), False, False, 0)
         box.pack_end(self._mode_switch(), False, False, 0)
         box.pack_end(self._size_switch(), False, False, 6)
+        if not _thread["on"]:
+            box.pack_end(self._thread_switch(), False, False, 0)
         box.pack_end(tags, False, False, 0)
 
         self.header.pack_start(box, False, False, 0)
@@ -1295,7 +1546,7 @@ class ModernRelationshipView(RelationshipView):
             label = _("Parents") + "  ·  " + family.get_gramps_id()
             if fam_handle != main:
                 label = _("Other parents") + "  ·  " + family.get_gramps_id()
-            content.pack_start(self._section(label), False, False, 0)
+            content.pack_start(self._section(label, _tag_ink(db, family)), False, False, 0)
             content.pack_start(
                 self._couple_row(
                     family, family.get_father_handle(), family.get_mother_handle()
@@ -1347,7 +1598,7 @@ class ModernRelationshipView(RelationshipView):
             if family is None:
                 continue
             content.pack_start(
-                self._section(_("Family") + "  ·  " + family.get_gramps_id()),
+                self._section(_("Family") + "  ·  " + family.get_gramps_id(), _tag_ink(db, family)),
                 False,
                 False,
                 0,
@@ -1501,7 +1752,7 @@ class ModernRelationshipView(RelationshipView):
         if self._stage is not None:
             # Großansicht: ganzer Bildschirm, keine rechte Spalte
             width, height = self._stage.area()
-            return max(300, width), max(250, height - (44 + 34 + 24))
+            return max(300, width), max(250, height - (44 + 34 + 24) - _thread_room())
         scroller = self._scroller()
         width = height = 0
         if scroller is not None:
@@ -1751,6 +2002,7 @@ class ModernRelationshipView(RelationshipView):
         width, height = self._net_extent
 
         lines = []
+        thread = self._thread_links()
         hw = self._CARD / 2.0
         hh = self._NODE_H / 2.0
         for key_a, key_b, kind in edges:
@@ -1758,9 +2010,13 @@ class ModernRelationshipView(RelationshipView):
             bx, by = positions[key_b]
             start = _rect_exit(ax, ay, hw, hh, bx - ax, by - ay)
             end = _rect_exit(bx, by, hw, hh, ax - bx, ay - by)
+            if frozenset((self._net_labels[key_a][0], self._net_labels[key_b][0])) in thread:
+                kind = "thread"
             if start and end:
                 lines.append((_umweg(start, end, [p for k, p in positions.items() if k not in (key_a, key_b)],
                                      hw, hh, (ax, ay), (bx, by)) if len(positions) <= 60 else [start, end], kind))
+
+        lines.sort(key=lambda line: line[1] == "thread")     # Faden obenauf
 
         # --- Zeichenfläche
         area = Gtk.DrawingArea()
@@ -1858,6 +2114,8 @@ class ModernRelationshipView(RelationshipView):
         sphere = KugelNetz(self, _)
         sphere.adopt(old)
         self._sphere = sphere
+        sphere.thread = self._thread_links()
+        sphere.set_thread_color(_thread["color"])
         sphere.simple = bool(settings.get("kugel_einfach", False))
         # Großansicht: größer zoomen erlaubt, Glühen, wenn sie den Bildschirm füllt
         sphere.max_zoom = _STAGE_SPHERE_MAX if self._stage is not None else 2.6
@@ -1894,6 +2152,8 @@ class ModernRelationshipView(RelationshipView):
         controls.pack_start(self._link_switches(self._links_changed_sphere, live=True), False, False, 0)
         if self._stage is None:
             controls.pack_start(self._stage_button(), False, False, 0)
+        if not _thread["on"] and self._stands_alone():
+            controls.pack_start(self._thread_switch(), False, False, 0)
         tip = Gtk.Label()
         tip.set_markup(_muted(_esc(_(
             "Drag: rotate sphere · Release: front person snaps in · Click: bring person to front · "
@@ -2060,6 +2320,7 @@ class ModernRelationshipView(RelationshipView):
             "name": name_displayer.display(person),
             "dates": dates,
             "color": self._sex_color(person),
+            "ink": _tag_ink(db, person),        # Schrift in Etikettfarbe
             "photo": self._photo_pixbuf(person),
         }
 
@@ -2736,6 +2997,8 @@ class ModernRelationshipView(RelationshipView):
         box.pack_start(current, False, False, 4)
         if self._stage is None:
             box.pack_start(self._stage_button(), False, False, 4)
+        if not _thread["on"] and self._stands_alone():
+            box.pack_start(self._thread_switch(), False, False, 0)
         tip = Gtk.Label()
         tip.set_markup(
             _muted(_("Mouse wheel: change size · drag with mouse button: move")
@@ -2955,7 +3218,12 @@ class ModernRelationshipView(RelationshipView):
             self._draw_glow(area, ctx, lines, glow)
         for points, kind in lines:
             ctx.save()
-            if kind == "spouse":
+            if kind == "thread":
+                rgba = Gdk.RGBA()
+                rgba.parse(_thread["color"])
+                ctx.set_source_rgba(rgba.red, rgba.green, rgba.blue, 1.0)
+                ctx.set_line_width(3.5)
+            elif kind == "spouse":
                 rgba = Gdk.RGBA()
                 rgba.parse(_FEMALE)
                 ctx.set_source_rgba(rgba.red, rgba.green, rgba.blue, 0.9)
@@ -3054,7 +3322,7 @@ class ModernRelationshipView(RelationshipView):
                 else:
                     body.pack_start(
                         self._event_clickable(
-                            self._text_row(_esc(text.strip()), ""), event
+                            self._text_row(_inked(_tag_ink(db, event), _esc(text.strip())), ""), event
                         ),
                         False,
                         False,
@@ -3139,9 +3407,10 @@ class ModernRelationshipView(RelationshipView):
             panel, body = self._panel(_("Sources") + "  (%d)" % len(sources))
             limit = len(sources) if "sources" in self._expanded else 8
             for title, page, cit_handle in sources[:limit]:
+                cit_ink, title_ink = self._source_inks(cit_handle)
                 body.pack_start(
                     self._clickable(
-                        self._text_row(_esc(title), _esc(page)),
+                        self._text_row(_inked(title_ink, _esc(title)), _inked(cit_ink, _esc(page))),
                         lambda h=cit_handle: self._edit_citation(h),
                         _("Double-click: edit citation"),
                     ),
@@ -3187,20 +3456,36 @@ class ModernRelationshipView(RelationshipView):
         panel.pack_start(body, False, False, 0)
         return panel, body
 
+    def _source_inks(self, cit_handle):
+        """Etikettfarben für Seite (Fundstelle) und Titel (Quelle, sonst Fundstelle)."""
+        db = self.dbstate.db
+        citation = _safe_get(db, "citation", cit_handle)
+        if citation is None:
+            return "", ""
+        source = _safe_get(db, "source", citation.get_reference_handle())
+        return _tag_ink(db, citation), _tag_ink(db, source, citation)
+
+    def _place_markup(self, event):
+        """Ort eines Ereignisses, in der Farbe seines Etiketts."""
+        db = self.dbstate.db
+        text = _esc(place_displayer.display_event(db, event))
+        if not text or not hasattr(event, "get_place_handle"):
+            return text
+        return _inked(_tag_ink(db, _safe_get(db, "place", event.get_place_handle())), text)
+
     def _event_row(self, event):
         etype = event.get_type()
         color = _EVENT_COLORS.get(int(etype), _UNKNOWN)
         date = get_date(event)
-        place = place_displayer.display_event(self.dbstate.db, event)
-        line = '<span foreground="%s">●</span> %s' % (color, _esc(str(etype)))
-        if date:
-            line += "  " + _esc(date)
-        extra = [x for x in (place, event.get_description()) if x]
+        ink = _tag_ink(self.dbstate.db, event)
+        line = '<span foreground="%s">●</span> %s' % (
+            color, _inked(ink, _esc(str(etype)) + ("  " + _esc(date) if date else "")))
+        extra = [x for x in (self._place_markup(event), _inked(ink, _esc(event.get_description()))) if x]
         label = Gtk.Label(xalign=0)
         label.set_line_wrap(True)
         text = line
         if extra:
-            text += "\n    " + _muted(_esc(" · ".join(extra)))
+            text += "\n    " + _muted(" · ".join(extra))
         label.set_markup(text)
         tip = [_("Double-click: edit event")]
         tip.extend(p for _t, p in self._event_sources(event) if p)
@@ -3284,7 +3569,7 @@ class ModernRelationshipView(RelationshipView):
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         lab = Gtk.Label(xalign=0)
         # ohne Text (zweite Person eines Paares): nur das Heiratszeichen
-        lab.set_markup(_muted(_esc(lead) + ":" if lead else "   ⚭"))
+        lab.set_markup(_muted(_inked(_tag_ink(self.dbstate.db, event), _esc(lead) + ":") if lead else "   ⚭"))
         lab.set_ellipsize(Pango.EllipsizeMode.END)
         if event is not None:
             row.pack_start(self._event_clickable(lab, event), False, False, 0)
@@ -3509,11 +3794,11 @@ class ModernRelationshipView(RelationshipView):
     # --------------------------------------------------------------------
     # Bausteine
     # --------------------------------------------------------------------
-    def _section(self, text):
+    def _section(self, text, ink=""):
         label = Gtk.Label(xalign=0)
         label.set_markup(
             '<span size="small" weight="bold" alpha="60%%">%s</span>'
-            % _esc(text.upper())
+            % _inked(ink, _esc(text.upper()))
         )
         label.set_margin_top(6)
         return label
@@ -3545,12 +3830,13 @@ class ModernRelationshipView(RelationshipView):
                 continue
             if event.get_type() == EventType.MARRIAGE:
                 date = get_date(event)
-                lines.append("⚭ " + _esc(date) if date else "⚭")
-                place = place_displayer.display_event(db, event)
+                ink = _tag_ink(db, event, family)
+                lines.append(_inked(ink, "⚭ " + _esc(date) if date else "⚭"))
+                place = self._place_markup(event)
                 if place:
-                    lines.append(_muted(_esc(place)))
+                    lines.append(_muted(place))
                 if event.get_description():
-                    lines.append(_muted(_esc(event.get_description())))
+                    lines.append(_muted(_inked(ink, _esc(event.get_description()))))
                 ages = []
                 for handle in (family.get_father_handle(), family.get_mother_handle()):
                     partner = _safe_get(db, "person", handle) if handle else None
@@ -3591,6 +3877,8 @@ class ModernRelationshipView(RelationshipView):
         style.add_class("mrv-card")
         if active:
             style.add_class("mrv-active")
+        elif _thread["on"] and handle in self._faden.personen:
+            style.add_class("mrv-thread")
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
         name = Gtk.Label(xalign=0)
@@ -3617,7 +3905,8 @@ class ModernRelationshipView(RelationshipView):
         weight = "bold" if active else "normal"
         name.set_markup(
             '<span foreground="%s">●</span> <span weight="%s">%s</span>'
-            % (self._sex_color(person), weight, _esc(name_displayer.display(person)))
+            % (self._sex_color(person), weight,
+               _inked(_tag_ink(db, person), _esc(name_displayer.display(person))))
         )
         if chars:
             _fit_label(name, chars, 2)
@@ -3643,9 +3932,9 @@ class ModernRelationshipView(RelationshipView):
         db = self.dbstate.db
         first = get_birth_or_fallback(db, person)
         if first is not None:
-            place = place_displayer.display_event(db, first)
+            place = self._place_markup(first)
             if place:
-                extra.append(_esc(place))
+                extra.append(place)
         last = get_death_or_fallback(db, person)
         if last is not None:
             age = self._age_at(person, last)
@@ -3690,7 +3979,7 @@ class ModernRelationshipView(RelationshipView):
             birth = self._event_text(
                 get_birth_or_fallback(self.dbstate.db, person), with_place=False
             )
-            text = _esc(name_displayer.display(person))
+            text = _inked(_tag_ink(self.dbstate.db, person), _esc(name_displayer.display(person)))
             if birth:
                 text += " " + _muted(birth)
             label.set_markup(text)
@@ -3734,11 +4023,11 @@ class ModernRelationshipView(RelationshipView):
     def _event_text(self, event, with_place=True):
         if event is None:
             return ""
-        text = _esc(get_date(event))
+        text = _inked(_tag_ink(self.dbstate.db, event), _esc(get_date(event)))
         if with_place:
-            place = place_displayer.display_event(self.dbstate.db, event)
+            place = self._place_markup(event)
             if place:
-                text = (text + " " + _esc(place)).strip()
+                text = (text + " " + place).strip()
         if event.get_type() not in (EventType.BIRTH, EventType.DEATH):
             # Ersatzereignis (z. B. Taufe statt Geburt) kursiv wie in Gramps
             text = "<i>%s</i>" % text
@@ -3976,6 +4265,7 @@ class NetzFenster(ModernRelationshipView):
         self._expanded = set()
         self._expanded_for = None
         self._font_provider = None
+        self._faden = Faden()           # eigener Faden je Fenster
         NetzFenster._nummer += 1
         self._klasse = "mrv-fenster-%d" % NetzFenster._nummer
         _install_css()
@@ -4001,7 +4291,8 @@ class NetzFenster(ModernRelationshipView):
         self._signale = []
         db = dbstate.db
         for name in ("person-update", "person-delete", "person-rebuild", "family-add",
-                     "family-update", "family-delete", "family-rebuild", "event-update"):
+                     "family-update", "family-delete", "family-rebuild", "event-update",
+                     "place-update", "tag-update"):
             self._signale.append((db, db.connect(name, self._geaendert)))
         for name in ("database-changed", "no-database"):
             self._signale.append((dbstate, dbstate.connect(name, self._stammbaum_weg)))
@@ -4009,6 +4300,7 @@ class NetzFenster(ModernRelationshipView):
         self._gramps_ende = (parent, parent.connect("destroy", lambda *_a: self.close())) if parent is not None else None
 
         NetzFenster.offen.append(self)
+        self._offene.add(self)
         win.show_all()
         self._change_person(handle)
         win.present()
@@ -4038,7 +4330,7 @@ class NetzFenster(ModernRelationshipView):
         height = self.scroll.get_allocated_height()
         if width < 300 or height < 250:         # noch nicht auf dem Bildschirm
             width, height = self.window.get_default_size()
-        return max(300, width - 24), max(250, height - (44 + 34 + 24))
+        return max(300, width - 24), max(250, height - (44 + 34 + 24) - _thread_room())
 
     def _scroller(self, widget=None):
         return None if self.closed else self.scroll     # Zeitgeber laufen noch nach
@@ -4074,10 +4366,14 @@ class NetzFenster(ModernRelationshipView):
         for child in self.vbox.get_children():
             self.vbox.remove(child)
         self.old_handle = self._person = handle
+        self._thread_step(handle)
+        _load_thread()
         self.window.set_title("%s – %s [%s]" % (
             _("Network diagram"), name_displayer.display(person), person.get_gramps_id()))
         content = self._draw_network(person)
         content.get_style_context().add_class("mrv-view")
+        if _thread["on"]:
+            self.vbox.pack_start(self._thread_bar(), False, False, 0)
         self.vbox.pack_start(content, False, False, 0)
         self.vbox.show_all()
 
@@ -4097,6 +4393,14 @@ class NetzFenster(ModernRelationshipView):
 
     def _mitte_text(self):
         return _("Move to center")
+
+    def _stands_alone(self):
+        return True
+
+    def _thread_redraw(self):
+        if not self.closed:
+            self._neu()
+        return False
 
     # ------------------------------------------------------------ Ereignisse
     def _geaendert(self, *_args):

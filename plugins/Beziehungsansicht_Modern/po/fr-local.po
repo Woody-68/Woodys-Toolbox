@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Réafficher ici"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Ajouter les parents"
+msgid "Start person"
+msgstr "Personne de départ"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "Afficher les personnes intermédiaires"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Personne de départ – le fil ramène ici."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Repartir d'ici"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "Faire de la personne affichée la nouvelle personne de départ"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Retour à la personne de départ"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "Afficher ou masquer le fil vers la personne de départ, choisir sa couleur"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Fil"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Afficher le fil"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Couleur"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "Couleur du fil"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Rouge d'origine"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "inconnu"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Clic : placer au centre · Double-clic : modifier la personne"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Ajouter les parents"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Double-clic : modifier la famille"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Clic : placer au centre · Double-clic : modifier"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Clic : placer au centre · Double-clic : modifier la personne"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

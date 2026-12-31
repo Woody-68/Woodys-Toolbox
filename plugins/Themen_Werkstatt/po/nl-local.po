@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Menubalk"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Berekenen uit de lichte kleuren"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Afronding van de hoeken"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Thema aanmaken en instellen"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "De donkere variant wordt automatisch uit de kleuren berekend."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Klik op een voorbeeld om de kleuren van het lichte of donkere thema te wijzigen. De donkere kleuren worden uit de lichte berekend totdat u ze zelf wijzigt."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Licht"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Donker"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Kleuren van het donkere thema wijzigen"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Kleuren van het lichte thema wijzigen"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Kleuren van het donkere thema"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Kleuren van het lichte thema"
 
 #: themen_werkstatt.py
 #, python-format

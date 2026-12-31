@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Menijska vrstica"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Izračunaj iz svetlih barv"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Zaobljenost kotov"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Ustvari in uporabi temo"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "Temna različica se samodejno izračuna iz barv."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Kliknite predogled, da spremenite barve svetle ali temne teme. Temne barve se izračunajo iz svetlih, dokler jih ne spremenite sami."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Svetlo"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Temno"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Spremeni barve temne teme"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Spremeni barve svetle teme"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Barve temne teme"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Barve svetle teme"
 
 #: themen_werkstatt.py
 #, python-format

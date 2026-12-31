@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Näytä taas tässä"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Lisää vanhemmat"
+msgid "Start person"
+msgstr "Lähtöhenkilö"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "Näytä välissä olevat henkilöt"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Lähtöhenkilö – lanka johtaa takaisin tänne."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Aloita tästä"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "Tee näytetystä henkilöstä uusi lähtöhenkilö"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Takaisin lähtöhenkilöön"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "Näytä tai piilota lanka lähtöhenkilöön, valitse väri"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Lanka"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Näytä lanka"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Väri"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "Langan väri"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Alkuperäinen punainen"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "tuntematon"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Napsautus: keskelle · Kaksoisnapsautus: muokkaa henkilöä"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Lisää vanhemmat"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Kaksoisnapsautus: muokkaa perhettä"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Napsautus: keskelle · Kaksoisnapsautus: muokkaa"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Napsautus: keskelle · Kaksoisnapsautus: muokkaa henkilöä"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

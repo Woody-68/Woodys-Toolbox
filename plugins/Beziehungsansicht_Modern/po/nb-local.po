@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Vis her igjen"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Legg til foreldre"
+msgid "Start person"
+msgstr "Startperson"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "Vis personene imellom"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Startperson – tråden leder tilbake hit."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Begynn her"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "Gjør personen som vises til ny startperson"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Tilbake til startpersonen"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "Vis eller skjul tråden til startpersonen, velg farge"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Tråd"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Vis tråden"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Farge"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "Trådens farge"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Opprinnelig rød"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "ukjent"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Klikk: til midten · Dobbeltklikk: rediger person"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Legg til foreldre"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Dobbeltklikk: rediger familie"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klikk: til midten · Dobbeltklikk: rediger"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Klikk: til midten · Dobbeltklikk: rediger person"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

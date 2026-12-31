@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Visa här igen"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Lägg till föräldrar"
+msgid "Start person"
+msgstr "Startperson"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "Visa personerna däremellan"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Startperson – tråden leder tillbaka hit."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Börja här"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "Gör den visade personen till ny startperson"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Tillbaka till startpersonen"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "Visa eller dölj tråden till startpersonen, välj färg"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Tråd"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Visa tråden"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Färg"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "Trådens färg"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Ursprunglig röd"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "okänd"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Klick: till mitten · Dubbelklick: redigera person"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Lägg till föräldrar"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Dubbelklick: redigera familj"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klick: till mitten · Dubbelklick: redigera"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Klick: till mitten · Dubbelklick: redigera person"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

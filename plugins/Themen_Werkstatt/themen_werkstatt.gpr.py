@@ -48,7 +48,7 @@ register(
     name=_("Theme workshop (automatic)"),
     description=_("Applies the theme's default font when switching themes and optionally switches light/dark following "
                   "the operating system or the time of day."),
-    version="1.8.0",
+    version="1.9.0",
     gramps_target_version=_tw_target,
     status=STABLE,
     fname="themen_werkstatt.py",
@@ -64,7 +64,7 @@ register(
     name=_("Theme workshop"),
     description=_("Choose themes with preview, build your own theme, light/dark automatic, adapt tag colours, icons "
                   "matching the theme."),
-    version="1.8.0",
+    version="1.9.0",
     gramps_target_version=_tw_target,
     status=STABLE,
     fname="themen_werkstatt.py",

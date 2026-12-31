@@ -241,7 +241,8 @@ def theme_comment(name, info):
 
 def theme_info(name, dirs=None):
     """Titel, Beschreibung, Schrift eines Themas."""
-    info = {"name": name, "title": name, "comment": "", "font": None, "icons": None, "has_dark": name == "Adwaita"}
+    info = {"name": name, "title": name, "comment": "", "font": None, "icons": None, "own_dark": False,
+            "has_dark": name == "Adwaita"}
     folder = find_theme(name, dirs)
     if folder is None:
         return info
@@ -255,6 +256,7 @@ def theme_info(name, dirs=None):
             info["comment"] = parser.get("Desktop Entry", "Comment", fallback="")
             info["font"] = parser.get("X-Gramps", "Font", fallback="").strip() or None
             info["icons"] = parser.get("X-Gramps", "Icons", fallback="").strip() or None
+            info["own_dark"] = parser.get("X-Gramps", "OwnDark", fallback="").strip() == "yes"
         except (configparser.Error, OSError, UnicodeDecodeError):
             pass
     if not info["font"]:
@@ -468,6 +470,37 @@ def set_dark(dark):
     if bool(settings.get_property("gtk-application-prefer-dark-theme")) != bool(dark):
         settings.set_property("gtk-application-prefer-dark-theme", bool(dark))
     _config_set("preferences.theme-dark-variant", "True" if dark else "False")
+
+
+_rows = {"timer": None}
+
+
+def _rows_later(*_args):
+    """Thema oder Schrift geändert: Zeilenhöhe der Listen neu messen, wenn Ruhe ist."""
+    if _rows["timer"] is not None:
+        GLib.source_remove(_rows["timer"])
+    _rows["timer"] = GLib.timeout_add(150, _refresh_rows)
+
+
+def _refresh_rows():
+    """Die Listen von Gramps haben feste Zeilenhöhen. GTK misst sie beim Themenwechsel
+    zu früh, dann sind die Zeilen abgeschnitten oder zu hoch: hier neu messen lassen."""
+    _rows["timer"] = None
+
+    def visit(widget):
+        if isinstance(widget, Gtk.TreeView):
+            if widget.get_fixed_height_mode():
+                for column in widget.get_columns():
+                    column.queue_resize()
+                widget.set_fixed_height_mode(False)
+                widget.emit("style-updated")        # alle Zeilen gelten als nicht gemessen
+                widget.set_fixed_height_mode(True)
+        elif isinstance(widget, Gtk.Container):
+            widget.forall(visit)
+
+    for window in Gtk.Window.list_toplevels():
+        visit(window)
+    return False
 
 
 def _theme_changed(settings, _pspec):
@@ -769,6 +802,9 @@ def load_on_reg(dbstate, uistate, plugin):
     _state["theme"] = settings.get_property("gtk-theme-name")
     _state["start_font"] = settings.get_property("gtk-font-name")
     settings.connect("notify::gtk-theme-name", _theme_changed)
+    settings.connect("notify::gtk-theme-name", _rows_later)
+    settings.connect("notify::gtk-font-name", _rows_later)
+    settings.connect("notify::gtk-application-prefer-dark-theme", _rows_later)
     settings.connect("notify::gtk-application-prefer-dark-theme", _dark_changed)
     _state["icon_theme_for"] = _state["theme"]
     apply_icons(_state["theme"])
@@ -817,26 +853,31 @@ def light_palette(bg, base, text, accent, bar):
     )
 
 
-def dark_palette(bg, base, text, accent, bar):
-    """Dunkle Variante aus den hellen Farben ableiten (gleicher Farbton)."""
+def dark_colours(bg, base, text, accent, bar):
+    """Dunkle Grundfarben aus den hellen ableiten (gleicher Farbton)."""
     hue = colorsys.rgb_to_hls(*hex_rgb(bg))
     dark_bg = rgb_hex(colorsys.hls_to_rgb(hue[0], 0.27, min(hue[2], 0.25)))
-    dark_base = mix(dark_bg, "#000000", 0.3)          # Listen und Felder dunkler als der Hintergrund: mehr Kontrast
-    light_text = "#F0F0F0"
     h, l, s = colorsys.rgb_to_hls(*hex_rgb(accent))
-    dark_accent = rgb_hex(colorsys.hls_to_rgb(h, max(l, 0.55), s))
-    dark_bar = mix(dark_bg, "#000000", 0.15)
     return dict(
-        bg=dark_bg, bg2=mix(dark_bg, "#000000", 0.15), base=dark_base, fg=mix(light_text, dark_bg, 0.08),
-        text=light_text, muted=mix(light_text, dark_bg, 0.4), accent=dark_accent,
-        sel_fg=on_colour(dark_accent), border=mix(dark_bg, light_text, 0.15), bar=dark_bar,
-        bar_fg=mix(light_text, dark_bg, 0.08), hover=mix(dark_base, dark_accent, 0.18),
-        tip=light_text, tip_fg=dark_bg,
+        bg=dark_bg, base=mix(dark_bg, "#000000", 0.3),    # Listen und Felder dunkler als der Hintergrund: mehr Kontrast
+        text="#F0F0F0", accent=rgb_hex(colorsys.hls_to_rgb(h, max(l, 0.55), s)), bar=mix(dark_bg, "#000000", 0.15),
     )
 
 
-def write_theme(name, comment, font, radius, row, light, dark, folder=None, icons=None):
-    """Legt ein Thema (hell + dunkel) an und gibt den Ordner zurück."""
+def dark_palette(bg, base, text, accent, bar):
+    """Alle Farben der dunklen Variante aus ihren Grundfarben."""
+    return dict(
+        bg=bg, bg2=mix(bg, "#000000", 0.15), base=base, fg=mix(text, bg, 0.08),
+        text=text, muted=mix(text, bg, 0.4), accent=accent,
+        sel_fg=on_colour(accent), border=mix(bg, text, 0.15), bar=bar,
+        bar_fg=mix(text, bg, 0.08) if luminance(bar) < 0.42 else on_colour(bar), hover=mix(base, accent, 0.18),
+        tip=text, tip_fg=bg,
+    )
+
+
+def write_theme(name, comment, font, radius, row, light, dark, folder=None, icons=None, own_dark=False):
+    """Legt ein Thema (hell + dunkel) an und gibt den Ordner zurück.
+    own_dark: die dunklen Farben sind selbst gewählt, nicht berechnet."""
     folder = folder or os.path.join(user_theme_dir(), name)
     os.makedirs(os.path.join(folder, "gtk-3.0"), exist_ok=True)
     family, size = split_font(font or "Sans 10")
@@ -852,8 +893,9 @@ def write_theme(name, comment, font, radius, row, light, dark, folder=None, icon
     with open(os.path.join(folder, "index.theme"), "w", encoding="utf-8") as handle:
         handle.write(
             "[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\nComment=%s\nEncoding=UTF-8\n\n"
-            "[X-GNOME-Metatheme]\nGtkTheme=%s\n\n[X-Gramps]\nFont=%s\nIcons=%s\n"
-            % (name, comment, name, ("%s %s" % (family, size)).strip(), icons or symbole.STANDARD)
+            "[X-GNOME-Metatheme]\nGtkTheme=%s\n\n[X-Gramps]\nFont=%s\nIcons=%s\nOwnDark=%s\n"
+            % (name, comment, name, ("%s %s" % (family, size)).strip(), icons or symbole.STANDARD,
+               "yes" if own_dark else "no")
         )
     return folder
 
@@ -1495,13 +1537,23 @@ class WerkstattTool(tool.Tool, ManagedWindow):
             self.own_start.set_active(0)
         self.own_start.connect("changed", self._own_from_theme)
         add(_("Starting theme"), self.own_start)
+        self.own_heading = Gtk.Label(xalign=0)
+        grid.attach(self.own_heading, 0, row, 2, 1)
+        row += 1
+        self.own_dark = False               # welche Farben die Knöpfe gerade zeigen
+        self.own_dark_changed = False       # dunkle Farben selbst gewählt (sonst aus den hellen berechnet)
+        self.own_values = {False: {}, True: {}}
         self.own_colours = {}
         for key, label in (("bg", _("Background")), ("base", _("Lists and fields")), ("text", _("Text", "theme color")),
                            ("accent", _("Accent / selection")), ("bar", _("Menu bar"))):
             button = Gtk.ColorButton()
-            button.connect("color-set", lambda _b: self._own_changed())
+            button.connect("color-set", self._own_colour_set, key)
             self.own_colours[key] = button
             add(label, button)
+        self.own_calculate = Gtk.Button(label=_("Calculate from the light colours"))
+        self.own_calculate.connect("clicked", self._own_calculate)
+        grid.attach(self.own_calculate, 0, row, 2, 1)
+        row += 1
         self.own_radius = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 14, 1)
         self.own_radius.set_value(6)
         self.own_radius.set_size_request(200, -1)
@@ -1526,48 +1578,87 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         grid.attach(create, 0, row, 2, 1)
         row += 1
         note = Gtk.Label(xalign=0, wrap=True, max_width_chars=45,
-                         label=_("The dark variant is calculated automatically from the colours."))
+                         label=_("Click a preview to change the colours of the light or dark theme. The dark colours "
+                                 "are calculated from the light ones until you change them yourself."))
         grid.attach(note, 0, row, 2, 1)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        right.pack_start(Gtk.Label(label=_("Light"), xalign=0), False, False, 0)
-        self.own_preview = _Preview(_ADWAITA[False], 6, 420, 230)
-        right.pack_start(self.own_preview, False, False, 0)
-        right.pack_start(Gtk.Label(label=_("Dark"), xalign=0), False, False, 0)
-        self.own_preview_dark = _Preview(_ADWAITA[True], 6, 420, 230)
-        right.pack_start(self.own_preview_dark, False, False, 0)
+        self.own_choice, first = {}, None
+        for dark, label in ((False, _("Light")), (True, _("Dark"))):
+            right.pack_start(Gtk.Label(label=label, xalign=0), False, False, 0)
+            preview = _Preview(_ADWAITA[dark], 6, 420, 230)
+            # Vorschaubild als Umschalter: das gewählte ist farbig umrandet
+            button = Gtk.RadioButton.new_from_widget(first)
+            button.set_mode(False)
+            button.set_halign(Gtk.Align.START)
+            button.set_tooltip_text(_("Change the colours of the dark theme") if dark
+                                    else _("Change the colours of the light theme"))
+            button.add(preview)
+            button.connect("toggled", self._own_variant, dark)
+            right.pack_start(button, False, False, 0)
+            self.own_choice[dark] = button
+            first = first or button
+            if dark:
+                self.own_preview_dark = preview
+            else:
+                self.own_preview = preview
         page.pack_start(right, True, True, 0)
         self._own_from_theme(self.own_start)
         return page
 
     def _own_from_theme(self, combo):
         name = combo.get_active_id() or "Adwaita"
-        pal = theme_colours(name, False)
-        from gi.repository import Gdk
-
-        for key, button in self.own_colours.items():
-            rgba = Gdk.RGBA()
-            rgba.parse(pal[key])
-            button.set_rgba(rgba)
-        font = usable_font(theme_info(name)["font"])
+        info = theme_info(name)
+        for dark in (False, True):
+            pal = theme_colours(name, dark)
+            self.own_values[dark] = {key: pal[key] for key in self.own_colours}
+        self.own_dark_changed = info["own_dark"]
+        if not info["has_dark"]:
+            self.own_values[True] = dark_colours(**self.own_values[False])
+        font = usable_font(info["font"])
         if font:
             self.own_font.set_font(font)
         self.own_icons.set_active_id(icon_set_for(name, {"symbole": "thema"}) or "original")
+        self._own_show()
+
+    def _own_show(self):
+        """Farbknöpfe auf die gewählte Variante (hell oder dunkel) stellen."""
+        for key, button in self.own_colours.items():
+            rgba = Gdk.RGBA()
+            rgba.parse(self.own_values[self.own_dark][key])
+            button.set_rgba(rgba)
+        self.own_heading.set_markup("<b>%s</b>" % GLib.markup_escape_text(
+            _("Colours of the dark theme") if self.own_dark else _("Colours of the light theme")))
+        self.own_calculate.set_sensitive(self.own_dark)
         self._own_changed()
 
-    def _own_values(self):
-        values = {}
-        for key, button in self.own_colours.items():
-            rgba = button.get_rgba()
-            values[key] = rgb_hex((rgba.red, rgba.green, rgba.blue))
-        return values
+    def _own_variant(self, button, dark):
+        if button.get_active() and dark != self.own_dark:
+            self.own_dark = dark
+            self._own_show()
+
+    def _own_colour_set(self, button, key):
+        rgba = button.get_rgba()
+        self.own_values[self.own_dark][key] = rgb_hex((rgba.red, rgba.green, rgba.blue))
+        if self.own_dark:
+            self.own_dark_changed = True
+        elif not self.own_dark_changed:
+            self.own_values[True] = dark_colours(**self.own_values[False])
+        self._own_changed()
+
+    def _own_calculate(self, _button):
+        self.own_values[True] = dark_colours(**self.own_values[False])
+        self.own_dark_changed = False
+        self._own_show()
+
+    def _own_palettes(self):
+        return light_palette(**self.own_values[False]), dark_palette(**self.own_values[True])
 
     def _own_changed(self):
-        values = self._own_values()
         radius = self.own_radius.get_value()
         font = self.own_font.get_font()
         icon_set = self.own_icons.get_active_id()
-        for preview, pal in ((self.own_preview, light_palette(**values)), (self.own_preview_dark, dark_palette(**values))):
+        for preview, pal in zip((self.own_preview, self.own_preview_dark), self._own_palettes()):
             icons = None
             if icon_set in symbole.SAETZE:
                 icons = (icon_set, icon_colours(icon_set, "", False, pal=pal, own=True))
@@ -1577,11 +1668,10 @@ class WerkstattTool(tool.Tool, ManagedWindow):
         title = self.own_name.get_text().strip() or _("My theme")
         safe = re.sub(r"[^\w\-]+", "-", title, flags=re.UNICODE).strip("-")
         name = "Eigen-" + safe
-        values = self._own_values()
         try:
             write_theme(name, title, self.own_font.get_font(), self.own_radius.get_value(),
-                        self.own_row.get_value(), light_palette(**values), dark_palette(**values),
-                        icons=self.own_icons.get_active_id())
+                        self.own_row.get_value(), *self._own_palettes(),
+                        icons=self.own_icons.get_active_id(), own_dark=self.own_dark_changed)
         except OSError as err:
             self.status.set_text(_("Theme not created: %s") % err)
             return

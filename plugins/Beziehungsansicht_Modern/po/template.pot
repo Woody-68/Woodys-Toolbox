@@ -143,11 +143,63 @@ msgid "Show here again"
 msgstr ""
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
+msgid "Start person"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
 msgstr ""
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
 msgstr ""
 
 #: beziehungsansicht_modern.py
@@ -632,10 +684,6 @@ msgstr ""
 
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
-msgstr ""
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
 msgstr ""
 
 #: beziehungsansicht_modern.py

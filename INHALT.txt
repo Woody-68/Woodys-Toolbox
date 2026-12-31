@@ -29,6 +29,9 @@ oder andere Schäden durch ihre Verwendung übernommen.
                             |   "Ereignisse und Quellen" in der
                             |   rechten Leiste, die Ereigniskarte
                             |   liegt unten.
+                            |   Faden zurück zur Ausgangsperson
+                            |   (Farbe wählbar, abschaltbar), Schrift
+                            |   in der Farbe der Etiketten.
                             | Diagramme > Ansicht "Sphere"
                             |   Netz und Kugel als eigene Ansicht.
                             |   Menü "Verbindungen": Geschwister,
@@ -45,7 +48,8 @@ oder andere Schäden durch ihre Verwendung übernommen.
    Themen_Werkstatt         | Werkzeuge > Woodys Toolbox >
                             |   "Themen-Werkstatt"
                             |   Themen mit Vorschau wählen, eigenes
-                            |   Thema bauen, Hell/Dunkel-Automatik,
+                            |   Thema bauen (hell und dunkel getrennt),
+                            |   Hell/Dunkel-Automatik,
                             |   Standardschrift je Thema, Etikettfarben,
                             |   Symbole passend zum Thema (abschaltbar),
                             |   eigene Bilder als Symbole verwenden.

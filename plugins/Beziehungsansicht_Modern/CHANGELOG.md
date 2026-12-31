@@ -1,5 +1,14 @@
 # Changes
 
+## 0.34.0 (2026-12-31)
+
+* The thread to the start person can be switched off, and you can choose its color.
+
+## 0.33.0 (2026-12-31)
+
+* New: a thread shows the way back to the person you started with.
+* People, families, events, places, sources and citations are written in the color of their tag.
+
 ## 0.32.0 (2026-12-30)
 
 * Life events, godparents, sources and the other details have moved from the view into the sidebar of Gramps, as the new gramplet "Events and sources". The cards get the free space.

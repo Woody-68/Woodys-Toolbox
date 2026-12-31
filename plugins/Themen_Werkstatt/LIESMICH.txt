@@ -1,4 +1,4 @@
-Themen-Werkstatt – für Gramps 5.2, 6.0 und 6.1 – Version 1.8.0
+Themen-Werkstatt – für Gramps 5.2, 6.0 und 6.1 – Version 1.9.0
 (Windows, Linux, macOS)
 
 Ordner:   Themen_Werkstatt
@@ -34,6 +34,8 @@ IM HINTERGRUND (läuft ab dem Start von Gramps)
   Calibri usw. gibt es nur unter Windows), nimmt die Werkstatt eine
   passende Ersatzschrift: Linux z. B. Noto Sans, Cantarell, DejaVu Sans;
   macOS Helvetica Neue. Abschaltbar im Reiter "Automatik".
+- Listen: Nach dem Wechsel von Thema oder Schrift wird die Zeilenhöhe neu
+  gemessen, damit keine Zeilen abgeschnitten sind (neu in 1.9).
 - Symbole: Zu jedem der 24 Themen gehört ein eigener Symbolsatz in Stil und
   Farben des Themas, hell und dunkel. Er wechselt sofort mit, wenn man das
   Thema oder Hell/Dunkel umstellt (Navigator, Werkzeugleiste, Knöpfe,
@@ -74,9 +76,12 @@ Reiter "Themen"
 Reiter "Eigenes Thema"
   Ausgangsthema wählen, dann Hintergrund, Listenfarbe, Schrift, Akzent und
   Menüleiste per Farbwähler ändern, Rundung und Zeilenabstand einstellen,
-  Schrift wählen. Die Vorschau zeigt hell und dunkel – die dunkle Variante
-  wird aus den Farben automatisch berechnet. "Thema anlegen und
-  einstellen" speichert es als "Eigen-<Name>":
+  Schrift wählen.
+  Helles und dunkles Thema haben eigene Farben (neu in 1.9): Klick auf das
+  Vorschaubild "Hell" oder "Dunkel" zeigt die Farben dieser Variante. Die
+  dunklen Farben werden aus den hellen berechnet, bis man sie selbst
+  ändert; "Aus den hellen Farben berechnen" stellt das wieder her.
+  "Thema anlegen und einstellen" speichert es als "Eigen-<Name>":
     Windows: %LOCALAPPDATA%\themes      Linux/macOS: ~/.themes
   Es erscheint danach auch in Bearbeiten > Einstellungen > Thema.
   Gleicher Name = vorhandenes eigenes Thema wird überschrieben.

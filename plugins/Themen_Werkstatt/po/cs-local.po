@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Panel nabídek"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Vypočítat ze světlých barev"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Zaoblení rohů"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Vytvořit a nastavit motiv"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "Tmavá varianta se z barev vypočítá automaticky."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Kliknutím na náhled změníte barvy světlého nebo tmavého motivu. Tmavé barvy se počítají ze světlých, dokud je sami nezměníte."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Světlý"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Tmavý"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Změnit barvy tmavého motivu"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Změnit barvy světlého motivu"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Barvy tmavého motivu"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Barvy světlého motivu"
 
 #: themen_werkstatt.py
 #, python-format

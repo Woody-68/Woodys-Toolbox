@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Menyrad"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Beräkna från de ljusa färgerna"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Hörnens rundning"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Skapa och använd tema"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "Den mörka varianten beräknas automatiskt från färgerna."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Klicka på en förhandsvisning för att ändra färgerna för det ljusa eller mörka temat. De mörka färgerna beräknas från de ljusa tills du själv ändrar dem."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Ljus"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Mörk"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Ändra färgerna för det mörka temat"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Ändra färgerna för det ljusa temat"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Färger för det mörka temat"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Färger för det ljusa temat"
 
 #: themen_werkstatt.py
 #, python-format

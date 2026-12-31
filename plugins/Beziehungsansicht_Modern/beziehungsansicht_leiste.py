@@ -97,7 +97,7 @@ class InfoGramplet(Gramplet):
     _SIGNALE = ("person-add", "person-update", "person-delete", "person-rebuild",
                 "family-add", "family-update", "family-delete", "family-rebuild",
                 "event-update", "event-delete", "place-update",
-                "citation-update", "citation-delete", "source-update")
+                "citation-update", "citation-delete", "source-update", "tag-update")
 
     def init(self):
         self._gezeigt = None

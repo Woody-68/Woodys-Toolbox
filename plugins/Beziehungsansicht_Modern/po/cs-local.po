@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Znovu zobrazit zde"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Přidat rodiče"
+msgid "Start person"
+msgstr "Výchozí osoba"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "Zobrazit osoby mezi nimi"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Výchozí osoba – nit vede zpět sem."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Začít zde"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "Nastavit zobrazenou osobu jako novou výchozí osobu"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Zpět k výchozí osobě"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "Zobrazit nebo skrýt nit k výchozí osobě, zvolit barvu"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Nit"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Zobrazit nit"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Barva"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "Barva nitě"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Původní červená"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "neznámý"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Klik: do středu · Dvojklik: upravit osobu"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Přidat rodiče"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Dvojklik: upravit rodinu"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klik: do středu · Dvojklik: upravit"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Klik: do středu · Dvojklik: upravit osobu"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

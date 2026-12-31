@@ -22,6 +22,9 @@ plugins/
                               Gramplet "Events and sources" in the
                               sidebar: events, godparents, witnesses,
                               sources, parish register pages.
+                              Thread back to the start person (color can
+                              be chosen, can be switched off), names in
+                              the color of their tags.
                               Also: view "Sphere" under Charts.
                               Menu "Links": show or hide siblings,
                               godparents and witnesses one by one.
@@ -31,8 +34,8 @@ plugins/
                               active person on a map, connected as a life
                               path. Needs osmgpsmap (Geography view).
   Themen_Werkstatt            Tools › Woodys Toolbox › "Theme workshop":
-                              themes with preview, own theme, automatic
-                              light/dark, default font per theme, tag
+                              themes with preview, own theme (separate
+                              light and dark colours), automatic light/dark, default font per theme, tag
                               colours readable in dark themes, icons
                               matching each theme (can be switched off),
                               your own pictures as icons.

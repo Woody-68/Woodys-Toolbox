@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Pokaż tutaj ponownie"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Dodaj rodziców"
+msgid "Start person"
+msgstr "Osoba początkowa"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "Pokaż osoby pomiędzy"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Osoba początkowa – nić prowadzi tu z powrotem."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Zacznij tutaj"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "Ustaw pokazaną osobę jako nową osobę początkową"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Powrót do osoby początkowej"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "Pokaż lub ukryj nić do osoby początkowej, wybierz kolor"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Nić"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Pokaż nić"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Kolor"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "Kolor nici"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Pierwotna czerwień"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "nieznany"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Klik: na środek · Dwuklik: edytuj osobę"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Dodaj rodziców"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Dwuklik: edytuj rodzinę"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klik: na środek · Dwuklik: edytuj"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Klik: na środek · Dwuklik: edytuj osobę"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

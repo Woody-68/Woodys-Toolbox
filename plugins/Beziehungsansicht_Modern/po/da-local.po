@@ -143,12 +143,64 @@ msgid "Show here again"
 msgstr "Vis her igen"
 
 #: beziehungsansicht_modern.py
-msgid "+ Add parents"
-msgstr "+ Tilføj forældre"
+msgid "Start person"
+msgstr "Startperson"
+
+#: beziehungsansicht_modern.py
+msgid "Show the people in between"
+msgstr "Vis personerne imellem"
+
+#: beziehungsansicht_modern.py
+msgid "Start person – the thread leads back here."
+msgstr "Startperson – tråden fører tilbage hertil."
+
+#: beziehungsansicht_modern.py
+msgid "Start here"
+msgstr "Begynd her"
+
+#: beziehungsansicht_modern.py
+msgid "Make the person shown the new start person"
+msgstr "Gør den viste person til ny startperson"
+
+#: beziehungsansicht_modern.py
+msgid "Back to start person"
+msgstr "Tilbage til startpersonen"
+
+#: beziehungsansicht_modern.py
+msgid "Show or hide the thread to the start person, choose its color"
+msgstr "Vis eller skjul tråden til startpersonen, vælg farve"
+
+#: beziehungsansicht_modern.py
+msgid "Thread"
+msgstr "Tråd"
+
+#: beziehungsansicht_modern.py
+msgid "Show thread"
+msgstr "Vis tråden"
+
+#: beziehungsansicht_modern.py
+msgid "Color"
+msgstr "Farve"
+
+#: beziehungsansicht_modern.py
+msgid "Color of the thread"
+msgstr "Trådens farve"
+
+#: beziehungsansicht_modern.py
+msgid "Original red"
+msgstr "Oprindelig rød"
 
 #: beziehungsansicht_modern.py
 msgid "unknown"
 msgstr "ukendt"
+
+#: beziehungsansicht_modern.py
+msgid "Click: move to center · Double-click: edit person"
+msgstr "Klik: til midten · Dobbeltklik: rediger person"
+
+#: beziehungsansicht_modern.py
+msgid "+ Add parents"
+msgstr "+ Tilføj forældre"
 
 #: beziehungsansicht_modern.py
 msgid "Grandparents"
@@ -633,10 +685,6 @@ msgstr "Dobbeltklik: rediger familie"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klik: til midten · Dobbeltklik: rediger"
-
-#: beziehungsansicht_modern.py
-msgid "Click: move to center · Double-click: edit person"
-msgstr "Klik: til midten · Dobbeltklik: rediger person"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"

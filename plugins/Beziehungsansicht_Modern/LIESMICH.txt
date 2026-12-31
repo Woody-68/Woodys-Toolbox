@@ -1,4 +1,4 @@
-Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.32.0
+Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.34.0
 (Windows, Linux, macOS)
 
 Ordner:   Beziehungsansicht_Modern
@@ -6,6 +6,7 @@ Dateien:  beziehungsansicht_modern.py      die Ansicht (Karten, Netz)
           beziehungsansicht_leiste.py      Gramplet "Ereignisse und Quellen"
           beziehungsansicht_kugel.py       Darstellung 3: die Kugel
           beziehungsansicht_buehne.py      Großansicht über den ganzen Bildschirm
+          beziehungsansicht_faden.py       Weg zurück zur Ausgangsperson
           po, locale                       Übersetzungen (16 Sprachen)
           beziehungsansicht_modern.gpr.py  Anmeldung bei Gramps
           einstellungen.json               entsteht beim ersten Gebrauch
@@ -16,6 +17,27 @@ In Gramps: Navigator "Beziehungen", Menü Ansicht > "Modern view"
 Das Aussehen von Gramps verändert dieses Plugin nicht.
 
 DREI DARSTELLUNGEN – oben rechts umschalten: Karten | Netz | Sphere
+
+FADEN ZUR AUSGANGSPERSON (neu in 0.33, Farbe und Abschalten neu in 0.34)
+Die Person, mit der man die Ansicht öffnet, ist die Ausgangsperson. Klickt
+man weiter zu Vorfahren oder Nachkommen, zeigt eine Zeile unter dem Namen
+den Weg dorthin. Klick auf einen Namen im Faden oder auf "Zurück zur
+Ausgangsperson" führt zurück. "Hier neu beginnen" macht die gezeigte Person
+zur Ausgangsperson. Personen auf dem Weg sind farbig umrandet, in Netz und
+Sphere sind auch die Linien dazwischen farbig. Wählt man in einer anderen
+Ansicht eine andere Person, beginnt der Faden dort neu.
+Knopf "Faden" rechts in der Zeile: Haken "Faden anzeigen" wegnehmen blendet
+alles aus. Der Knopf steht dann oben neben Karten | Netz | Sphere, in der
+Großansicht und im eigenen Netzfenster in der Bedienzeile. Dort wählt man
+auch die Farbe; "Ursprüngliches Rot" stellt die erste Farbe wieder her.
+Beides bleibt gespeichert und gilt für Modern view, Sphere und Netzfenster.
+
+SCHRIFT IN DER FARBE DES ETIKETTS (neu in 0.33)
+Personen, Familien, Ereignisse, Orte, Quellen und Fundstellen mit einem
+Etikett stehen in dessen Farbe. Bei mehreren Etiketten zählt das oberste,
+wie in den Listen von Gramps. Schwarz gilt als "keine Farbe". Kaum lesbare
+Farben werden etwas dunkler oder heller gezeigt; das Etikett selbst ändert
+sich nicht.
 
 EREIGNISSE UND QUELLEN RECHTS, EREIGNISKARTE UNTEN (neu in 0.32)
 Lebensereignisse, Paten, Zeugen, Quellen, Kirchenbuchseiten und die übrigen

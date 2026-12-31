@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Barra de menus"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Calcular a partir das cores claras"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Arredondamento dos cantos"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Criar e aplicar tema"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "A variante escura é calculada automaticamente a partir das cores."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Clique numa pré-visualização para alterar as cores do tema claro ou escuro. As cores escuras são calculadas a partir das claras até as alterar."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Claro"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Escuro"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Alterar as cores do tema escuro"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Alterar as cores do tema claro"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Cores do tema escuro"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Cores do tema claro"
 
 #: themen_werkstatt.py
 #, python-format

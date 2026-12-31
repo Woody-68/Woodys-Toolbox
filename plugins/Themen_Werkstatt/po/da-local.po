@@ -391,6 +391,10 @@ msgid "Menu bar"
 msgstr "Menulinje"
 
 #: themen_werkstatt.py
+msgid "Calculate from the light colours"
+msgstr "Beregn ud fra de lyse farver"
+
+#: themen_werkstatt.py
 msgid "Corner rounding"
 msgstr "Afrunding af hjørner"
 
@@ -417,8 +421,8 @@ msgid "Create and apply theme"
 msgstr "Opret og anvend tema"
 
 #: themen_werkstatt.py
-msgid "The dark variant is calculated automatically from the colours."
-msgstr "Den mørke variant beregnes automatisk ud fra farverne."
+msgid "Click a preview to change the colours of the light or dark theme. The dark colours are calculated from the light ones until you change them yourself."
+msgstr "Klik på et eksempelbillede for at ændre farverne for det lyse eller mørke tema. De mørke farver beregnes ud fra de lyse, indtil du selv ændrer dem."
 
 #: themen_werkstatt.py
 msgid "Light"
@@ -427,6 +431,22 @@ msgstr "Lys"
 #: themen_werkstatt.py
 msgid "Dark"
 msgstr "Mørk"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the dark theme"
+msgstr "Ændr farverne for det mørke tema"
+
+#: themen_werkstatt.py
+msgid "Change the colours of the light theme"
+msgstr "Ændr farverne for det lyse tema"
+
+#: themen_werkstatt.py
+msgid "Colours of the dark theme"
+msgstr "Farver for det mørke tema"
+
+#: themen_werkstatt.py
+msgid "Colours of the light theme"
+msgstr "Farver for det lyse tema"
 
 #: themen_werkstatt.py
 #, python-format

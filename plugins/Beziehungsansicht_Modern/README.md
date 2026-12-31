@@ -17,6 +17,10 @@ Switch between them at the top right.
 
 **Sphere** puts all connections on a ball. The active person is in front. Drag with the mouse to turn the ball. When you let go, the person in front becomes the new main person.
 
+**Thread to the start person:** the person you open the view with is the start person. When you move on to ancestors or descendants, a line below the name shows the way you came. Click a name in it, or **Back to start person**, to go back. **Start here** makes the current person the start person. The button **Thread** hides or shows the thread and lets you choose its color.
+
+**Tag colors:** people, families, events, places, sources and citations with a tag are written in the color of the tag. If there are several tags, the top one counts. Colors that are hard to read are shown a little darker or lighter. The tag itself does not change.
+
 **Events and sources:** life events, godparents, witnesses, sources and other details of the active person are in the gramplet "Events and sources" in the sidebar on the right. If the sidebar does not show this gramplet, network and sphere draw the same details in a column of their own.
 
 ## How to use it
