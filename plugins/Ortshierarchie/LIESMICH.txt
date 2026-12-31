@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.38.0)
+Ortshierarchie (Version 1.39.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch, in anderen
@@ -247,6 +247,9 @@ Die Flussdiagramme
   - Oberorte, die länger eingetragen sind, als es sie gab: Das Heilige Römische Reich
     endete 1806. Ohne Datum gilt es in Gramps aber auch noch 1900. Das Plugin meldet
     das und begrenzt den Eintrag auf Wunsch. Vorab angehakt ist nichts.
+    Alternative Namen des Oberorts zählen mit: Heißt er in Gramps ab 1958 "Frankreich",
+    dann gibt es keine Warnung, dass es ihn nur bis 1958 gab. Namen ohne Datum nennt die
+    Warnung. Trage dort ein Datum ein, wenn einer davon passt.
     Quelle der Jahre: Wikidata (CC0), im Plugin für rund 900 Gebiete enthalten.
   - Der Reiter "Zeit vor 1806" schlägt vor, zurück bis zum Jahr 0, zu welchem Reich
     der Ort in alter Zeit gehörte, für Orte auf der ganzen Erde. Grundlage ist eine

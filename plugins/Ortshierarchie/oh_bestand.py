@@ -32,6 +32,7 @@ from gramps.gen.lib import PlaceRef
 import oh_kern as kern
 import oh_luecke as luecke
 import oh_namen as namen
+import oh_sprachen as sprachen
 from oh_zeiten import ZEITEN
 
 try:
@@ -133,27 +134,91 @@ def _vereint(liste):
     return Bestand(von, bis, quellen, liste[0].adresse, any(b.unsicher for b in liste))
 
 
+def _voll(name):
+    wert = name.get_value()
+    return kern.norm(namen.reichsform(wert) or namen.voll(wert))
+
+
+def _bekannt(worte, funde):
+    """Namen, deren Jahre die Quelle nennt; beide Namen des Reiches gelten als einer"""
+    bekannt = {kern.norm(w) for w, fund in zip(worte, funde) if fund}
+    reich = {kern.norm(namen.REICH), kern.norm(namen.NATION)}
+    return bekannt | reich if bekannt & reich else bekannt
+
+
+def _jahr(tag):
+    return kern.datetime.date.fromordinal(max(1, int(tag))).year
+
+
+def _mit_namen(bestand, place, bekannt):
+    """
+    Datierte Namen am Ort zählen mit: Kennt die Tabelle nur die „Vierte Französische
+    Republik“ bis 1958, der Ort heißt aber ab 1958 „Frankreich“, dann gab es ihn weiter.
+    'bekannt': Namen, deren Jahre die Quelle nennt. Ihr eigenes Datum zählt nicht, es ist
+    oft absichtlich offen. None: Die Quelle meint den ganzen Ort, dann zählen nur
+    ausdrücklich genannte Grenzen.
+    """
+    von, bis, dazu = bestand.von, bestand.bis, False
+    for name in place.get_all_names():
+        datum, wert = name.get_date_object(), _voll(name) if name.get_value() else ""
+        zeit = wert and not datum.is_empty() and kern.gemeint(datum)
+        if not zeit or wert in (ZEITEN if bekannt is None else bekannt):
+            continue
+        anfang, ende = zeit
+        if von is not None and (anfang is None or _jahr(anfang) < von):
+            if anfang is not None or bekannt is not None:
+                von, dazu = None if anfang is None else _jahr(anfang), True
+        if bis is not None and (ende is None or _jahr(ende) > bis):
+            if ende is not None or bekannt is not None:
+                bis, dazu = None if ende is None else _jahr(ende), True
+    if not dazu:
+        return bestand
+    if von is None and bis is None:
+        return None
+    quelle = _("%s and the names in Gramps") % bestand.quelle
+    return Bestand(von, bis, quelle, bestand.adresse, bestand.unsicher)
+
+
 class Kenner:
     """Kennt die Lebenszeit von Orten: Nachgeschlagenes zuerst, dann die Tabelle"""
 
     def __init__(self):
-        self.gefunden = {}  # {Handle: (Namen, Bestand oder None)}
+        self.gefunden = {}  # {Handle: (Namen, Bestand oder None, bekannte Namen)}
 
     def frage(self, place):
+        bestand, bekannt = self._quelle(place)
+        return bestand and _mit_namen(bestand, place, bekannt)
+
+    def ohne_datum(self, place):
+        """Weitere Namen, die weder die Quelle kennt noch am Ort ein Datum haben"""
+        bekannt = self._quelle(place)[1]
+        if bekannt is None:
+            return []
+        sprache = place.get_name().get_language()
+        werte = [
+            n.get_value() for n in place.get_all_names()
+            if n.get_value() and n.get_date_object().is_empty() and _voll(n) not in bekannt
+            and sprachen.erlaubt(n.get_language()) and n.get_language() in ("", sprache)
+        ]  # fmt: skip
+        return list(dict.fromkeys(werte))
+
+    def _quelle(self, place):
+        """(Bestand oder None, Namen mit bekannten Jahren) allein aus der Quelle"""
         worte = _volle_namen(place)
         if place.handle in self.gefunden and self.gefunden[place.handle][0] == worte:
-            return self.gefunden[place.handle][1]
+            return self.gefunden[place.handle][1:]
         if not worte or not _gross(place):
-            return None
+            return None, set()
         funde = [ZEITEN.get(kern.norm(w)) for w in worte]
         if funde[0] is None:
-            return None
-        return _vereint(
+            return None, set()
+        bestand = _vereint(
             [
                 Bestand(von, bis, "Wikidata", WIKIDATA + kennung, unsicher)
                 for von, bis, kennung, unsicher in filter(None, funde)
             ]
         )
+        return bestand, _bekannt(worte, funde)
 
     def suche(self, orte, gov, wiki, holen=None, melden=lambda text: None):
         """Im GOV und bei Wikipedia nachschlagen; liefert die Namen ohne Ergebnis."""
@@ -174,9 +239,9 @@ class Kenner:
                         bis and kern.datetime.date.fromordinal(bis).year,
                         "GOV", kern.gov_link(kennung).get_path(),
                     )  # fmt: skip
-                    self.gefunden[place.handle] = worte, fund
+                    self.gefunden[place.handle] = worte, fund, None
                     continue
-            if self.frage(place) is None and worte:
+            if self._quelle(place)[0] is None and worte:
                 offen[place.handle] = worte
         alle = sorted({w for worte in offen.values() for w in worte if not set(w) & set("|#<>[]{}")})
         artikel = {}
@@ -186,7 +251,7 @@ class Kenner:
         for handle, worte in offen.items():
             funde = [artikel.get(kern.norm(w)) for w in worte]
             fund = _vereint(list(filter(None, funde))) if funde[0] else None
-            self.gefunden[handle] = worte, fund
+            self.gefunden[handle] = worte, fund, _bekannt(worte, funde)
             if fund is None:
                 ohne.append(worte[0])
         return ohne
@@ -288,13 +353,18 @@ def pruefe(db, place, kenner, auch_namen=False):
         teile = [t for r in lang for t in _teile(refs, r, spanne)]
         # Eigene Angaben mit Anfang und Ende: nur ein Hinweis, die Quellen sind oft uneins
         offen = any(None in kern.wirksam(r.get_date_object()) for r in lang)
+        text = _("“%s” existed only %s (%s). Here it is entered: %s.") % (
+            ziel.get_name().get_value(), bestand.text(), bestand.beleg(),
+            ", ".join(kern.kurz_datum(r.get_date_object()) for r in lang),
+        )  # fmt: skip
+        weitere = kenner.ohne_datum(ziel)
+        if weitere:
+            text += _(
+                " That place also has names without a date: %s. If one of them applied at "
+                "this time, enter its date there."
+            ) % ", ".join(_("“%s”") % w for w in weitere[:4])
         befund = kern.Befund(
-            kern.WARNUNG if offen else kern.HINWEIS, place,
-            _("“%s” existed only %s (%s). Here it is entered: %s.")
-            % (
-                ziel.get_name().get_value(), bestand.text(), bestand.beleg(),
-                ", ".join(kern.kurz_datum(r.get_date_object()) for r in lang),
-            ),
+            kern.WARNUNG if offen else kern.HINWEIS, place, text,
             _(
                 "Let this enclosing place apply only %s. The right one is then still missing "
                 "for the rest of the time"
