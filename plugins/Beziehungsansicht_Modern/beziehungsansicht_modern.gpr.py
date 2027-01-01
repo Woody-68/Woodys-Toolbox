@@ -40,7 +40,7 @@ register(
     description=_("Relationship view in three styles: cards (grandparents, parents, family, children), "
                   "network and a rotatable sphere with all connections. Events, godparents and sources on "
                   "the right."),
-    version="0.34.0",
+    version="0.36.0",
     gramps_target_version=_bm_target,
     status=STABLE,
     fname="beziehungsansicht_modern.py",
@@ -58,7 +58,7 @@ register(
     id="beziehungsansicht_sphere",
     name="Sphere",
     description=_("Relationship network and rotatable relationship sphere around the active person."),
-    version="0.34.0",
+    version="0.36.0",
     gramps_target_version=_bm_target,
     status=STABLE,
     fname="beziehungsansicht_modern.py",
@@ -78,7 +78,7 @@ register(
     description=_("Relationship view in three styles: cards (grandparents, parents, family, children), "
                   "network and a rotatable sphere with all connections. Events, godparents and sources on "
                   "the right."),
-    version="0.34.0",
+    version="0.36.0",
     gramps_target_version=_bm_target,
     status=STABLE,
     fname="beziehungsansicht_referenzen.py",
@@ -95,7 +95,7 @@ register(
     name=_("Events and sources"),
     description=_("Life events, godparents and witnesses, other names, attributes, associations and sources of "
                   "the active person. Part of Modern view."),
-    version="0.34.0",
+    version="0.36.0",
     gramps_target_version=_bm_target,
     status=STABLE,
     fname="beziehungsansicht_leiste.py",

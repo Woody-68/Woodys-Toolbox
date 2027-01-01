@@ -87,6 +87,14 @@ msgid "Life events, godparents and witnesses, other names, attributes, associati
 msgstr "Livsbegivenheder, faddere og vidner, andre navne, attributter, associationer og kilder for den aktive person. En del af Modern view."
 
 #: beziehungsansicht_modern.py
+msgid "Circle: blue = male, pink = female, gray = unknown"
+msgstr "Cirkel: blå = mand, lyserød = kvinde, grå = ukendt"
+
+#: beziehungsansicht_modern.py
+msgid "Circle: green = birth and baptism, orange = engagement and marriage, brown = death and burial, gray = other events"
+msgstr "Cirkel: grøn = fødsel og dåb, orange = forlovelse og vielse, brun = død og begravelse, grå = andre begivenheder"
+
+#: beziehungsansicht_modern.py
 msgid "Parish register page"
 msgstr "Kirkebogsside"
 
@@ -197,6 +205,10 @@ msgstr "ukendt"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit person"
 msgstr "Klik: til midten · Dobbeltklik: rediger person"
+
+#: beziehungsansicht_modern.py
+msgid "Tags of this person, each circle in the color of its tag"
+msgstr "Personens etiketter, hver cirkel i etikettens farve"
 
 #: beziehungsansicht_modern.py
 msgid "+ Add parents"
@@ -658,6 +670,64 @@ msgid "Double-click: edit person (%s tab)"
 msgstr "Dobbeltklik: rediger person (fanen %s)"
 
 #: beziehungsansicht_modern.py
+msgid "Add an event to this person"
+msgstr "Føj en begivenhed til personen"
+
+#: beziehungsansicht_modern.py
+msgid "New event …"
+msgstr "Ny begivenhed …"
+
+#: beziehungsansicht_modern.py
+msgid "Existing event …"
+msgstr "Eksisterende begivenhed …"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person"
+msgstr "Fjern begivenheden fra personen"
+
+#: beziehungsansicht_modern.py
+msgid "This person is being edited"
+msgstr "Personen redigeres lige nu"
+
+#: beziehungsansicht_modern.py
+msgid "Please close the window “Edit Person” first, or change the events there."
+msgstr "Luk først vinduet, hvor personen redigeres, eller ret begivenhederne dér."
+
+#: beziehungsansicht_modern.py
+msgid "This event is being edited"
+msgstr "Begivenheden redigeres lige nu"
+
+#: beziehungsansicht_modern.py
+msgid "Please close its window first."
+msgstr "Luk først dens vindue."
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Add event to %s"
+msgstr "Føj begivenhed til %s"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person?"
+msgstr "Fjern begivenheden fra personen?"
+
+#: beziehungsansicht_modern.py
+msgid "%(event)s will no longer belong to %(person)s. The event itself stays in the family tree. You can take this back with Edit > Undo."
+msgstr "%(event)s hører så ikke længere til %(person)s. Selve begivenheden bliver i stamtræet. Det kan fortrydes med Rediger > Fortryd."
+
+#: beziehungsansicht_modern.py
+msgid "Remove"
+msgstr "Fjern"
+
+#: beziehungsansicht_modern.py
+msgid "Cancel"
+msgstr "Annuller"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Remove event from %s"
+msgstr "Fjern begivenhed fra %s"
+
+#: beziehungsansicht_modern.py
 msgid "Double-click: edit event"
 msgstr "Dobbeltklik: rediger begivenhed"
 
@@ -683,12 +753,33 @@ msgid "Double-click: edit family"
 msgstr "Dobbeltklik: rediger familie"
 
 #: beziehungsansicht_modern.py
+msgid "Blood relatives"
+msgstr "Blodsbeslægtede"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Common ancestors: %s"
+msgstr "Fælles forfædre: %s"
+
+#: beziehungsansicht_modern.py
+msgid "They are also related through other ancestors."
+msgstr "De er også i familie gennem andre forfædre."
+
+#: beziehungsansicht_modern.py
+msgid "Show when partners are blood relatives"
+msgstr "Vis, når partnere er blodsbeslægtede"
+
+#: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klik: til midten · Dobbeltklik: rediger"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"
 msgstr "Rediger person …"
+
+#: beziehungsansicht_modern.py
+msgid "Add new event …"
+msgstr "Tilføj ny begivenhed …"
 
 #: beziehungsansicht_modern.py
 msgid "Godparent connections of this person …"

@@ -1,5 +1,20 @@
 # Changes
 
+## 0.36.0 (2027-01-01)
+
+* New: add events to a person and remove them without opening the person editor.
+* New: the cards show when partners are blood relatives. You can switch this off.
+* The colors of the circles are explained in the tooltips and in the manual.
+
+## 0.35.0 (2027-01-01)
+
+* Cards: birth and death now have lines of their own, and long dates and places are no longer cut off. The place of death is shown too.
+* Long or many tags of the main person wrap instead of running out of the window.
+
+## 0.34.1 (2027-01-01)
+
+* The thread now colors all lines along the way in the network and the sphere, also when you click a distant ancestor or descendant directly.
+
 ## 0.34.0 (2026-12-31)
 
 * The thread to the start person can be switched off, and you can choose its color.

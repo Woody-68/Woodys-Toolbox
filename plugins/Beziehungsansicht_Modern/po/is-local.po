@@ -87,6 +87,14 @@ msgid "Life events, godparents and witnesses, other names, attributes, associati
 msgstr "Æviatburðir, guðforeldrar og vottar, önnur nöfn, eigindi, tengsl og heimildir virka einstaklingsins. Hluti af Modern view."
 
 #: beziehungsansicht_modern.py
+msgid "Circle: blue = male, pink = female, gray = unknown"
+msgstr "Hringur: blár = karl, bleikur = kona, grár = óþekkt"
+
+#: beziehungsansicht_modern.py
+msgid "Circle: green = birth and baptism, orange = engagement and marriage, brown = death and burial, gray = other events"
+msgstr "Hringur: grænn = fæðing og skírn, appelsínugulur = trúlofun og gifting, brúnn = andlát og greftrun, grár = aðrir atburðir"
+
+#: beziehungsansicht_modern.py
 msgid "Parish register page"
 msgstr "Síða í kirkjubók"
 
@@ -197,6 +205,10 @@ msgstr "óþekkt"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit person"
 msgstr "Smella: á miðju · Tvísmella: breyta einstaklingi"
+
+#: beziehungsansicht_modern.py
+msgid "Tags of this person, each circle in the color of its tag"
+msgstr "Merki þessarar persónu, hver hringur í lit síns merkis"
 
 #: beziehungsansicht_modern.py
 msgid "+ Add parents"
@@ -658,6 +670,64 @@ msgid "Double-click: edit person (%s tab)"
 msgstr "Tvísmella: breyta einstaklingi (flipinn %s)"
 
 #: beziehungsansicht_modern.py
+msgid "Add an event to this person"
+msgstr "Bæta atburði við þessa persónu"
+
+#: beziehungsansicht_modern.py
+msgid "New event …"
+msgstr "Nýr atburður …"
+
+#: beziehungsansicht_modern.py
+msgid "Existing event …"
+msgstr "Fyrirliggjandi atburður …"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person"
+msgstr "Fjarlægja þennan atburð af persónunni"
+
+#: beziehungsansicht_modern.py
+msgid "This person is being edited"
+msgstr "Verið er að breyta þessari persónu"
+
+#: beziehungsansicht_modern.py
+msgid "Please close the window “Edit Person” first, or change the events there."
+msgstr "Lokaðu fyrst breytingaglugga persónunnar eða breyttu atburðunum þar."
+
+#: beziehungsansicht_modern.py
+msgid "This event is being edited"
+msgstr "Verið er að breyta þessum atburði"
+
+#: beziehungsansicht_modern.py
+msgid "Please close its window first."
+msgstr "Lokaðu fyrst glugga hans."
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Add event to %s"
+msgstr "Bæta atburði við: %s"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person?"
+msgstr "Fjarlægja þennan atburð af persónunni?"
+
+#: beziehungsansicht_modern.py
+msgid "%(event)s will no longer belong to %(person)s. The event itself stays in the family tree. You can take this back with Edit > Undo."
+msgstr "%(event)s tilheyrir þá ekki lengur: %(person)s. Atburðurinn sjálfur verður áfram í ættartrénu. Hægt er að afturkalla með Breyta > Afturkalla."
+
+#: beziehungsansicht_modern.py
+msgid "Remove"
+msgstr "Fjarlægja"
+
+#: beziehungsansicht_modern.py
+msgid "Cancel"
+msgstr "Hætta við"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Remove event from %s"
+msgstr "Fjarlægja atburð af: %s"
+
+#: beziehungsansicht_modern.py
 msgid "Double-click: edit event"
 msgstr "Tvísmella: breyta atburði"
 
@@ -683,12 +753,33 @@ msgid "Double-click: edit family"
 msgstr "Tvísmella: breyta fjölskyldu"
 
 #: beziehungsansicht_modern.py
+msgid "Blood relatives"
+msgstr "Blóðskyld"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Common ancestors: %s"
+msgstr "Sameiginlegir forfeður: %s"
+
+#: beziehungsansicht_modern.py
+msgid "They are also related through other ancestors."
+msgstr "Þau eru líka skyld gegnum aðra forfeður."
+
+#: beziehungsansicht_modern.py
+msgid "Show when partners are blood relatives"
+msgstr "Sýna þegar makar eru blóðskyldir"
+
+#: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Smella: á miðju · Tvísmella: breyta"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"
 msgstr "Breyta einstaklingi …"
+
+#: beziehungsansicht_modern.py
+msgid "Add new event …"
+msgstr "Bæta við nýjum atburði …"
 
 #: beziehungsansicht_modern.py
 msgid "Godparent connections of this person …"

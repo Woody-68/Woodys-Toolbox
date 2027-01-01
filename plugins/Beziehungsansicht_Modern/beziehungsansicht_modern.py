@@ -54,9 +54,11 @@ from gramps.gen.display.name import displayer as name_displayer
 from gramps.gen.display.place import displayer as place_displayer
 from gramps.gen.datehandler import get_date
 from gramps.gen.errors import WindowActiveError
-from gramps.gen.lib import ChildRef, EventRoleType, EventType, Family, Person
+from gramps.gen.db import DbTxn
+from gramps.gen.lib import ChildRef, Event, EventRef, EventRoleType, EventType, Family, Person
+from gramps.gen.relationship import get_relationship_calculator
 from gramps.gen.utils.db import get_birth_or_fallback, get_death_or_fallback
-from gramps.gui.editors import EditCitation, EditEvent, EditFamily, EditPerson
+from gramps.gui.editors import EditCitation, EditEvent, EditEventRef, EditFamily, EditPerson
 from gramps.plugins.view.relview import RelationshipView
 
 # Übersetzungen: Texte stehen englisch im Programm, Deutsch und die übrigen Sprachen in po/
@@ -74,7 +76,8 @@ def N_(text):
 from beziehungsansicht_kugel import KugelNetz  # noqa: E402
 from beziehungsansicht_buehne import Buehne, fills_screen, key_action, monitor_geometry  # noqa: E402
 from beziehungsansicht_info import info_knopf  # noqa: E402
-from beziehungsansicht_faden import Faden  # noqa: E402
+from beziehungsansicht_faden import Faden, verbinder  # noqa: E402
+from beziehungsansicht_verwandt import Verwandtschaft  # noqa: E402
 
 _LOG = logging.getLogger(".beziehungsansicht_modern")
 
@@ -285,6 +288,15 @@ _EVENT_COLORS = {
     int(EventType.BURIAL): _BROWN,
 }
 
+
+
+def _circle_tip(person=False):
+    """Was die Farbe des Kreises bedeutet (Hinweis beim Zeigen mit der Maus)."""
+    return (_("Circle: blue = male, pink = female, gray = unknown") if person else
+            _("Circle: green = birth and baptism, orange = engagement and marriage, "
+              "brown = death and burial, gray = other events"))
+
+
 _css_installed = False
 
 
@@ -327,6 +339,11 @@ _text_provider = None
 def _muted(text):
     # Nebentexte (Datum, Ort): im hellen Thema dunkler als im dunklen
     return '<span alpha="%s">%s</span>' % ("78%" if _LIGHT_THEME else "65%", text)
+
+
+def _shown_length(markup):
+    """Zeichen, die von einem Markup-Text zu sehen sind."""
+    return len(re.sub("&[^;]*;", "x", re.sub("<[^>]*>", "", markup)))
 
 
 def _update_text_colour(widget):
@@ -1366,8 +1383,8 @@ class ModernRelationshipView(RelationshipView):
         """Großansicht oder eigenes Fenster: der Kopf der Ansicht ist nicht zu sehen."""
         return self._stage is not None
 
-    def _thread_links(self):
-        return self._faden.strecken() if _thread["on"] else set()
+    def _thread_people(self):
+        return list(self._faden.personen) if _thread["on"] else []
 
     def _person_name(self, handle):
         person = _safe_get(self.dbstate.db, "person", handle)
@@ -1438,40 +1455,46 @@ class ModernRelationshipView(RelationshipView):
         title.set_selectable(True)
         text.pack_start(title, False, False, 0)
 
-        details = []
-        birth = self._event_text(get_birth_or_fallback(self.dbstate.db, person))
-        death = self._event_text(get_death_or_fallback(self.dbstate.db, person))
-        if birth:
-            details.append("*\u00a0" + birth)
-        if death:
-            details.append("†\u00a0" + death)     # Zeichen nie allein am Zeilenende
+        rows = self._life_rows(person, age=False)
         occupation = self._occupation(person)
-        if occupation:
-            details.append(_esc(occupation))
-        if details:
+        joined = "  ·  ".join([sign + "\u00a0" + line for sign, line in rows]
+                              + ([_esc(occupation)] if occupation else []))
+        if self._mode != "karten" and "\n" not in joined and _shown_length(joined) <= 70:
+            # Netz und Sphere brauchen die Höhe: Kurzes bleibt in einer Zeile
             line = Gtk.Label(xalign=0)
-            line.set_markup(_muted("  ·  ".join(details)))
+            line.set_markup(_muted(joined))
             line.set_line_wrap(True)
             text.pack_start(line, False, False, 0)
+        else:
+            if rows:
+                text.pack_start(self._life_grid(rows), False, False, 0)
+            if occupation:
+                line = Gtk.Label(xalign=0)
+                line.set_markup(_muted(_esc(occupation)))
+                line.set_line_wrap(True)
+                text.pack_start(line, False, False, 0)
         box.pack_start(text, True, True, 0)
 
-        tags = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        chips = []
         for tag_handle in person.get_tag_list():
             tag = _safe_get(self.dbstate.db, "tag", tag_handle)
-            if tag is None:
-                continue
-            chip = Gtk.Label()
-            chip.set_markup(
-                '<span foreground="%s">●</span> %s'
-                % (_tag_color(tag.get_color()), _inked(_tag_ink_of(tag), _esc(tag.get_name())))
-            )
-            tags.pack_start(chip, False, False, 0)
+            if tag is not None:
+                chips.append('<span foreground="%s">●</span>\u00a0%s' % (
+                    _tag_color(tag.get_color()), _inked(_tag_ink_of(tag), _esc(tag.get_name()))))
+        tags = Gtk.Label(xalign=0)
+        tags.set_markup("   ".join(chips))
+        tags.set_tooltip_text(_("Tags of this person, each circle in the color of its tag"))
+        tags_beside = _shown_length("   ".join(chips)) <= 40
+        if chips and not tags_beside:       # viele oder lange: eigene Zeile, sonst laufen sie aus dem Fenster
+            tags.set_line_wrap(True)
+            text.pack_start(tags, False, False, 0)
         box.pack_end(info_knopf(self._main_window, self._PLUGIN_ID), False, False, 0)
         box.pack_end(self._mode_switch(), False, False, 0)
         box.pack_end(self._size_switch(), False, False, 6)
         if not _thread["on"]:
             box.pack_end(self._thread_switch(), False, False, 0)
-        box.pack_end(tags, False, False, 0)
+        if chips and tags_beside:
+            box.pack_end(tags, False, False, 0)
 
         self.header.pack_start(box, False, False, 0)
 
@@ -1624,9 +1647,9 @@ class ModernRelationshipView(RelationshipView):
             kids.set_row_spacing(8)
             for ref in family.get_child_ref_list():
                 kids.add(self._person_card(ref.ref))
-            kids.add(
-                self._add_card(_("+ Child"), self._edit_family, family.get_handle())
-            )
+            add = self._add_card(_("+ Child"), self._edit_family, family.get_handle())
+            add.set_valign(Gtk.Align.START)     # nicht so hoch wie das höchste Kind
+            kids.add(add)
             content.pack_start(kids, False, False, 0)
 
     # --------------------------------------------------------------------
@@ -2002,7 +2025,7 @@ class ModernRelationshipView(RelationshipView):
         width, height = self._net_extent
 
         lines = []
-        thread = self._thread_links()
+        thread = verbinder(self._thread_people(), edges, lambda key: self._net_labels[key][0])
         hw = self._CARD / 2.0
         hh = self._NODE_H / 2.0
         for key_a, key_b, kind in edges:
@@ -2010,7 +2033,7 @@ class ModernRelationshipView(RelationshipView):
             bx, by = positions[key_b]
             start = _rect_exit(ax, ay, hw, hh, bx - ax, by - ay)
             end = _rect_exit(bx, by, hw, hh, ax - bx, ay - by)
-            if frozenset((self._net_labels[key_a][0], self._net_labels[key_b][0])) in thread:
+            if frozenset((key_a, key_b)) in thread:
                 kind = "thread"
             if start and end:
                 lines.append((_umweg(start, end, [p for k, p in positions.items() if k not in (key_a, key_b)],
@@ -2114,7 +2137,7 @@ class ModernRelationshipView(RelationshipView):
         sphere = KugelNetz(self, _)
         sphere.adopt(old)
         self._sphere = sphere
-        sphere.thread = self._thread_links()
+        sphere.thread = self._thread_people()
         sphere.set_thread_color(_thread["color"])
         sphere.simple = bool(settings.get("kugel_einfach", False))
         # Großansicht: größer zoomen erlaubt, Glühen, wenn sie den Bildschirm füllt
@@ -3278,10 +3301,19 @@ class ModernRelationshipView(RelationshipView):
         own_events = self._own_events(person)
 
         # Lebensereignisse
-        if own_events:
-            panel, body = self._panel(_("Life events"))
+        writable = not getattr(db, "readonly", True)
+        if own_events or writable:
+            panel, body = self._panel(_("Life events"), self._event_add_button(person) if writable else None)
+            personal = {ref.ref for ref in person.get_event_ref_list() if ref.get_role().is_primary()}
             for event in own_events:
-                body.pack_start(self._event_row(event), False, False, 0)
+                # Familienereignisse (Heirat) hängen an der Familie, nicht an der Person
+                row = self._event_row(event)
+                if writable and event.get_handle() in personal:
+                    line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+                    line.pack_start(row, True, True, 0)
+                    line.pack_start(self._event_remove_button(person, event), False, False, 0)
+                    row = line
+                body.pack_start(row, False, False, 0)
             column.pack_start(panel, False, False, 0)
 
         # Paten, Zeugen, Pfarrer bei den eigenen Ereignissen
@@ -3446,11 +3478,129 @@ class ModernRelationshipView(RelationshipView):
         column.pack_start(counts, False, False, 0)
         return column
 
-    def _panel(self, title):
+    def _event_add_button(self, person):
+        button = Gtk.Button.new_from_icon_name("list-add", Gtk.IconSize.MENU)
+        button.set_relief(Gtk.ReliefStyle.NONE)
+        button.set_tooltip_text(_("Add an event to this person"))
+        button.connect("clicked", self._event_add_menu, person.get_handle())
+        return button
+
+    def _event_add_menu(self, button, handle):
+        menu = Gtk.Menu()
+        for text, action in ((_("New event …"), self._event_new), (_("Existing event …"), self._event_share)):
+            item = Gtk.MenuItem(label=text)
+            item.connect("activate", lambda _i, do=action: do(handle))
+            menu.append(item)
+        menu.show_all()
+        menu.attach_to_widget(button, None)
+        menu.popup_at_widget(button, Gdk.Gravity.SOUTH_EAST, Gdk.Gravity.NORTH_EAST, None)
+
+    def _event_remove_button(self, person, event):
+        button = Gtk.Button.new_from_icon_name("list-remove", Gtk.IconSize.MENU)
+        button.set_relief(Gtk.ReliefStyle.NONE)
+        button.set_valign(Gtk.Align.START)
+        button.set_tooltip_text(_("Remove this event from the person"))
+        button.connect("clicked", lambda _b: self._event_remove(person.get_handle(), event.get_handle()))
+        return button
+
+    def _person_is_open(self, handle):
+        """Ist „Person bearbeiten“ für sie offen? Dann würde dessen Speichern die
+        Änderung hier überschreiben: Fenster nach vorn holen und Bescheid sagen."""
+        window = self.uistate.gwm.get_item_from_id(handle)
+        if window is None:
+            return False
+        from gramps.gui.dialog import OkDialog
+
+        window.window.present()
+        OkDialog(_("This person is being edited"),
+                 _("Please close the window “Edit Person” first, or change the events there."),
+                 parent=self.uistate.window)
+        return True
+
+    def _event_new(self, handle):
+        person = _safe_get(self.dbstate.db, "person", handle)
+        if person is None or self._person_is_open(handle):
+            return
+        # Vorschlag wie in Gramps: was noch fehlt, Geburt zuerst
+        present = {int(e.get_type()) for e in (_safe_get(self.dbstate.db, "event", r.ref)
+                                               for r in person.get_event_ref_list()) if e is not None}
+        event = Event()
+        event.set_type(next((kind for kind in (EventType.BIRTH, EventType.DEATH, EventType.BURIAL)
+                             if kind not in present), EventType.BIRTH))
+        self._event_window(handle, event)
+
+    def _event_share(self, handle):
+        if self._person_is_open(handle):
+            return
+        from gramps.gui.selectors import SelectorFactory
+
+        event = SelectorFactory("Event")(self.dbstate, self.uistate, []).run()
+        if event:
+            self._event_window(handle, event)
+
+    def _event_window(self, handle, event):
+        """Ereignisfenster von Gramps; nach „OK“ kommt das Ereignis zur Person."""
+        ref = EventRef()
+        ref.set_role(EventRoleType(EventRoleType.PRIMARY))
+        try:
+            EditEventRef(self.dbstate, self.uistate, [], event, ref,
+                         lambda new, saved: self._event_attach(handle, new, saved))
+        except WindowActiveError:
+            from gramps.gui.dialog import OkDialog
+
+            OkDialog(_("This event is being edited"), _("Please close its window first."),
+                     parent=self.uistate.window)
+
+    def _event_attach(self, handle, ref, event):
+        db = self.dbstate.db
+        person = _safe_get(db, "person", handle)        # Stand von jetzt, nicht von vorhin
+        if person is None:
+            return
+        ref.ref = event.get_handle()
+        person.add_event_ref(ref)
+        db.set_birth_death_index(person)
+        with DbTxn(_("Add event to %s") % name_displayer.display(person), db) as trans:
+            db.commit_person(person, trans)
+
+    def _event_remove(self, handle, event_handle):
+        """Löst nur die Verbindung zur Person; das Ereignis bleibt in der Datenbank."""
+        db = self.dbstate.db
+        person, event = _safe_get(db, "person", handle), _safe_get(db, "event", event_handle)
+        if person is None or event is None or self._person_is_open(handle):
+            return
+        from gramps.gui.dialog import QuestionDialog2
+
+        what = " ".join(x for x in (str(event.get_type()), get_date(event)) if x)
+        if not QuestionDialog2(
+            _("Remove this event from the person?"),
+            _esc(_("%(event)s will no longer belong to %(person)s. The event itself stays in the family tree. "
+                   "You can take this back with Edit > Undo.")
+                 % {"event": what, "person": name_displayer.display(person)}),
+            _("Remove"), _("Cancel"), parent=self.uistate.window,
+        ).run():
+            return
+        person = _safe_get(db, "person", handle)
+        if person is None:
+            return
+        refs = person.get_event_ref_list()
+        gone = next((r for r in refs if r.ref == event_handle and r.get_role().is_primary()), None)
+        if gone is None:
+            return
+        person.set_event_ref_list([r for r in refs if r is not gone])
+        db.set_birth_death_index(person)        # Verweise auf Geburt und Tod neu bestimmen
+        with DbTxn(_("Remove event from %s") % name_displayer.display(person), db) as trans:
+            db.commit_person(person, trans)
+
+    def _panel(self, title, button=None):
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         panel.get_style_context().add_class("mrv-panel")
         head = Gtk.Label(xalign=0)
         head.set_markup('<span weight="bold">%s</span>' % _esc(title))
+        if button is not None:
+            line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+            line.pack_start(head, True, True, 0)
+            line.pack_start(button, False, False, 0)
+            head = line
         panel.pack_start(head, False, False, 0)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
         panel.pack_start(body, False, False, 0)
@@ -3487,7 +3637,7 @@ class ModernRelationshipView(RelationshipView):
         if extra:
             text += "\n    " + _muted(" · ".join(extra))
         label.set_markup(text)
-        tip = [_("Double-click: edit event")]
+        tip = [_("Double-click: edit event"), _circle_tip()]
         tip.extend(p for _t, p in self._event_sources(event) if p)
         clickable = self._event_clickable(label, event, "\n".join(tip))
         media = event.get_media_list()
@@ -3845,27 +3995,84 @@ class ModernRelationshipView(RelationshipView):
                         if age:
                             # farbiger Punkt wie auf den Karten: wessen Alter es ist
                             ages.append('<span foreground="%s">●</span>\u00a0%s'
-                                        % (self._sex_color(partner), _esc(age)))
+                                        % (self._sex_color(partner), _esc(age).replace(" ", "\u00a0")))
                 if ages:
-                    lines.append('<span size="small">%s</span>' % _muted(" | ".join(ages)))
+                    # kurze Angaben nebeneinander, lange untereinander
+                    gap = " | " if _shown_length("".join(ages)) <= 20 else "\n"
+                    lines.append('<span size="small">%s</span>' % _muted(gap.join(ages)))
                 break
         if not lines:
             lines.append("⚭")
+        related, related_tip = self._related_markup(family)
+        if related:
+            lines.append(related)
 
         label = Gtk.Label()
         label.set_markup("\n".join(lines))
         label.set_justify(Gtk.Justification.CENTER)
         label.set_line_wrap(True)
-        label.set_max_width_chars(18)
+        label.set_max_width_chars(26)
 
         box = Gtk.EventBox()
         box.add(label)
-        box.set_tooltip_text(_("Double-click: edit family"))
+        tips = [related_tip] if related_tip else []
+        if "●" in "".join(lines):
+            tips.append(_circle_tip(person=True))
+        box.set_tooltip_text("\n".join([_("Double-click: edit family")] + tips))
         box.connect(
             "button-press-event", self._family_press, family.get_handle()
         )
         box.set_size_request(120, -1)
         return box
+
+    def _related_markup(self, family):
+        """(Text, Hinweis), wenn die Partner blutsverwandt sind, sonst ("", "")."""
+        db = self.dbstate.db
+        handles = family.get_father_handle(), family.get_mother_handle()
+        if not all(handles) or not _load_settings().get("blutsverwandt", True):
+            return "", ""
+        try:
+            found = Verwandtschaft.fuer(db).suche(*handles)
+            if found is None:
+                return "", ""
+            one, two = (_safe_get(db, "person", h) for h in handles)
+            calc = get_relationship_calculator()
+            # zwei ist … von eins, und umgekehrt
+            kin_two = calc.get_single_relationship_string(
+                found.gen_a, found.gen_b, one.get_gender(), two.get_gender(), found.weg_a, found.weg_b)
+            kin_one = calc.get_single_relationship_string(
+                found.gen_b, found.gen_a, two.get_gender(), one.get_gender(), found.weg_b, found.weg_a)
+        except Exception as err:
+            _LOG.warning("Beziehungsansicht Modern: Verwandtschaft nicht bestimmt (%s)", err)
+            return "", ""
+        text = "<b>%s</b>\n" % _esc(_("Blood relatives"))
+        text += '<span size="small">%s</span>' % _muted("\n".join(
+            '<span foreground="%s">●</span>\u00a0%s' % (self._sex_color(who), _esc(kin))
+            for who, kin in ((one, kin_one), (two, kin_two))))
+        names = [name_displayer.display(p) for p in (_safe_get(db, "person", h) for h in found.vorfahren) if p]
+        tip = ["%s: %s" % (name_displayer.display(one), kin_one), "%s: %s" % (name_displayer.display(two), kin_two),
+               _("Common ancestors: %s") % "; ".join(names)]
+        if found.weitere:
+            tip.append(_("They are also related through other ancestors."))
+        return text, "\n".join(tip)
+
+    def _get_configure_page_funcs(self):
+        return list(RelationshipView._get_configure_page_funcs(self)) + [self._cards_panel]
+
+    def _cards_panel(self, _configdialog):
+        """Seite „Karten“ im Fenster „Konfigurieren“."""
+        grid = Gtk.Grid()
+        grid.set_border_width(12)
+        check = Gtk.CheckButton(label=_("Show when partners are blood relatives"))
+        check.set_active(_load_settings().get("blutsverwandt", True) is not False)
+        check.connect("toggled", self._related_toggled)
+        grid.attach(check, 0, 0, 1, 1)
+        return _("Cards"), grid
+
+    def _related_toggled(self, check):
+        _save_settings(blutsverwandt=check.get_active())
+        if self.old_handle:
+            self._refit()
 
     def _person_card(self, handle, active=False, compact=False, width=None, height=None,
                      caption=None):
@@ -3919,37 +4126,16 @@ class ModernRelationshipView(RelationshipView):
             box.pack_start(head, False, False, 0)
         box.pack_start(name, False, False, 0)
 
-        dates = Gtk.Label(xalign=0)
         if chars:
-            dates.set_markup('<span size="small">%s</span>' % _muted(self._life_span(person)))
-            dates.set_max_width_chars(int(chars * 1.15))
+            self._card_lines(box, person, chars)
         else:
-            dates.set_markup(_muted(self._life_span(person)))
-        dates.set_ellipsize(Pango.EllipsizeMode.END)
-        box.pack_start(dates, False, False, 0)
-
-        extra = []
-        db = self.dbstate.db
-        first = get_birth_or_fallback(db, person)
-        if first is not None:
-            place = self._place_markup(first)
-            if place:
-                extra.append(place)
-        last = get_death_or_fallback(db, person)
-        if last is not None:
-            age = self._age_at(person, last)
-            if age:
-                extra.append("† " + _esc(age))
-        if extra:
-            more = Gtk.Label(xalign=0)
-            more.set_markup('<span size="small">%s</span>' % _muted(" · ".join(extra)))
-            if chars:
-                more.set_markup('<span size="x-small">%s</span>' % _muted(" · ".join(extra)))
-                more.set_ellipsize(Pango.EllipsizeMode.END)
-                more.set_max_width_chars(int(chars * 1.3))
+            rows = self._life_rows(person)
+            if rows:
+                box.pack_start(self._life_grid(rows), False, False, 0)
             else:
-                _fit_label(more, 60, 2)
-            box.pack_start(more, False, False, 0)
+                number = Gtk.Label(xalign=0)
+                number.set_markup(_muted(_esc(person.get_gramps_id())))
+                box.pack_start(number, False, False, 0)
 
         if photo is not None:
             outer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -3959,15 +4145,71 @@ class ModernRelationshipView(RelationshipView):
         else:
             button.add(box)
         button.set_tooltip_text(
-            "%s [%s]\n%s"
+            "%s [%s]\n%s\n%s"
             % (
                 name_displayer.display(person),
                 person.get_gramps_id(),
                 _("Click: move to center · Double-click: edit"),
+                _circle_tip(person=True),
             )
         )
         button.connect("button-press-event", self._person_press, handle)
         return button
+
+    def _card_lines(self, box, person, chars):
+        """Lebensdaten in den Kästchen des Netzes: feste Größe, je eine gekürzte Zeile."""
+        db = self.dbstate.db
+        dates = Gtk.Label(xalign=0)
+        dates.set_markup('<span size="small">%s</span>' % _muted(self._life_span(person)))
+        dates.set_max_width_chars(int(chars * 1.15))
+        dates.set_ellipsize(Pango.EllipsizeMode.END)
+        box.pack_start(dates, False, False, 0)
+        first, last = get_birth_or_fallback(db, person), get_death_or_fallback(db, person)
+        place = self._place_markup(first) if first is not None else ""
+        age = self._age_at(person, last) if last is not None else ""
+        extra = ([place] if place else []) + (["† " + _esc(age)] if age else [])
+        if extra:
+            more = Gtk.Label(xalign=0)
+            more.set_markup('<span size="x-small">%s</span>' % _muted(" · ".join(extra)))
+            more.set_ellipsize(Pango.EllipsizeMode.END)
+            more.set_max_width_chars(int(chars * 1.3))
+            box.pack_start(more, False, False, 0)
+
+    def _life_rows(self, person, age=True):
+        """Geburt und Tod als [(Zeichen, Markup)], je Ereignis ein Eintrag. Der Ort steht
+        hinter dem Datum, wenn beides zusammen kurz ist, sonst in einer neuen Zeile."""
+        db = self.dbstate.db
+        rows = []
+        for sign, event in (("*", get_birth_or_fallback(db, person)), ("†", get_death_or_fallback(db, person))):
+            if event is None:
+                continue
+            line = self._event_text(event, with_place=False)
+            years = self._age_at(person, event) if age and sign == "†" else ""
+            if years:
+                years = _esc(years).replace(" ", "\u00a0")
+                line = "%s (%s)" % (line, years) if line else years
+            place = self._place_markup(event)
+            if place and line:
+                line += ("  " if _shown_length(line) + _shown_length(place) <= 28 else "\n") + place
+            if line or place:
+                rows.append((sign, line or place))
+        return rows
+
+    def _life_grid(self, rows):
+        """Zeilen mit dem Zeichen links; Umgebrochenes bleibt eingerückt daneben."""
+        grid = Gtk.Grid(column_spacing=5, row_spacing=1)
+        for number, (sign, line) in enumerate(rows):
+            mark = Gtk.Label(xalign=0.5)
+            mark.set_markup(_muted(sign))
+            mark.set_valign(Gtk.Align.START)
+            grid.attach(mark, 0, number, 1, 1)
+            label = Gtk.Label(xalign=0)
+            label.set_markup(_muted(line))
+            label.set_line_wrap(True)
+            label.set_max_width_chars(34)
+            label.set_hexpand(True)
+            grid.attach(label, 1, number, 1, 1)
+        return grid
 
     def _person_link(self, handle):
         person = _safe_get(self.dbstate.db, "person", handle)
@@ -4102,6 +4344,10 @@ class ModernRelationshipView(RelationshipView):
         menu = Gtk.Menu()
         item = Gtk.MenuItem(label=_("Edit person …"))
         item.connect("activate", lambda _i: self._edit_person(handle))
+        menu.append(item)
+        item = Gtk.MenuItem(label=_("Add new event …"))
+        item.set_sensitive(not getattr(self.dbstate.db, "readonly", True))
+        item.connect("activate", lambda _i: self._event_new(handle))
         menu.append(item)
         item = Gtk.MenuItem(label=self._mitte_text())
         item.connect("activate", lambda _i: self.change_active(handle))

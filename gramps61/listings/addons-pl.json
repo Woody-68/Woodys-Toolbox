@@ -26,7 +26,7 @@
   "i": "grampsmodern_relview",
   "t": 8,
   "d": "Widok relacji w trzech formach: karty (dziadkowie, rodzice, rodzina, dzieci), sieć i obracana kula ze wszystkimi powiązaniami. Po prawej wydarzenia, chrzestni, źródła.",
-  "v": "0.34.0",
+  "v": "0.36.0",
   "g": "6.1",
   "s": 3,
   "z": "Beziehungsansicht_Modern.addon.tgz",

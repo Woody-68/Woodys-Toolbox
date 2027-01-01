@@ -87,6 +87,14 @@ msgid "Life events, godparents and witnesses, other names, attributes, associati
 msgstr ""
 
 #: beziehungsansicht_modern.py
+msgid "Circle: blue = male, pink = female, gray = unknown"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Circle: green = birth and baptism, orange = engagement and marriage, brown = death and burial, gray = other events"
+msgstr ""
+
+#: beziehungsansicht_modern.py
 msgid "Parish register page"
 msgstr ""
 
@@ -196,6 +204,10 @@ msgstr ""
 
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit person"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Tags of this person, each circle in the color of its tag"
 msgstr ""
 
 #: beziehungsansicht_modern.py
@@ -658,6 +670,64 @@ msgid "Double-click: edit person (%s tab)"
 msgstr ""
 
 #: beziehungsansicht_modern.py
+msgid "Add an event to this person"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "New event …"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Existing event …"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "This person is being edited"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Please close the window “Edit Person” first, or change the events there."
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "This event is being edited"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Please close its window first."
+msgstr ""
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Add event to %s"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person?"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "%(event)s will no longer belong to %(person)s. The event itself stays in the family tree. You can take this back with Edit > Undo."
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Remove"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Cancel"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Remove event from %s"
+msgstr ""
+
+#: beziehungsansicht_modern.py
 msgid "Double-click: edit event"
 msgstr ""
 
@@ -683,11 +753,32 @@ msgid "Double-click: edit family"
 msgstr ""
 
 #: beziehungsansicht_modern.py
+msgid "Blood relatives"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Common ancestors: %s"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "They are also related through other ancestors."
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Show when partners are blood relatives"
+msgstr ""
+
+#: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr ""
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"
+msgstr ""
+
+#: beziehungsansicht_modern.py
+msgid "Add new event …"
 msgstr ""
 
 #: beziehungsansicht_modern.py

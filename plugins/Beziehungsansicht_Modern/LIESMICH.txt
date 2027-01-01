@@ -1,4 +1,4 @@
-Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.34.0
+Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.36.0
 (Windows, Linux, macOS)
 
 Ordner:   Beziehungsansicht_Modern
@@ -7,6 +7,7 @@ Dateien:  beziehungsansicht_modern.py      die Ansicht (Karten, Netz)
           beziehungsansicht_kugel.py       Darstellung 3: die Kugel
           beziehungsansicht_buehne.py      Großansicht über den ganzen Bildschirm
           beziehungsansicht_faden.py       Weg zurück zur Ausgangsperson
+          beziehungsansicht_verwandt.py    Blutsverwandtschaft der Partner
           po, locale                       Übersetzungen (16 Sprachen)
           beziehungsansicht_modern.gpr.py  Anmeldung bei Gramps
           einstellungen.json               entsteht beim ersten Gebrauch
@@ -18,13 +19,47 @@ Das Aussehen von Gramps verändert dieses Plugin nicht.
 
 DREI DARSTELLUNGEN – oben rechts umschalten: Karten | Netz | Sphere
 
+EREIGNISSE HINZUFÜGEN UND ENTFERNEN (neu in 0.36)
+Im Feld "Lebensereignisse" fügt das Plus ein Ereignis hinzu, ohne dass man
+"Person bearbeiten" öffnen muss: ein neues oder ein vorhandenes. Es öffnet
+sich das gewohnte Ereignisfenster von Gramps. Dasselbe geht auch mit einem
+Rechtsklick auf eine Person > "Neues Ereignis hinzufügen ...".
+Das Minus neben einem Ereignis nimmt es nach einer Rückfrage von der Person
+weg. Das Ereignis selbst bleibt im Stammbaum, denn es kann auch anderen
+gehören. Zurücknehmen: Bearbeiten > Rückgängig.
+Heirat und andere Familienereignisse haben kein Minus, sie gehören zur
+Familie: Doppelklick auf das Heiratszeichen öffnet sie.
+
+BLUTSVERWANDTE PARTNER (neu in 0.36)
+Haben Ehepartner gemeinsame Vorfahren, steht auf den Karten unter der
+Heirat "Blutsverwandt" und darunter, wer was ist, z. B. Cousin und Cousine.
+Zeigt man mit der Maus darauf, erscheinen die gemeinsamen Vorfahren. Gesucht
+wird 12 Generationen zurück; Adoptiv-, Stief- und Pflegeeltern zählen nicht.
+Abschalten: Knopf "Konfigurieren ..." in der Werkzeugleiste > Karten.
+
+WAS DIE FARBEN DER KREISE BEDEUTEN
+Vor Ereignissen (Ereignisse und Quellen):
+  Grün = Geburt und Taufe · Orange = Verlobung, Aufgebot und Heirat ·
+  Braun = Tod und Beerdigung · Grau = alle anderen Ereignisse
+Vor Personen und beim Alter unter der Heirat:
+  Blau = männlich · Rosa = weiblich · Grau = unbekannt
+Im Kopf der Ansicht vor einem Etikett: die Farbe des Etiketts.
+Zeigt man mit der Maus darauf, erscheint diese Erklärung auch im Programm.
+
+LEBENSDATEN AUF DEN KARTEN (neu in 0.35)
+Geburt (*) und Tod (†) stehen in eigenen Zeilen, der Tod mit Alter und
+neuerdings auch mit Ort. Ist die Angabe lang, rückt der Ort in die nächste
+Zeile. Orte mit Etikett stehen in dessen Farbe. Viele oder lange Etiketten
+der Hauptperson stehen in einer eigenen Zeile unter ihren Lebensdaten.
+
 FADEN ZUR AUSGANGSPERSON (neu in 0.33, Farbe und Abschalten neu in 0.34)
 Die Person, mit der man die Ansicht öffnet, ist die Ausgangsperson. Klickt
 man weiter zu Vorfahren oder Nachkommen, zeigt eine Zeile unter dem Namen
 den Weg dorthin. Klick auf einen Namen im Faden oder auf "Zurück zur
 Ausgangsperson" führt zurück. "Hier neu beginnen" macht die gezeigte Person
 zur Ausgangsperson. Personen auf dem Weg sind farbig umrandet, in Netz und
-Sphere sind auch die Linien dazwischen farbig. Wählt man in einer anderen
+Sphere sind auch die Linien dazwischen farbig, selbst wenn man gleich auf
+einen entfernten Vorfahren geklickt hat (ab 0.34.1). Wählt man in einer anderen
 Ansicht eine andere Person, beginnt der Faden dort neu.
 Knopf "Faden" rechts in der Zeile: Haken "Faden anzeigen" wegnehmen blendet
 alles aus. Der Knopf steht dann oben neben Karten | Netz | Sphere, in der

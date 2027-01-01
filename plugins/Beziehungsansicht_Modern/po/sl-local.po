@@ -87,6 +87,14 @@ msgid "Life events, godparents and witnesses, other names, attributes, associati
 msgstr "Življenjski dogodki, botri in priče, druga imena, lastnosti, povezave in viri aktivne osebe. Del pogleda Modern view."
 
 #: beziehungsansicht_modern.py
+msgid "Circle: blue = male, pink = female, gray = unknown"
+msgstr "Krog: moder = moški, rožnat = ženska, siv = neznano"
+
+#: beziehungsansicht_modern.py
+msgid "Circle: green = birth and baptism, orange = engagement and marriage, brown = death and burial, gray = other events"
+msgstr "Krog: zelen = rojstvo in krst, oranžen = zaroka in poroka, rjav = smrt in pokop, siv = drugi dogodki"
+
+#: beziehungsansicht_modern.py
 msgid "Parish register page"
 msgstr "Stran matične knjige"
 
@@ -197,6 +205,10 @@ msgstr "neznano"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit person"
 msgstr "Klik: v sredino · dvoklik: uredi osebo"
+
+#: beziehungsansicht_modern.py
+msgid "Tags of this person, each circle in the color of its tag"
+msgstr "Oznake te osebe, vsak krog v barvi svoje oznake"
 
 #: beziehungsansicht_modern.py
 msgid "+ Add parents"
@@ -658,6 +670,64 @@ msgid "Double-click: edit person (%s tab)"
 msgstr "Dvoklik: uredi osebo (zavihek %s)"
 
 #: beziehungsansicht_modern.py
+msgid "Add an event to this person"
+msgstr "Dodaj dogodek tej osebi"
+
+#: beziehungsansicht_modern.py
+msgid "New event …"
+msgstr "Nov dogodek …"
+
+#: beziehungsansicht_modern.py
+msgid "Existing event …"
+msgstr "Obstoječ dogodek …"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person"
+msgstr "Odstrani ta dogodek od osebe"
+
+#: beziehungsansicht_modern.py
+msgid "This person is being edited"
+msgstr "Ta oseba se ravnokar ureja"
+
+#: beziehungsansicht_modern.py
+msgid "Please close the window “Edit Person” first, or change the events there."
+msgstr "Najprej zaprite okno za urejanje osebe ali dogodke spremenite tam."
+
+#: beziehungsansicht_modern.py
+msgid "This event is being edited"
+msgstr "Ta dogodek se ravnokar ureja"
+
+#: beziehungsansicht_modern.py
+msgid "Please close its window first."
+msgstr "Najprej zaprite njegovo okno."
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Add event to %s"
+msgstr "Dodaj dogodek: %s"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person?"
+msgstr "Odstranim ta dogodek od osebe?"
+
+#: beziehungsansicht_modern.py
+msgid "%(event)s will no longer belong to %(person)s. The event itself stays in the family tree. You can take this back with Edit > Undo."
+msgstr "%(event)s ne bo več pripadal osebi %(person)s. Sam dogodek ostane v drevesu. To lahko razveljavite z Uredi > Razveljavi."
+
+#: beziehungsansicht_modern.py
+msgid "Remove"
+msgstr "Odstrani"
+
+#: beziehungsansicht_modern.py
+msgid "Cancel"
+msgstr "Prekliči"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Remove event from %s"
+msgstr "Odstrani dogodek: %s"
+
+#: beziehungsansicht_modern.py
 msgid "Double-click: edit event"
 msgstr "Dvoklik: uredi dogodek"
 
@@ -683,12 +753,33 @@ msgid "Double-click: edit family"
 msgstr "Dvoklik: uredi družino"
 
 #: beziehungsansicht_modern.py
+msgid "Blood relatives"
+msgstr "Krvna sorodnika"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Common ancestors: %s"
+msgstr "Skupni predniki: %s"
+
+#: beziehungsansicht_modern.py
+msgid "They are also related through other ancestors."
+msgstr "V sorodu sta tudi prek drugih prednikov."
+
+#: beziehungsansicht_modern.py
+msgid "Show when partners are blood relatives"
+msgstr "Pokaži, če sta partnerja krvna sorodnika"
+
+#: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klik: v sredino · dvoklik: uredi"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"
 msgstr "Uredi osebo …"
+
+#: beziehungsansicht_modern.py
+msgid "Add new event …"
+msgstr "Dodaj nov dogodek …"
 
 #: beziehungsansicht_modern.py
 msgid "Godparent connections of this person …"

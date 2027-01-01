@@ -87,6 +87,14 @@ msgid "Life events, godparents and witnesses, other names, attributes, associati
 msgstr "Levensgebeurtenissen, peetouders en getuigen, andere namen, attributen, associaties en bronnen van de actieve persoon. Onderdeel van Modern view."
 
 #: beziehungsansicht_modern.py
+msgid "Circle: blue = male, pink = female, gray = unknown"
+msgstr "Cirkel: blauw = man, roze = vrouw, grijs = onbekend"
+
+#: beziehungsansicht_modern.py
+msgid "Circle: green = birth and baptism, orange = engagement and marriage, brown = death and burial, gray = other events"
+msgstr "Cirkel: groen = geboorte en doop, oranje = verloving en huwelijk, bruin = overlijden en begrafenis, grijs = andere gebeurtenissen"
+
+#: beziehungsansicht_modern.py
 msgid "Parish register page"
 msgstr "Kerkboekpagina"
 
@@ -197,6 +205,10 @@ msgstr "onbekend"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit person"
 msgstr "Klik: naar het midden · Dubbelklik: persoon bewerken"
+
+#: beziehungsansicht_modern.py
+msgid "Tags of this person, each circle in the color of its tag"
+msgstr "Labels van deze persoon, elke cirkel in de kleur van het label"
 
 #: beziehungsansicht_modern.py
 msgid "+ Add parents"
@@ -658,6 +670,64 @@ msgid "Double-click: edit person (%s tab)"
 msgstr "Dubbelklik: persoon bewerken (tabblad %s)"
 
 #: beziehungsansicht_modern.py
+msgid "Add an event to this person"
+msgstr "Een gebeurtenis aan deze persoon toevoegen"
+
+#: beziehungsansicht_modern.py
+msgid "New event …"
+msgstr "Nieuwe gebeurtenis …"
+
+#: beziehungsansicht_modern.py
+msgid "Existing event …"
+msgstr "Bestaande gebeurtenis …"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person"
+msgstr "Deze gebeurtenis van de persoon verwijderen"
+
+#: beziehungsansicht_modern.py
+msgid "This person is being edited"
+msgstr "Deze persoon wordt bewerkt"
+
+#: beziehungsansicht_modern.py
+msgid "Please close the window “Edit Person” first, or change the events there."
+msgstr "Sluit eerst het venster waarin de persoon wordt bewerkt, of wijzig de gebeurtenissen daar."
+
+#: beziehungsansicht_modern.py
+msgid "This event is being edited"
+msgstr "Deze gebeurtenis wordt bewerkt"
+
+#: beziehungsansicht_modern.py
+msgid "Please close its window first."
+msgstr "Sluit eerst het bijbehorende venster."
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Add event to %s"
+msgstr "Gebeurtenis toevoegen aan %s"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person?"
+msgstr "Deze gebeurtenis van de persoon verwijderen?"
+
+#: beziehungsansicht_modern.py
+msgid "%(event)s will no longer belong to %(person)s. The event itself stays in the family tree. You can take this back with Edit > Undo."
+msgstr "%(event)s hoort dan niet meer bij %(person)s. De gebeurtenis zelf blijft in de stamboom. U kunt dit terugdraaien met Bewerken > Ongedaan maken."
+
+#: beziehungsansicht_modern.py
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: beziehungsansicht_modern.py
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Remove event from %s"
+msgstr "Gebeurtenis verwijderen van %s"
+
+#: beziehungsansicht_modern.py
 msgid "Double-click: edit event"
 msgstr "Dubbelklik: gebeurtenis bewerken"
 
@@ -683,12 +753,33 @@ msgid "Double-click: edit family"
 msgstr "Dubbelklik: gezin bewerken"
 
 #: beziehungsansicht_modern.py
+msgid "Blood relatives"
+msgstr "Bloedverwanten"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Common ancestors: %s"
+msgstr "Gemeenschappelijke voorouders: %s"
+
+#: beziehungsansicht_modern.py
+msgid "They are also related through other ancestors."
+msgstr "Ze zijn ook via andere voorouders verwant."
+
+#: beziehungsansicht_modern.py
+msgid "Show when partners are blood relatives"
+msgstr "Tonen wanneer partners bloedverwanten zijn"
+
+#: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Klik: naar het midden · Dubbelklik: bewerken"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"
 msgstr "Persoon bewerken …"
+
+#: beziehungsansicht_modern.py
+msgid "Add new event …"
+msgstr "Nieuwe gebeurtenis toevoegen …"
 
 #: beziehungsansicht_modern.py
 msgid "Godparent connections of this person …"

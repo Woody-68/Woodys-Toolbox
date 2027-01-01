@@ -87,6 +87,14 @@ msgid "Life events, godparents and witnesses, other names, attributes, associati
 msgstr "Eventi della vita, padrini e testimoni, altri nomi, attributi, associazioni e fonti della persona attiva. Fa parte di Modern view."
 
 #: beziehungsansicht_modern.py
+msgid "Circle: blue = male, pink = female, gray = unknown"
+msgstr "Cerchio: blu = uomo, rosa = donna, grigio = sconosciuto"
+
+#: beziehungsansicht_modern.py
+msgid "Circle: green = birth and baptism, orange = engagement and marriage, brown = death and burial, gray = other events"
+msgstr "Cerchio: verde = nascita e battesimo, arancione = fidanzamento e matrimonio, marrone = morte e sepoltura, grigio = altri eventi"
+
+#: beziehungsansicht_modern.py
 msgid "Parish register page"
 msgstr "Pagina del registro parrocchiale"
 
@@ -197,6 +205,10 @@ msgstr "sconosciuto"
 #: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit person"
 msgstr "Clic: al centro · Doppio clic: modifica persona"
+
+#: beziehungsansicht_modern.py
+msgid "Tags of this person, each circle in the color of its tag"
+msgstr "Etichette di questa persona, ogni cerchio nel colore della sua etichetta"
 
 #: beziehungsansicht_modern.py
 msgid "+ Add parents"
@@ -658,6 +670,64 @@ msgid "Double-click: edit person (%s tab)"
 msgstr "Doppio clic: modifica persona (scheda %s)"
 
 #: beziehungsansicht_modern.py
+msgid "Add an event to this person"
+msgstr "Aggiungi un evento a questa persona"
+
+#: beziehungsansicht_modern.py
+msgid "New event …"
+msgstr "Nuovo evento …"
+
+#: beziehungsansicht_modern.py
+msgid "Existing event …"
+msgstr "Evento esistente …"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person"
+msgstr "Rimuovi questo evento dalla persona"
+
+#: beziehungsansicht_modern.py
+msgid "This person is being edited"
+msgstr "Questa persona è in fase di modifica"
+
+#: beziehungsansicht_modern.py
+msgid "Please close the window “Edit Person” first, or change the events there."
+msgstr "Chiudere prima la finestra di modifica della persona, oppure modificare lì gli eventi."
+
+#: beziehungsansicht_modern.py
+msgid "This event is being edited"
+msgstr "Questo evento è in fase di modifica"
+
+#: beziehungsansicht_modern.py
+msgid "Please close its window first."
+msgstr "Chiudere prima la sua finestra."
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Add event to %s"
+msgstr "Aggiungi evento a %s"
+
+#: beziehungsansicht_modern.py
+msgid "Remove this event from the person?"
+msgstr "Rimuovere questo evento dalla persona?"
+
+#: beziehungsansicht_modern.py
+msgid "%(event)s will no longer belong to %(person)s. The event itself stays in the family tree. You can take this back with Edit > Undo."
+msgstr "%(event)s non apparterrà più a %(person)s. L'evento resta nell'albero genealogico. È possibile annullare con Modifica > Annulla."
+
+#: beziehungsansicht_modern.py
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: beziehungsansicht_modern.py
+msgid "Cancel"
+msgstr "Annulla"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Remove event from %s"
+msgstr "Rimuovi evento da %s"
+
+#: beziehungsansicht_modern.py
 msgid "Double-click: edit event"
 msgstr "Doppio clic: modifica evento"
 
@@ -683,12 +753,33 @@ msgid "Double-click: edit family"
 msgstr "Doppio clic: modifica famiglia"
 
 #: beziehungsansicht_modern.py
+msgid "Blood relatives"
+msgstr "Consanguinei"
+
+#: beziehungsansicht_modern.py
+#, python-format
+msgid "Common ancestors: %s"
+msgstr "Antenati comuni: %s"
+
+#: beziehungsansicht_modern.py
+msgid "They are also related through other ancestors."
+msgstr "Sono imparentati anche tramite altri antenati."
+
+#: beziehungsansicht_modern.py
+msgid "Show when partners are blood relatives"
+msgstr "Mostra quando i coniugi sono consanguinei"
+
+#: beziehungsansicht_modern.py
 msgid "Click: move to center · Double-click: edit"
 msgstr "Clic: al centro · Doppio clic: modifica"
 
 #: beziehungsansicht_modern.py
 msgid "Edit person …"
 msgstr "Modifica persona …"
+
+#: beziehungsansicht_modern.py
+msgid "Add new event …"
+msgstr "Aggiungi nuovo evento …"
 
 #: beziehungsansicht_modern.py
 msgid "Godparent connections of this person …"

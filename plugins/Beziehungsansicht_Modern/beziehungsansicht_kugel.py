@@ -45,6 +45,8 @@ import time
 
 from gi.repository import Gdk, GLib, Gtk
 
+from beziehungsansicht_faden import verbinder
+
 try:
     from gi.repository import Pango, PangoCairo
 except Exception:  # nur für Tests ohne Pango
@@ -392,7 +394,8 @@ class KugelNetz(Gtk.DrawingArea):
         self.rot = _identity()
         self.anim = None
         self.hover = None
-        self.thread = set()        # Faden zur Ausgangsperson: Paare benachbarter Personen (setzt die Ansicht)
+        self.thread = []           # Faden zur Ausgangsperson: Personen auf dem Weg (setzt die Ansicht)
+        self._thread_lines = (None, None, set())
         self.thread_rgb = (0.898, 0.282, 0.302)
         self.drag = None
         self._click_timer = None
@@ -426,6 +429,14 @@ class KugelNetz(Gtk.DrawingArea):
 
     def set_thread_color(self, spec):
         self.thread_rgb = _rgba(spec)[:3]
+
+    def _marked_lines(self):
+        """Linien auf dem Faden; nur neu suchen, wenn sich Kugel oder Faden ändern."""
+        edges, people, lines = self._thread_lines
+        if edges is not self.edges or people != self.thread:
+            lines = verbinder(self.thread, [(a, b, kind) for (a, b), kind in self.edges.items()])
+            self._thread_lines = (self.edges, list(self.thread), lines)
+        return lines
 
     # ------------------------------------------------------------ Zustand
     _STATE = ("focus", "nodes", "edges", "skipped", "info", "depth", "zoom", "rot",
@@ -691,11 +702,12 @@ class KugelNetz(Gtk.DrawingArea):
         hover_set = set()
         if self.hover:
             hover_set.add(self.hover)
+        on_thread = self._marked_lines()
         for z, a, b, kind, pa, pb in lines:
             f = (z + 1.0) / 2.0
             strong = self.hover in (a, b)
             alpha = (0.08 + 0.55 * f ** 2) * (1.6 if strong else 1.0)
-            marked = frozenset((a, b)) in self.thread
+            marked = frozenset((a, b)) in on_thread
             if marked:
                 col, alpha = self.thread_rgb, 0.35 + 0.65 * f
             elif kind == "spouse":
@@ -882,7 +894,7 @@ class KugelNetz(Gtk.DrawingArea):
         if focus or hover:
             cr.set_source_rgba(accent[0], accent[1], accent[2], min(1.0, alpha * 1.1))
             cr.set_line_width(2.4 if focus else 1.8)
-        elif any(handle in pair for pair in self.thread):
+        elif handle in self.thread:
             cr.set_source_rgba(*self.thread_rgb, alpha)
             cr.set_line_width(2.0)
         else:

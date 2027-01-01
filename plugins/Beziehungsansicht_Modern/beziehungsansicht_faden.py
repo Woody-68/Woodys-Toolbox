@@ -25,6 +25,48 @@
 
 import weakref
 
+_KEINE_FAMILIE = ("role", "assoc", "link")      # Paten, Zeugen, Verknüpfungen
+
+
+def verbinder(personen, kanten, wer=lambda knoten: knoten):
+    """Verbindungslinien auf dem Weg durch die Personen, als Menge von frozenset((a, b)).
+
+    kanten: [(Knoten a, Knoten b, Art)], wer(Knoten) -> Handle (im Netz kann eine
+    Person mehrmals stehen). Liegen zwischen zwei Personen des Fadens andere
+    Kästchen (Klick gleich auf den Urgroßvater), gehören alle Linien dazwischen
+    dazu: der kürzeste Weg, möglichst über die Familie statt über Paten."""
+    nachbarn, stellen = {}, {}
+    for a, b, art in kanten:
+        nachbarn.setdefault(a, []).append((b, art))
+        nachbarn.setdefault(b, []).append((a, art))
+    for knoten in nachbarn:
+        stellen.setdefault(wer(knoten), []).append(knoten)
+    sichtbar = [h for h in personen if h in stellen]
+    linien = set()
+    for von, nach in zip(sichtbar, sichtbar[1:]):
+        direkt = {frozenset((a, b)) for a, b, _art in kanten if {wer(a), wer(b)} == {von, nach}}
+        linien |= (direkt or _weg(stellen[von], set(stellen[nach]), nachbarn, True)
+                   or _weg(stellen[von], set(stellen[nach]), nachbarn, False))
+    return linien
+
+
+def _weg(start, ziele, nachbarn, nur_familie):
+    """Kürzester Weg (Breitensuche) als Menge von Linien, leer wenn es keinen gibt."""
+    woher = {knoten: None for knoten in start}
+    reihe = list(start)
+    for knoten in reihe:            # wächst beim Durchlaufen
+        if knoten in ziele:
+            linien = set()
+            while woher[knoten] is not None:
+                linien.add(frozenset((knoten, woher[knoten])))
+                knoten = woher[knoten]
+            return linien
+        for anderer, art in nachbarn[knoten]:
+            if anderer not in woher and not (nur_familie and art in _KEINE_FAMILIE):
+                woher[anderer] = knoten
+                reihe.append(anderer)
+    return set()
+
 
 class Faden:
     """Weg der angeklickten Personen (Handles), die Ausgangsperson zuerst."""
@@ -61,10 +103,6 @@ class Faden:
     def entfernen(self, fehlt):
         """Gelöschte Personen aus dem Faden nehmen (fehlt: Handle → bool)."""
         self.personen = [h for h in self.personen if not fehlt(h)]
-
-    def strecken(self):
-        """Nachbarn auf dem Faden – ihre Verbindungslinien werden rot."""
-        return {frozenset(paar) for paar in zip(self.personen, self.personen[1:])}
 
     def ausschnitt(self, ende=3):
         """Was in eine Zeile passt: (Ausgangsperson, Ausgelassene, letzte Personen)."""
