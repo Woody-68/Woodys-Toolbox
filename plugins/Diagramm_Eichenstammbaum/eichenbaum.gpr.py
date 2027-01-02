@@ -37,7 +37,7 @@ register(
     name=_("Family tree"),
     description=_("Classic family tree drawn as an old oak: male line from the progenitor to a chosen descendant, "
                   "siblings with partners and descendants on the branches, banner with the surname."),
-    version="0.3.8",
+    version="0.3.9",
     gramps_target_version=_eb_target,
     status=STABLE,
     fname="eichenbaum_ansicht.py",
@@ -65,7 +65,7 @@ register(
     name=_("Family tree"),
     description=_("Classic family tree drawn as an old oak: male line from the progenitor to a chosen descendant, "
                   "siblings with partners and descendants on the branches, banner with the surname."),
-    version="0.3.8",
+    version="0.3.9",
     gramps_target_version=_eb_target,
     status=STABLE,
     fname="eichenbaum_werkzeug.py",

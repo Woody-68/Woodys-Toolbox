@@ -177,18 +177,6 @@ msgid "Private people:"
 msgstr "Yksityiset henkilöt:"
 
 #: eichenbaum_ansicht.py
-msgid "show"
-msgstr "näytä"
-
-#: eichenbaum_ansicht.py
-msgid "show as “Private”"
-msgstr "näytä tekstillä ”Yksityinen”"
-
-#: eichenbaum_ansicht.py
-msgid "leave out"
-msgstr "jätä pois"
-
-#: eichenbaum_ansicht.py
 msgid "What happens to people marked as private in Gramps, on the screen and in the saved file. Show as “Private”: the shield stays, but without name and dates. Leave out: the person and all descendants are missing; only on the trunk does the shield “Private” remain. Both also hide private names, events and families. Applies to all tree styles."
 msgstr "Mitä tapahtuu Grampsissa yksityisiksi merkityille henkilöille näytöllä ja tallennetussa tiedostossa. Näytä tekstillä ”Yksityinen”: kilpi säilyy, mutta ilman nimeä ja päivämääriä. Jätä pois: henkilö ja kaikki jälkeläiset puuttuvat; vain runkoon jää kilpi ”Yksityinen”. Molemmat piilottavat myös yksityiset nimet, tapahtumat ja perheet. Koskee kaikkia puutyylejä."
 
@@ -1023,6 +1011,22 @@ msgstr "%d henkilöä, %d sukupolvea rungossa"
 #: eichenbaum_ansicht.py
 msgid "too many people, not all shown"
 msgstr "liian monta henkilöä, kaikkia ei näytetä"
+
+#: eichenbaum_ansicht.py
+msgid "show"
+msgstr "näytä"
+
+#: eichenbaum_ansicht.py
+msgid "show as “Private”"
+msgstr "näytä tekstillä ”Yksityinen”"
+
+#: eichenbaum_ansicht.py
+msgid "leave out"
+msgstr "jätä pois"
+
+#: eichenbaum_ansicht.py
+msgid "Private people"
+msgstr "Yksityiset henkilöt"
 
 #: eichenbaum_ansicht.py
 msgid "Settings for this picture …"

@@ -177,18 +177,6 @@ msgid "Private people:"
 msgstr ""
 
 #: eichenbaum_ansicht.py
-msgid "show"
-msgstr ""
-
-#: eichenbaum_ansicht.py
-msgid "show as “Private”"
-msgstr ""
-
-#: eichenbaum_ansicht.py
-msgid "leave out"
-msgstr ""
-
-#: eichenbaum_ansicht.py
 msgid "What happens to people marked as private in Gramps, on the screen and in the saved file. Show as “Private”: the shield stays, but without name and dates. Leave out: the person and all descendants are missing; only on the trunk does the shield “Private” remain. Both also hide private names, events and families. Applies to all tree styles."
 msgstr ""
 
@@ -1022,6 +1010,22 @@ msgstr ""
 
 #: eichenbaum_ansicht.py
 msgid "too many people, not all shown"
+msgstr ""
+
+#: eichenbaum_ansicht.py
+msgid "show"
+msgstr ""
+
+#: eichenbaum_ansicht.py
+msgid "show as “Private”"
+msgstr ""
+
+#: eichenbaum_ansicht.py
+msgid "leave out"
+msgstr ""
+
+#: eichenbaum_ansicht.py
+msgid "Private people"
 msgstr ""
 
 #: eichenbaum_ansicht.py

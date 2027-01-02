@@ -705,8 +705,8 @@ class EichenbaumView(NavigationView):
               _("Shows each person's spouse beside them"))
         haken(_("Spread siblings evenly to the left and right"), "ausgeglichen",
               _("Unticked, older siblings are on the left, younger ones on the right"))
-        auswahl(_("Private people:"), "private",
-                (("zeigen", _("show")), ("verdecken", _("show as “Private”")), ("weglassen", _("leave out"))),
+        self.wahl_privat = auswahl(
+                _("Private people:"), "private", self._privat_stufen(),
                 _("What happens to people marked as private in Gramps, on the screen and in the saved file. Show as "
                   "“Private”: the shield stays, but without name and dates. Leave out: the person and all descendants "
                   "are missing; only on the trunk does the shield “Private” remain. Both also hide private names, "
@@ -1977,6 +1977,28 @@ class EichenbaumView(NavigationView):
             self.stil.foto_info = dict(info)
         speichere_einstellungen(self.werte)
 
+    @staticmethod
+    def _privat_stufen():
+        return (("zeigen", _("show")), ("verdecken", _("show as “Private”")), ("weglassen", _("leave out")))
+
+    def _privat_eintrag(self):
+        """Untermenü „Private Personen“ für die Rechtsklick-Menüs (Person und freie Stelle)."""
+        eintrag, unter, gruppe = Gtk.MenuItem(label=_("Private people")), Gtk.Menu(), None
+        for wert, text in self._privat_stufen():
+            item = Gtk.RadioMenuItem.new_with_label_from_widget(gruppe, text)
+            gruppe = gruppe or item
+            item.set_active(self.werte["private"] == wert)
+            item.wert = wert
+            unter.append(item)
+        for item in unter.get_children():        # erst jetzt verbinden: das Vorbelegen ist keine Wahl
+            item.connect("toggled", lambda w: w.get_active() and self._setze_privat(w.wert))
+        eintrag.set_submenu(unter)
+        return eintrag
+
+    def _setze_privat(self, wert):
+        self._setze("private", wert)
+        self.wahl_privat.set_active_id(wert)        # Auswahl unter „Gestaltung“ zieht mit
+
     def _foto_menue(self, ev, i):
         f = self.plan.fotos[i]
         menu = Gtk.Menu()
@@ -2363,6 +2385,8 @@ class EichenbaumView(NavigationView):
             # erst nach dem Mausklick öffnen, sonst hält das Fenster die Maus fest
             item.connect("activate", lambda _i, f=fn: GLib.idle_add(lambda: f() and False))
             menu.append(item)
+        menu.append(Gtk.SeparatorMenuItem())
+        menu.append(self._privat_eintrag())
         menu.show_all()
         menu.attach_to_widget(self.flaeche, None)
         menu.popup_at_pointer(ev)
@@ -2608,6 +2632,8 @@ class EichenbaumView(NavigationView):
             item = Gtk.MenuItem(label=text)
             item.connect("activate", fn)
             menu.append(item)
+        menu.append(Gtk.SeparatorMenuItem())
+        menu.append(self._privat_eintrag())
         menu.show_all()
         menu.attach_to_widget(self.flaeche, None)
         menu.popup_at_pointer(ev)

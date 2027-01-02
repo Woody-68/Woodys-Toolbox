@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.9 (2027-01-02)
+
+* **Private people** (show, show as "Private", leave out) can now also be chosen by right-clicking a person or a free spot in the tree.
+
 ## 0.3.8 (2027-01-02)
 
 * New button **Help in the forum …** in the **About …** window. It opens the forum topic about these add-ons in your browser.

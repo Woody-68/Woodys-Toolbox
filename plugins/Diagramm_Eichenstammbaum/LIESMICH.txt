@@ -64,6 +64,8 @@ Bedienung
   Partner und Nachkommen bleiben sichtbar.
   "weglassen": Die Person fehlt samt ihren Nachkommen. Nur am Stamm bleibt das Schild
   "Privat", damit die Linie nicht abreißt.
+  Dieselbe Auswahl gibt es mit Rechtsklick auf eine Person oder eine freie Stelle. Sie
+  gilt immer für alle privaten Personen.
   Die letzten beiden verbergen auch private Namen, Ereignisse und Familien. Selbst
   geschriebene Texte (Banner, Bildtitel) und Fotos werden nicht geprüft.
 - Wird eine Person geändert, baut sich der Baum von selbst neu auf. Der Knopf mit den

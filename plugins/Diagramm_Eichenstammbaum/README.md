@@ -22,7 +22,8 @@ Many things also work directly in the picture:
 * Mouse wheel: larger or smaller
 * Click a person: open this person
 * Drag the tree, the banner or a photo to move it
-* Right-click a free spot: add a photo or change the background
+* Right-click a person: edit, use as progenitor or top person, private people
+* Right-click a free spot: add a photo, change the background, private people
 * Right-click the banner: size, text and shape
 * Right-click the trunk: **Edit trunk and roots**
 
@@ -30,7 +31,7 @@ Many things also work directly in the picture:
 
 ## Private people
 
-Before you share a tree, choose what happens to people marked as private in Gramps: **Appearance** → **Private people**.
+Before you share a tree, choose what happens to people marked as private in Gramps: **Appearance** → **Private people**. You can also right-click a person or a free spot in the tree. The choice always applies to all private people.
 
 * **show**: everybody is shown with name and dates.
 * **show as "Private"**: the name plate stays, but it only says "Private". Partners and descendants are still shown.
