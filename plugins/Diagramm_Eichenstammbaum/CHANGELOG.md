@@ -1,5 +1,18 @@
 # Changes
 
+## 0.3.8 (2027-01-02)
+
+* New button **Help in the forum …** in the **About …** window. It opens the forum topic about these add-ons in your browser.
+
+## 0.3.7 (2027-01-02)
+
+* The setting for private people now has three choices (Appearance → People in the tree → **Private people**): show, show as "Private" (the name plate stays, without name and dates), or leave out.
+* New button **Refresh**. After changes in Gramps the tree is redrawn automatically, now also when a place is changed.
+
+## 0.3.6 (2027-01-01)
+
+* New setting **Leave out private people** (Appearance → People in the tree). People marked as private in Gramps, and their branches, no longer appear on the screen or in the saved file. On the trunk they are shown as "Private", without name and dates.
+
 ## 0.3.5 (2026-12-30)
 
 * The program now uses English as its base language, like other Gramps add-ons. German and the other languages are translations.

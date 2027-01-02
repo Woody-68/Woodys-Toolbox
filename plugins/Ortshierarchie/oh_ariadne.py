@@ -56,6 +56,8 @@ FORMAT = 1
 GRUNDLAGE = ("daten/welt.json", "daten/historische-staaten.json")  # immer dabei
 DATEI = re.compile(r"daten/([a-z0-9-]+)\.json")
 KENNUNG = re.compile(r"ARI\d{7}")
+BEITRAGENDER = re.compile(r"B\d{4}")  # Kennzeichen an einer Angabe
+GEPRUEFT = "geprueft"  # Auswahl: nur ganz geprüfte Orte
 TAG = 24 * 3600  # so oft wird nach neuen Daten gesehen
 EIGEN = "ort"  # der gewählte Ort, wenn Ariadne ihn selbst nicht kennt
 
@@ -196,7 +198,7 @@ def _gueltig(ort, feld):
     return [a for a in ort.get(feld) or () if a.get("status") != "abgelehnt"]
 
 
-def _woher(angabe):
+def _woher(angabe, wer=""):
     """Fundstelle einer Angabe als Beleg: (Titel, Adressen)"""
     adresse = angabe.get("quelle") or ""
     titel = _("Information from the publisher")
@@ -206,13 +208,36 @@ def _woher(angabe):
         titel = "Wikipedia"
     elif adresse:
         titel = adresse.split("/")[2] if "://" in adresse else adresse
-    teile = [titel] + [t for t in (angabe.get("hinweis"), angabe.get("status")) if t]
+    beitrag = _("contributed by %s") % wer if wer else ""
+    teile = [titel] + [t for t in (beitrag, angabe.get("hinweis"), angabe.get("status")) if t]
     return ", ".join(teile), adresse if re.match(r"https?://", adresse) else ""
+
+
+def _angaben(ort):
+    """Alle Angaben eines Ortes, auch abweichende"""
+    for feld in ("art", "besteht", "lage"):
+        if ort.get(feld):
+            yield ort[feld]
+    for feld in ("namen", "oberorte", "geschichte", "abweichend"):
+        yield from ort.get(feld) or ()
+
+
+def beitragende(index):
+    """{Kennzeichen: „Name (Nr. 2)“}; die Nummer unterscheidet gleiche Namen"""
+    liste = index.get("beitragende")
+    return {
+        k: _("%(name)s (no. %(number)d)") % {"name": w.get("name") or "?", "number": int(k[1:])}
+        for k, w in (sorted(liste.items()) if isinstance(liste, dict) else ())
+        if BEITRAGENDER.fullmatch(k) and isinstance(w, dict)
+    }
 
 
 def zeit_von(ort):
     """Von wann bis wann es das Gebiet gab, als Text"""
-    angabe = ort.get("besteht") or {}
+    return _zeittext(ort.get("besteht") or {})
+
+
+def _zeittext(angabe):
     if angabe.get("status") == "abgelehnt":
         return ""
     von, bis = (str(angabe.get(f) or "")[:4].lstrip("0") for f in ("von", "bis"))
@@ -266,6 +291,7 @@ class AriadneQuelle:
         self.aus = set()  # abgewählte Teile
         self.eigener = ""  # Ordner des Herausgebers, geht der Kopie vor
         self.orte = None
+        self.beitragende = {}  # Kennzeichen -> Name mit Nummer
         self.datum = ""
         self._stand = None  # woraus self.orte gelesen wurde
         self._pause = 0
@@ -403,6 +429,7 @@ class AriadneQuelle:
         except (OSError, ValueError, KeyError, TypeError) as err:
             raise kern.GovFehler(_("The copy of the Ariadne Database cannot be read: %s") % err)
         self.orte, self._stand, self._objekte = orte, stand, {}
+        self.beitragende = beitragende(index)
         # Tag der jüngsten Änderung, zum Anzeigen
         self.datum = max((str(t.get("stand") or "") for t in index["teile"]), default="")
         self.nach_name = collections.defaultdict(dict)  # Name -> {Kennung: Hauptname?}
@@ -418,6 +445,10 @@ class AriadneQuelle:
             for fremd in ort.get("gov") or ():
                 gov[fremd].add(kennung)
         # Eine GOV-Kennung zählt nur, wenn sie genau einen Ort meint
+        # zusammengelegte Orte: alte Kennungen führen zu dem, der blieb
+        self.umgezogen = {
+            alt["id"]: kennung for kennung, ort in orte.items() for alt in ort.get("zusammengelegt") or ()
+        }
         self.nach_gov = {g: next(iter(k)) for g, k in gov.items() if len(k) == 1}
 
     # --- Fragen
@@ -461,7 +492,7 @@ class AriadneQuelle:
             if eintrag in obj.eltern:
                 continue
             obj.eltern.append(eintrag)
-            titel, adresse = _woher(oben)
+            titel, adresse = _woher(oben, self.wer(oben))
             if enger != zeit:
                 titel += _(", shortened to the time when both territories existed")
             obj.quellen[eintrag] = [(titel, adresse)]
@@ -477,9 +508,56 @@ class AriadneQuelle:
         """Kennung eines Ortes in Gramps: aus seinem Link oder über seine GOV-Kennung"""
         for url in place.get_url_list():
             fund = re.search(r"#(ARI\d{7})$", url.get_path())
-            if fund and fund[1] in self.orte:
-                return fund[1]
+            kennung = fund and self.umgezogen.get(fund[1], fund[1])
+            if kennung in self.orte:
+                return kennung
         return self.nach_gov.get(kern.gov_kennung(place))
+
+    def wer(self, *angaben):
+        """Wer diese Angaben beigetragen hat, als Text"""
+        da = {k for a in angaben if a.get("status") != "abgelehnt" for k in a.get("beitrag") or ()}
+        return ", ".join(name for k, name in self.beitragende.items() if k in da)
+
+    def wer_am_ort(self, kennung):
+        return self.wer(*_angaben(self.orte[kennung]))
+
+    def passt(self, kennung, auswahl):
+        """Gehört der Ort zur Auswahl? „“: alle, GEPRUEFT oder das Kennzeichen eines Beitragenden"""
+        if not auswahl:
+            return True
+        angaben = list(_angaben(self.orte[kennung]))
+        if auswahl == GEPRUEFT:
+            return all(a.get("status") in ("geprüft", "abgelehnt") for a in angaben)
+        return any(
+            auswahl in (a.get("beitrag") or ()) for a in angaben if a.get("status") != "abgelehnt"
+        )
+
+    def auswahl(self):
+        """[(Kennzeichen, Text)] für das Auswahlfeld; liest dafür nur die Übersicht"""
+        namen_ = self.beitragende
+        if self.orte is None:
+            try:
+                pfad = os.path.join(self.eigener or self.ordner, "index.json")
+                namen_ = beitragende(_pruefe_index(_lies_json(pfad)))
+            except (OSError, ValueError, kern.GovFehler):
+                namen_ = {}
+        return [("", _("All places")), (GEPRUEFT, _("Only verified places"))] + [
+            (k, _("Only places from %s") % name) for k, name in namen_.items()
+        ]
+
+    def abweichend(self, kennung):
+        """Was Beitragende anders angeben als die Datenbank, als Text"""
+        texte = []
+        for a in _gueltig(self.orte[kennung], "abweichend"):
+            if a.get("feld") == "besteht":
+                wert = "%s: %s" % (_("Existence"), _zeittext(a))
+            elif a.get("feld") == "lage":
+                wert = "%s: %s, %s" % (_("Location"), a.get("breite"), a.get("laenge"))
+            else:
+                wert = "%s: %s" % (_("Type"), a.get("wert"))
+            wer = self.wer(a)
+            texte.append("%s (%s)" % (wert, wer) if wer else wert)
+        return "; ".join(texte)
 
     def vom_pc(self):
         """Lesen, was auf dem PC liegt, nie im Netz. False, wenn dort nichts Brauchbares ist"""
@@ -493,7 +571,8 @@ class AriadneQuelle:
         """Kennungen zu einem Namen: gleiche Namen zuerst, dann Namen, die ihn enthalten"""
         text = text.strip()
         if KENNUNG.fullmatch(text.upper()):
-            return [text.upper()] if text.upper() in self.orte else []
+            kennung = self.umgezogen.get(text.upper(), text.upper())
+            return [kennung] if kennung in self.orte else []
         gesucht = [w for w in {kern.norm(text), kern.norm(namen.voll(text))} if w]
         rang = {}
         for wort in gesucht:

@@ -28,6 +28,18 @@ Many things also work directly in the picture:
 
 "no background" shows only the tree. A PNG file saved this way has a transparent background.
 
+## Private people
+
+Before you share a tree, choose what happens to people marked as private in Gramps: **Appearance** → **Private people**.
+
+* **show**: everybody is shown with name and dates.
+* **show as "Private"**: the name plate stays, but it only says "Private". Partners and descendants are still shown.
+* **leave out**: the person is missing, together with all descendants. Only on the trunk does the name plate "Private" remain, so that the line is not interrupted.
+
+The last two choices also hide private names, events and families. They apply to the screen and to the saved file. Text you typed yourself (banner, photo titles) and your photos are not checked.
+
+When you change a person, the tree is redrawn automatically. The button with the two arrows redraws it at any time.
+
 ## Good to know
 
 * The style "Painted oak" is one large painting. The settings for leaves, branches, trunk and roots have no effect there.

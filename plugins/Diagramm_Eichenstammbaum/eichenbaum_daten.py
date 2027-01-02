@@ -48,7 +48,7 @@ class Mensch:
     """Eine Person, so wie sie auf einem Schild steht."""
 
     def __init__(self, handle, vorname="", nachname="", geschlecht=UNBEKANNT,
-                 geburt="", tod="", jahr=None, gramps_id="", geburtsort=""):
+                 geburt="", tod="", jahr=None, gramps_id="", geburtsort="", privat=False):
         self.handle = handle
         self.vorname = vorname
         self.nachname = nachname
@@ -58,6 +58,7 @@ class Mensch:
         self.jahr = jahr          # Geburtsjahr zum Sortieren (oder None)
         self.gramps_id = gramps_id
         self.geburtsort = geburtsort   # Ort der Geburt (bzw. Taufe), nur der Ortsname
+        self.privat = privat      # Name verborgen (nur bei „ohne private Personen“)
 
 
 class Partner:
@@ -288,10 +289,23 @@ class GrampsQuelle:
     """Liest Personen und Familien aus der Gramps-Datenbank.
 
     datum: "jahr" oder "voll"; vornamen: "ruf" (Rufname oder erster
-    Vorname) oder "alle"."""
+    Vorname) oder "alle".
 
-    def __init__(self, db, datum="jahr", vornamen="alle"):
-        self.db = db
+    privat: was mit dem geschieht, was in Gramps als „Privat“ markiert ist.
+    "zeigen": alles wie sonst. "verdecken": Auf dem Schild steht nur „Privat“
+    statt Name und Daten, Partner und Nachkommen bleiben. "weglassen": Private
+    Kinder und Partner (und damit ihre Äste) fehlen ganz; nur in der Stammlinie
+    bleibt das Schild „Privat“. Private Ereignisse, Namen und Familien sind bei
+    beiden verborgen."""
+
+    def __init__(self, db, datum="jahr", vornamen="alle", privat="zeigen"):
+        self.db = db              # ungefiltert, nur für die Verwandtschaft
+        self.sicht = db           # daraus kommen Namen, Daten und Orte
+        self.schutz = privat != "zeigen"
+        self.weglassen = privat == "weglassen"
+        if self.schutz:
+            from gramps.gen.proxy import PrivateProxyDb
+            self.sicht = PrivateProxyDb(db)
         self.datum = datum
         self.vornamen = vornamen
         self._cache = {}
@@ -321,27 +335,45 @@ class GrampsQuelle:
             return text
         return get_date(ev)
 
+    def _verborgen(self, h):
+        if not self.schutz:
+            return False
+        p = self.db.get_person_from_handle(h)
+        return p is not None and p.get_privacy()
+
     def person(self, h):
         if h in self._cache:
             return self._cache[h]
         from gramps.gen.lib import EventType, Person
         from gramps.gen.utils.db import (get_birth_or_fallback,
                                          get_death_or_fallback)
-        p = self.db.get_person_from_handle(h)
+        if self._verborgen(h):
+            # das Geschlecht entscheidet, ob Töchter und ihre Kinder gezeigt werden
+            g = self.db.get_person_from_handle(h).get_gender()
+            m = Mensch(h, _("Private", "person"), privat=True,
+                       geschlecht={Person.MALE: MAENNLICH, Person.FEMALE: WEIBLICH}.get(g, UNBEKANNT))
+            self._cache[h] = m
+            return m
+        p = self.sicht.get_person_from_handle(h)
         if p is None:
             m = Mensch(h, "?")
             self._cache[h] = m
             return m
         name = p.get_primary_name()
+        # privater Name: Gramps setzt selbst einen Ersatz ein, hier der eigene
+        name_privat = self.schutz and \
+            self.db.get_person_from_handle(h).get_primary_name().get_privacy()
         vorname = name.get_first_name() or ""
         if self.vornamen == "ruf":
             ruf = name.get_call_name()
             vorname = ruf or (vorname.split()[0] if vorname else "")
         nachname = name.get_surname() or ""
+        if name_privat:
+            vorname, nachname = _("Private", "person"), ""
         g = p.get_gender()
         geschlecht = {Person.MALE: MAENNLICH, Person.FEMALE: WEIBLICH}.get(g, UNBEKANNT)
-        geb = get_birth_or_fallback(self.db, p)
-        tod = get_death_or_fallback(self.db, p)
+        geb = get_birth_or_fallback(self.sicht, p)
+        tod = get_death_or_fallback(self.sicht, p)
         gtext = self._datumtext(geb)
         if gtext:
             zeichen = "*" if geb.get_type() == EventType.BIRTH else "~"
@@ -354,7 +386,7 @@ class GrampsQuelle:
         if geb is not None and geb.get_place_handle():
             try:
                 from gramps.gen.display.place import displayer as _ortanzeige
-                ort = _ortanzeige.display_event(self.db, geb) or ""
+                ort = _ortanzeige.display_event(self.sicht, geb) or ""
             except Exception:
                 ort = ""
             # nur der eigentliche Ort, ohne Kreis, Land usw.
@@ -363,7 +395,7 @@ class GrampsQuelle:
         if geb is not None and geb.get_date_object():
             jahr = geb.get_date_object().get_year() or None
         m = Mensch(h, vorname, nachname, geschlecht, gtext, ttext, jahr,
-                   p.get_gramps_id(), ort)
+                   p.get_gramps_id(), ort, bool(name_privat))
         self._cache[h] = m
         return m
 
@@ -383,7 +415,9 @@ class GrampsQuelle:
     def _heirat(self, fam):
         from gramps.gen.lib import EventType
         for ref in fam.get_event_ref_list():
-            ev = self.db.get_event_from_handle(ref.ref)
+            if self.schutz and ref.get_privacy():
+                continue
+            ev = self.sicht.get_event_from_handle(ref.ref)
             if ev and ev.get_type() == EventType.MARRIAGE:
                 t = self._datumtext(ev)
                 return ("⚭ " + t) if t else "⚭"
@@ -396,12 +430,16 @@ class GrampsQuelle:
         aus = []
         for fh in p.get_family_handle_list():
             fam = self.db.get_family_from_handle(fh)
-            if fam is None:
+            if fam is None or (self.schutz and fam.get_privacy()):
                 continue
             if fam.get_father_handle() == h:
                 partner = fam.get_mother_handle()
             else:
                 partner = fam.get_father_handle()
-            kinder = [cr.ref for cr in fam.get_child_ref_list()]
+            if self.weglassen and partner and self._verborgen(partner):
+                partner = None
+            kinder = [cr.ref for cr in fam.get_child_ref_list()
+                      if not (self.schutz and cr.get_privacy())
+                      and not (self.weglassen and self._verborgen(cr.ref))]
             aus.append((partner or None, self._heirat(fam), kinder))
         return aus

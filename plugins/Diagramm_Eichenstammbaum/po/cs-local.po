@@ -113,6 +113,10 @@ msgid "Appearance"
 msgstr "Vzhled"
 
 #: eichenbaum_ansicht.py
+msgid "Refresh: read the people again and redraw the tree. After changes in Gramps this normally happens automatically."
+msgstr "Obnovit: znovu načíst osoby a překreslit strom. Po změnách v Gramps se to obvykle děje samo."
+
+#: eichenbaum_ansicht.py
 msgid "Zoom out"
 msgstr "Oddálit"
 
@@ -167,6 +171,26 @@ msgstr "Rozdělit sourozence rovnoměrně vlevo a vpravo"
 #: eichenbaum_ansicht.py
 msgid "Unticked, older siblings are on the left, younger ones on the right"
 msgstr "Bez zaškrtnutí jsou starší sourozenci vlevo, mladší vpravo"
+
+#: eichenbaum_ansicht.py
+msgid "Private people:"
+msgstr "Soukromé osoby:"
+
+#: eichenbaum_ansicht.py
+msgid "show"
+msgstr "zobrazit"
+
+#: eichenbaum_ansicht.py
+msgid "show as “Private”"
+msgstr "zobrazit jako „Soukromé“"
+
+#: eichenbaum_ansicht.py
+msgid "leave out"
+msgstr "vynechat"
+
+#: eichenbaum_ansicht.py
+msgid "What happens to people marked as private in Gramps, on the screen and in the saved file. Show as “Private”: the shield stays, but without name and dates. Leave out: the person and all descendants are missing; only on the trunk does the shield “Private” remain. Both also hide private names, events and families. Applies to all tree styles."
+msgstr "Co se stane s osobami označenými v Gramps jako soukromé, na obrazovce i v uloženém souboru. Zobrazit jako „Soukromé“: štít zůstane, ale bez jména a dat. Vynechat: osoba i všichni potomci chybí; pouze na kmeni zůstane štít „Soukromé“. Obojí skryje také soukromá jména, události a rodiny. Platí pro všechny styly stromu."
 
 #: eichenbaum_ansicht.py
 msgid "Crown, leaves and acorns"
@@ -1429,6 +1453,11 @@ msgstr "před %s"
 msgid "after %s"
 msgstr "po %s"
 
+#: eichenbaum_daten.py
+msgctxt "person"
+msgid "Private"
+msgstr "Soukromé"
+
 #: eichenbaum_foto.py
 msgid "Stable Diffusion XL (AI)"
 msgstr "Stable Diffusion XL (AI)"
@@ -1481,6 +1510,10 @@ msgstr "Text licence …"
 #: eichenbaum_info.py
 msgid "Manual …"
 msgstr "Návod …"
+
+#: eichenbaum_info.py
+msgid "Help in the forum …"
+msgstr "Nápověda na fóru …"
 
 #: eichenbaum_info.py
 msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."

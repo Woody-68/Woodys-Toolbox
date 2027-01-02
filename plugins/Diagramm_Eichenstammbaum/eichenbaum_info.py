@@ -34,6 +34,7 @@ import time
 from gi.repository import Gtk, Pango
 
 from gramps.gen.const import GRAMPS_LOCALE as glocale
+from gramps.gui.display import display_url
 
 try:
     _trans = glocale.get_addon_translator(__file__)
@@ -139,6 +140,11 @@ def _anleitung():
     return None
 
 
+def _forum(plugin_id):
+    """Forumsthema des Plugins (help_url in der .gpr.py) oder None."""
+    return getattr(_anmeldung(plugin_id), "help_url", None)
+
+
 def baue_info(parent, plugin_id):
     """Das Info-Fenster, noch nicht angezeigt."""
     name, description, rows = angaben(plugin_id)
@@ -146,6 +152,8 @@ def baue_info(parent, plugin_id):
     dialog.add_button(_("License text …"), 1)
     if _anleitung():
         dialog.add_button(_("Manual …"), 2)
+    if _forum(plugin_id):
+        dialog.add_button(_("Help in the forum …"), 3)
     dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
     dialog.set_default_response(Gtk.ResponseType.CLOSE)
     area = dialog.get_content_area()
@@ -190,6 +198,8 @@ def zeige_info(parent, plugin_id):
                 _zeige_text(dialog, _("License"), "COPYING")
             elif answer == 2:
                 _zeige_text(dialog, dialog.get_title(), _anleitung())
+            elif answer == 3:
+                display_url(_forum(plugin_id))
             else:
                 break
     finally:

@@ -113,6 +113,10 @@ msgid "Appearance"
 msgstr "Udseende"
 
 #: eichenbaum_ansicht.py
+msgid "Refresh: read the people again and redraw the tree. After changes in Gramps this normally happens automatically."
+msgstr "Opdater: læs personerne igen og tegn træet på ny. Efter ændringer i Gramps sker det normalt af sig selv."
+
+#: eichenbaum_ansicht.py
 msgid "Zoom out"
 msgstr "Zoom ud"
 
@@ -167,6 +171,26 @@ msgstr "Fordel søskende jævnt til venstre og højre"
 #: eichenbaum_ansicht.py
 msgid "Unticked, older siblings are on the left, younger ones on the right"
 msgstr "Uden flueben står ældre søskende til venstre, yngre til højre"
+
+#: eichenbaum_ansicht.py
+msgid "Private people:"
+msgstr "Private personer:"
+
+#: eichenbaum_ansicht.py
+msgid "show"
+msgstr "vis"
+
+#: eichenbaum_ansicht.py
+msgid "show as “Private”"
+msgstr "vis som „Privat“"
+
+#: eichenbaum_ansicht.py
+msgid "leave out"
+msgstr "udelad"
+
+#: eichenbaum_ansicht.py
+msgid "What happens to people marked as private in Gramps, on the screen and in the saved file. Show as “Private”: the shield stays, but without name and dates. Leave out: the person and all descendants are missing; only on the trunk does the shield “Private” remain. Both also hide private names, events and families. Applies to all tree styles."
+msgstr "Hvad der sker med personer, der er markeret som private i Gramps, på skærmen og i den gemte fil. Vis som „Privat“: skjoldet bliver, men uden navn og datoer. Udelad: personen og alle efterkommere mangler; kun på stammen bliver skjoldet „Privat“ stående. Begge skjuler også private navne, begivenheder og familier. Gælder for alle træstile."
 
 #: eichenbaum_ansicht.py
 msgid "Crown, leaves and acorns"
@@ -1429,6 +1453,11 @@ msgstr "før %s"
 msgid "after %s"
 msgstr "efter %s"
 
+#: eichenbaum_daten.py
+msgctxt "person"
+msgid "Private"
+msgstr "Privat"
+
 #: eichenbaum_foto.py
 msgid "Stable Diffusion XL (AI)"
 msgstr "Stable Diffusion XL (AI)"
@@ -1481,6 +1510,10 @@ msgstr "Licenstekst …"
 #: eichenbaum_info.py
 msgid "Manual …"
 msgstr "Vejledning …"
+
+#: eichenbaum_info.py
+msgid "Help in the forum …"
+msgstr "Hjælp i forummet …"
 
 #: eichenbaum_info.py
 msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."

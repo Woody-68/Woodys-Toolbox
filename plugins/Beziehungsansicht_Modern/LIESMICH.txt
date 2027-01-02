@@ -1,4 +1,4 @@
-Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.36.0
+Beziehungsansicht Modern – für Gramps 5.2, 6.0 und 6.1 – Version 0.36.1
 (Windows, Linux, macOS)
 
 Ordner:   Beziehungsansicht_Modern

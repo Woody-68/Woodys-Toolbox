@@ -113,6 +113,10 @@ msgid "Appearance"
 msgstr "Videz"
 
 #: eichenbaum_ansicht.py
+msgid "Refresh: read the people again and redraw the tree. After changes in Gramps this normally happens automatically."
+msgstr "Osveži: znova preberi osebe in nariši drevo. Po spremembah v Grampsu se to običajno zgodi samodejno."
+
+#: eichenbaum_ansicht.py
 msgid "Zoom out"
 msgstr "Pomanjšaj"
 
@@ -167,6 +171,26 @@ msgstr "Brate in sestre enakomerno razporedi levo in desno"
 #: eichenbaum_ansicht.py
 msgid "Unticked, older siblings are on the left, younger ones on the right"
 msgstr "Brez kljukice so starejši bratje in sestre levo, mlajši desno"
+
+#: eichenbaum_ansicht.py
+msgid "Private people:"
+msgstr "Zasebne osebe:"
+
+#: eichenbaum_ansicht.py
+msgid "show"
+msgstr "pokaži"
+
+#: eichenbaum_ansicht.py
+msgid "show as “Private”"
+msgstr "pokaži kot »Zasebno«"
+
+#: eichenbaum_ansicht.py
+msgid "leave out"
+msgstr "izpusti"
+
+#: eichenbaum_ansicht.py
+msgid "What happens to people marked as private in Gramps, on the screen and in the saved file. Show as “Private”: the shield stays, but without name and dates. Leave out: the person and all descendants are missing; only on the trunk does the shield “Private” remain. Both also hide private names, events and families. Applies to all tree styles."
+msgstr "Kaj se zgodi z osebami, ki so v Grampsu označene kot zasebne, na zaslonu in v shranjeni datoteki. Pokaži kot »Zasebno«: ščit ostane, vendar brez imena in datumov. Izpusti: oseba in vsi potomci manjkajo; le na deblu ostane ščit »Zasebno«. Oboje skrije tudi zasebna imena, dogodke in družine. Velja za vse sloge drevesa."
 
 #: eichenbaum_ansicht.py
 msgid "Crown, leaves and acorns"
@@ -1429,6 +1453,11 @@ msgstr "pred %s"
 msgid "after %s"
 msgstr "po %s"
 
+#: eichenbaum_daten.py
+msgctxt "person"
+msgid "Private"
+msgstr "Zasebno"
+
 #: eichenbaum_foto.py
 msgid "Stable Diffusion XL (AI)"
 msgstr "Stable Diffusion XL (UI)"
@@ -1481,6 +1510,10 @@ msgstr "Besedilo licence …"
 #: eichenbaum_info.py
 msgid "Manual …"
 msgstr "Navodila …"
+
+#: eichenbaum_info.py
+msgid "Help in the forum …"
+msgstr "Pomoč na forumu …"
 
 #: eichenbaum_info.py
 msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."

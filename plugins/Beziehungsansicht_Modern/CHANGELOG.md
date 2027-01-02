@@ -1,5 +1,9 @@
 # Changes
 
+## 0.36.1 (2027-01-02)
+
+* Fixed: the cards of the children with pictures jumped back and forth at some window widths.
+
 ## 0.36.0 (2027-01-01)
 
 * New: add events to a person and remove them without opening the person editor.

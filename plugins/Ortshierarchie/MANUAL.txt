@@ -1,4 +1,4 @@
-Place Hierarchy (version 1.39.1)
+Place Hierarchy (version 1.40.0)
 ================================
 Tool for Gramps 5.2, 6.0 and 6.1. You find it under Tools > Woodys Toolbox > Place Hierarchy.
 The interface is in English, or in German if Gramps runs in German.
@@ -40,6 +40,9 @@ BUILD FROM ARIADNE
   The Ariadne Database is a public collection of states, countries, districts and counties
   (https://github.com/Woody-68/Woodys-Orte, license CC BY-SA 4.0). A copy is kept on your
   computer. Villages are not in it yet: use "My place lies in it". Nothing is checked in advance.
+  Several people can contribute places. "Show" limits the list of results to all places, only
+  verified places or only places from a certain contributor. The flowchart always shows all
+  enclosing places. Differing statements are shown with the name of the contributor.
 
 FROM TEXT FILE
   Reads places with period and enclosing place from a list you write yourself, in a text editor

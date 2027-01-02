@@ -1010,18 +1010,23 @@ def abstand_km(lat1, lon1, lat2, lon2):
     return 12742 * math.asin(math.sqrt(min(1, wert)))
 
 
-def vorfahren(db, handle):
-    """Alle übergeordneten Orte (über alle Zeiten)."""
+def vorfahren(db, handle, bekannt=None):
+    """
+    Alle übergeordneten Orte (über alle Zeiten). 'bekannt' merkt sich {Ort: Oberorte}, wenn
+    viele Orte nacheinander dran sind und sich dazwischen nichts ändert.
+    """
+    bekannt = {} if bekannt is None else bekannt
     gesehen = set()
     offen = [handle]
     while offen:
-        place = ort(db, offen.pop())
-        if place is None:
-            continue
-        for ref in place.get_placeref_list():
-            if ref.ref not in gesehen:
-                gesehen.add(ref.ref)
-                offen.append(ref.ref)
+        jetzt = offen.pop()
+        if jetzt not in bekannt:
+            place = ort(db, jetzt)
+            bekannt[jetzt] = [ref.ref for ref in place.get_placeref_list()] if place else ()
+        for oben in bekannt[jetzt]:
+            if oben not in gesehen:
+                gesehen.add(oben)
+                offen.append(oben)
     return gesehen
 
 
@@ -2690,10 +2695,10 @@ def _tag_text(tag):
     return "%02d.%02d.%d" % (dat.day, dat.month, dat.year)
 
 
-def pruefe_ort(db, place, zeiten_pruefen=True):
+def pruefe_ort(db, place, zeiten_pruefen=True, bekannt=None):
     """
     Einen Ort prüfen und Verbesserungen vorschlagen. Ohne zeiten_pruefen entfallen
-    Lücken und Ereignisse, die im Diagramm schon `Verwendung` zeigt.
+    Lücken und Ereignisse, die im Diagramm schon `Verwendung` zeigt. 'bekannt': siehe `vorfahren`.
     """
     befunde = []
     refs = place.get_placeref_list()
@@ -2707,7 +2712,7 @@ def pruefe_ort(db, place, zeiten_pruefen=True):
             )  # fmt: skip
         )
         refs = [r for r in refs if db.has_place_handle(r.ref)]
-    if place.handle in vorfahren(db, place.handle):
+    if place.handle in vorfahren(db, place.handle, bekannt):
         befunde.append(
             Befund(
                 FEHLER, place, _("The place encloses itself (circular reference)."),

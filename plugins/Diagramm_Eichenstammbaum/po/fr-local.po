@@ -113,6 +113,10 @@ msgid "Appearance"
 msgstr "Apparence"
 
 #: eichenbaum_ansicht.py
+msgid "Refresh: read the people again and redraw the tree. After changes in Gramps this normally happens automatically."
+msgstr "Actualiser : relire les personnes et redessiner l'arbre. Après des modifications dans Gramps, cela se fait normalement tout seul."
+
+#: eichenbaum_ansicht.py
 msgid "Zoom out"
 msgstr "Zoom arrière"
 
@@ -167,6 +171,26 @@ msgstr "Répartir les frères et sœurs à gauche et à droite"
 #: eichenbaum_ansicht.py
 msgid "Unticked, older siblings are on the left, younger ones on the right"
 msgstr "Sans coche, les aînés sont à gauche, les cadets à droite"
+
+#: eichenbaum_ansicht.py
+msgid "Private people:"
+msgstr "Personnes privées :"
+
+#: eichenbaum_ansicht.py
+msgid "show"
+msgstr "afficher"
+
+#: eichenbaum_ansicht.py
+msgid "show as “Private”"
+msgstr "afficher comme « Privé »"
+
+#: eichenbaum_ansicht.py
+msgid "leave out"
+msgstr "omettre"
+
+#: eichenbaum_ansicht.py
+msgid "What happens to people marked as private in Gramps, on the screen and in the saved file. Show as “Private”: the shield stays, but without name and dates. Leave out: the person and all descendants are missing; only on the trunk does the shield “Private” remain. Both also hide private names, events and families. Applies to all tree styles."
+msgstr "Ce qu'il advient des personnes marquées comme privées dans Gramps, à l'écran et dans le fichier enregistré. Afficher comme « Privé » : l'écu reste, mais sans nom ni dates. Omettre : la personne et tous ses descendants sont absents ; seul l'écu « Privé » reste sur le tronc. Les deux choix masquent aussi les noms, événements et familles privés. S'applique à tous les styles d'arbre."
 
 #: eichenbaum_ansicht.py
 msgid "Crown, leaves and acorns"
@@ -1429,6 +1453,11 @@ msgstr "avant %s"
 msgid "after %s"
 msgstr "après %s"
 
+#: eichenbaum_daten.py
+msgctxt "person"
+msgid "Private"
+msgstr "Privé"
+
 #: eichenbaum_foto.py
 msgid "Stable Diffusion XL (AI)"
 msgstr "Stable Diffusion XL (IA)"
@@ -1481,6 +1510,10 @@ msgstr "Texte de la licence …"
 #: eichenbaum_info.py
 msgid "Manual …"
 msgstr "Mode d’emploi …"
+
+#: eichenbaum_info.py
+msgid "Help in the forum …"
+msgstr "Aide sur le forum …"
 
 #: eichenbaum_info.py
 msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."

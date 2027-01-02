@@ -78,6 +78,7 @@ STANDARD = {
     "toechter": False,
     "toechter_kinder": False,
     "partner": True,
+    "private": "zeigen",       # als „Privat“ Markiertes: zeigen, verdecken, weglassen
     "datum": "jahr",
     "vornamen": "alle",
     "form": "schild",
@@ -141,8 +142,10 @@ STANDARD = {
 
 # Diese Einstellungen gelten für alle Baumarten gemeinsam; alles andere
 # (der ganze Reiter Gestaltung) merkt sich jede Baumart für sich.
+# "private" gemeinsam, damit beim Wechsel der Baumart nichts Privates auftaucht.
 GEMEINSAM = ("stammvater", "endperson", "ast_generationen", "krone_generationen",
-             "ordner", "speicher_groesse", "baumart", "je_art", "bildfassung")
+             "ordner", "speicher_groesse", "baumart", "je_art", "bildfassung",
+             "private")
 # Größe und Lage des Hintergrundbildes gehören zu einem bestimmten Bild
 BILDLAGE = ("hintergrund_groesse", "hintergrund_lage", "hintergrund_hoch")
 
@@ -174,6 +177,8 @@ def lade_einstellungen():
         with open(EINSTELLUNGEN, encoding="utf-8") as f:
             gelesen = json.load(f)
         werte.update(gelesen)
+        if werte.pop("ohne_privat", False) and "private" not in gelesen:      # Haken aus 0.3.6
+            werte["private"] = "weglassen"
         if "schild_groesse" not in gelesen:      # von einer früheren Fassung
             del werte["schild_groesse"]
         _bildlage_umstellen(werte, gelesen.get("bildfassung") or 0)
@@ -355,13 +360,29 @@ class EichenbaumView(NavigationView):
     def _connect_db_signals(self):
         for sig in ("person-add", "person-update", "person-delete",
                     "person-rebuild", "family-add", "family-update",
-                    "family-delete", "family-rebuild", "event-update"):
+                    "family-delete", "family-rebuild", "event-update",
+                    "place-update"):
             self._add_db_signal(sig, self._db_geaendert)
 
     def _db_geaendert(self, *args):
+        """In Gramps wurde etwas geändert: den Baum gleich neu aufbauen.
+
+        Beim Speichern melden sich oft mehrere Stellen kurz nacheinander
+        (Person, Ereignis, Familie); ein Neuaufbau danach genügt."""
         self.dirty = True
-        if self.active:
+        if self.active and not getattr(self, "_neu_id", None):
+            self._neu_id = GLib.timeout_add(150, self._neu_eingelesen)
+
+    def _neu_eingelesen(self):
+        self._neu_id = None
+        if self.active:                      # sonst beim nächsten Öffnen der Ansicht
             self.neu_aufbauen()
+        return False
+
+    def _aktualisieren(self, _knopf=None):
+        """Knopf „Aktualisieren“: Personen neu einlesen, Ausschnitt behalten."""
+        self._baum = None
+        self.neu_aufbauen(einpassen=False)
 
     def build_tree(self):
         self.neu_aufbauen()
@@ -523,7 +544,10 @@ class EichenbaumView(NavigationView):
         leiste.pack_start(self.knopf_gestaltung, False, False, 4)
 
         rechts = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        for icon, tip, fn in (("zoom-out", _("Zoom out"), lambda b: self._zoom_um(1 / 1.25)),
+        for icon, tip, fn in (("view-refresh", _("Refresh: read the people again and redraw the tree. After changes "
+                                                 "in Gramps this normally happens automatically."),
+                               self._aktualisieren),
+                              ("zoom-out", _("Zoom out"), lambda b: self._zoom_um(1 / 1.25)),
                               ("zoom-in", _("Zoom in"), lambda b: self._zoom_um(1.25)),
                               ("zoom-fit-best", _("Fit"), lambda b: self._einpassen())):
             b = Gtk.Button.new_from_icon_name(icon, Gtk.IconSize.BUTTON)
@@ -681,6 +705,12 @@ class EichenbaumView(NavigationView):
               _("Shows each person's spouse beside them"))
         haken(_("Spread siblings evenly to the left and right"), "ausgeglichen",
               _("Unticked, older siblings are on the left, younger ones on the right"))
+        auswahl(_("Private people:"), "private",
+                (("zeigen", _("show")), ("verdecken", _("show as “Private”")), ("weglassen", _("leave out"))),
+                _("What happens to people marked as private in Gramps, on the screen and in the saved file. Show as "
+                  "“Private”: the shield stays, but without name and dates. Leave out: the person and all descendants "
+                  "are missing; only on the trunk does the shield “Private” remain. Both also hide private names, "
+                  "events and families. Applies to all tree styles."))
 
         # Reihenfolge wie am Baum von oben nach unten (Wunsch des Nutzers),
         # danach alles, was um ihn herum liegt
@@ -1037,7 +1067,7 @@ class EichenbaumView(NavigationView):
     # Einstellungen, die bestimmen, welche Personen im Baum stehen; alle
     # anderen betreffen nur das Aussehen (dann kein neues Einlesen nötig)
     DATEN_SCHLUESSEL = ("stammvater", "endperson", "datum", "vornamen", "ast_generationen",
-                        "krone_generationen", "toechter", "toechter_kinder", "partner")
+                        "krone_generationen", "toechter", "toechter_kinder", "partner", "private")
 
     def _setze(self, key, wert):
         if self.werte.get(key) == wert:
@@ -1392,8 +1422,11 @@ class EichenbaumView(NavigationView):
         if not start:
             start = stammvater_suchen(db, ende)
         self._wer = (start, ende)
-        quelle = daten.GrampsQuelle(db, datum=w["datum"], vornamen=w["vornamen"])
-        self._knoepfe(quelle.person(start), quelle.person(ende))
+        quelle = daten.GrampsQuelle(db, datum=w["datum"], vornamen=w["vornamen"],
+                                    privat=w["private"])
+        # die Knöpfe stehen nicht im Bild: dort immer der wirkliche Name
+        namen = daten.GrampsQuelle(db, datum=w["datum"], vornamen=w["vornamen"])
+        self._knoepfe(namen.person(start), namen.person(ende))
         schluessel = (start, ende) + tuple(repr(w.get(k)) for k in self.DATEN_SCHLUESSEL)
         alt = getattr(self, "_baum", None)
         if getattr(self, "_nur_gestaltung", False) and alt and alt[0] == schluessel:
@@ -1417,9 +1450,11 @@ class EichenbaumView(NavigationView):
 
     def _fertig_aufbauen(self, stamm, info):
         w = self.werte
-        sv = stamm[0].mensch
-        familie = sv.nachname
-        titel = w["banner_text"].strip() or (_("Family tree of the %s family") % familie)
+        # Ist der Name des Stammvaters privat, gilt der nächste sichtbare am Stamm
+        familie = next((k.mensch.nachname for k in stamm if not k.mensch.privat), "")
+        titel = w["banner_text"].strip() or (
+            _("Family tree of the %s family") % familie if familie or not stamm[0].mensch.privat
+            else _("Family tree"))
         unter = ""
         if w["zeitraum"]:
             jahre = [k.mensch.jahr for k in stamm if k.mensch.jahr]

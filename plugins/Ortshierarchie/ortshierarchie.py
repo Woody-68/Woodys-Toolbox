@@ -2544,9 +2544,21 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
             ),
             False, False, 0,
         )  # fmt: skip
-        seite.pack_start(
-            self._zeile(self.ariadne_alle, self.ariadne_kontinente), False, False, 0
+        self.ariadne_auswahl = Gtk.ComboBoxText()
+        self.ariadne_auswahl.set_tooltip_text(
+            _(
+                "Limits the list of results: all places, only completely verified ones or "
+                "only those to which a certain contributor has added something"
+            )
         )
+        self._ariadne_auswahl_fuellen()
+        seite.pack_start(
+            self._zeile(
+                Gtk.Label(label=_("Show:")), self.ariadne_auswahl,
+                self.ariadne_alle, self.ariadne_kontinente,
+            ),
+            False, False, 0,
+        )  # fmt: skip
         self.ariadne_status = self._text()
         seite.pack_start(self.ariadne_status, False, False, 0)
         seite.pack_start(self.ariadne_plan.widget, True, True, 0)
@@ -2556,6 +2568,15 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _ariadne_knoepfe(self):
         self.ariadne_bearbeiten.set_visible(bool(self.ariadne.eigener))
 
+    def _ariadne_auswahl_fuellen(self):
+        """Beitragende neu eintragen; die Wahl bleibt, solange es sie noch gibt"""
+        feld, bisher = self.ariadne_auswahl, self.ariadne_auswahl.get_active_id()
+        feld.remove_all()
+        for kennzeichen, text in self.ariadne.auswahl():
+            feld.append(kennzeichen, text)
+        if not feld.set_active_id(bisher or ""):
+            feld.set_active_id("")
+
     def _ariadne_melden(self, text):
         self.ariadne_status.set_text(_("Loading %s …") % text)
         process_pending_events()
@@ -2564,7 +2585,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         """Daten bereitlegen; None nach einer Fehlermeldung, sonst ein Hinweis"""
         self.inhalt.set_sensitive(False)
         try:
-            return self.ariadne.bereite_vor(self._ariadne_melden, sofort)
+            hinweis = self.ariadne.bereite_vor(self._ariadne_melden, sofort)
+            self._ariadne_auswahl_fuellen()
+            return hinweis
         except kern.GovFehler as err:
             self.ariadne_status.set_text("")
             self._fehler(_("Ariadne Database not available"), str(err))
@@ -2666,16 +2689,29 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
     def _ariadne_waehlen(self, place, name):
         """Treffer wählen lassen; liefert (Kennung, liegt der Ort nur darin?) oder None"""
         quelle, zeilen, kennungen = self.ariadne, [], []
-        for kennung in quelle.suche(name)[:80]:
+        auswahl = self.ariadne_auswahl.get_active_id() or ""
+        funde = quelle.suche(name)
+        passend = [k for k in funde if quelle.passt(k, auswahl)]
+        for kennung in passend[:80]:
             kennungen.append(kennung)
-            zeilen.append(quelle.zeile(kennung) + [""])
+            zeilen.append(quelle.zeile(kennung) + ["", quelle.wer_am_ort(kennung)])
+        versteckt = len(funde) - len(passend)
         for kennung, oben in quelle.oberorte(self.dbstate.db, place.handle):
+            if not quelle.passt(kennung, auswahl):
+                versteckt += kennung not in funde
+                continue
             text = _("already an enclosing place: ") + kern.bezeichnung(oben)
             if kennung in kennungen:
                 zeilen[kennungen.index(kennung)][4] = text
             else:
                 kennungen.append(kennung)
-                zeilen.append(quelle.zeile(kennung) + [text])
+                zeilen.append(quelle.zeile(kennung) + [text, quelle.wer_am_ort(kennung)])
+        if not zeilen and versteckt:
+            self.ariadne_status.set_text(
+                _("“%s” hides all %d results. Choose “All places” under “Show”.")
+                % (self.ariadne_auswahl.get_active_text(), versteckt)
+            )
+            return None
         if not zeilen:
             self.ariadne_status.set_text(
                 _(
@@ -2713,7 +2749,7 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         )  # fmt: skip
         rahmen, modell = self._tabelle(
             [(_("Name"), 220), (_("Type"), 130), (_("Existence"), 90), (_("Belongs to"), 260),
-             (_("In Gramps"), 200)],
+             (_("In Gramps"), 200), (_("Contributed by"), 170)],
         )  # fmt: skip
         for zeile in zeilen:
             modell.append(zeile)
@@ -2770,6 +2806,9 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
         versteckt = 0 if self.ariadne_alle.get_active() else hierarchie.versteckt()
         if versteckt:
             meldung += _(" Further connections: %d, visible with “Show all connections”.") % versteckt
+        anders = self.ariadne.abweichend(kennung)
+        if anders:
+            meldung += _(" Contributors state something different: %s.") % anders
         meldung += _(" Most of the information is unverified, so nothing is checked in advance.")
         self.ariadne_status.set_text((meldung + " " + hinweis).strip())
         self.ariadne_plan.zeige(hierarchie, behalten)
@@ -3743,14 +3782,14 @@ class Ortshierarchie(tool.Tool, ManagedWindow):
 
     def _pruefe(self, handles):
         db = self.dbstate.db
-        self.befunde = []
+        self.befunde, bekannt = [], {}
         self.geprueft = handles
         balken = ProgressMeter(TITEL, "", can_cancel=True, parent=self.window)
         balken.set_pass(_("Checking places"), max(1, len(handles)))
         for handle in handles:
             place = kern.ort(db, handle)
             if place:
-                self.befunde += kern.pruefe_ort(db, place)
+                self.befunde += kern.pruefe_ort(db, place, bekannt=bekannt)
                 self.befunde += bestand.pruefe(db, place, self.kenner, True)
             balken.step()
             if balken.get_cancelled():

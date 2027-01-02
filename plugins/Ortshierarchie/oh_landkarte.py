@@ -249,6 +249,10 @@ class Stand:
                 self._nach_wikidata[ort["wikidata"]] = kennung
             if ort.get("schluessel"):
                 self._nach_schluessel[ort["schluessel"]] = kennung
+        for kennung, ort in self.orte.items():
+            for alt in ort.get("zusammengelegt") or ():
+                self._nach_wikidata.setdefault(alt.get("wikidata"), kennung)
+                self._nach_schluessel.setdefault(alt.get("schluessel"), kennung)
 
     # --- Orte
     def gab_es(self, kennung, jahr):

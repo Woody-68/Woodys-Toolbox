@@ -509,13 +509,12 @@ class Diagramm:
 
     def zeige_weg(self):
         """Den dick gezeichneten Weg ins Bild holen, so wenig wie möglich verschieben."""
-        if not self.plan or not self.weg:
+        leisten = self.widget.get_hadjustment(), self.widget.get_vadjustment()
+        if not self.plan or not self.weg or None in leisten:  # None: Fenster geschlossen
             return
         self._weg_halten = True
         kaesten = [self.plan[0][k] for k in self.weg]
-        for leiste, stelle in (
-            (self.widget.get_hadjustment(), 0), (self.widget.get_vadjustment(), 1),
-        ):  # fmt: skip
+        for stelle, leiste in enumerate(leisten):
             seite = leiste.get_page_size()
             wert = passend(
                 [(k[stelle] * self.zoom, (k[stelle] + k[stelle + 2]) * self.zoom)
@@ -889,12 +888,11 @@ class Diagramm:
 
     def _rolle_beim_ziehen(self):
         """Am Rand weiterblättern, damit auch entfernte Kästen erreichbar sind"""
-        if not self._zug:
+        leisten = self.widget.get_hadjustment(), self.widget.get_vadjustment()
+        if not self._zug or None in leisten:  # None: Fenster inzwischen geschlossen
             return False
         neu = []
-        for leiste, stelle in zip(
-            (self.widget.get_hadjustment(), self.widget.get_vadjustment()), self._zug
-        ):
+        for leiste, stelle in zip(leisten, self._zug):
             alt, seite = leiste.get_value(), leiste.get_page_size()
             schritt = -14 if stelle < alt + 24 else 14 if stelle > alt + seite - 24 else 0
             leiste.set_value(max(0, min(alt + schritt, leiste.get_upper() - seite)))

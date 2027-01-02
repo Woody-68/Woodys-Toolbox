@@ -113,6 +113,10 @@ msgid "Appearance"
 msgstr "Útlit"
 
 #: eichenbaum_ansicht.py
+msgid "Refresh: read the people again and redraw the tree. After changes in Gramps this normally happens automatically."
+msgstr "Endurnýja: lesa persónurnar aftur og teikna tréð upp á nýtt. Eftir breytingar í Gramps gerist þetta yfirleitt sjálfkrafa."
+
+#: eichenbaum_ansicht.py
 msgid "Zoom out"
 msgstr "Minnka"
 
@@ -167,6 +171,26 @@ msgstr "Dreifa systkinum jafnt til vinstri og hægri"
 #: eichenbaum_ansicht.py
 msgid "Unticked, older siblings are on the left, younger ones on the right"
 msgstr "Án haks eru eldri systkini til vinstri, yngri til hægri"
+
+#: eichenbaum_ansicht.py
+msgid "Private people:"
+msgstr "Einkapersónur:"
+
+#: eichenbaum_ansicht.py
+msgid "show"
+msgstr "sýna"
+
+#: eichenbaum_ansicht.py
+msgid "show as “Private”"
+msgstr "sýna sem „Einkamál“"
+
+#: eichenbaum_ansicht.py
+msgid "leave out"
+msgstr "sleppa"
+
+#: eichenbaum_ansicht.py
+msgid "What happens to people marked as private in Gramps, on the screen and in the saved file. Show as “Private”: the shield stays, but without name and dates. Leave out: the person and all descendants are missing; only on the trunk does the shield “Private” remain. Both also hide private names, events and families. Applies to all tree styles."
+msgstr "Hvað verður um persónur sem eru merktar sem einkamál í Gramps, á skjánum og í vistuðu skránni. Sýna sem „Einkamál“: skjöldurinn helst, en án nafns og dagsetninga. Sleppa: persónuna og alla afkomendur vantar; aðeins á stofninum stendur skjöldurinn „Einkamál“ eftir. Hvort tveggja felur líka einkanöfn, einkaatburði og einkafjölskyldur. Gildir um alla trjástíla."
 
 #: eichenbaum_ansicht.py
 msgid "Crown, leaves and acorns"
@@ -1429,6 +1453,11 @@ msgstr "fyrir %s"
 msgid "after %s"
 msgstr "eftir %s"
 
+#: eichenbaum_daten.py
+msgctxt "person"
+msgid "Private"
+msgstr "Einkamál"
+
 #: eichenbaum_foto.py
 msgid "Stable Diffusion XL (AI)"
 msgstr "Stable Diffusion XL (gervigreind)"
@@ -1481,6 +1510,10 @@ msgstr "Leyfistexti …"
 #: eichenbaum_info.py
 msgid "Manual …"
 msgstr "Leiðbeiningar …"
+
+#: eichenbaum_info.py
+msgid "Help in the forum …"
+msgstr "Hjálp á spjallborðinu …"
 
 #: eichenbaum_info.py
 msgid "This plugin is free software: you may use, share and change it. It comes without any warranty."

@@ -56,6 +56,18 @@ Bedienung
 - In jeder Landschaft liegt vorn eine Kuppe, auf der der Baum steht. Sie gehört zum
   Bild, nicht zum Baum: Verschieben Sie den Baum, bleibt die Landschaft stehen.
 - Speichern als Bild (PNG), PDF oder SVG.
+- "Info ..." > "Hilfe im Forum ..." öffnet das Forumsthema zu diesem Plugin im Browser.
+- "Gestaltung" > "Private Personen": was mit Personen geschieht, die in Gramps als privat
+  markiert sind, auf dem Bildschirm und in der gespeicherten Datei.
+  "zeigen": alle mit Name und Daten.
+  "als „Privat“ zeigen": Das Schild bleibt, statt Name und Daten steht dort nur "Privat".
+  Partner und Nachkommen bleiben sichtbar.
+  "weglassen": Die Person fehlt samt ihren Nachkommen. Nur am Stamm bleibt das Schild
+  "Privat", damit die Linie nicht abreißt.
+  Die letzten beiden verbergen auch private Namen, Ereignisse und Familien. Selbst
+  geschriebene Texte (Banner, Bildtitel) und Fotos werden nicht geprüft.
+- Wird eine Person geändert, baut sich der Baum von selbst neu auf. Der Knopf mit den
+  Pfeilen (links neben den Lupen) tut das jederzeit.
 
 Bildnachweis
 Alle Hintergrundbilder (Ordner hintergruende und texturen/foto_*.jpg) sind keine Fotos, sondern für diesen Stammbaum mit künstlicher

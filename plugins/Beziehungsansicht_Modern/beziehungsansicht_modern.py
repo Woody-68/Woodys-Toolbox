@@ -780,11 +780,19 @@ class _SizeBox(Gtk.Bin):
             child.size_allocate(allocation)
 
 
+# Höhe der Bilder auf den Karten der Kinder
+_CHILD_PHOTO = 100
+
+
 class _PhotoArea(Gtk.DrawingArea):
     """Foto, das sich der Höhe seines Kästchens anpasst.
 
     Die Höhe kommt vom Kästchen (Text, Heiratsangabe), die Breite folgt dem
     Seitenverhältnis des Bildes. Zwischen min_height und max_height.
+
+    Sind beide gleich, bleibt die Größe fest. Das ist Pflicht in einer FlowBox: Dort
+    ändert die Breite die Zahl der Spalten, damit die Höhe, damit wieder die Breite,
+    und die Karten springen endlos hin und her.
     """
 
     def __init__(self, pixbuf, min_height, max_height, start_height=None):
@@ -799,9 +807,15 @@ class _PhotoArea(Gtk.DrawingArea):
         self._width = max(1, int(start * self._aspect))
         self._scaled = None
         self.set_size_request(self._width, min_height)
-        self.set_valign(Gtk.Align.FILL)
         self.connect("draw", self._on_draw)
-        self.connect("size-allocate", self._on_allocate)
+        if min_height == max_height:
+            self.set_valign(Gtk.Align.START)
+            if self._width > 1.4 * min_height:      # breites Querformat: niedriger statt breiter
+                self._width = int(1.4 * min_height)
+                self.set_size_request(self._width, max(1, int(self._width / self._aspect)))
+        else:
+            self.set_valign(Gtk.Align.FILL)
+            self.connect("size-allocate", self._on_allocate)
 
     def _on_allocate(self, _widget, alloc):
         height = max(self._min, min(self._max, alloc.height))
@@ -1646,7 +1660,7 @@ class ModernRelationshipView(RelationshipView):
             kids.set_column_spacing(8)
             kids.set_row_spacing(8)
             for ref in family.get_child_ref_list():
-                kids.add(self._person_card(ref.ref))
+                kids.add(self._person_card(ref.ref, fixed_photo=True))
             add = self._add_card(_("+ Child"), self._edit_family, family.get_handle())
             add.set_valign(Gtk.Align.START)     # nicht so hoch wie das höchste Kind
             kids.add(add)
@@ -4075,7 +4089,7 @@ class ModernRelationshipView(RelationshipView):
             self._refit()
 
     def _person_card(self, handle, active=False, compact=False, width=None, height=None,
-                     caption=None):
+                     caption=None, fixed_photo=False):
         db = self.dbstate.db
         person = _safe_get(db, "person", handle)
         button = Gtk.Button()
@@ -4098,6 +4112,8 @@ class ModernRelationshipView(RelationshipView):
         if compact:
             zoom = getattr(self, "_zoom", 1.0)
             photo = self._photo(person, int(34 * zoom), int(52 * zoom), int(52 * zoom))
+        elif fixed_photo:
+            photo = self._photo(person, _CHILD_PHOTO, _CHILD_PHOTO)
         else:
             photo = self._photo(person, 48, 170)
         if width:

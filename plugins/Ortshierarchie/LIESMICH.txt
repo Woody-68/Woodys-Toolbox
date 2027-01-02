@@ -1,4 +1,4 @@
-Ortshierarchie (Version 1.39.1)
+Ortshierarchie (Version 1.40.0)
 ==============================
 Werkzeug für Gramps 5.2, 6.0 und 6.1. Zu finden unter
 Werkzeuge > Woodys Toolbox > Ortshierarchie. Oberfläche auf Deutsch, in anderen
@@ -144,6 +144,11 @@ Aus Ariadne aufbauen
   Datum, das schon in Gramps steht, wird nur verglichen und nie geändert. Woher eine
   Angabe stammt und ob sie geprüft ist, steht dort, wenn du auf die Jahreszahl zeigst.
   Beim Übernehmen kommt die Quelle als Link an den Ort.
+  Zu Ariadne können mehrere Leute Orte beitragen. Bei "Zeigen" wählst du, was in der
+  Trefferliste steht: "Alle Orte", "Nur geprüfte Orte" oder "Nur Orte von ...". Die Namen
+  erscheinen erst, wenn es Beitragende gibt. Wer mitgewirkt hat, steht in der Spalte
+  "Beigetragen von". Das Flussdiagramm zeigt immer alle Oberorte. Gibt jemand etwas anderes
+  an als die Datenbank, steht es mit Namen über dem Diagramm und wird nicht übernommen.
   Auf dem PC liegt eine Kopie, darum geht es auch ohne Internet. Einmal am Tag sieht das
   Plugin beim Suchen nach Neuem und lädt nur, was sich geändert hat; sofort geht es mit
   "Mehr", "Jetzt nach neuen Daten sehen". Welche Teile geladen werden, steht in den
